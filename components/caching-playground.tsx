@@ -33,7 +33,7 @@ export function CachingPlayground() {
               <label>Cache capacity <output>{capacity} items</output><input type="range" min="1" max="5" value={capacity} onChange={(event) => setCapacity(Number(event.target.value))} /></label>
             </div>
             <div className="module-path-links"><Link href={`/learn/${cachingModule.articleId}`} className="text-link">Read the lesson <span aria-hidden="true">↗</span></Link><Link href={cachingModule.practiceHref} className="text-link">Review questions <span aria-hidden="true">↗</span></Link></div>
-            <Link href="/playground" className="text-link">Open load balancing ↗</Link>
+            <Link href="/playground/load-balancing" className="text-link">Open load balancing ↗</Link>
           </aside>
 
           <section className="app-main caching-main" aria-labelledby="caching-title">

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArticleCard } from '@/components/article-card'
-import { CachingHeroDemo } from '@/components/caching-hero-demo'
+import { PathfindingHeroDemo } from '@/components/pathfinding-hero-demo'
 import { SiteHeader } from '@/components/site-header'
 import { brand } from '@/lib/brand'
 import { getArticles } from '@/lib/content'
@@ -22,7 +22,7 @@ export default function HomePage() {
               <Link href="/playground" className="text-link">Open the playground <span aria-hidden="true">↗</span></Link>
             </div>
           </div>
-          <CachingHeroDemo />
+          <PathfindingHeroDemo />
         </section>
 
         <section className="topic-section" aria-labelledby="topic-heading">

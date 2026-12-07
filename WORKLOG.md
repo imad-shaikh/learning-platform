@@ -11,11 +11,10 @@ Prioritized future work for the learning-platform repository. Move active work t
 
 ## Proposed next capabilities
 
-- Establish a cohesive cross-page visual system before broad redesign work; review one or two coordinated desktop/mobile directions first, then apply the approved direction across Homepage, Learn, Article, Playground, Visualizer, and Practice surfaces.
 - Add Data Structures and Algorithms as major topic categories.
+- Build the full pathfinding visualizer after the shared visual foundation is stable; keep the homepage BFS demo lightweight.
 - Build interactive visualizers for arrays, linked lists, stacks, queues, heaps, binary search trees, graphs, hash maps, tries, sorting, union-find, recursion, backtracking, and dynamic programming.
 - Prefer reusable, tested TypeScript algorithm and data-structure implementations independent of React rendering; eventually support custom inputs, step-by-step execution, animation controls, pseudocode/code highlighting, and complexity explanations.
-- Expand Playground and Practice into browsable libraries of available modules while preserving the shared registry and Learn → Experiment → Practice connections.
 - Evaluate an open-source editorial layout and reusable application components without installing a complete template.
 - Add CI quality gates for preservation, accessibility, and performance without changing the static hosting model.
 - Extend the initial metadata, stable-ID, image, and article-rendering preservation checks with content snapshots and future URL mappings.
