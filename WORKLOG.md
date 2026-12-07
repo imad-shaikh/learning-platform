@@ -17,6 +17,7 @@ Prioritized future work for the learning-platform repository. Move active work t
 - Evolve the load-balancing engine toward reusable simulation architecture while keeping logic independent of presentation.
 - Expand the dedicated Playground with additional interactive engineering challenges.
 - Add broader automated unit and browser coverage as modules grow.
+- Complete trademark, domain, and social-handle checks before treating Stackwise as final branding.
 
 ## Deferred ideas
 

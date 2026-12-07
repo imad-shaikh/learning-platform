@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from 'react'
 
+const themeStorageKey = 'stackwise-theme'
+const legacyThemeStorageKey = 'signal-forge-theme'
+
 export function ThemeToggle() {
   const [isDark, setIsDark] = useState(false)
 
   useEffect(() => {
-    const saved = window.localStorage.getItem('signal-forge-theme')
+    const saved = window.localStorage.getItem(themeStorageKey) ?? window.localStorage.getItem(legacyThemeStorageKey)
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
     const nextIsDark = saved ? saved === 'dark' : prefersDark
     document.documentElement.classList.toggle('dark', nextIsDark)
@@ -16,7 +19,7 @@ export function ThemeToggle() {
   function toggleTheme() {
     const nextIsDark = !isDark
     document.documentElement.classList.toggle('dark', nextIsDark)
-    window.localStorage.setItem('signal-forge-theme', nextIsDark ? 'dark' : 'light')
+    window.localStorage.setItem(themeStorageKey, nextIsDark ? 'dark' : 'light')
     setIsDark(nextIsDark)
   }
 

@@ -1,9 +1,9 @@
 export const brand = {
-  name: 'Signal Forge',
-  shortName: 'Forge',
+  name: 'Stackwise',
+  shortName: 'Stackwise',
+  mark: 'SW',
   eyebrow: 'Engineering, made learnable.',
-  description:
-    'A focused place to build durable engineering intuition through clear explanations, small experiments, and deliberate practice.',
+  description: 'Learn computer science through clear explanations, interactive simulations, and hands-on practice.',
   loop: [
     { label: 'Learn', description: 'Build a mental model from a concise technical explanation.' },
     { label: 'Experiment', description: 'Change the system and see which tradeoffs emerge.' },

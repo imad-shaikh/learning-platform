@@ -11,7 +11,7 @@ Durable decisions for the separate learning-platform repository. Current work be
 | D-018 | Approved | Use free static GitHub Pages hosting initially with no paid services or runtime backend. | Keeps the first platform operationally simple. |
 | D-019 | Approved | Preserve existing articles, publication dates, URLs, images, and stable content IDs. | The separate repository must retain the educational value of the existing site without importing personal-site data. |
 | D-020 | Implemented | Develop the platform in its own repository with independent Git history, CI, and Pages deployment. | Keeps the platform’s history, hosting, and release workflow independent. |
-| D-021 | Approved | Retain Signal Forge as the temporary platform brand, with clean editorial articles and application-like Practice and Playground surfaces. | Branding remains centralized; final name and visual identity remain pending. |
+| D-021 | Approved | Use Stackwise as the working platform brand, with clean editorial articles and application-like Practice and Playground surfaces. | Branding remains centralized; trademark, domain, social-handle, and final visual identity checks remain pending. |
 | D-022 | Approved | Keep the platform in one Next.js repository for the initial release. | Avoids premature application decomposition. |
 | D-023 | Approved | Make one complete learning module—article, simulation, and review questions—the first major milestone. | Validates the core learning loop before broader capabilities. |
 | D-024 | Implemented | Transfer only reusable educational content and public planning material; exclude unrelated or private material. | Preserves privacy and keeps repository ownership clear. |
@@ -19,6 +19,7 @@ Durable decisions for the separate learning-platform repository. Current work be
 | D-026 | Implemented | Stop this milestone at a reviewable visual foundation; defer advanced learning, accounts, analytics expansion, and social automation. | Validates the product loop and design language before building the load-balancing module. |
 | D-027 | Implemented | Pin CI to `ubuntu-24.04` while retaining Playwright Chromium installation and browser smoke tests. | The current `ubuntu-latest` image resolves to Ubuntu 26.04, which Playwright 1.55 rejects during dependency installation. Revisit when the Playwright version and runner support Ubuntu 26.04. |
 | D-028 | Implemented | Keep the Load Balancing simulation deterministic, pure TypeScript, and independent from React; advance simulated time in fixed steps and make capacity, failure, recovery, and bounded-queue behavior explicit. | This keeps the model testable and reusable across future Playground, article, and Practice surfaces. |
+| D-029 | Implemented | Use the installed `frontend-design` skill for substantial UI work; prefer the official OpenAI frontend skill when it becomes available, with the linked Anthropic skill as the current focused fallback. | The requested OpenAI `frontend-skill` is absent from the current curated index; do not install a full skill collection. |
 
 ## Status vocabulary
 
@@ -34,3 +35,4 @@ Durable decisions for the separate learning-platform repository. Current work be
 - [TDD](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)
 - [Prototype](https://github.com/mattpocock/skills/tree/main/skills/engineering/prototype)
 - [Retro](https://github.com/mattpocock/skills/tree/main/skills/engineering/retro)
+- [Frontend design fallback](https://github.com/anthropics/skills/tree/main/skills/frontend-design)

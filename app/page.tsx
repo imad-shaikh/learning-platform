@@ -3,7 +3,20 @@ import { ArticleCard } from '@/components/article-card'
 import { SiteHeader } from '@/components/site-header'
 import { brand } from '@/lib/brand'
 import { getArticles, getArticleCount } from '@/lib/content'
+import { runSimulation } from '@/lib/load-balancing/simulation'
 import { topics } from '@/lib/topics'
+
+const loadBalancingSnapshot = runSimulation({
+  arrivalRatePerSecond: 12,
+  routingStrategy: 'round-robin',
+  servers: [1, 2, 3].map((index) => ({
+    id: `service-${index}`,
+    weight: 1,
+    serviceTimeMs: 250,
+    maxConcurrency: 2,
+    queueCapacity: 5,
+  })),
+}, 900, 100)
 
 export default function HomePage() {
   const featured = getArticles({ limit: 3 })
@@ -15,21 +28,31 @@ export default function HomePage() {
         <section className="hero-section">
           <div className="hero-copy">
             <p className="eyebrow">{brand.eyebrow}</p>
-            <h1>Learn the system. Experiment with it. Practice until it sticks.</h1>
+            <h1>Understand how technology actually works.</h1>
             <p className="hero-lede">{brand.description}</p>
             <div className="hero-actions">
               <Link href="/learn" className="button button-primary">Start learning <span aria-hidden="true">↗</span></Link>
               <Link href="/playground" className="button button-secondary">Open the playground</Link>
             </div>
-            <div className="hero-proof"><span>{getArticleCount()} lessons</span><span>·</span><span>Static-first</span><span>·</span><span>Built for curiosity</span></div>
+            <div className="hero-proof"><span>{getArticleCount()} lessons</span><span>·</span><span>Load balancing module live</span></div>
           </div>
-          <div className="hero-orbit" aria-label="Learn, experiment, practice loop">
-            <div className="orbit-ring orbit-ring-outer" />
-            <div className="orbit-ring orbit-ring-inner" />
-            <div className="orbit-center"><span>SF</span><small>the loop</small></div>
-            <span className="orbit-label orbit-label-top">Learn</span>
-            <span className="orbit-label orbit-label-right">Experiment</span>
-            <span className="orbit-label orbit-label-bottom">Practice</span>
+          <div className="hero-system" aria-label="Load balancing simulation snapshot">
+            <div className="system-caption"><span className="eyebrow">Live model</span><span>{(loadBalancingSnapshot.timeMs / 1000).toFixed(1)}s simulated</span></div>
+            <div className="flow-row">
+              <div className="flow-node"><strong>Client</strong><small>{loadBalancingSnapshot.metrics.generated} requests</small></div>
+              <span className="flow-line" aria-hidden="true" />
+              <div className="flow-node flow-node-router"><strong>Router</strong><small>round robin</small></div>
+            </div>
+            <div className="service-list">
+              {loadBalancingSnapshot.servers.map((server) => (
+                <div className="service-row" key={server.config.id}>
+                  <span><strong>{server.config.id.replace('service-', 'Service ')}</strong><small>{server.active.length} active · {server.queue.length} queued</small></span>
+                  <span className="service-meter" aria-hidden="true"><span style={{ width: `${Math.round((loadBalancingSnapshot.metrics.utilizationByServer[server.config.id] ?? 0) * 100)}%` }} /></span>
+                  <strong>{loadBalancingSnapshot.metrics.completed} done</strong>
+                </div>
+              ))}
+            </div>
+            <div className="system-footer"><span>Capacity stays visible.</span><Link href="/playground">Run the model <span aria-hidden="true">↗</span></Link></div>
           </div>
         </section>
 
@@ -67,7 +90,7 @@ export default function HomePage() {
           <div className="article-grid article-grid-featured">{featured.map((article) => <ArticleCard key={article.id} article={article} featured />)}</div>
         </section>
       </main>
-      <footer className="site-footer"><span>{brand.name}</span><span>Learn clearly. Build deliberately.</span><span>Early foundation · {new Date().getFullYear()}</span></footer>
+      <footer className="site-footer"><span>{brand.name}</span><span>Learn the model. Test the tradeoff.</span><span>{getArticleCount()} lessons · {new Date().getFullYear()}</span></footer>
     </div>
   )
 }

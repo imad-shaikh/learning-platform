@@ -7,7 +7,7 @@ export function SiteHeader({ active }: { active?: string }) {
     <header className="site-header">
       <Link href="/" className="brand-lockup" aria-label={`${brand.name} home`}>
         <span className="brand-glyph" aria-hidden="true">
-          sf
+          {brand.mark}
         </span>
         <span>
           <span className="brand-name">{brand.name}</span>

@@ -3,14 +3,15 @@ export interface LoadBalancingProgress {
   challengeComplete: boolean
 }
 
-export const loadBalancingProgressKey = 'signal-forge:load-balancing-progress'
+export const loadBalancingProgressKey = 'stackwise:load-balancing-progress'
+const legacyLoadBalancingProgressKey = 'signal-forge:load-balancing-progress'
 
 export const emptyProgress = (): LoadBalancingProgress => ({ answeredQuestionIds: [], challengeComplete: false })
 
 export const loadProgress = (storage?: Pick<Storage, 'getItem'>): LoadBalancingProgress => {
   if (!storage) return emptyProgress()
   try {
-    const raw = storage.getItem(loadBalancingProgressKey)
+    const raw = storage.getItem(loadBalancingProgressKey) ?? storage.getItem(legacyLoadBalancingProgressKey)
     if (!raw) return emptyProgress()
     const parsed = JSON.parse(raw) as Partial<LoadBalancingProgress>
     return {

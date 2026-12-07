@@ -15,3 +15,5 @@ Concise verified history for the separate platform repository.
 - 2026-12-07 — Verified typecheck, unit tests, browser smoke tests, static export, route generation, base-path asset URLs, and `git diff --check`.
 - 2026-12-07 — Fixed remote Playwright CI by pinning the runner to Ubuntu 24.04 and using a direct Next.js web-server command; Chromium installation and browser testing remain enabled.
 - 2026-12-07 — Added the complete Load Balancing module: article bridge, deterministic routing/processing simulation, seven reusable review questions, engineering challenge, and local progress tracking.
+- 2026-12-07 — Replaced the temporary Signal Forge UI identity with the centralized Stackwise working brand; updated metadata, logo treatment, favicon, and homepage copy without changing repository or deployment URLs.
+- 2026-12-07 — Refined the homepage around a compact educational hero and a real load-balancing simulation snapshot, retaining editorial Learn and application-style Playground/Practice surfaces.
