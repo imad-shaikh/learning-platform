@@ -6,8 +6,8 @@ describe('learning module registry', () => {
     const module = getModuleByArticleId('020')
 
     expect(module?.id).toBe('load-balancing')
-    expect(module?.simulationHref).toBe('/playground')
-    expect(module?.practiceHref).toBe('/practice')
+    expect(module?.simulationHref).toBe('/playground/load-balancing')
+    expect(module?.practiceHref).toBe('/practice/load-balancing')
     expect(module?.reviewCount).toBe(7)
   })
 

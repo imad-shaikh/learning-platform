@@ -4,7 +4,7 @@ This is the public Next.js learning-platform repository. Keep it focused on educ
 
 ## Context loading
 
-- Before substantial work, read `NOW.md`. Read `WORKLOG.md` when selecting future work, `COMPLETED.md` for history, and `docs/decisions.md` when rationale matters.
+- Before substantial work, read `NOW.md`. Trivial actions may skip it. Read `WORKLOG.md` when selecting future work, `COMPLETED.md` for history, and `docs/decisions.md` when rationale matters.
 - Inspect relevant source and content before editing. Do not load unrelated documentation.
 
 ## Project facts
@@ -26,14 +26,16 @@ This is the public Next.js learning-platform repository. Keep it focused on educ
 - Connect available Learn, Experiment, and Practice surfaces through the shared module registry; never link to unavailable features or invent empty topic content.
 - Keep homepage demonstrations lightweight and action-driven; put comprehensive controls, metrics, and configuration in Playground.
 - Keep public UI restrained and content-first: prefer clear navigation, readable type, useful educational state, and one strong action over oversized headings, repeated marketing copy, decorative labels, numbered cards, or ornamental sections.
+- Use the shared visual language: neutral sans-serif UI type, serif only for editorial article content, consistent tokens, calm borders/radii, and accessible light/dark states. Reuse existing components and tokens before adding page-specific styles.
 - Use native Codex capabilities and one agent for routine work. Delegate only when independent work or review provides meaningful value.
 - Prefer existing skills; do not install entire collections, global packages, or create custom agent roles prematurely.
 
 ## Documentation and verification
 
 - Update affected status files and decisions when scope, work, or rationale changes. Move tasks between `NOW.md`, `WORKLOG.md`, and `COMPLETED.md`; do not duplicate them.
-- Make routine engineering and release decisions within approved scope. Request approval for major architectural changes, destructive operations, paid services, or consequential product decisions.
-- Before marking work complete, run the relevant checks, review the diff for sensitive information, and record evidence. For meaningful code changes, run `pnpm run typecheck`, `pnpm run build`, and `git diff --check`.
+- Distinguish brainstorming, proposed decisions, approved requirements, and implemented work. Implement approved scope; make routine engineering decisions within it without unnecessary confirmation. Request approval for major architectural changes, destructive operations, paid services, or consequential product decisions.
+- When work or a decision changes, update the owning documentation, remove stale or redundant statements, and keep the tracking files concise.
+- Before marking work complete, run appropriate verification, review the diff for sensitive information, and record evidence. For meaningful code changes, run `pnpm run typecheck`, `pnpm run build`, relevant unit/browser checks, and `git diff --check`.
 
 Private instructions and contact information stay outside this public repository.
 
