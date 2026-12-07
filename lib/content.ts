@@ -65,7 +65,7 @@ function readArticle(id: ArticleId): Article {
   }
 }
 
-const allArticles = articleIds.map(readArticle).sort((a, b) => b.pubDate.localeCompare(a.pubDate))
+const allArticles = articleIds.map(readArticle).sort((a, b) => Date.parse(b.pubDate) - Date.parse(a.pubDate))
 
 export function getArticles(options?: { topic?: TopicSlug; limit?: number }) {
   const filtered = options?.topic

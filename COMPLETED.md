@@ -20,3 +20,5 @@ Concise verified history for the separate platform repository.
 - 2026-12-07 — Simplified the homepage hierarchy: removed the promotional product-loop section and decorative numbering, moved topics and featured lessons earlier, reduced typography and spacing, and corrected the generated snapshot’s per-server counts and label.
 
 - 2026-12-06 — Recorded autonomous routine releases in AGENTS.md and D-031; verified candidate d9a395e in CI run 47745746520, including exported-site navigation, article images, simulation, review progress, mobile overflow, themes, and direct routes. Production release verification is tracked in NOW.md.
+
+- 2026-12-06 — Released Stackwise via PR #1 (d638d4e); remote candidate CI runs 47745954813 and 47745961507 passed. Pages run 47746102765 passed deployment and browser verification against the public website, including all article routes/images and the implemented learning loop. Manual live review confirmed themes, mobile layout, project image paths, simulation stepping, and persisted review progress.
