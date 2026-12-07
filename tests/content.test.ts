@@ -15,6 +15,11 @@ describe('content manifest', () => {
     expect(getArticle('020')?.pubDate).toBe('October 29 2026')
   })
 
+  it('orders lessons by actual publication date', () => {
+    const timestamps = getArticles().map((article) => Date.parse(article.pubDate))
+    expect(timestamps).toEqual([...timestamps].sort((a, b) => b - a))
+  })
+
   it('derives topic membership from article tags', () => {
     expect(getArticle('020')?.topics).toContain('systems')
     expect(getArticle('020')?.topics).toContain('networking')

@@ -4,16 +4,19 @@ Updated: 2026-12-06
 
 ## Current work
 
-- Release the verified homepage simplification and complete Load Balancing module to main; verify the resulting Pages deployment and public website before marking the release complete.
-- Continue the roadmap with content preservation and exported-site quality gates. Initial metadata/image and all-article rendering coverage is included in this release.
-- Product loop: **Learn → Experiment → Practice**. Stackwise remains the working brand; trademark, domain, and handle checks remain pending.
+- Continue incremental releases from the deployed Stackwise baseline. Next roadmap work: extend preservation checks with content snapshots and URL mappings, then evaluate accessibility and performance gates.
+- Keep unfinished capabilities off main. Product loop: **Learn → Experiment → Practice**.
+- Stackwise remains the working brand; trademark, domain, and handle checks remain pending.
 
-## Verification evidence
+## Verified baseline
 
-- Candidate d9a395e passed remote CI run 47745746520: typecheck, 12 unit tests, production static export, and browser tests under `/learning-platform/`.
-- Local typecheck, unit tests, and diff checks pass. Local production/browser execution is restricted by sandbox port permissions; remote CI supplies that evidence.
-- Final candidate CI and post-merge public-site verification must pass before completion.
+- PR #1 merged as d638d4e after exact-candidate push and PR CI passed (47745954813, 47745961507).
+- Pages deployment and public-site verification passed in run 47746102765 for d638d4e.
+- Public browser coverage: homepage/navigation; all 23 article routes and images; simulation controls; review answer feedback and progress after reload; mobile overflow; theme switching; base paths and direct navigation.
+- Manual public-site review confirmed light/dark rendering, mobile homepage, loaded AWS article images under the project base path, simulation stepping, and persisted review progress.
+- Initial roadmap preservation gates cover stable IDs, publication metadata, local image files, and every article's browser rendering.
+- Follow-up correction: sort lessons by parsed publication date and remove the unimplemented Saved collection label. CI and public-site checks remain required for this release and every routine milestone.
 
 ## Blockers
 
-- None; routine releases are authorized under AGENTS.md and D-031.
+- None.
