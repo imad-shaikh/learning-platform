@@ -33,3 +33,5 @@ Concise verified history for the separate platform repository.
 - 2026-12-07 — Released the verified bug-fix milestone as merge `763104d`; main CI `47933677452`, Pages/public verification `47933677504`, and six independent public smoke tests passed.
 - 2026-12-07 — Implemented the Editorial Learning Studio foundation: shared restrained design tokens, neutral navigation, searchable Learn library, browsable Playground and Practice libraries, stable module routes, and an engine-backed interactive BFS homepage demo.
 - 2026-12-07 — Added deterministic pathfinding unit coverage, updated user-journey smoke coverage, and preserved the existing Load Balancing and Caching experiences while deferring the full pathfinding visualizer.
+- 2026-12-07 — Verified the foundation locally with typecheck, 26 unit tests, 7 browser smoke tests, a 40-page static export, Impeccable (0 anti-patterns), and `git diff --check`; branch CI `47942821806` and PR CI `47943087784` passed.
+- 2026-12-07 — Released merge `ba841097` to `main`; main CI `47943607332`, Pages deployment `47943607422`, and all 7 public smoke tests passed against the exact `/learning-platform/` base path.
