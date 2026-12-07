@@ -4,7 +4,7 @@ Updated: 2026-12-07
 
 ## Current work
 
-- Verify and release the Caching module and compact homepage cache demonstration.
+- Caching milestone released; begin the next approved task from `WORKLOG.md` when selected.
 - Product loop: **Learn → Experiment → Practice**.
 - Working brand: Stackwise, centralized in `lib/brand.ts`; trademark, domain, and social-handle checks remain pending.
 
@@ -28,6 +28,8 @@ Updated: 2026-12-07
 - Local `/learning-platform/` static-export smoke tests pass after the journey test was made base-path relative.
 - Caching now has a deterministic engine, reusable questions, article/module links, local practice progress, and a full Playground route.
 - The homepage cache preview reuses the same engine and keeps advanced metrics/configuration in Playground.
+- Branch CI passed for `c6c3967` in run `47764007519`; release merge `9555fbb` passed main CI `47764333901` and Pages deployment/public verification `47764333941`.
+- Independent public smoke verification passed all 6 browser tests against `https://imad-shaikh.github.io/learning-platform/`.
 
 ## Blockers
 

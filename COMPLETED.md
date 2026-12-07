@@ -24,3 +24,7 @@ Concise verified history for the separate platform repository.
 - 2026-12-07 — Replaced the homepage snapshot with an engine-backed interactive load-balancing mini-demo with traffic/server controls, utilization feedback, reduced-motion support, and a Playground handoff.
 - 2026-12-07 — Verified the full browser journey, direct routes, browser back navigation, mobile layout, light/dark visual states, static export, typecheck, unit tests, and browser smoke tests.
 - 2026-12-07 — Pushed the verified journey fix, passed remote CI run 47757336366, released merge 2134f47 to main, passed main CI run 47757743284 and Pages run 47757743128, and verified the live public site with all five smoke tests.
+- 2026-12-07 — Added topic-specific SVG illustrations for articles without source images, removing numeric thumbnail placeholders while preserving existing article images.
+- 2026-12-07 — Added the complete Caching module: deterministic LRU engine, cache hit/miss/capacity/eviction behavior, six reusable review questions, local progress, article/Playground/Practice links, and unit coverage.
+- 2026-12-07 — Replaced the homepage load-balancing preview with a compact engine-backed cache demonstration and kept comprehensive controls and metrics in the Caching Playground.
+- 2026-12-07 — Verified typecheck, 23 unit tests, static export of 38 routes, six local browser smoke tests, branch CI `47764007519`, main CI `47764333901`, Pages deployment/public verification `47764333941`, and six independent public smoke tests.
