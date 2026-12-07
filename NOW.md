@@ -4,7 +4,7 @@ Updated: 2026-12-07
 
 ## Current work
 
-- Caching milestone released; begin the next approved task from `WORKLOG.md` when selected.
+- Stage 1 visual bug-fix milestone: verify article-card containment and Practice/Playground typography before release.
 - Product loop: **Learn → Experiment → Practice**.
 - Working brand: Stackwise, centralized in `lib/brand.ts`; trademark, domain, and social-handle checks remain pending.
 
