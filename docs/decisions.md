@@ -1,0 +1,41 @@
+# Decisions
+
+Durable decisions for the separate learning-platform repository. Current work belongs in `NOW.md`; future work belongs in `WORKLOG.md`.
+
+| ID | Status | Decision | Why / revisit when |
+| --- | --- | --- | --- |
+| D-014 | Approved | Use Next.js with React, TypeScript, Tailwind CSS, and MDX for Blog V2. | The platform needs a foundation for interactive learning features. |
+| D-015 | Approved | Selectively reuse open-source editorial layouts, application components, and design patterns. | Continue evaluating patterns without replacing the repository with a complete template. |
+| D-016 | Approved | Build a static interactive engineering learning platform organized as Learn → Experiment → Practice. | Grow from preserved educational content before adding advanced learning features. |
+| D-017 | Approved | Keep question data and simulation logic independent from UI rendering. | Enables reuse across articles, practice, and playground experiences. |
+| D-018 | Approved | Use free static GitHub Pages hosting initially with no paid services or runtime backend. | Keeps the first platform operationally simple. |
+| D-019 | Approved | Preserve existing articles, publication dates, URLs, images, and stable content IDs. | The separate repository must retain the educational value of the existing site without importing personal-site data. |
+| D-020 | Implemented | Develop the platform in its own repository with independent Git history, CI, and Pages deployment. | Keeps the platform’s history, hosting, and release workflow independent. |
+| D-021 | Approved | Use Stackwise as the working platform brand, with clean editorial articles and application-like Practice and Playground surfaces. | Branding remains centralized; trademark, domain, social-handle, and final visual identity checks remain pending. |
+| D-022 | Approved | Keep the platform in one Next.js repository for the initial release. | Avoids premature application decomposition. |
+| D-023 | Approved | Make one complete learning module—article, simulation, and review questions—the first major milestone. | Validates the core learning loop before broader capabilities. |
+| D-024 | Implemented | Transfer only reusable educational content and public planning material; exclude unrelated or private material. | Preserves privacy and keeps repository ownership clear. |
+| D-025 | Implemented | Use a derived content manifest plus MDX rendering for the transferred articles. | Keeps frontmatter as the metadata source of truth while allowing editorial components and future MDX enhancements. |
+| D-026 | Implemented | Stop this milestone at a reviewable visual foundation; defer advanced learning, accounts, analytics expansion, and social automation. | Validates the product loop and design language before building the load-balancing module. |
+| D-027 | Implemented | Pin CI to `ubuntu-24.04` while retaining Playwright Chromium installation and browser smoke tests. | The current `ubuntu-latest` image resolves to Ubuntu 26.04, which Playwright 1.55 rejects during dependency installation. Revisit when the Playwright version and runner support Ubuntu 26.04. |
+| D-028 | Implemented | Keep the Load Balancing simulation deterministic, pure TypeScript, and independent from React; advance simulated time in fixed steps and make capacity, failure, recovery, and bounded-queue behavior explicit. | This keeps the model testable and reusable across future Playground, article, and Practice surfaces. |
+| D-029 | Implemented | Use the installed `frontend-design` skill for substantial UI work; prefer the official OpenAI frontend skill when it becomes available, with the linked Anthropic skill as the current focused fallback. | The requested OpenAI `frontend-skill` is absent from the current curated index; do not install a full skill collection. |
+| D-030 | Approved | Prefer restrained, content-first UI: use calm type, clear discovery, one prominent action, and real educational state; avoid promotional loop sections, repetitive labels, decorative numbering, and ornamental replacements. | Keeps Stackwise useful as an educational resource rather than a SaaS marketing page. |
+
+| D-031 | Implemented | Release verified stable milestones to `main` autonomously, with frequent development pushes and incremental public releases. | Check remote CI for the exact candidate before merge, then verify Pages deployment and the public site. Keep experiments off main; never force-push main or bypass failing checks. Approval remains required for major architecture, destruction, paid services, and consequential product decisions. The Astro portfolio remains independent and untouched. |
+
+## Status vocabulary
+
+- `Proposed` — candidate decision awaiting approval.
+- `Approved` — scope or behavior is authorized.
+- `Implemented` — approved work is complete and verified.
+- `Deferred` — intentionally not active.
+
+## Selected skill references
+
+- [Systematic debugging](https://github.com/obra/superpowers/tree/main/skills/systematic-debugging)
+- [Verification before completion](https://github.com/obra/superpowers/tree/main/skills/verification-before-completion)
+- [TDD](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)
+- [Prototype](https://github.com/mattpocock/skills/tree/main/skills/engineering/prototype)
+- [Retro](https://github.com/mattpocock/skills/tree/main/skills/engineering/retro)
+- [Frontend design fallback](https://github.com/anthropics/skills/tree/main/skills/frontend-design)

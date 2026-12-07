@@ -1,0 +1,24 @@
+# COMPLETED.md
+
+Concise verified history for the separate platform repository.
+
+- 2026-12-06 — Created the independent `learning-platform` repository with fresh Git history.
+- 2026-12-06 — Transferred the relevant V2 instructions, planning documents, decisions, and status files.
+- 2026-12-06 — Transferred 23 educational articles and 10 referenced educational images with stable filenames.
+- 2026-12-06 — Added a neutral Next.js static-export foundation without choosing a template or brand.
+- 2026-12-06 — Added independent CI and GitHub Pages deployment workflows.
+- 2026-12-06 — Enabled and verified the public GitHub Pages deployment at https://imad-shaikh.github.io/learning-platform/.
+- 2026-12-07 — Reconciled the platform documentation around Learn → Experiment → Practice and removed stale repository-split and personal-portfolio references.
+- 2026-12-07 — Added the stable article manifest, frontmatter-derived content layer, MDX rendering, topic taxonomy, and centralized temporary brand configuration.
+- 2026-12-07 — Built the responsive Learn, Playground, and Practice visual prototype with light/dark themes and preserved article routes, dates, images, and IDs.
+- 2026-12-07 — Added pinned dependency versions, unit tests, browser smoke tests, CI quality gates, and `/learning-platform/` static-export validation.
+- 2026-12-07 — Verified typecheck, unit tests, browser smoke tests, static export, route generation, base-path asset URLs, and `git diff --check`.
+- 2026-12-07 — Fixed remote Playwright CI by pinning the runner to Ubuntu 24.04 and using a direct Next.js web-server command; Chromium installation and browser testing remain enabled.
+- 2026-12-07 — Added the complete Load Balancing module: article bridge, deterministic routing/processing simulation, seven reusable review questions, engineering challenge, and local progress tracking.
+- 2026-12-07 — Replaced the temporary Signal Forge UI identity with the centralized Stackwise working brand; updated metadata, logo treatment, favicon, and homepage copy without changing repository or deployment URLs.
+- 2026-12-07 — Refined the homepage around a compact educational hero and a real load-balancing simulation snapshot, retaining editorial Learn and application-style Playground/Practice surfaces.
+- 2026-12-07 — Simplified the homepage hierarchy: removed the promotional product-loop section and decorative numbering, moved topics and featured lessons earlier, reduced typography and spacing, and corrected the generated snapshot’s per-server counts and label.
+
+- 2026-12-06 — Recorded autonomous routine releases in AGENTS.md and D-031; verified candidate d9a395e in CI run 47745746520, including exported-site navigation, article images, simulation, review progress, mobile overflow, themes, and direct routes. Production release verification is tracked in NOW.md.
+
+- 2026-12-06 — Released Stackwise via PR #1 (d638d4e); remote candidate CI runs 47745954813 and 47745961507 passed. Pages run 47746102765 passed deployment and browser verification against the public website, including all article routes/images and the implemented learning loop. Manual live review confirmed themes, mobile layout, project image paths, simulation stepping, and persisted review progress.
