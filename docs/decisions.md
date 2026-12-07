@@ -1,0 +1,32 @@
+# Decisions
+
+Durable decisions for the separate learning-platform repository. Current work belongs in `NOW.md`; future work belongs in `WORKLOG.md`.
+
+| ID | Status | Decision | Why / revisit when |
+| --- | --- | --- | --- |
+| D-014 | Approved | Use Next.js with React, TypeScript, Tailwind CSS, and MDX for Blog V2. | The platform needs a foundation for interactive learning features. |
+| D-015 | Proposed | Prefer an existing open-source template. | Template selection remains pending; do not install one before approval. |
+| D-016 | Approved | Build a static interactive engineering learning platform with blog, portfolio, playground, and practice surfaces. | Grow from preserved educational content before adding advanced learning features. |
+| D-017 | Approved | Keep question data and simulation logic independent from UI rendering. | Enables reuse across articles, practice, and playground experiences. |
+| D-018 | Approved | Use free static GitHub Pages hosting initially with no paid services or runtime backend. | Keeps the first platform operationally simple. |
+| D-019 | Approved | Preserve existing articles, publication dates, URLs, images, and stable content IDs. | The separate repository must retain the educational value of the existing site without importing personal-site data. |
+| D-020 | Implemented | Develop the platform in its own repository with independent Git history, CI, and Pages deployment. | Allows the Astro personal website to remain independently maintained and deployed. |
+| D-021 | Approved | Give the educational platform its own brand while keeping the personal homepage a professional portfolio. | Articles should be editorial; Practice and Playground should be application-like. Brand and future social accounts remain TBD. |
+| D-022 | Approved | Keep the first platform release in one Next.js repository while preserving a future split seam. | Avoids premature multi-repository application architecture. |
+| D-023 | Approved | Make one complete learning module—article, simulation, and review questions—the first major milestone. | Validates the core learning loop before broader capabilities. |
+| D-024 | Implemented | Transfer only reusable educational content and public planning material; leave personal portfolio, contact, profile, store, and unrelated assets in the Astro repository. | Preserves privacy and keeps repository ownership clear. |
+
+## Status vocabulary
+
+- `Proposed` — candidate decision awaiting approval.
+- `Approved` — scope or behavior is authorized.
+- `Implemented` — approved work is complete and verified.
+- `Deferred` — intentionally not active.
+
+## Selected skill references
+
+- [Systematic debugging](https://github.com/obra/superpowers/tree/main/skills/systematic-debugging)
+- [Verification before completion](https://github.com/obra/superpowers/tree/main/skills/verification-before-completion)
+- [TDD](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)
+- [Prototype](https://github.com/mattpocock/skills/tree/main/skills/engineering/prototype)
+- [Retro](https://github.com/mattpocock/skills/tree/main/skills/engineering/retro)
