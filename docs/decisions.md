@@ -27,6 +27,9 @@ Durable decisions for the separate learning-platform repository. Current work be
 | D-034 | Approved | Reuse the deterministic load-balancing engine for a compact homepage mini-demo; expose only traffic, server count, play/pause, reset, and a link to the full Playground. | Gives visitors immediate educational feedback while keeping advanced controls and metrics in the application experience. |
 | D-035 | Implemented | Use the deterministic cache engine for both a lightweight homepage demonstration and the comprehensive Caching Playground; the homepage exposes item requests and essential feedback, while Playground owns capacity, history, metrics, and eviction detail. | Keeps the homepage focused on visual understanding and direct interaction without duplicating simulation logic or turning the landing page into a monitoring dashboard. |
 | D-036 | Implemented | Add Caching as the second complete learning module, using article `019`, a reusable LRU cache engine, independent review questions, and local module progress through the shared registry. | Extends Learn → Experiment → Practice while preserving stable content IDs and keeping simulation/question logic independent from React rendering. |
+| D-037 | Approved | Treat the next frontend milestone as a cohesive visual-system redesign across Homepage, Learn, Article, Playground, Visualizer, and Practice, but keep broad implementation on `website-v2` until one or two proposed directions are reviewed and approved. | Stops page-by-page patching while preserving the current Next.js foundation, product loop, modules, content, and release safety. |
+| D-038 | Implemented | Keep article-card media constrained to its frame, scope Practice supporting copy as body text, scope Playground module copy explicitly, and add consistent sidebar spacing. | Fixes observed overlap, inherited typography, and cramped mobile labels without changing the approved visual identity. |
+| D-039 | Implemented | Install OpenAI’s Frontend App Builder skill and project-scoped Impeccable tooling for this design milestone; use them as targeted workflows alongside the existing frontend-design fallback, not as a reason to install unrelated collections. | Provides concept-first design review, deterministic UI audits, and ongoing quality checks while keeping the application framework and codebase unchanged. |
 
 ## Status vocabulary
 
@@ -43,3 +46,5 @@ Durable decisions for the separate learning-platform repository. Current work be
 - [Prototype](https://github.com/mattpocock/skills/tree/main/skills/engineering/prototype)
 - [Retro](https://github.com/mattpocock/skills/tree/main/skills/engineering/retro)
 - [Frontend design fallback](https://github.com/anthropics/skills/tree/main/skills/frontend-design)
+- [OpenAI Frontend App Builder](https://github.com/openai/plugins/tree/main/plugins/build-web-apps/skills/frontend-app-builder)
+- [Impeccable](https://github.com/pbakaus/impeccable)
