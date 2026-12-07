@@ -49,5 +49,12 @@ jobs:
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Browser smoke tests
+      - name: Serve exported Pages build
+        run: |
+          mkdir -p /tmp/stackwise-pages
+          ln -s "$GITHUB_WORKSPACE/out" /tmp/stackwise-pages/learning-platform
+          python3 -m http.server 3000 --bind 127.0.0.1 --directory /tmp/stackwise-pages &
+      - name: Browser smoke tests against static export
         run: pnpm run test:smoke
+        env:
+          BASE_URL: http://127.0.0.1:3000/learning-platform/

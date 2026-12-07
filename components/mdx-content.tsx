@@ -1,3 +1,4 @@
+import { assetPath } from '@/lib/asset-path'
 import type { ComponentProps } from 'react'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import remarkGfm from 'remark-gfm'
@@ -10,7 +11,7 @@ const components = {
   ol: (props: ComponentProps<'ol'>) => <ol className="prose-list prose-list-ordered" {...props} />,
   blockquote: (props: ComponentProps<'blockquote'>) => <blockquote className="prose-quote" {...props} />,
   a: (props: ComponentProps<'a'>) => <a className="prose-link" {...props} />,
-  img: (props: ComponentProps<'img'>) => <img className="prose-image" {...props} alt={props.alt ?? ''} />,
+  img: (props: ComponentProps<'img'>) => <img className="prose-image" {...props} src={typeof props.src === 'string' ? assetPath(props.src) : props.src} alt={props.alt ?? ''} />,
   code: (props: ComponentProps<'code'>) => <code className="prose-code" {...props} />,
 }
 

@@ -30,7 +30,16 @@ This is the public Next.js learning-platform repository. Keep it focused on educ
 ## Documentation and verification
 
 - Update affected status files and decisions when scope, work, or rationale changes. Move tasks between `NOW.md`, `WORKLOG.md`, and `COMPLETED.md`; do not duplicate them.
-- Make routine engineering decisions within approved scope. Ask only when a choice changes scope, public behavior, data handling, external systems, or an unresolved requirement.
+- Make routine engineering and release decisions within approved scope. Request approval for major architectural changes, destructive operations, paid services, or consequential product decisions.
 - Before marking work complete, run the relevant checks, review the diff for sensitive information, and record evidence. For meaningful code changes, run `pnpm run typecheck`, `pnpm run build`, and `git diff --check`.
 
 Private instructions and contact information stay outside this public repository.
+
+## Release policy
+
+- Stackwise lives only in `imad-shaikh/learning-platform`; never modify the independent Astro portfolio repository from this project.
+- Commit and push frequently during development. Keep unfinished and experimental functionality on development branches.
+- Release verified, stable milestones to `main` without requesting approval for routine releases. Verify successful remote CI for the exact candidate commit before merging; never bypass failing quality checks or force-push `main`.
+- After merging, verify the Pages deployment for the merged commit and the actual public website at https://imad-shaikh.github.io/learning-platform/.
+- Verify homepage/navigation, article rendering/images, load balancing, implemented review/progress behavior, mobile layout, both themes, base paths, and direct page navigation. Advertise only working functionality.
+- Record verification evidence and any limitations in status documents. Continue the existing roadmap through small, frequent releases that can be reviewed publicly.

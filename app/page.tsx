@@ -38,7 +38,6 @@ export default function HomePage() {
               <Link href="/learn" className="button button-primary">Start learning <span aria-hidden="true">↗</span></Link>
               <Link href="/playground" className="text-link">Open the playground <span aria-hidden="true">↗</span></Link>
             </div>
-            <p className="hero-meta">{getArticleCount()} lessons</p>
           </div>
           <div className="hero-system" aria-label="Load balancing simulation snapshot">
             <div className="system-caption"><span>Generated snapshot</span><span>{(loadBalancingSnapshot.timeMs / 1000).toFixed(1)}s simulated</span></div>
@@ -71,7 +70,7 @@ export default function HomePage() {
         </section>
 
         <section className="article-section" aria-labelledby="featured-heading">
-          <div className="section-heading-row"><h2 id="featured-heading">Featured lessons</h2><Link href="/learn" className="text-link">Browse the library <span aria-hidden="true">↗</span></Link></div>
+          <div className="section-heading-row"><h2 id="featured-heading">Featured lessons</h2></div>
           <div className="article-grid article-grid-featured">{featured.map((article) => <ArticleCard key={article.id} article={article} featured />)}</div>
         </section>
       </main>

@@ -22,6 +22,8 @@ Durable decisions for the separate learning-platform repository. Current work be
 | D-029 | Implemented | Use the installed `frontend-design` skill for substantial UI work; prefer the official OpenAI frontend skill when it becomes available, with the linked Anthropic skill as the current focused fallback. | The requested OpenAI `frontend-skill` is absent from the current curated index; do not install a full skill collection. |
 | D-030 | Approved | Prefer restrained, content-first UI: use calm type, clear discovery, one prominent action, and real educational state; avoid promotional loop sections, repetitive labels, decorative numbering, and ornamental replacements. | Keeps Stackwise useful as an educational resource rather than a SaaS marketing page. |
 
+| D-031 | Approved | Release verified stable milestones to `main` autonomously, with frequent development pushes and incremental public releases. | Check remote CI for the exact candidate before merge, then verify Pages deployment and the public site. Keep experiments off main; never force-push main or bypass failing checks. Approval remains required for major architecture, destruction, paid services, and consequential product decisions. The Astro portfolio remains independent and untouched. |
+
 ## Status vocabulary
 
 - `Proposed` — candidate decision awaiting approval.

@@ -1,3 +1,4 @@
+import { assetPath } from '@/lib/asset-path'
 import Link from 'next/link'
 import type { ArticleMeta } from '@/lib/content'
 
@@ -6,7 +7,7 @@ export function ArticleCard({ article, featured = false }: { article: ArticleMet
     <article className={featured ? 'article-card article-card-featured' : 'article-card'}>
       {article.heroImage ? (
         <div className="article-card-image">
-          <img src={article.heroImage} alt="" loading="lazy" />
+          <img src={assetPath(article.heroImage)} alt="" loading="lazy" />
         </div>
       ) : (
         <div className="article-card-image article-card-image-empty" aria-hidden="true">
