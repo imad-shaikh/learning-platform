@@ -5,12 +5,14 @@ test('core product navigation is available', async ({ page }) => {
   await page.goto('./')
   await expect(page).toHaveTitle('Stackwise — Learn computer science by doing.')
   await expect(page.getByRole('heading', { name: 'Understand how technology actually works.' })).toBeVisible()
-  await expect(page.getByText('Watch requests move')).toBeVisible()
-  await page.getByLabel('Incoming traffic').fill('24')
-  await page.getByLabel('Server count').selectOption('2')
-  await expect(page.getByText('Service 2')).toBeVisible()
+  await expect(page.getByText('Try a cache request')).toBeVisible()
+  await page.getByRole('button', { name: 'user:42' }).click()
+  await page.getByRole('button', { name: 'user:42' }).click()
+  await expect(page.getByText('Cache hit')).toBeVisible()
   await page.getByRole('button', { name: 'Reset' }).click()
-  await expect(page.getByRole('link', { name: /Full simulation/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Full cache simulation/ })).toBeVisible()
+  await expect(page.getByText('Learn the model. Test the tradeoff.')).toHaveCount(0)
+  await expect(page.getByText(/© 2026 Stackwise/)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Learn', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Playground', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Practice', exact: true })).toBeVisible()
@@ -59,6 +61,19 @@ test('the load-balancing learning journey connects topic, lesson, experiment, an
   await expect(page.getByRole('link', { name: 'Open simulation' })).toBeVisible()
 })
 
+test('the caching learning journey connects article, simulator, and practice', async ({ page }) => {
+  await page.goto('./learn/019/')
+  await expect(page.getByRole('heading', { name: 'Caching in System Design: When and Why It Helps' })).toBeVisible()
+  await page.getByRole('link', { name: 'Open the cache simulator' }).click()
+  await expect(page).toHaveURL(/\/playground\/caching\/$/)
+  await page.getByRole('button', { name: 'user:42' }).click()
+  await page.getByRole('button', { name: 'user:42' }).click()
+  await expect(page.getByRole('heading', { name: 'user:42 was a cache hit' })).toBeVisible()
+  await page.getByRole('link', { name: 'Review questions' }).click()
+  await expect(page).toHaveURL(/\/practice\/caching\/$/)
+  await expect(page.getByRole('heading', { name: 'What happens on a cache hit?' })).toBeVisible()
+})
+
 test('load balancing routes remain usable on a mobile viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./playground/')
@@ -74,7 +89,7 @@ test('load balancing routes remain usable on a mobile viewport', async ({ page }
 test('articles, images, themes and direct routes work at the deployment base path', async ({ page }) => {
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 })
-    for (const route of ['./', './learn/', './learn/010/', './learn/020/', './playground/', './practice/']) {
+    for (const route of ['./', './learn/', './learn/010/', './learn/019/', './learn/020/', './playground/', './playground/caching/', './practice/', './practice/caching/']) {
       const response = await page.goto(route)
       expect(response?.status()).toBe(200)
       await expect(page.locator('h1')).toBeVisible()

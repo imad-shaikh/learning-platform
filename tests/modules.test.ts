@@ -11,6 +11,14 @@ describe('learning module registry', () => {
     expect(module?.reviewCount).toBe(7)
   })
 
+  it('registers caching alongside load balancing without changing article IDs', () => {
+    const module = getModuleByArticleId('019')
+
+    expect(module?.id).toBe('caching')
+    expect(module?.simulationHref).toBe('/playground/caching')
+    expect(module?.reviewCount).toBe(6)
+  })
+
   it('only exposes modules that belong to a topic', () => {
     expect(getModulesForTopic('systems')).toEqual(learningModules)
     expect(getModulesForTopic('cloud')).toEqual([])

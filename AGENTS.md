@@ -24,6 +24,7 @@ This is the public Next.js learning-platform repository. Keep it focused on educ
 - Preserve the static `/learning-platform/` base path in local and CI builds.
 - Keep brand configuration centralized and keep question data and simulation logic independent from UI rendering.
 - Connect available Learn, Experiment, and Practice surfaces through the shared module registry; never link to unavailable features or invent empty topic content.
+- Keep homepage demonstrations lightweight and action-driven; put comprehensive controls, metrics, and configuration in Playground.
 - Keep public UI restrained and content-first: prefer clear navigation, readable type, useful educational state, and one strong action over oversized headings, repeated marketing copy, decorative labels, numbered cards, or ornamental sections.
 - Use native Codex capabilities and one agent for routine work. Delegate only when independent work or review provides meaningful value.
 - Prefer existing skills; do not install entire collections, global packages, or create custom agent roles prematurely.
