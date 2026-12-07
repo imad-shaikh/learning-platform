@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyProgress, loadProgress, moduleIsComplete, saveProgress } from '@/lib/progress'
+import { emptyProgress, loadModuleProgress, loadProgress, moduleIsComplete, saveModuleProgress, saveProgress } from '@/lib/progress'
 import { gradeAnswer, loadBalancingQuestions } from '@/content/questions/load-balancing'
 
 const storage = () => {
@@ -24,5 +24,14 @@ describe('load-balancing practice', () => {
     expect(loadProgress(browserStorage)).toEqual(progress)
     expect(moduleIsComplete(progress, loadBalancingQuestions.length)).toBe(true)
     expect(moduleIsComplete(emptyProgress(), loadBalancingQuestions.length)).toBe(false)
+  })
+
+  it('persists progress independently for another module', () => {
+    const browserStorage = storage()
+    const progress = { answeredQuestionIds: ['caching-first-check'], challengeComplete: false }
+    saveModuleProgress('caching', progress, browserStorage)
+
+    expect(loadModuleProgress('caching', browserStorage)).toEqual(progress)
+    expect(loadProgress(browserStorage)).toEqual(emptyProgress())
   })
 })

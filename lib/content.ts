@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import matter from 'gray-matter'
 import { articleIds, type ArticleId } from '@/content/manifest'
+import { getArticleIllustration } from '@/lib/article-illustrations'
 import { topicsForTags, type TopicSlug } from '@/lib/topics'
 
 const articlesDirectory = path.join(process.cwd(), 'content', 'articles')
@@ -57,7 +58,7 @@ function readArticle(id: ArticleId): Article {
     description,
     pubDate,
     dateLabel: dateLabel(pubDate),
-    heroImage: asString(parsed.data.heroImage) || undefined,
+    heroImage: asString(parsed.data.heroImage) || getArticleIllustration(id),
     badge: asString(parsed.data.badge) || undefined,
     tags,
     topics: topicsForTags(tags),

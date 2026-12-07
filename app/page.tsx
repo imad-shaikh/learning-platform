@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import { ArticleCard } from '@/components/article-card'
-import { LoadBalancingHeroDemo } from '@/components/load-balancing-hero-demo'
+import { CachingHeroDemo } from '@/components/caching-hero-demo'
 import { SiteHeader } from '@/components/site-header'
 import { brand } from '@/lib/brand'
-import { getArticles, getArticleCount } from '@/lib/content'
+import { getArticles } from '@/lib/content'
 import { topics } from '@/lib/topics'
 
 export default function HomePage() {
@@ -22,7 +22,7 @@ export default function HomePage() {
               <Link href="/playground" className="text-link">Open the playground <span aria-hidden="true">↗</span></Link>
             </div>
           </div>
-          <LoadBalancingHeroDemo />
+          <CachingHeroDemo />
         </section>
 
         <section className="topic-section" aria-labelledby="topic-heading">
@@ -42,7 +42,7 @@ export default function HomePage() {
           <div className="article-grid article-grid-featured">{featured.map((article) => <ArticleCard key={article.id} article={article} featured />)}</div>
         </section>
       </main>
-      <footer className="site-footer"><span>{brand.name}</span><span>Learn the model. Test the tradeoff.</span><span>{getArticleCount()} lessons · {new Date().getFullYear()}</span></footer>
+      <footer className="site-footer"><span>{brand.name}</span><span>© {new Date().getFullYear()} Stackwise</span></footer>
     </div>
   )
 }

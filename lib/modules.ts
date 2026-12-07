@@ -1,4 +1,5 @@
 import { loadBalancingQuestions } from '@/content/questions/load-balancing'
+import { cachingQuestions } from '@/content/questions/caching'
 import type { ArticleId } from '@/content/manifest'
 import type { TopicSlug } from '@/lib/topics'
 
@@ -28,6 +29,18 @@ export const learningModules: LearningModule[] = [
     practiceLabel: 'Review the questions',
     reviewCount: loadBalancingQuestions.length,
   },
+  {
+    id: 'caching',
+    title: 'Caching',
+    description: 'See how cache hits, misses, capacity, and least-recently-used eviction change a read path.',
+    articleId: '019',
+    topicSlugs: ['systems'],
+    simulationHref: '/playground/caching',
+    practiceHref: '/practice/caching',
+    simulationLabel: 'Open the cache simulator',
+    practiceLabel: 'Review the questions',
+    reviewCount: cachingQuestions.length,
+  },
 ]
 
 export function getModuleByArticleId(articleId: string) {
@@ -42,4 +55,5 @@ export function getModulesForTopic(topicSlug: TopicSlug) {
   return learningModules.filter((module) => module.topicSlugs.includes(topicSlug))
 }
 
-export const loadBalancingModule = learningModules[0]
+export const loadBalancingModule = getModuleById('load-balancing')!
+export const cachingModule = getModuleById('caching')!

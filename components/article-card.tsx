@@ -7,7 +7,7 @@ export function ArticleCard({ article, featured = false }: { article: ArticleMet
     <article className={featured ? 'article-card article-card-featured' : 'article-card'}>
       {article.heroImage ? (
         <div className="article-card-image">
-          <img src={assetPath(article.heroImage)} alt="" loading="lazy" />
+          <img src={assetPath(article.heroImage)} alt={`${article.title} illustration`} loading="lazy" />
         </div>
       ) : (
         <div className="article-card-image article-card-image-empty" aria-hidden="true">

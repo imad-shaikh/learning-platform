@@ -35,6 +35,7 @@ describe('preserved educational content', () => {
       expect(article.title.trim()).not.toBe('')
       expect(Number.isNaN(Date.parse(article.pubDate))).toBe(false)
       expect(article.source.trim()).not.toBe('')
+      expect(article.heroImage).toBeTruthy()
       const images = [article.heroImage, ...Array.from(article.source.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g), (match) => match[1])]
       for (const image of images) {
         if (image?.startsWith('/') && !image.startsWith('//')) {

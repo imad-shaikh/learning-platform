@@ -4,7 +4,7 @@ Updated: 2026-12-07
 
 ## Current work
 
-- Review the live homepage journey milestone before selecting the next learning module.
+- Verify and release the Caching module and compact homepage cache demonstration.
 - Product loop: **Learn → Experiment → Practice**.
 - Working brand: Stackwise, centralized in `lib/brand.ts`; trademark, domain, and social-handle checks remain pending.
 
@@ -26,6 +26,8 @@ Updated: 2026-12-07
 - Homepage now prioritizes topics and featured lessons with a restrained, content-first hierarchy.
 - The new homepage-to-topic-to-article-to-Playground-to-Practice journey passes locally, including browser back navigation.
 - Local `/learning-platform/` static-export smoke tests pass after the journey test was made base-path relative.
+- Caching now has a deterministic engine, reusable questions, article/module links, local practice progress, and a full Playground route.
+- The homepage cache preview reuses the same engine and keeps advanced metrics/configuration in Playground.
 
 ## Blockers
 
