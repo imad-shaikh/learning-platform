@@ -1,3 +1,4 @@
+import { articleIds } from '../content/manifest'
 import { expect, test } from '@playwright/test'
 
 test('core product navigation is available', async ({ page }) => {
@@ -64,5 +65,18 @@ test('articles, images, themes and direct routes work at the deployment base pat
       await page.getByRole('button', { name: 'Toggle color theme' }).click()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     }
+  }
+})
+
+
+test('every preserved article renders with working images', async ({ page }) => {
+  for (const id of articleIds) {
+    const response = await page.goto(`./learn/${id}/`)
+    expect(response?.status()).toBe(200)
+    await expect(page.locator('article h1')).toBeVisible()
+    await expect(page.locator('.prose-content')).not.toBeEmpty()
+    await page.locator('img').evaluateAll(async (images) => {
+      await Promise.all(images.map((element) => (element as HTMLImageElement).decode()))
+    })
   }
 })
