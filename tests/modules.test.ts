@@ -1,0 +1,18 @@
+import { describe, expect, it } from 'vitest'
+import { getModuleByArticleId, getModulesForTopic, learningModules } from '@/lib/modules'
+
+describe('learning module registry', () => {
+  it('connects the load-balancing article to its reusable experiences', () => {
+    const module = getModuleByArticleId('020')
+
+    expect(module?.id).toBe('load-balancing')
+    expect(module?.simulationHref).toBe('/playground')
+    expect(module?.practiceHref).toBe('/practice')
+    expect(module?.reviewCount).toBe(7)
+  })
+
+  it('only exposes modules that belong to a topic', () => {
+    expect(getModulesForTopic('systems')).toEqual(learningModules)
+    expect(getModulesForTopic('cloud')).toEqual([])
+  })
+})

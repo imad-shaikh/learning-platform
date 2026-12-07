@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { loadBalancingQuestions, gradeAnswer } from '@/content/questions/load-balancing'
 import { emptyProgress, loadProgress, moduleIsComplete, saveProgress, type LoadBalancingProgress } from '@/lib/progress'
+import { loadBalancingModule } from '@/lib/modules'
 
 export function LoadBalancingPractice() {
   const [progress, setProgress] = useState<LoadBalancingProgress>(() => emptyProgress())
@@ -45,7 +46,7 @@ export function LoadBalancingPractice() {
       <p className="practice-prompt">Choose the explanation that best captures the system responsibility.</p>
       <div className="answer-list">{question.options.map((option) => <button key={option.id} type="button" className={`answer-option ${selectedOption === option.id ? 'answer-option-selected' : ''} ${submitted && option.id === question.correctOptionId ? 'answer-option-correct' : ''}`} onClick={() => !submitted && setSelectedOption(option.id)} disabled={submitted}><span className="answer-letter">{option.id.toUpperCase()}</span>{option.label}</button>)}</div>
       {result ? <div className={`answer-feedback ${result.correct ? 'answer-feedback-correct' : 'answer-feedback-incorrect'}`} role="status"><strong>{result.correct ? 'Correct.' : 'Not quite.'}</strong><span>{result.explanation}</span></div> : null}
-      <div className="practice-actions"><button type="button" className="button button-primary" onClick={submitAnswer} disabled={!selectedOption || submitted}>Check answer</button>{submitted ? <button type="button" className="button button-secondary" onClick={nextQuestion}>Next question</button> : null}<Link href="/learn/020" className="button button-secondary">Read the lesson</Link></div>
+      <div className="practice-actions"><button type="button" className="button button-primary" onClick={submitAnswer} disabled={!selectedOption || submitted}>Check answer</button>{submitted ? <button type="button" className="button button-secondary" onClick={nextQuestion}>Next question</button> : null}<Link href={`/learn/${loadBalancingModule.articleId}`} className="button button-secondary">Read the lesson</Link><Link href={loadBalancingModule.simulationHref} className="text-link">Open simulation <span aria-hidden="true">↗</span></Link></div>
       <p className="muted-note">{progress.answeredQuestionIds.length} of {loadBalancingQuestions.length} questions answered locally.{complete ? ' Module complete — keep experimenting in the playground.' : ''}</p>
     </section>
   )

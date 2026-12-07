@@ -24,7 +24,7 @@ export default function LearnPage() {
           </div>
           <div className="topic-grid topic-grid-compact">
             {topics.map((topic) => (
-              <Link key={topic.slug} href={`/learn/topic/${topic.slug}`} className={`topic-card topic-${topic.accent}`}>
+                <Link key={topic.slug} href={`/learn/topic/${topic.slug}`} className="topic-card">
                 <strong>{topic.label}</strong>
                 <span>{topic.description}</span>
               </Link>

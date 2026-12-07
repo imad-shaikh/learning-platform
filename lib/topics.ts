@@ -3,41 +3,54 @@ export const topics = [
     slug: 'systems',
     label: 'Systems',
     description: 'Tradeoffs across services, data, scaling, and reliability.',
-    accent: 'coral',
+    introduction: 'Build intuition for how services cooperate, where systems bottleneck, and how designs behave under change.',
+    concepts: ['capacity', 'data boundaries', 'failure modes'],
+    startingArticleId: '020',
   },
   {
     slug: 'ai-ml',
     label: 'AI / ML',
     description: 'Models, training, representations, and practical intuition.',
-    accent: 'violet',
+    introduction: 'Understand the ideas behind intelligent systems, from representations to training and generalization.',
+    concepts: ['representations', 'training', 'generalization'],
+    startingArticleId: '001',
   },
   {
     slug: 'computer-architecture',
     label: 'Computer architecture',
     description: 'The hardware layers that turn instructions into useful work.',
-    accent: 'amber',
+    introduction: 'Trace software behavior down to the hardware layers that execute instructions and move data.',
+    concepts: ['CPU', 'memory', 'storage'],
+    startingArticleId: '007',
   },
   {
     slug: 'networking',
     label: 'Networking',
     description: 'How requests travel, fail, recover, and reach the right service.',
-    accent: 'blue',
+    introduction: 'Follow a request across networks, protocols, and services—and see where latency and failure enter the path.',
+    concepts: ['HTTP', 'DNS', 'routing'],
+    startingArticleId: '020',
   },
   {
     slug: 'cloud',
     label: 'Cloud',
     description: 'Managed building blocks, deployment paths, and operational choices.',
-    accent: 'green',
+    introduction: 'Learn the building blocks behind cloud systems and the operational tradeoffs they introduce.',
+    concepts: ['managed services', 'containers', 'operations'],
+    startingArticleId: '010',
   },
   {
     slug: 'security',
     label: 'Security',
     description: 'Identity, permissions, threats, and safer system boundaries.',
-    accent: 'pink',
+    introduction: 'Develop practical security intuition by separating identity, permission, trust, and threat boundaries.',
+    concepts: ['identity', 'authorization', 'trust boundaries'],
+    startingArticleId: '017',
   },
 ] as const
 
 export type TopicSlug = (typeof topics)[number]['slug']
+export type Topic = (typeof topics)[number]
 
 const topicRules: Record<TopicSlug, string[]> = {
   systems: ['System Design', 'Databases', 'Caching', 'Queues', 'Observability', 'SWE', 'Learning'],

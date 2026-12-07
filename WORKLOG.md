@@ -16,6 +16,7 @@ Prioritized future work for the learning-platform repository. Move active work t
 - Extend the initial metadata, stable-ID, image, and article-rendering preservation checks with content snapshots and future URL mappings.
 - Evolve the load-balancing engine toward reusable simulation architecture while keeping logic independent of presentation.
 - Expand the dedicated Playground with additional interactive engineering challenges.
+- When multiple modules exist, make Playground and Practice browsable libraries while keeping each module connected through the shared registry.
 - Add broader automated unit and browser coverage as modules grow.
 - Complete trademark, domain, and social-handle checks before treating Stackwise as final branding.
 
