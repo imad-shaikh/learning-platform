@@ -30,7 +30,7 @@ test('core product navigation is available', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'What is the primary responsibility of a load balancer?' })).toBeVisible()
   await page.getByRole('button', { name: /Distribute requests across available/ }).click()
   await page.getByRole('button', { name: 'Check answer' }).click()
-  await expect(page.getByRole('status')).toContainText('Correct.')
+  await expect(page.getByRole('status').filter({ hasText: 'Correct.' })).toContainText('Correct.')
   await page.reload()
   await expect(page.getByText('1 of 7 questions answered locally.')).toBeVisible()
 })
