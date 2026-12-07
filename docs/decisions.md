@@ -18,6 +18,7 @@ Durable decisions for the separate learning-platform repository. Current work be
 | D-025 | Implemented | Use a derived content manifest plus MDX rendering for the transferred articles. | Keeps frontmatter as the metadata source of truth while allowing editorial components and future MDX enhancements. |
 | D-026 | Implemented | Stop this milestone at a reviewable visual foundation; defer advanced learning, accounts, analytics expansion, and social automation. | Validates the product loop and design language before building the load-balancing module. |
 | D-027 | Implemented | Pin CI to `ubuntu-24.04` while retaining Playwright Chromium installation and browser smoke tests. | The current `ubuntu-latest` image resolves to Ubuntu 26.04, which Playwright 1.55 rejects during dependency installation. Revisit when the Playwright version and runner support Ubuntu 26.04. |
+| D-028 | Implemented | Keep the Load Balancing simulation deterministic, pure TypeScript, and independent from React; advance simulated time in fixed steps and make capacity, failure, recovery, and bounded-queue behavior explicit. | This keeps the model testable and reusable across future Playground, article, and Practice surfaces. |
 
 ## Status vocabulary
 

@@ -13,3 +13,5 @@ Concise verified history for the separate platform repository.
 - 2026-12-07 — Built the responsive Learn, Playground, and Practice visual prototype with light/dark themes and preserved article routes, dates, images, and IDs.
 - 2026-12-07 — Added pinned dependency versions, unit tests, browser smoke tests, CI quality gates, and `/learning-platform/` static-export validation.
 - 2026-12-07 — Verified typecheck, unit tests, browser smoke tests, static export, route generation, base-path asset URLs, and `git diff --check`.
+- 2026-12-07 — Fixed remote Playwright CI by pinning the runner to Ubuntu 24.04 and using a direct Next.js web-server command; Chromium installation and browser testing remain enabled.
+- 2026-12-07 — Added the complete Load Balancing module: article bridge, deterministic routing/processing simulation, seven reusable review questions, engineering challenge, and local progress tracking.

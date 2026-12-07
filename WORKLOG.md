@@ -12,7 +12,11 @@ Prioritized future work for the learning-platform repository. Move active work t
 ## Proposed next capabilities
 
 - Evaluate an open-source editorial layout and reusable application components without installing a complete template.
-- Add automated preservation checks for content metadata, stable IDs, images, and future URL mappings.
+- Add CI quality gates for preservation, accessibility, and performance without changing the static hosting model.
+- Add automated preservation checks for content metadata, stable IDs, images, existing content, and future URL mappings.
+- Evolve the load-balancing engine toward reusable simulation architecture while keeping logic independent of presentation.
+- Expand the dedicated Playground with additional interactive engineering challenges.
+- Add broader automated unit and browser coverage as modules grow.
 
 ## Deferred ideas
 

@@ -4,21 +4,15 @@ Updated: 2026-12-07
 
 ## Current work
 
-- Fix and verify the remote CI browser environment on `website-v2`.
-- Implement and verify the complete load-balancing learning module.
+- Review the completed Load Balancing module on `website-v2`.
 - Product loop: **Learn → Experiment → Practice**.
 - Temporary brand: Signal Forge, centralized in `lib/brand.ts`; final branding remains pending.
 
-## Baseline
+## Verified baseline
 
-- Independent Git history and GitHub Pages deployment are complete.
-- 23 educational articles and 10 referenced educational images transferred with stable filenames.
-- Content manifest, MDX rendering, topic taxonomy, Learn/Playground/Practice routes, light/dark theme, CI gates, and static export are verified.
-
-## Immediate next steps
-
-1. Confirm the CI repair passes remotely without weakening browser testing.
-2. Complete the load-balancing article, deterministic simulation, reusable questions, challenge, and local progress loop.
+- Independent repository, GitHub Pages deployment, preserved content, and stable article IDs are intact.
+- Load Balancing article `020` connects to deterministic Playground and Practice experiences.
+- CI passes on Ubuntu 24.04 with Chromium install and browser smoke tests.
 
 ## Blockers
 

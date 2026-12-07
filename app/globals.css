@@ -173,10 +173,54 @@ html.dark .topic-sand, html.dark .topic-lilac, html.dark .topic-blue, html.dark 
 .answer-option:disabled { cursor: default; }
 .answer-letter { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--border); border-radius: 50%; color: var(--primary); font-size: 12px; font-weight: 900; }
 .practice-actions { display: flex; align-items: center; gap: 16px; margin-top: 25px; }
+.simulation-sidebar h1 { margin: 12px 0 14px; font-size: 32px; }
+.simulation-sidebar > p:not(.eyebrow) { color: var(--muted-foreground); font-size: 13px; }
+.simulation-controls { display: grid; gap: 14px; margin-top: 28px; }
+.simulation-controls label, .server-weight-controls label { display: grid; gap: 6px; color: var(--muted-foreground); font-size: 11px; font-weight: 800; }
+.simulation-controls output { float: right; color: var(--foreground); font-weight: 700; }
+.simulation-controls select, .server-weight-controls input { width: 100%; padding: 8px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--foreground); font: inherit; font-size: 12px; }
+.simulation-controls input[type='range'] { width: 100%; accent-color: var(--primary); }
+.server-weight-controls { display: grid; gap: 8px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); }
+.server-weight-controls .eyebrow { margin-bottom: 3px; }
+.server-weight-controls label { grid-template-columns: 1fr 48px; align-items: center; }
+.server-weight-controls input { padding: 5px 6px; }
+.simulation-main { min-width: 0; }
+.metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 28px 0 18px; }
+.metric-grid > div { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.metric-grid span { color: var(--muted-foreground); font-size: 11px; }
+.metric-grid strong { font-size: 20px; letter-spacing: -.03em; }
+.topology-live { gap: 24px; }
+.topology-live .topology-group { min-height: auto; }
+.topology-node-service { background: var(--surface-strong); }
+.server-status-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.server-status { display: grid; gap: 7px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-strong); font-size: 11px; }
+.server-status > div:first-child { display: flex; justify-content: space-between; gap: 8px; }
+.server-status > span, .server-status small { color: var(--muted-foreground); font-size: 10px; }
+.server-health { color: #2d8965; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+.server-status-failed { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+.server-status-failed .server-health { color: var(--primary); }
+.utilization-bar { height: 5px; overflow: hidden; border-radius: 999px; background: var(--muted); }
+.utilization-bar span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+.simulation-actions { justify-content: start; flex-wrap: wrap; }
+.simulation-note { margin-top: 14px; color: var(--muted-foreground); font-size: 12px; }
+.challenge-card, .module-bridge { margin-top: 36px; padding: 24px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.challenge-card h3, .module-bridge h2 { margin: 10px 0; }
+.challenge-card p, .challenge-card li, .module-bridge p { color: var(--muted-foreground); font-size: 14px; }
+.challenge-card ul { margin: 14px 0 20px; padding-left: 20px; }
+.module-bridge { background: var(--accent); }
+.module-bridge .hero-actions { margin-bottom: 0; }
+.module-practice { min-width: 0; padding: 0; }
+.answer-option-selected { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent); }
+.answer-option-correct { border-color: #2d8965; }
+.answer-feedback { display: grid; gap: 6px; margin-top: 18px; padding: 14px 16px; border-radius: 12px; font-size: 13px; }
+.answer-feedback-correct { background: #d8eee2; color: #1d5d45; }
+.answer-feedback-incorrect { background: #f5ddd5; color: #8b3f2b; }
+html.dark .answer-feedback-correct, html.dark .answer-feedback-incorrect { background: var(--surface-strong); color: var(--foreground); }
 
 @media (max-width: 900px) {
   .topic-grid { grid-template-columns: repeat(3, 1fr); }
   .hero-section { gap: 30px; }
+  .server-status-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 680px) {
@@ -209,4 +253,9 @@ html.dark .topic-sand, html.dark .topic-lilac, html.dark .topic-blue, html.dark 
   .topology-arrow { transform: rotate(90deg); }
   .practice-shell { display: block; padding: 50px 0 80px; }
   .practice-sidebar { margin-bottom: 52px; }
+  .metric-grid { grid-template-columns: repeat(2, 1fr); }
+  .topology-live .topology-group { flex-direction: column; }
+  .topology-live .topology-arrow { transform: rotate(90deg); }
+  .server-status-grid { grid-template-columns: 1fr; }
+  .challenge-card, .module-bridge { padding: 18px; }
 }
