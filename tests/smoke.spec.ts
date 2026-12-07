@@ -42,7 +42,7 @@ test('core product navigation is available', async ({ page }) => {
 })
 
 test('the load-balancing learning journey connects topic, lesson, experiment, and practice', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await page.getByRole('link', { name: /^Systems/ }).click()
   await expect(page).toHaveURL(/\/learn\/topic\/systems\/$/)
   await expect(page.getByRole('heading', { name: 'Systems', exact: true })).toBeVisible()
