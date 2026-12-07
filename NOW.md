@@ -4,9 +4,10 @@ Updated: 2026-12-07
 
 ## Current work
 
-- Review the completed website foundation and responsive visual prototype on `website-v2`.
+- Fix and verify the remote CI browser environment on `website-v2`.
+- Implement and verify the complete load-balancing learning module.
 - Product loop: **Learn → Experiment → Practice**.
-- Temporary brand: centralized in `lib/brand.ts`; final brand identity remains TBD.
+- Temporary brand: Signal Forge, centralized in `lib/brand.ts`; final branding remains pending.
 
 ## Baseline
 
@@ -14,9 +15,10 @@ Updated: 2026-12-07
 - 23 educational articles and 10 referenced educational images transferred with stable filenames.
 - Content manifest, MDX rendering, topic taxonomy, Learn/Playground/Practice routes, light/dark theme, CI gates, and static export are verified.
 
-## Next step after review
+## Immediate next steps
 
-- Implement the first complete load-balancing module: article, simulation, review questions, engineering challenge, and local completion tracking.
+1. Confirm the CI repair passes remotely without weakening browser testing.
+2. Complete the load-balancing article, deterministic simulation, reusable questions, challenge, and local progress loop.
 
 ## Blockers
 

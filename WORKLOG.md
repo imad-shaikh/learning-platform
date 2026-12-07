@@ -11,7 +11,6 @@ Prioritized future work for the learning-platform repository. Move active work t
 
 ## Proposed next capabilities
 
-- Complete the first load-balancing module: article, simulation, review questions, engineering challenge, and local completion tracking.
 - Evaluate an open-source editorial layout and reusable application components without installing a complete template.
 - Add automated preservation checks for content metadata, stable IDs, images, and future URL mappings.
 
