@@ -1,24 +1,23 @@
 # NOW.md
 
-Updated: 2026-12-06
+Updated: 2026-12-07
 
 ## Current work
 
-- Establish the independent `learning-platform` repository and static Next.js foundation.
-- Keep the original Astro website and its production deployment untouched.
+- Review the completed website foundation and responsive visual prototype on `website-v2`.
+- Product loop: **Learn → Experiment → Practice**.
+- Temporary brand: centralized in `lib/brand.ts`; final brand identity remains TBD.
 
 ## Baseline
 
-- Fresh Git history; no personal portfolio or private contact assets transferred.
+- Independent Git history and GitHub Pages deployment are complete.
 - 23 educational articles and 10 referenced educational images transferred with stable filenames.
-- CI, static export, and GitHub Pages deployment workflows are independent.
+- Content manifest, MDX rendering, topic taxonomy, Learn/Playground/Practice routes, light/dark theme, CI gates, and static export are verified.
 
-## Immediate next steps
+## Next step after review
 
-1. Evaluate open-source Next.js templates without installing one.
-2. Freeze the content, route, URL, image, and stable-ID manifest.
-3. Build the first complete learning module: article, simulation, and review questions.
+- Implement the first complete load-balancing module: article, simulation, review questions, engineering challenge, and local completion tracking.
 
-## Blocker
+## Blockers
 
-- Template selection and platform brand identity are pending approval.
+- None.

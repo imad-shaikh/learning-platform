@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This is the separate public Next.js learning-platform repository. Keep it independent from the personal Astro website and safe for routine agent work.
+This is the public Next.js learning-platform repository. Keep it focused on educational content and safe for routine agent work.
 
 ## Context loading
 
@@ -9,16 +9,19 @@ This is the separate public Next.js learning-platform repository. Keep it indepe
 
 ## Project facts
 
-- The current foundation uses Next.js, React, TypeScript, Tailwind CSS, and static export.
+- The current foundation uses Next.js, React, TypeScript, Tailwind CSS, MDX, and static export.
 - Educational articles are under `content/articles/`; numeric filenames are stable content IDs.
-- `pnpm run typecheck` and `pnpm run build` are the local verification commands.
+- `content/manifest.ts` owns the stable article ID list; `lib/content.ts` derives metadata from frontmatter.
+- `lib/brand.ts` owns temporary product branding and navigation labels.
+- `pnpm run typecheck`, `pnpm run test`, `pnpm run test:smoke`, and `pnpm run build` are the local verification commands.
 - `.github/workflows/ci.yml` validates pushes and pull requests; `.github/workflows/deploy.yml` publishes static output to this repository’s GitHub Pages site.
 
 ## Working rules
 
-- Do not modify the original Astro repository from this checkout. Preserve its branches, remote, content, and production deployment.
-- Do not choose or install a website template until explicitly approved. The current page is only a neutral foundation.
+- Keep this repository focused on the learning platform; do not import unrelated personal or private material.
+- Reuse open-source layout ideas and individual components when useful; do not replace the repository with a complete template without approval.
 - Preserve transferred article content, dates, IDs, image filenames, and future URL mappings.
+- Preserve the static `/learning-platform/` base path in local and CI builds.
 - Keep brand configuration centralized and keep question data and simulation logic independent from UI rendering.
 - Use native Codex capabilities and one agent for routine work. Delegate only when independent work or review provides meaningful value.
 - Prefer existing skills; do not install entire collections, global packages, or create custom agent roles prematurely.
@@ -29,4 +32,4 @@ This is the separate public Next.js learning-platform repository. Keep it indepe
 - Make routine engineering decisions within approved scope. Ask only when a choice changes scope, public behavior, data handling, external systems, or an unresolved requirement.
 - Before marking work complete, run the relevant checks, review the diff for sensitive information, and record evidence. For meaningful code changes, run `pnpm run typecheck`, `pnpm run build`, and `git diff --check`.
 
-Private instructions and personal contact information stay outside this public repository.
+Private instructions and contact information stay outside this public repository.

@@ -1,9 +1,13 @@
 import type { Metadata } from 'next'
+import { brand } from '@/lib/brand'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Learning Platform — Foundation',
-  description: 'A static foundation for an interactive engineering learning platform.',
+  title: {
+    default: `${brand.name} — ${brand.eyebrow}`,
+    template: `%s · ${brand.name}`,
+  },
+  description: brand.description,
 }
 
 export default function RootLayout({
@@ -11,9 +15,5 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  return (
-    <html lang="en">
-      <body>{children}</body>
-    </html>
-  )
+  return <html lang="en" suppressHydrationWarning><body>{children}</body></html>
 }

@@ -37,5 +37,16 @@ jobs:
       - name: Typecheck
         run: pnpm run typecheck
 
+      - name: Unit tests
+        run: pnpm run test
+
       - name: Build static export
         run: pnpm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /learning-platform
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Browser smoke tests
+        run: pnpm run test:smoke

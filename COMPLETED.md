@@ -8,3 +8,8 @@ Concise verified history for the separate platform repository.
 - 2026-12-06 — Added a neutral Next.js static-export foundation without choosing a template or brand.
 - 2026-12-06 — Added independent CI and GitHub Pages deployment workflows.
 - 2026-12-06 — Enabled and verified the public GitHub Pages deployment at https://imad-shaikh.github.io/learning-platform/.
+- 2026-12-07 — Reconciled the platform documentation around Learn → Experiment → Practice and removed stale repository-split and personal-portfolio references.
+- 2026-12-07 — Added the stable article manifest, frontmatter-derived content layer, MDX rendering, topic taxonomy, and centralized temporary brand configuration.
+- 2026-12-07 — Built the responsive Learn, Playground, and Practice visual prototype with light/dark themes and preserved article routes, dates, images, and IDs.
+- 2026-12-07 — Added pinned dependency versions, unit tests, browser smoke tests, CI quality gates, and `/learning-platform/` static-export validation.
+- 2026-12-07 — Verified typecheck, unit tests, browser smoke tests, static export, route generation, base-path asset URLs, and `git diff --check`.

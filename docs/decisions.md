@@ -5,16 +5,18 @@ Durable decisions for the separate learning-platform repository. Current work be
 | ID | Status | Decision | Why / revisit when |
 | --- | --- | --- | --- |
 | D-014 | Approved | Use Next.js with React, TypeScript, Tailwind CSS, and MDX for Blog V2. | The platform needs a foundation for interactive learning features. |
-| D-015 | Proposed | Prefer an existing open-source template. | Template selection remains pending; do not install one before approval. |
-| D-016 | Approved | Build a static interactive engineering learning platform with blog, portfolio, playground, and practice surfaces. | Grow from preserved educational content before adding advanced learning features. |
+| D-015 | Proposed | Reuse open-source editorial layouts and application components where useful. | Evaluate patterns from the selected references without replacing the repository with a complete template. |
+| D-016 | Approved | Build a static interactive engineering learning platform organized as Learn → Experiment → Practice. | Grow from preserved educational content before adding advanced learning features. |
 | D-017 | Approved | Keep question data and simulation logic independent from UI rendering. | Enables reuse across articles, practice, and playground experiences. |
 | D-018 | Approved | Use free static GitHub Pages hosting initially with no paid services or runtime backend. | Keeps the first platform operationally simple. |
 | D-019 | Approved | Preserve existing articles, publication dates, URLs, images, and stable content IDs. | The separate repository must retain the educational value of the existing site without importing personal-site data. |
-| D-020 | Implemented | Develop the platform in its own repository with independent Git history, CI, and Pages deployment. | Allows the Astro personal website to remain independently maintained and deployed. |
-| D-021 | Approved | Give the educational platform its own brand while keeping the personal homepage a professional portfolio. | Articles should be editorial; Practice and Playground should be application-like. Brand and future social accounts remain TBD. |
-| D-022 | Approved | Keep the first platform release in one Next.js repository while preserving a future split seam. | Avoids premature multi-repository application architecture. |
+| D-020 | Implemented | Develop the platform in its own repository with independent Git history, CI, and Pages deployment. | Keeps the platform’s history, hosting, and release workflow independent. |
+| D-021 | Approved | Give the educational platform its own brand, with clean editorial articles and application-like Practice and Playground surfaces. | Temporary brand configuration is centralized; final name and visual identity remain TBD. |
+| D-022 | Approved | Keep the platform in one Next.js repository for the initial release. | Avoids premature application decomposition. |
 | D-023 | Approved | Make one complete learning module—article, simulation, and review questions—the first major milestone. | Validates the core learning loop before broader capabilities. |
-| D-024 | Implemented | Transfer only reusable educational content and public planning material; leave personal portfolio, contact, profile, store, and unrelated assets in the Astro repository. | Preserves privacy and keeps repository ownership clear. |
+| D-024 | Implemented | Transfer only reusable educational content and public planning material; exclude unrelated or private material. | Preserves privacy and keeps repository ownership clear. |
+| D-025 | Implemented | Use a derived content manifest plus MDX rendering for the transferred articles. | Keeps frontmatter as the metadata source of truth while allowing editorial components and future MDX enhancements. |
+| D-026 | Implemented | Stop this milestone at a reviewable visual foundation; defer advanced learning, accounts, analytics expansion, and social automation. | Validates the product loop and design language before building the load-balancing module. |
 
 ## Status vocabulary
 

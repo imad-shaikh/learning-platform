@@ -2,14 +2,15 @@
 
 Temporary repository name for the separate educational engineering platform.
 
-This repository has an independent Git history and is intentionally separate from [the personal Astro website](https://github.com/imad-shaikh/imad-shaikh.github.io). The personal website remains the source of truth for the live portfolio, existing deployment, and ongoing article publishing during Blog V2 development.
+This repository has an independent Git history and an independent GitHub Pages deployment.
 
 ## Current state
 
-- Minimal Next.js + React + TypeScript + Tailwind CSS static-export foundation.
-- Existing educational articles transferred under `content/articles/` using their stable numeric IDs.
-- Referenced educational images transferred under `public/` without personal profile or contact assets.
-- Template selection and visual brand identity are still pending.
+- Next.js + React + TypeScript + Tailwind CSS static-export foundation with the Learn → Experiment → Practice product loop.
+- Temporary centralized branding lives in `lib/brand.ts`; topic taxonomy lives in `lib/topics.ts`.
+- Existing educational articles remain under `content/articles/` with stable numeric IDs, dates, images, and future URL mappings.
+- `content/manifest.ts` is the stable content inventory; `lib/content.ts` derives metadata and renders article Markdown/MDX content.
+- Learn, Playground, and Practice have responsive editorial/application-style prototype routes with light/dark themes.
 - GitHub Actions CI and GitHub Pages deployment are independent of the personal website.
 
 ## Local commands
@@ -18,6 +19,8 @@ This repository has an independent Git history and is intentionally separate fro
 pnpm install
 pnpm run dev
 pnpm run typecheck
+pnpm run test
+pnpm run test:smoke
 pnpm run build
 ```
 
