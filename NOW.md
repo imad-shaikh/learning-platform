@@ -4,7 +4,7 @@ Updated: 2026-12-07
 
 ## Current work
 
-- Stage 1 visual bug-fix milestone: verify article-card containment and Practice/Playground typography before release.
+- Review the proposed cohesive visual direction before broad redesign work begins.
 - Product loop: **Learn → Experiment → Practice**.
 - Working brand: Stackwise, centralized in `lib/brand.ts`; trademark, domain, and social-handle checks remain pending.
 
@@ -30,7 +30,8 @@ Updated: 2026-12-07
 - The homepage cache preview reuses the same engine and keeps advanced metrics/configuration in Playground.
 - Branch CI passed for `c6c3967` in run `47764007519`; release merge `9555fbb` passed main CI `47764333901` and Pages deployment/public verification `47764333941`.
 - Independent public smoke verification passed all 6 browser tests against `https://imad-shaikh.github.io/learning-platform/`.
+- Stage 1 layout fixes are released in `763104d`; main CI `47933677452`, Pages deployment/public verification `47933677504`, and an independent public six-test smoke run passed.
 
 ## Blockers
 
-- None.
+- Broad redesign is intentionally waiting for visual-direction approval.

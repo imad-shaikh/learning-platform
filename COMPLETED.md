@@ -28,3 +28,6 @@ Concise verified history for the separate platform repository.
 - 2026-12-07 — Added the complete Caching module: deterministic LRU engine, cache hit/miss/capacity/eviction behavior, six reusable review questions, local progress, article/Playground/Practice links, and unit coverage.
 - 2026-12-07 — Replaced the homepage load-balancing preview with a compact engine-backed cache demonstration and kept comprehensive controls and metrics in the Caching Playground.
 - 2026-12-07 — Verified typecheck, 23 unit tests, static export of 38 routes, six local browser smoke tests, branch CI `47764007519`, main CI `47764333901`, Pages deployment/public verification `47764333941`, and six independent public smoke tests.
+- 2026-12-07 — Fixed article thumbnail containment, inherited Playground typography, oversized Practice sidebar/supporting copy, cramped mobile module labels, and shared accent contrast without redesigning the product.
+- 2026-12-07 — Installed the official Frontend App Builder skill and project-scoped Impeccable tooling; retained native Codex agents by removing optional custom role files.
+- 2026-12-07 — Released the verified bug-fix milestone as merge `763104d`; main CI `47933677452`, Pages/public verification `47933677504`, and six independent public smoke tests passed.
