@@ -14,7 +14,8 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # Playwright 1.55 does not support the Ubuntu 26.04 image currently behind ubuntu-latest.
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
@@ -37,5 +38,23 @@ jobs:
       - name: Typecheck
         run: pnpm run typecheck
 
+      - name: Unit tests
+        run: pnpm run test
+
       - name: Build static export
         run: pnpm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /learning-platform
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Serve exported Pages build
+        run: |
+          mkdir -p /tmp/stackwise-pages
+          ln -s "$GITHUB_WORKSPACE/out" /tmp/stackwise-pages/learning-platform
+          python3 -m http.server 3000 --bind 127.0.0.1 --directory /tmp/stackwise-pages &
+      - name: Browser smoke tests against static export
+        run: pnpm run test:smoke
+        env:
+          BASE_URL: http://127.0.0.1:3000/learning-platform/
