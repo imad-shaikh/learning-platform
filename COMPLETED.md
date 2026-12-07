@@ -23,3 +23,4 @@ Concise verified history for the separate platform repository.
 - 2026-12-07 — Added subject-hub topic pages, a shared learning-module registry, and connected Learn → Experiment → Practice links without fabricating unavailable features.
 - 2026-12-07 — Replaced the homepage snapshot with an engine-backed interactive load-balancing mini-demo with traffic/server controls, utilization feedback, reduced-motion support, and a Playground handoff.
 - 2026-12-07 — Verified the full browser journey, direct routes, browser back navigation, mobile layout, light/dark visual states, static export, typecheck, unit tests, and browser smoke tests.
+- 2026-12-07 — Pushed the verified journey fix, passed remote CI run 47757336366, released merge 2134f47 to main, passed main CI run 47757743284 and Pages run 47757743128, and verified the live public site with all five smoke tests.
