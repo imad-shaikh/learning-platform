@@ -20,6 +20,7 @@ Durable decisions for the separate learning-platform repository. Current work be
 | D-027 | Implemented | Pin CI to `ubuntu-24.04` while retaining Playwright Chromium installation and browser smoke tests. | The current `ubuntu-latest` image resolves to Ubuntu 26.04, which Playwright 1.55 rejects during dependency installation. Revisit when the Playwright version and runner support Ubuntu 26.04. |
 | D-028 | Implemented | Keep the Load Balancing simulation deterministic, pure TypeScript, and independent from React; advance simulated time in fixed steps and make capacity, failure, recovery, and bounded-queue behavior explicit. | This keeps the model testable and reusable across future Playground, article, and Practice surfaces. |
 | D-029 | Implemented | Use the installed `frontend-design` skill for substantial UI work; prefer the official OpenAI frontend skill when it becomes available, with the linked Anthropic skill as the current focused fallback. | The requested OpenAI `frontend-skill` is absent from the current curated index; do not install a full skill collection. |
+| D-030 | Approved | Prefer restrained, content-first UI: use calm type, clear discovery, one prominent action, and real educational state; avoid promotional loop sections, repetitive labels, decorative numbering, and ornamental replacements. | Keeps Stackwise useful as an educational resource rather than a SaaS marketing page. |
 
 ## Status vocabulary
 

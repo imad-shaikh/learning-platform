@@ -18,6 +18,11 @@ const loadBalancingSnapshot = runSimulation({
   })),
 }, 900, 100)
 
+const completedByServer = loadBalancingSnapshot.completed.reduce<Record<string, number>>((counts, request) => {
+  if (request.serverId) counts[request.serverId] = (counts[request.serverId] ?? 0) + 1
+  return counts
+}, {})
+
 export default function HomePage() {
   const featured = getArticles({ limit: 3 })
 
@@ -27,17 +32,16 @@ export default function HomePage() {
       <main>
         <section className="hero-section">
           <div className="hero-copy">
-            <p className="eyebrow">{brand.eyebrow}</p>
             <h1>Understand how technology actually works.</h1>
             <p className="hero-lede">{brand.description}</p>
             <div className="hero-actions">
               <Link href="/learn" className="button button-primary">Start learning <span aria-hidden="true">↗</span></Link>
-              <Link href="/playground" className="button button-secondary">Open the playground</Link>
+              <Link href="/playground" className="text-link">Open the playground <span aria-hidden="true">↗</span></Link>
             </div>
-            <div className="hero-proof"><span>{getArticleCount()} lessons</span><span>·</span><span>Load balancing module live</span></div>
+            <p className="hero-meta">{getArticleCount()} lessons</p>
           </div>
           <div className="hero-system" aria-label="Load balancing simulation snapshot">
-            <div className="system-caption"><span className="eyebrow">Live model</span><span>{(loadBalancingSnapshot.timeMs / 1000).toFixed(1)}s simulated</span></div>
+            <div className="system-caption"><span>Generated snapshot</span><span>{(loadBalancingSnapshot.timeMs / 1000).toFixed(1)}s simulated</span></div>
             <div className="flow-row">
               <div className="flow-node"><strong>Client</strong><small>{loadBalancingSnapshot.metrics.generated} requests</small></div>
               <span className="flow-line" aria-hidden="true" />
@@ -47,37 +51,18 @@ export default function HomePage() {
               {loadBalancingSnapshot.servers.map((server) => (
                 <div className="service-row" key={server.config.id}>
                   <span><strong>{server.config.id.replace('service-', 'Service ')}</strong><small>{server.active.length} active · {server.queue.length} queued</small></span>
-                  <span className="service-meter" aria-hidden="true"><span style={{ width: `${Math.round((loadBalancingSnapshot.metrics.utilizationByServer[server.config.id] ?? 0) * 100)}%` }} /></span>
-                  <strong>{loadBalancingSnapshot.metrics.completed} done</strong>
+                  <strong>{completedByServer[server.config.id] ?? 0} completed</strong>
                 </div>
               ))}
             </div>
-            <div className="system-footer"><span>Capacity stays visible.</span><Link href="/playground">Run the model <span aria-hidden="true">↗</span></Link></div>
-          </div>
-        </section>
-
-        <section className="loop-section" aria-labelledby="loop-heading">
-          <div className="section-heading-row">
-            <div><p className="eyebrow">The product loop</p><h2 id="loop-heading">Move from knowing to doing.</h2></div>
-            <span className="muted-label">Learn → Experiment → Practice</span>
-          </div>
-          <div className="loop-grid">
-            {brand.loop.map((step, index) => (
-              <div key={step.label} className="loop-step">
-                <span className="step-number">0{index + 1}</span>
-                <h3>{step.label}</h3>
-                <p>{step.description}</p>
-              </div>
-            ))}
           </div>
         </section>
 
         <section className="topic-section" aria-labelledby="topic-heading">
-          <div className="section-heading-row"><div><p className="eyebrow">Find your edge</p><h2 id="topic-heading">Explore by topic.</h2></div><Link href="/learn" className="text-link">View all lessons <span aria-hidden="true">↗</span></Link></div>
+          <div className="section-heading-row"><h2 id="topic-heading">Topics</h2><Link href="/learn" className="text-link">View all lessons <span aria-hidden="true">↗</span></Link></div>
           <div className="topic-grid">
-            {topics.map((topic, index) => (
+            {topics.map((topic) => (
               <Link key={topic.slug} href={`/learn/topic/${topic.slug}`} className={`topic-card topic-${topic.accent}`}>
-                <span className="topic-card-kicker">0{index + 1}</span>
                 <strong>{topic.label}</strong>
                 <span>{topic.description}</span>
               </Link>
@@ -86,7 +71,7 @@ export default function HomePage() {
         </section>
 
         <section className="article-section" aria-labelledby="featured-heading">
-          <div className="section-heading-row"><div><p className="eyebrow">From the library</p><h2 id="featured-heading">Start with a strong mental model.</h2></div><Link href="/learn" className="text-link">Browse the library <span aria-hidden="true">↗</span></Link></div>
+          <div className="section-heading-row"><h2 id="featured-heading">Featured lessons</h2><Link href="/learn" className="text-link">Browse the library <span aria-hidden="true">↗</span></Link></div>
           <div className="article-grid article-grid-featured">{featured.map((article) => <ArticleCard key={article.id} article={article} featured />)}</div>
         </section>
       </main>

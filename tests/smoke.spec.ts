@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test'
 
 test('core product navigation is available', async ({ page }) => {
   await page.goto('/')
-  await expect(page).toHaveTitle('Stackwise — Engineering, made learnable.')
+  await expect(page).toHaveTitle('Stackwise — Learn computer science by doing.')
   await expect(page.getByRole('heading', { name: 'Understand how technology actually works.' })).toBeVisible()
-  await expect(page.getByText('Load balancing module live')).toBeVisible()
+  await expect(page.getByText('Generated snapshot')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Learn', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Playground', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Practice', exact: true })).toBeVisible()

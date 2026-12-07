@@ -5,7 +5,7 @@ import './globals.css'
 export const metadata: Metadata = {
   applicationName: brand.name,
   title: {
-    default: `${brand.name} — ${brand.eyebrow}`,
+    default: `${brand.name} — ${brand.title}`,
     template: `%s · ${brand.name}`,
   },
   description: brand.description,

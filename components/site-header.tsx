@@ -9,10 +9,7 @@ export function SiteHeader({ active }: { active?: string }) {
         <span className="brand-glyph" aria-hidden="true">
           {brand.mark}
         </span>
-        <span>
-          <span className="brand-name">{brand.name}</span>
-          <span className="brand-caption">{brand.eyebrow}</span>
-        </span>
+        <span className="brand-name">{brand.name}</span>
       </Link>
 
       <nav className="site-nav" aria-label="Primary navigation">

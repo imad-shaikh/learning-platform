@@ -17,3 +17,4 @@ Concise verified history for the separate platform repository.
 - 2026-12-07 — Added the complete Load Balancing module: article bridge, deterministic routing/processing simulation, seven reusable review questions, engineering challenge, and local progress tracking.
 - 2026-12-07 — Replaced the temporary Signal Forge UI identity with the centralized Stackwise working brand; updated metadata, logo treatment, favicon, and homepage copy without changing repository or deployment URLs.
 - 2026-12-07 — Refined the homepage around a compact educational hero and a real load-balancing simulation snapshot, retaining editorial Learn and application-style Playground/Practice surfaces.
+- 2026-12-07 — Simplified the homepage hierarchy: removed the promotional product-loop section and decorative numbering, moved topics and featured lessons earlier, reduced typography and spacing, and corrected the generated snapshot’s per-server counts and label.
