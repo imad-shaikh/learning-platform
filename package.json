@@ -10,18 +10,21 @@
     "typecheck": "tsc --noEmit",
     "test": "pnpm run test:unit",
     "test:unit": "vitest run",
-    "test:smoke": "playwright test"
+    "test:smoke": "playwright test",
+    "test:smoke:chromium": "playwright test --project=chromium",
+    "test:smoke:release": "playwright test --project=chromium --project=firefox --project=webkit",
+    "test:visual:update": "playwright test tests/visual.spec.ts --project=chromium --update-snapshots"
   },
   "dependencies": {
     "gray-matter": "4.0.3",
     "next": "16.5.0",
-    "next-mdx-remote": "5.0.0",
+    "next-mdx-remote": "6.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remark-gfm": "4.0.1"
   },
   "devDependencies": {
-    "@playwright/test": "1.55.0",
+    "@playwright/test": "1.55.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",

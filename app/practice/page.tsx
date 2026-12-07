@@ -1,20 +1,20 @@
+import type { Metadata } from 'next'
 import { SiteHeader } from '@/components/site-header'
-import { LoadBalancingPractice } from '@/components/load-balancing-practice'
+import { PracticeLibrary } from '@/components/practice-library'
+import { learningModules } from '@/lib/modules'
+import { sitePath } from '@/lib/site'
+
+export const metadata: Metadata = {
+  title: 'Practice',
+  description: 'Retrieve engineering concepts with focused question banks connected to working systems.',
+  alternates: { canonical: sitePath('/practice/') },
+}
 
 export default function PracticePage() {
   return (
     <div className="page-shell">
       <SiteHeader active="Practice" />
-      <main className="app-page">
-        <div className="app-shell practice-shell">
-          <aside className="app-sidebar practice-sidebar">
-            <p className="eyebrow">Practice</p><h1>Retrieve what you learned.</h1>
-            <p>A calm review queue for turning recognition into recall. Progress stays in this browser.</p>
-            <div className="sidebar-list" aria-label="Practice collections"><span className="sidebar-item sidebar-item-active">Load balancing <small>module</small></span></div>
-          </aside>
-          <LoadBalancingPractice />
-        </div>
-      </main>
+      <main><section className="page-intro library-intro"><h1>Practice what you understand.</h1><p className="page-intro-copy">Choose a question bank, retrieve the idea, and connect it back to a working system.</p></section><PracticeLibrary modules={learningModules} /></main>
     </div>
   )
 }

@@ -8,10 +8,12 @@ This repository has an independent Git history and an independent GitHub Pages d
 
 - Next.js + React + TypeScript + Tailwind CSS static-export foundation with the Learn → Experiment → Practice product loop.
 - Temporary centralized branding lives in `lib/brand.ts`; topic taxonomy lives in `lib/topics.ts`.
-- Existing educational articles remain under `content/articles/` with stable numeric IDs, dates, images, and future URL mappings.
-- `content/manifest.ts` is the stable content inventory; `lib/content.ts` derives metadata and renders article Markdown/MDX content.
-- Learn, Playground, and Practice have responsive editorial/application-style prototype routes with light/dark themes.
+- Existing educational articles remain under `content/articles/` with descriptive filenames, stable numeric IDs, dates, images, and legacy URL mappings.
+- `content/manifest.ts` discovers article files at build time and validates IDs, slugs, metadata, tags, local images, and optional sources/provenance; `lib/content.ts` derives metadata and renders article Markdown/MDX content.
+- Learn is a searchable article library; Playground and Practice are browsable libraries with stable module routes and responsive editorial/application-style surfaces with light/dark themes.
+- Topic hubs and the Load Balancing and Caching articles connect to available simulation and review-question experiences through `lib/modules.ts`; the homepage uses the same deterministic cache engine for a compact interactive preview.
 - The first complete module is Load Balancing: article bridge, deterministic Playground simulation, seven reusable review questions, an engineering challenge, and local completion tracking.
+- The Caching module adds a deterministic LRU cache engine, six reusable review questions, local practice progress, and a full Playground simulator; missing article thumbnails use topic-specific SVG illustrations.
 - GitHub Actions CI and GitHub Pages deployment are independent of the personal website.
 
 ## Local commands
@@ -22,7 +24,33 @@ pnpm run dev
 pnpm run typecheck
 pnpm run test
 pnpm run test:smoke
+pnpm run test:smoke:chromium
+pnpm run test:smoke:release
 pnpm run build
 ```
 
 The production build uses Next.js static export and writes to `out/`. GitHub Pages is configured to publish that output from this repository's `main` branch.
+
+Routine CI runs Chromium. The release smoke command runs the functional suite in Chromium, Firefox, and WebKit. Visual baselines are intentionally Chromium-only, platform-specific, and cover the homepage, Learn, article, Playground library and visualizers, Practice, and quiz at desktop/mobile sizes in both themes. Failed browser tests retain screenshots, video, and traces.
+
+## Architecture and conventions
+
+- `content/articles/` contains repository-owned Markdown/MDX. Filenames are human-readable slugs; `internalName` is the stable numeric identity used by legacy routes and the module registry.
+- `content/manifest.ts` discovers and validates files automatically, so adding an ordinary article does not require a page or inventory edit. Optional `sources` and `assetProvenance` frontmatter preserve attribution and licensing context.
+- `lib/modules.ts` is the small module registry connecting an article to an available simulator and question bank.
+- Simulation engines under `lib/` and question data under `content/questions/` remain independent of React rendering.
+- `components/review-quiz.tsx` and `lib/progress.ts` provide shared review behavior and local progress persistence.
+- `app/sitemap.ts`, `app/robots.ts`, and page metadata provide static discovery and canonical URLs for the GitHub Pages base path.
+
+## Adding learning material
+
+- Article: create `content/articles/<descriptive-slug>.md` with unique three-digit `internalName`, `title`, `description`, `pubDate`, and `tags`; add `heroImage`, `sources`, or `assetProvenance` when applicable. Build-time discovery adds it to Learn, search, topic filtering, routes, and sitemap automatically. Keep the legacy `/learn/<internalName>/` URL stable.
+- Question bank: create `content/questions/<module-id>.ts` exporting `ReviewQuestion[]`, then add the questions to one `lib/modules.ts` registry entry. Reuse `ReviewQuiz`, `lib/progress.ts`, and the existing Practice route pattern.
+- Visualizer: add a pure TypeScript engine under `lib/` with unit tests, then connect it through an existing Playground module page and registry entry; keep React responsible only for controls and presentation.
+- Complete module: add the article, engine, question bank, module registry links, related-content links, local progress behavior, targeted unit tests, browser journey coverage, and appropriate visual/accessibility coverage. Verify typecheck, units, static export, Chromium, and release cross-browser smoke before marking it complete.
+
+## Development and release workflow
+
+Read `NOW.md` before substantial work, then inspect the relevant source and `docs/decisions.md`. Use `website-v2` for development and keep `main` release-only. Before a meaningful change, run typecheck, unit tests, the browser smoke suite, the static build, and `git diff --check`; review the diff for sensitive information. Push verified commits, wait for branch and pull-request CI, and release to `main` only after the exact candidate passes. The Pages workflow then builds `out/`, deploys it, and verifies the public site.
+
+Content expansion is paused after the foundation stabilization milestone. The proposed next milestone is one complete binary-search-tree module, pending product approval; the full pathfinding visualizer and broader DSA expansion remain deferred.

@@ -5,22 +5,22 @@ test('core product navigation is available', async ({ page }) => {
   await page.goto('./')
   await expect(page).toHaveTitle('Stackwise — Learn computer science by doing.')
   await expect(page.getByRole('heading', { name: 'Understand how technology actually works.' })).toBeVisible()
-  await expect(page.getByText('Generated snapshot')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Learn', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Playground', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Practice', exact: true })).toBeVisible()
-
-  const themeToggle = page.getByRole('button', { name: 'Toggle color theme' })
-  const beforeTheme = await page.locator('html').getAttribute('class')
-  await themeToggle.click()
-  await expect(page.locator('html')).not.toHaveAttribute('class', beforeTheme ?? '')
+  await expect(page.getByRole('heading', { name: 'Find a route' })).toBeVisible()
+  await page.getByRole('button', { name: 'Run BFS' }).click()
+  await expect(page.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
+  await expect(page.getByText('Learn the model. Test the tradeoff.')).toHaveCount(0)
+  await expect(page.getByText(/© 2026 Stackwise/)).toBeVisible()
 
   await page.getByRole('link', { name: 'Learn', exact: true }).click()
   await expect(page).toHaveURL(/\/learn\/$/)
-  await expect(page.getByRole('heading', { name: 'The latest thinking.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Learn the ideas behind the systems.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Lessons' })).toBeVisible()
 
   await page.getByRole('link', { name: 'Playground', exact: true }).click()
   await expect(page).toHaveURL(/\/playground\/$/)
+  await expect(page.getByRole('heading', { name: 'Explore systems in motion.' })).toBeVisible()
+  await page.getByRole('link', { name: /Open visualizer/ }).first().click()
+  await expect(page).toHaveURL(/\/playground\/load-balancing\/$/)
   await expect(page.getByRole('heading', { name: 'A request finds a healthy path.' })).toBeVisible()
   await page.getByLabel('Routing strategy').selectOption('least-connections')
   await page.getByRole('button', { name: 'Step 100 ms' }).click()
@@ -28,30 +28,199 @@ test('core product navigation is available', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Practice', exact: true }).click()
   await expect(page).toHaveURL(/\/practice\/$/)
+  await expect(page.getByRole('heading', { name: 'Practice what you understand.' })).toBeVisible()
+  await page.getByRole('link', { name: 'Start review' }).first().click()
+  await expect(page).toHaveURL(/\/practice\/load-balancing\/$/)
   await expect(page.getByRole('heading', { name: 'What is the primary responsibility of a load balancer?' })).toBeVisible()
   await page.getByRole('button', { name: /Distribute requests across available/ }).click()
   await page.getByRole('button', { name: 'Check answer' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Correct.' })).toContainText('Correct.')
   await page.reload()
-  await expect(page.getByText('1 of 7 questions answered locally.')).toBeVisible()
+  await expect(page.getByText('1 of 7 questions attempted · 1 correct · 0 incorrect.')).toBeVisible()
 })
 
-test('load balancing routes remain usable on a mobile viewport', async ({ page }) => {
+test('lesson search and topic filtering narrow the library to real content', async ({ page }) => {
+  await page.goto('./learn/')
+  const search = page.getByRole('searchbox', { name: 'Search lessons' })
+  await search.fill('caching')
+  await expect(page.getByText('1 shown')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Caching in System Design: When and Why It Helps' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Load Balancers and Horizontal Scaling' })).toHaveCount(0)
+
+  await search.fill('')
+  await page.getByLabel('Filter lessons by topic').selectOption('ai-ml')
+  await expect(page.getByText(/shown$/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'What actually is Artificial Intelligence?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Caching in System Design: When and Why It Helps' })).toHaveCount(0)
+})
+
+test('practice resumes, completes, and updates library actions', async ({ page }) => {
+  await page.goto('./practice/caching/')
+  const answerIds = ['A', 'B', 'B', 'A', 'A', 'A']
+  await page.getByRole('button', { name: /^A / }).click()
+  await page.getByRole('button', { name: 'Check answer' }).click()
+  await page.getByRole('button', { name: 'Next question' }).click()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'What is the usual cache-aside behavior after a miss?' })).toBeVisible()
+
+  for (let index = 1; index < answerIds.length; index += 1) {
+    await page.getByRole('button', { name: new RegExp(`^${answerIds[index]} `) }).click()
+    await page.getByRole('button', { name: 'Check answer' }).click()
+    await page.getByRole('button', { name: index === answerIds.length - 1 ? 'See results' : 'Next question' }).click()
+  }
+  await expect(page.getByRole('heading', { name: 'You finished this question bank.' })).toBeVisible()
+  await expect(page.getByText('6 correct', { exact: true })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Practice', exact: true }).click()
+  const cachingCard = page.getByRole('article').filter({ hasText: 'Caching' })
+  await expect(cachingCard.getByRole('link', { name: 'Review again' })).toBeVisible()
+
+  const loadBalancingCard = page.getByRole('article').filter({ hasText: 'Load balancing' })
+  await loadBalancingCard.getByRole('link', { name: 'Start review' }).click()
+  await page.getByRole('button', { name: /^B / }).click()
+  await page.getByRole('button', { name: 'Check answer' }).click()
+  await page.getByRole('link', { name: 'Practice', exact: true }).click()
+  await expect(page.getByRole('article').filter({ hasText: 'Load balancing' }).getByRole('link', { name: 'Continue review' })).toBeVisible()
+  await expect(page.getByText('1 of 7 attempted · 1 correct')).toBeVisible()
+})
+
+test('incorrect answers remain reviewable after quiz completion', async ({ page }) => {
+  await page.goto('./practice/caching/')
+  const answerIds = ['B', 'B', 'B', 'A', 'A', 'A']
+  for (let index = 0; index < answerIds.length; index += 1) {
+    await page.getByRole('button', { name: new RegExp(`^${answerIds[index]} `) }).click()
+    await page.getByRole('button', { name: 'Check answer' }).click()
+    await page.getByRole('button', { name: index === answerIds.length - 1 ? 'See results' : 'Next question' }).click()
+  }
+  await expect(page.getByRole('heading', { name: 'You finished this question bank.' })).toBeVisible()
+  await expect(page.getByText('5 correct', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Review incorrect answers' }).click()
+  await expect(page.getByRole('heading', { name: 'What happens on a cache hit?' })).toBeVisible()
+  await page.getByRole('button', { name: /^A / }).click()
+  await page.getByRole('button', { name: 'Check answer' }).click()
+  await page.getByRole('button', { name: 'See results' }).click()
+  await expect(page.getByText('6 correct', { exact: true })).toBeVisible()
+})
+
+test('the load-balancing learning journey connects topic, lesson, experiment, and practice', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('link', { name: /^Systems/ }).click()
+  await expect(page).toHaveURL(/\/learn\/topic\/systems\/$/)
+  await expect(page.getByRole('heading', { name: 'Systems', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Load Balancers and Horizontal Scaling' }).click()
+  await expect(page).toHaveURL(/\/learn\/020\/$/)
+  await expect(page.getByRole('heading', { name: 'Load Balancers and Horizontal Scaling' })).toBeVisible()
+  await page.getByRole('link', { name: 'Open the simulation' }).first().click()
+  await expect(page).toHaveURL(/\/playground\/load-balancing\/$/)
+  await expect(page.getByRole('link', { name: 'Read the lesson' })).toBeVisible()
+  await page.goBack()
+  await expect(page).toHaveURL(/\/learn\/020\/$/)
+  await page.getByRole('link', { name: 'Review the questions' }).first().click()
+  await expect(page).toHaveURL(/\/practice\/load-balancing\/$/)
+  await expect(page.getByRole('link', { name: 'Open simulation' })).toBeVisible()
+})
+
+test('the caching learning journey connects article, simulator, and practice', async ({ page }) => {
+  await page.goto('./learn/019/')
+  await expect(page.getByRole('heading', { name: 'Caching in System Design: When and Why It Helps' })).toBeVisible()
+  await page.getByRole('link', { name: 'Open the cache simulator' }).click()
+  await expect(page).toHaveURL(/\/playground\/caching\/$/)
+  await page.getByRole('button', { name: 'user:42' }).click()
+  await page.getByRole('button', { name: 'user:42' }).click()
+  await expect(page.getByRole('heading', { name: 'user:42 was a cache hit' })).toBeVisible()
+  await page.getByRole('link', { name: 'Review questions' }).click()
+  await expect(page).toHaveURL(/\/practice\/caching\/$/)
+  await expect(page.getByRole('heading', { name: 'What happens on a cache hit?' })).toBeVisible()
+})
+
+test('visualizer and practice libraries remain usable on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./playground/')
+  await expect(page.getByRole('heading', { name: 'Explore systems in motion.' })).toBeVisible()
+  await page.getByRole('link', { name: /Open visualizer/ }).first().click()
   await expect(page.getByRole('heading', { name: 'A request finds a healthy path.' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Step 100 ms' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
   await page.goto('./practice/')
+  await expect(page.getByRole('heading', { name: 'Practice what you understand.' })).toBeVisible()
+  await page.getByRole('link', { name: 'Start review' }).first().click()
   await expect(page.getByRole('heading', { name: 'What is the primary responsibility of a load balancer?' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
+test('article media stays inside its card and app copy stays readable', async ({ page }) => {
+  await page.goto('./learn/')
+  for (const card of await page.locator('.article-card').all()) {
+    const bounds = await card.locator('.article-card-image').boundingBox()
+    const image = await card.locator('.article-card-image img').boundingBox()
+    if (bounds && image) expect(image.y + image.height).toBeLessThanOrEqual(bounds.y + bounds.height + 1)
+  }
+
+  await page.goto('./practice/load-balancing/')
+  const promptSize = await page.locator('.practice-prompt').evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))
+  const sidebarSize = await page.locator('.practice-sidebar h1').evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))
+  expect(promptSize).toBeLessThanOrEqual(18)
+  expect(sidebarSize).toBeLessThanOrEqual(36)
+})
+
+test('implemented routes do not emit console or asset errors', async ({ page }) => {
+  const errors: string[] = []
+  page.on('console', (message) => {
+    if (message.type() === 'error' && !/due to access control checks/i.test(message.text())) errors.push(message.text())
+  })
+  page.on('pageerror', (error) => { if (!/due to access control checks/i.test(error.message)) errors.push(error.message) })
+  page.on('response', (response) => {
+    const request = response.request()
+    const assetTypes = new Set(['document', 'script', 'stylesheet', 'image', 'font'])
+    if (response.status() >= 400 && assetTypes.has(request.resourceType())) errors.push(`${response.status()} ${request.url()}`)
+  })
+  page.on('requestfailed', (request) => {
+    const failure = request.failure()?.errorText ?? ''
+    const expectedStaticNavigation = request.method() === 'HEAD' || request.resourceType() === 'fetch' || request.resourceType() === 'xhr' || /ABORTED|CANCELLED|ACCESS CONTROL CHECKS/i.test(failure)
+    if (!expectedStaticNavigation) errors.push(`${request.method()} ${request.url()} failed: ${failure}`)
+  })
+
+  for (const route of ['./', './learn/', './learn/topic/systems/', './learn/020/', './playground/', './playground/load-balancing/', './playground/caching/', './practice/', './practice/load-balancing/', './practice/caching/']) {
+    await page.goto(route)
+    await expect(page.locator('h1')).toBeVisible()
+  }
+
+  expect(errors).toEqual([])
+})
+
+test('metadata and discovery endpoints preserve the deployment base path', async ({ page, request }) => {
+  const sitemap = await request.get('./sitemap.xml')
+  expect(sitemap.ok()).toBe(true)
+  expect(await sitemap.text()).toContain('/learn/020/')
+
+  const robots = await request.get('./robots.txt')
+  expect(robots.ok()).toBe(true)
+  expect(await robots.text()).toContain('Sitemap:')
+
+  await page.goto('./learn/020/')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/learn\/020\/$/)
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /\/icon\.svg(?:\?.*)?$/)
+})
+
+test('reduced motion keeps pathfinding immediate and question focus usable', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Run BFS' }).click()
+  await expect(page.getByText(/Found a path through/)).toBeVisible()
+  await page.getByRole('button', { name: 'Run BFS' }).click()
+  await expect(page.getByText(/Found a path through/)).toBeVisible()
+
+  await page.goto('./practice/load-balancing/')
+  await page.getByRole('button', { name: /^B / }).click()
+  await page.getByRole('button', { name: 'Check answer' }).click()
+  await page.getByRole('button', { name: 'Next question' }).click()
+  await expect(page.locator('#practice-title')).toBeFocused()
+})
 
 test('articles, images, themes and direct routes work at the deployment base path', async ({ page }) => {
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 })
-    for (const route of ['./', './learn/', './learn/010/', './learn/020/', './playground/', './practice/']) {
+    for (const route of ['./', './learn/', './learn/010/', './learn/019/', './learn/020/', './playground/', './playground/load-balancing/', './playground/caching/', './practice/', './practice/load-balancing/', './practice/caching/']) {
       const response = await page.goto(route)
       expect(response?.status()).toBe(200)
       await expect(page.locator('h1')).toBeVisible()
@@ -67,7 +236,6 @@ test('articles, images, themes and direct routes work at the deployment base pat
     }
   }
 })
-
 
 test('every preserved article renders with working images', async ({ page }) => {
   for (const id of articleIds) {

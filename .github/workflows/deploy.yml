@@ -77,8 +77,16 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Verify deployed public website
-        run: pnpm run test:smoke
+        run: pnpm run test:smoke:release
         env:
           BASE_URL: https://imad-shaikh.github.io/learning-platform/
+
+      - name: Upload public browser failure artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-playwright-results-${{ github.run_id }}
+          path: test-results
+          if-no-files-found: ignore

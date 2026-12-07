@@ -1,18 +1,24 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { articleIds } from '@/content/manifest'
-import { getArticle, getArticles } from '@/lib/content'
+import { articleIds, articleSources } from '@/content/manifest'
+import { getArticle, getArticleBySlug, getArticles } from '@/lib/content'
 
 describe('content manifest', () => {
-  it('keeps all transferred article IDs stable and readable', () => {
+  it('discovers every descriptive article file without a manual inventory', () => {
     const articles = getArticles()
+    const articleFiles = fs.readdirSync(path.join(process.cwd(), 'content', 'articles'))
+      .filter((file) => file.endsWith('.md'))
+      .sort()
 
-    expect(articleIds).toHaveLength(23)
-    expect(articles).toHaveLength(23)
+    expect(new Set(articleIds).size).toBe(articleIds.length)
+    expect(articleFiles).toEqual(articleSources.map((source) => source.filename).sort())
+    expect(articles).toHaveLength(articleIds.length)
     expect(articles.map((article) => article.id).sort()).toEqual([...articleIds].sort())
+    expect(articles.every((article) => article.slug.length > 0)).toBe(true)
     expect(getArticle('020')?.title).toBe('Load Balancers and Horizontal Scaling')
     expect(getArticle('020')?.pubDate).toBe('October 29 2026')
+    expect(getArticleBySlug('load-balancers-and-horizontal-scaling')?.id).toBe('020')
   })
 
   it('orders lessons by actual publication date', () => {
@@ -25,6 +31,15 @@ describe('content manifest', () => {
     expect(getArticle('020')?.topics).toContain('networking')
     expect(getArticle('003')?.topics).toContain('ai-ml')
   })
+
+  it('keeps article Markdown inside the trusted local-content boundary', () => {
+    for (const id of articleIds) {
+      const source = getArticle(id)!.source
+      expect(source).not.toMatch(/<script\b/i)
+      expect(source).not.toMatch(/javascript:/i)
+      expect(source).not.toMatch(/\son[a-z]+\s*=/i)
+    }
+  })
 })
 
 
@@ -35,6 +50,7 @@ describe('preserved educational content', () => {
       expect(article.title.trim()).not.toBe('')
       expect(Number.isNaN(Date.parse(article.pubDate))).toBe(false)
       expect(article.source.trim()).not.toBe('')
+      expect(article.heroImage).toBeTruthy()
       const images = [article.heroImage, ...Array.from(article.source.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g), (match) => match[1])]
       for (const image of images) {
         if (image?.startsWith('/') && !image.startsWith('//')) {

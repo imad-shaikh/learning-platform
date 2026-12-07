@@ -12,4 +12,8 @@ describe('topic taxonomy', () => {
       'security',
     ])
   })
+
+  it('gives each topic a useful starting point and concept list', () => {
+    expect(topics.every((topic) => topic.introduction.length > 0 && topic.concepts.length > 0 && topic.startingArticleId.length > 0)).toBe(true)
+  })
 })
