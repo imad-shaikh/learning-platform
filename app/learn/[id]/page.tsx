@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { MdxContent } from '@/components/mdx-content'
 import { SiteHeader } from '@/components/site-header'
 import { getArticle, getArticleIds } from '@/lib/content'
+import { getModuleByArticleId } from '@/lib/modules'
 
 export function generateStaticParams() {
   return getArticleIds().map((id) => ({ id }))
@@ -13,6 +14,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
   const { id } = await params
   const article = getArticle(id)
   if (!article) notFound()
+  const module = getModuleByArticleId(article.id)
 
   return (
     <div className="page-shell">
@@ -27,7 +29,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
             <div className="article-meta article-meta-large"><span>{article.dateLabel}</span><span aria-hidden="true">·</span><span>{article.tags.slice(0, 3).join(' · ')}</span></div>
           </header>
           {article.heroImage ? <img className="article-hero-image" src={assetPath(article.heroImage)} alt="" /> : null}
-          {article.id === '020' ? <section className="module-bridge" aria-label="Load balancing module"><p className="eyebrow">Complete the loop</p><h2>Learn it. Experiment with it. Practice it.</h2><p>Use the deterministic playground to watch routing, queues, capacity, and recovery change the outcome. Then test your understanding with review questions.</p><div className="hero-actions"><Link href="/playground" className="button button-primary">Open the playground <span aria-hidden="true">↗</span></Link><Link href="/practice" className="button button-secondary">Start practice</Link></div></section> : null}
+          {module ? <section className="module-bridge" aria-label={`${module.title} learning module`}><p className="eyebrow">Interactive module</p><h2>{module.title}</h2><p>{module.description}</p><div className="hero-actions"><Link href={module.simulationHref} className="button button-primary">{module.simulationLabel} <span aria-hidden="true">↗</span></Link><Link href={module.practiceHref} className="button button-secondary">{module.practiceLabel}</Link></div></section> : null}
           <MdxContent source={article.source} />
         </article>
       </main>

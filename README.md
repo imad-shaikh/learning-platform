@@ -11,6 +11,7 @@ This repository has an independent Git history and an independent GitHub Pages d
 - Existing educational articles remain under `content/articles/` with stable numeric IDs, dates, images, and future URL mappings.
 - `content/manifest.ts` is the stable content inventory; `lib/content.ts` derives metadata and renders article Markdown/MDX content.
 - Learn, Playground, and Practice have responsive editorial/application-style prototype routes with light/dark themes.
+- Topic hubs and the Load Balancing article connect to the available simulation and review-question experiences through `lib/modules.ts`; the homepage uses the same deterministic engine for a compact interactive preview.
 - The first complete module is Load Balancing: article bridge, deterministic Playground simulation, seven reusable review questions, an engineering challenge, and local completion tracking.
 - GitHub Actions CI and GitHub Pages deployment are independent of the personal website.
 

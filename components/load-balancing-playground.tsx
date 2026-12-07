@@ -1,8 +1,10 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { SiteHeader } from '@/components/site-header'
 import { loadBalancingChallenge } from '@/content/challenges/load-balancing'
+import { loadBalancingModule } from '@/lib/modules'
 import {
   createSimulation,
   stepSimulation,
@@ -115,6 +117,7 @@ export function LoadBalancingPlayground() {
           <section className="app-main simulation-main" aria-labelledby="simulation-title">
             <div className="app-toolbar"><div><span className="status-dot" aria-hidden="true" /> <span>{running ? 'Simulation running' : 'Paused'}</span></div><span className="muted-label">No data is sent anywhere</span></div>
             <div className="app-heading"><p className="eyebrow">Load balancing module</p><h2 id="simulation-title">A request finds a healthy path.</h2><p>Simulated time advances by exactly 100 ms per step. Animation speed does not change the model’s clock.</p></div>
+            <div className="module-path-links" aria-label="Load balancing module links"><Link href={`/learn/${loadBalancingModule.articleId}`} className="text-link">Read the lesson <span aria-hidden="true">↗</span></Link><Link href={loadBalancingModule.practiceHref} className="text-link">Review questions <span aria-hidden="true">↗</span></Link></div>
 
             <div className="metric-grid" aria-label="Simulation metrics">
               <div><span>Simulated time</span><strong>{(simulation.timeMs / 1000).toFixed(1)}s</strong></div>
