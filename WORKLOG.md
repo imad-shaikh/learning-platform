@@ -31,9 +31,13 @@ Prioritized future work for the learning-platform repository. Move active work t
 
 - Review the measured Lighthouse unused-JavaScript opportunity (about 28–29 KiB) and reduce client-side code only if a focused change improves real pages.
 - Revisit simulator nested-card and article line-length heuristics after the personal usability review; do not flatten meaningful topology controls by default.
-- Add explicit source references and provenance/license metadata for transferred article claims and visual assets; confirm licensing before public content expansion.
+- Populate explicit source references and provenance/license metadata for transferred article claims and visual assets; confirm licensing before public content expansion.
 - Perform a sentence-level technical review of the existing educational articles and add citations where claims benefit from primary sources.
 - Consider adding Lighthouse thresholds to CI after the baseline is reviewed, keeping the quality gate small and maintainable.
+- Decide whether future descriptive public article URLs are worth introducing; if so, retain numeric redirects/canonicals and progress compatibility.
+- Choose a stable cross-platform visual-baseline runner if local macOS and CI Linux rendering differences become noisy.
+- Refresh the checked-in macOS/Linux Chromium baselines when Playwright or runner operating-system changes are intentionally adopted; inspect the actuals before updating them.
+- After the release, use the personal usability review to prioritize the next nonblocking improvements before content expansion.
 
 ## Deferred ideas
 

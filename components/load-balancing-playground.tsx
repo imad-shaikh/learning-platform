@@ -94,8 +94,8 @@ export function LoadBalancingPlayground() {
       <main className="app-page">
         <div className="app-shell simulation-shell">
           <aside className="app-sidebar simulation-sidebar">
-            <h1>Make the tradeoffs visible.</h1>
-            <p>Run a deterministic model of request arrivals, routing, queues, capacity, and failure recovery.</p>
+            <h1>Load Balancing Simulator</h1>
+            <p>Explore routing, capacity, queues, failures, and recovery.</p>
 
             <div className="simulation-controls" aria-label="Simulation configuration">
               <label>Routing strategy<select value={settings.routingStrategy} onChange={(event) => updateSetting('routingStrategy', event.target.value as RoutingStrategy)}><option value="round-robin">Round robin</option><option value="weighted-round-robin">Weighted round robin</option><option value="least-connections">Least connections</option></select></label>
@@ -114,8 +114,8 @@ export function LoadBalancingPlayground() {
           </aside>
 
           <section className="app-main simulation-main" aria-labelledby="simulation-title">
-            <div className="app-toolbar"><div><span className="status-dot" aria-hidden="true" /> <span>{running ? 'Simulation running' : 'Paused'}</span></div><span className="muted-label">No data is sent anywhere</span></div>
-            <div className="app-heading"><h2 id="simulation-title">A request finds a healthy path.</h2><p>Simulated time advances by exactly 100 ms per step. Animation speed does not change the model’s clock.</p></div>
+            <div className="app-toolbar"><div><span className="status-dot" aria-hidden="true" /> <span>{running ? 'Simulation running' : 'Paused'}</span></div></div>
+            <div className="app-heading"><h2 id="simulation-title">Load balancing request path</h2><p>Simulated time advances by exactly 100 ms per step. Animation speed does not change the model’s clock.</p></div>
             <div className="module-path-links" aria-label="Load balancing module links"><Link href={`/learn/${loadBalancingModule.articleId}`} className="text-link">Read the lesson <span aria-hidden="true">↗</span></Link><Link href={loadBalancingModule.practiceHref} className="text-link">Review questions <span aria-hidden="true">↗</span></Link><Link href="/playground/caching" className="text-link">Try caching <span aria-hidden="true">↗</span></Link></div>
 
             <div className="metric-grid" aria-label="Simulation metrics">

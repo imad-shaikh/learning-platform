@@ -23,11 +23,11 @@ export function CachingPlayground() {
   return (
     <div className="page-shell">
       <SiteHeader active="Playground" />
-      <div className="app-page">
+      <main className="app-page">
         <div className="app-shell caching-shell">
           <aside className="app-sidebar caching-sidebar">
-            <h1>Make the shortcut visible.</h1>
-            <p>Request items, watch the cache fill, and see least-recently-used eviction make room.</p>
+            <h1>Caching Simulator</h1>
+            <p>Explore cache hits, misses, capacity, and LRU eviction.</p>
             <div className="simulation-controls" aria-label="Cache configuration">
               <label>Cache capacity <output>{capacity} items</output><input type="range" min="1" max="5" value={capacity} onChange={(event) => setCapacity(Number(event.target.value))} /></label>
             </div>
@@ -36,8 +36,8 @@ export function CachingPlayground() {
           </aside>
 
           <section className="app-main caching-main" aria-labelledby="caching-title">
-            <div className="app-toolbar"><div><span className="status-dot" aria-hidden="true" /> <span>Cache-aside model</span></div><span className="muted-label">No data is sent anywhere</span></div>
-            <div className="app-heading"><h2 id="caching-title">A fast copy changes the read path.</h2><p>Each request checks the cache first. Misses read from the database and populate the cache.</p></div>
+            <div className="app-toolbar"><div><span className="status-dot" aria-hidden="true" /> <span>Cache-aside model</span></div></div>
+            <div className="app-heading"><h2 id="caching-title">Cache request path</h2><p>Check the cache first; misses read the database and populate the cache.</p></div>
 
             <div className="cache-topology" aria-label="Client cache database topology">
               <div className="cache-topology-flow"><div className="cache-topology-node"><strong>Client</strong><small>request</small></div><span aria-hidden="true">→</span><div className="cache-topology-node cache-topology-cache"><strong>Cache</strong><small>{cache.entries.length} / {capacity} stored</small></div><span aria-hidden="true">→</span><div className="cache-topology-node"><strong>Database</strong><small>source of truth</small></div></div>
@@ -61,7 +61,7 @@ export function CachingPlayground() {
             <section className="cache-entries-panel" aria-labelledby="cache-entries-title"><div className="section-heading-row"><h3 id="cache-entries-title">Cache contents</h3><span className="muted-label">Front = most recent</span></div><div className="cache-entry-list">{cache.entries.length > 0 ? cache.entries.map((entry) => <div key={entry.key} className="cache-entry-row"><strong>{entry.key}</strong><span>{entry.value}</span></div>) : <p className="muted-note">No items cached yet.</p>}</div></section>
           </section>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

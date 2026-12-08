@@ -10,9 +10,9 @@ export interface LearningModule {
   description: string
   articleId: ArticleId
   topicSlugs: TopicSlug[]
-  simulationHref: string
+  simulationHref?: string
   practiceHref: string
-  simulationLabel: string
+  simulationLabel?: string
   practiceLabel: string
   questions: ReviewQuestion[]
 }
