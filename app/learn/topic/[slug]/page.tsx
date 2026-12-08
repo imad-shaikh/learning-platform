@@ -1,13 +1,26 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ArticleCard } from '@/components/article-card'
 import { SiteHeader } from '@/components/site-header'
 import { getArticle, getArticles } from '@/lib/content'
 import { getModulesForTopic } from '@/lib/modules'
 import { getTopic, topics } from '@/lib/topics'
+import { sitePath } from '@/lib/site'
 
 export function generateStaticParams() {
   return topics.map((topic) => ({ slug: topic.slug }))
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const topic = getTopic(slug)
+  if (!topic) return {}
+  return {
+    title: topic.label,
+    description: topic.introduction,
+    alternates: { canonical: sitePath(`/learn/topic/${topic.slug}/`) },
+  }
 }
 
 export default async function TopicPage({ params }: { params: Promise<{ slug: string }> }) {

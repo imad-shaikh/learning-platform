@@ -1,7 +1,15 @@
+import type { Metadata } from 'next'
 import { LearnLibrary } from '@/components/learn-library'
 import { SiteHeader } from '@/components/site-header'
 import { getArticles } from '@/lib/content'
 import { topics } from '@/lib/topics'
+import { sitePath } from '@/lib/site'
+
+export const metadata: Metadata = {
+  title: 'Learn',
+  description: 'Editorial lessons for building an engineering mental model, one durable concept at a time.',
+  alternates: { canonical: sitePath('/learn/') },
+}
 
 export default function LearnPage() {
   const articles = getArticles()

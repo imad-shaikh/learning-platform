@@ -35,6 +35,8 @@ Durable decisions for the separate learning-platform repository. Current work be
 | D-042 | Implemented | Use one shared review-quiz and module-progress model for caching and load balancing, storing attempted, correct, and incorrect results with compatible legacy migration. | Prevents module-specific drift and lets future registered question banks reuse grading, completion, review, and Practice-library behavior. |
 | D-043 | Implemented | Treat repository-owned MDX as trusted input, while enforcing content IDs, metadata, links, question structure, and unsafe-markup boundary checks in tests. | Keeps static MDX rendering safe and makes preservation checks scale beyond the current article count. |
 | D-044 | Approved | Stabilize and review the existing foundation before expanding educational content or adding the full pathfinding visualizer. | Keeps release-readiness findings visible and prevents content expansion from masking foundational issues. |
+| D-045 | Proposed | Make one complete binary search tree module the next milestone after product approval, then evaluate a project-specific content-creation skill from the proven workflow. | Tests registry, visualizer, question, progress, and content-production reuse before broader expansion; not active yet. |
+| D-046 | Implemented | Generate sitemap, robots, canonical URLs, and favicon links from one base-path-aware site URL helper. | Keeps static GitHub Pages discovery and metadata correct without introducing a runtime backend. |
 
 ## Status vocabulary
 

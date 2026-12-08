@@ -398,7 +398,8 @@ h1, h2, h3 { font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif; fo
 .pathfinding-heading h2 { margin-bottom: 4px; font-size: 20px; }
 .pathfinding-heading p { margin-bottom: 0; color: var(--muted-foreground); font-size: 12px; }
 .pathfinding-method { color: var(--primary); font-size: 12px; font-weight: 750; }
-.path-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-strong); }
+.path-grid { display: grid; gap: 3px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-strong); }
+.path-grid-row { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; }
 .path-cell { aspect-ratio: 1; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); color: var(--foreground); cursor: pointer; font-size: 10px; font-weight: 800; }
 .path-cell:hover:not(:disabled) { border-color: var(--primary); }
 .path-cell-wall { background: var(--foreground); border-color: var(--foreground); }

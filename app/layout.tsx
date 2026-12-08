@@ -1,15 +1,18 @@
 import type { Metadata } from 'next'
 import { brand } from '@/lib/brand'
+import { sitePath, siteUrl } from '@/lib/site'
 import './globals.css'
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl,
   applicationName: brand.name,
   title: {
     default: `${brand.name} — ${brand.title}`,
     template: `%s · ${brand.name}`,
   },
   description: brand.description,
-  icons: { icon: '/icon.svg' },
+  icons: { icon: sitePath('/icon.svg') },
+  alternates: { canonical: sitePath('/') },
 }
 
 export default function RootLayout({

@@ -81,17 +81,19 @@ export function PathfindingHeroDemo() {
         <div><h2 id="pathfinding-demo-title">Find a route</h2><p>Place a wall. Watch breadth-first search work.</p></div>
         <span className="pathfinding-method">BFS</span>
       </div>
-      <div className="path-grid" role="grid" aria-label="Editable pathfinding grid">
-        {Array.from({ length: grid.rows * grid.cols }, (_, index) => {
-          const point = { row: Math.floor(index / grid.cols), col: index % grid.cols }
-          const key = pointKeyForTest(point)
-          const isStart = key === pointKeyForTest(grid.start)
-          const isGoal = key === pointKeyForTest(grid.goal)
-          const isWall = grid.walls.includes(key)
-          const isVisited = visited.includes(key)
-          const isPath = path.includes(key)
-          return <button key={key} type="button" role="gridcell" className={`path-cell ${isWall ? 'path-cell-wall' : ''} ${isStart ? 'path-cell-start' : ''} ${isGoal ? 'path-cell-goal' : ''} ${isVisited ? 'path-cell-visited' : ''} ${isPath ? 'path-cell-path' : ''}`} aria-label={`${cellLabel(grid, point)} cell, row ${point.row + 1}, column ${point.col + 1}`} onClick={() => { if (!running) { setGrid((current) => toggleWall(current, point)); reset() } }} disabled={running}>{isStart ? 'S' : isGoal ? 'G' : ''}</button>
-        })}
+      <div className="path-grid" role="grid" aria-label="Editable pathfinding grid" aria-rowcount={grid.rows} aria-colcount={grid.cols}>
+        {Array.from({ length: grid.rows }, (_, row) => <div key={row} className="path-grid-row" role="row">
+          {Array.from({ length: grid.cols }, (_, col) => {
+            const point = { row, col }
+            const key = pointKeyForTest(point)
+            const isStart = key === pointKeyForTest(grid.start)
+            const isGoal = key === pointKeyForTest(grid.goal)
+            const isWall = grid.walls.includes(key)
+            const isVisited = visited.includes(key)
+            const isPath = path.includes(key)
+            return <button key={key} type="button" role="gridcell" className={`path-cell ${isWall ? 'path-cell-wall' : ''} ${isStart ? 'path-cell-start' : ''} ${isGoal ? 'path-cell-goal' : ''} ${isVisited ? 'path-cell-visited' : ''} ${isPath ? 'path-cell-path' : ''}`} aria-rowindex={row + 1} aria-colindex={col + 1} aria-label={`${cellLabel(grid, point)} cell, row ${row + 1}, column ${col + 1}`} onClick={() => { if (!running) { setGrid((current) => toggleWall(current, point)); reset() } }} disabled={running}>{isStart ? 'S' : isGoal ? 'G' : ''}</button>
+          })}
+        </div>)}
       </div>
       <p className="pathfinding-status" aria-live="polite">{status}</p>
       <div className="pathfinding-actions"><button type="button" className="button button-primary" onClick={run} disabled={running}>{running ? 'Exploring…' : 'Run BFS'}</button><button type="button" className="button button-secondary" onClick={newMaze} disabled={running}>New maze</button><button type="button" className="button button-quiet" onClick={reset} disabled={running}>Reset</button></div>

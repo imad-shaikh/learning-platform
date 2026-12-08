@@ -1,13 +1,26 @@
 import { assetPath } from '@/lib/asset-path'
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { MdxContent } from '@/components/mdx-content'
 import { SiteHeader } from '@/components/site-header'
 import { getArticle, getArticleIds } from '@/lib/content'
 import { getModuleByArticleId } from '@/lib/modules'
+import { sitePath } from '@/lib/site'
 
 export function generateStaticParams() {
   return getArticleIds().map((id) => ({ id }))
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params
+  const article = getArticle(id)
+  if (!article) return {}
+  return {
+    title: article.title,
+    description: article.description,
+    alternates: { canonical: sitePath(`/learn/${article.id}/`) },
+  }
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ id: string }> }) {
