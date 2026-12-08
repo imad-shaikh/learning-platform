@@ -51,6 +51,7 @@ These are proposed long-term ideas, not approved implementation requirements. Ke
 ### Interactive visualizers and challenges
 
 - Build the full pathfinding visualizer and additional visualizers for arrays, linked lists, stacks, queues, heaps, trees, graphs, hash maps, tries, sorting, union-find, recursion, backtracking, and dynamic programming.
+- For pathfinding, defer Dijkstra's, greedy best-first, and bidirectional BFS alongside BFS, DFS, and A*; also defer weighted terrain, configurable grid dimensions, draggable endpoints, speed controls with pause/resume/step, side-by-side comparison, code highlighting, complexity explanations, and interactive challenges.
 - Support animated step-by-step execution, custom inputs, execution controls, code highlighting, pseudocode, and complexity explanations.
 - Evaluate three interaction modes: Visualize, Experiment, and Challenge. Challenges may require manual operations such as sorting, heap construction, tree operations, linked-list manipulation, or graph traversal.
 - Provide accessible keyboard and click alternatives to drag-and-drop interactions; validate actions, give educational feedback, and optionally track operation counts or efficiency.
