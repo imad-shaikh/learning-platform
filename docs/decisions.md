@@ -37,6 +37,9 @@ Durable decisions for the separate learning-platform repository. Current work be
 | D-044 | Approved | Stabilize and review the existing foundation before expanding educational content or adding the full pathfinding visualizer. | Keeps release-readiness findings visible and prevents content expansion from masking foundational issues. |
 | D-045 | Proposed | Make one complete binary search tree module the next milestone after product approval, then evaluate a project-specific content-creation skill from the proven workflow. | Tests registry, visualizer, question, progress, and content-production reuse before broader expansion; not active yet. |
 | D-046 | Implemented | Generate sitemap, robots, canonical URLs, and favicon links from one base-path-aware site URL helper. | Keeps static GitHub Pages discovery and metadata correct without introducing a runtime backend. |
+| D-047 | Implemented | Use descriptive kebab-case article filenames as source slugs while keeping the numeric `internalName` as stable content identity and preserving legacy `/learn/<id>/` routes. Discover and validate article files automatically at build time. | Separates maintenance-friendly source names from public identity; revisit only if descriptive public URLs are later approved. |
+| D-048 | Implemented | Run Chromium browser tests in routine CI, run functional smoke tests in Chromium/Firefox/WebKit for releases, and keep inspected Chromium visual baselines for representative page types, themes, and viewport sizes. | Provides repeatable quality gates without making every CI run cross-browser or accepting visual differences automatically. |
+| D-049 | Implemented | Support optional `sources` and `assetProvenance` article metadata, validate it when present, and use a neutral illustration fallback for new articles without a mapped asset. | Keeps attribution/licensing information available and reduces manual illustration mapping for ordinary additions. |
 
 ## Status vocabulary
 

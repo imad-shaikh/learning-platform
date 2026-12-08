@@ -23,7 +23,7 @@ export function CachingPlayground() {
   return (
     <div className="page-shell">
       <SiteHeader active="Playground" />
-      <div className="app-page">
+      <main className="app-page">
         <div className="app-shell caching-shell">
           <aside className="app-sidebar caching-sidebar">
             <h1>Make the shortcut visible.</h1>
@@ -61,7 +61,7 @@ export function CachingPlayground() {
             <section className="cache-entries-panel" aria-labelledby="cache-entries-title"><div className="section-heading-row"><h3 id="cache-entries-title">Cache contents</h3><span className="muted-label">Front = most recent</span></div><div className="cache-entry-list">{cache.entries.length > 0 ? cache.entries.map((entry) => <div key={entry.key} className="cache-entry-row"><strong>{entry.key}</strong><span>{entry.value}</span></div>) : <p className="muted-note">No items cached yet.</p>}</div></section>
           </section>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

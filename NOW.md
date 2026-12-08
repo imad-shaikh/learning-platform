@@ -4,10 +4,10 @@ Updated: 2026-12-07
 
 ## Current work
 
-- Review the released stabilization milestone and approve the next phase before expanding content.
+- Stabilization and scalability milestone is complete and ready for personal usability review.
 - Proposed next milestone: one complete binary search tree module, pending product approval; do not begin implementation yet.
 - Keep the full pathfinding visualizer and other advanced learning features in `WORKLOG.md`.
 
 ## Blockers
 
-- None.
+- Personal usability review and approval are required before content expansion.

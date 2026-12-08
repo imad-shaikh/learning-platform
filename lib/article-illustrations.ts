@@ -1,19 +1,17 @@
-import type { ArticleId } from '@/content/manifest'
-
-const illustrations: Partial<Record<ArticleId, string>> = {
-  '011': '/article-illustrations/learning-notes.svg',
-  '012': '/article-illustrations/terminal.svg',
-  '013': '/article-illustrations/web-request.svg',
-  '014': '/article-illustrations/api-contract.svg',
-  '015': '/article-illustrations/git-branches.svg',
-  '016': '/article-illustrations/database-schema.svg',
-  '017': '/article-illustrations/auth-boundary.svg',
-  '018': '/article-illustrations/containers.svg',
-  '019': '/article-illustrations/cache-layer.svg',
-  '020': '/article-illustrations/load-balancer.svg',
-  '021': '/article-illustrations/job-queue.svg',
-  '022': '/article-illustrations/observability.svg',
-  '023': '/article-illustrations/roadmap.svg',
+const legacyIllustrationsBySlug: Record<string, string> = {
+  'learn-technical-concepts': '/article-illustrations/learning-notes.svg',
+  'linux-command-line': '/article-illustrations/terminal.svg',
+  'how-the-web-works': '/article-illustrations/web-request.svg',
+  'apis-explained': '/article-illustrations/api-contract.svg',
+  'git-beyond-the-basics': '/article-illustrations/git-branches.svg',
+  'sql-vs-nosql': '/article-illustrations/database-schema.svg',
+  'authentication-vs-authorization': '/article-illustrations/auth-boundary.svg',
+  'docker-for-beginners': '/article-illustrations/containers.svg',
+  'caching-in-system-design': '/article-illustrations/cache-layer.svg',
+  'load-balancers-and-horizontal-scaling': '/article-illustrations/load-balancer.svg',
+  'queues-and-background-jobs': '/article-illustrations/job-queue.svg',
+  'monitoring-logging-debugging-production-systems': '/article-illustrations/observability.svg',
+  'software-engineering-learning-roadmap': '/article-illustrations/roadmap.svg',
 }
 
-export const getArticleIllustration = (articleId: ArticleId) => illustrations[articleId]
+export const getArticleIllustration = (slug: string) => legacyIllustrationsBySlug[slug] ?? '/article-illustrations/default.svg'

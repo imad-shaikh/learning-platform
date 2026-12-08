@@ -10,7 +10,10 @@
     "typecheck": "tsc --noEmit",
     "test": "pnpm run test:unit",
     "test:unit": "vitest run",
-    "test:smoke": "playwright test"
+    "test:smoke": "playwright test",
+    "test:smoke:chromium": "playwright test --project=chromium",
+    "test:smoke:release": "playwright test --project=chromium --project=firefox --project=webkit",
+    "test:visual:update": "playwright test tests/visual.spec.ts --project=chromium --update-snapshots"
   },
   "dependencies": {
     "gray-matter": "4.0.3",

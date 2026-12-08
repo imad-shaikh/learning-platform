@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+  <title id="title">Stackwise lesson illustration</title>
+  <desc id="desc">A simple connected-node diagram for an engineering lesson.</desc>
+  <rect width="640" height="360" rx="24" fill="#eef1f4"/>
+  <g fill="none" stroke="#5d6b79" stroke-width="4" stroke-linecap="round">
+    <path d="M140 180h120M380 180h120M320 130v-50M320 230v50"/>
+  </g>
+  <g fill="#fff" stroke="#27313b" stroke-width="4">
+    <circle cx="120" cy="180" r="28"/><circle cx="320" cy="180" r="42"/><circle cx="520" cy="180" r="28"/>
+    <circle cx="320" cy="60" r="20"/><circle cx="320" cy="300" r="20"/>
+  </g>
+  <g fill="#27313b"><circle cx="120" cy="180" r="8"/><circle cx="320" cy="180" r="12"/><circle cx="520" cy="180" r="8"/><circle cx="320" cy="60" r="7"/><circle cx="320" cy="300" r="7"/></g>
+</svg>
