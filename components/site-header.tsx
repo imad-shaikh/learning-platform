@@ -5,7 +5,7 @@ import { ThemeToggle } from '@/components/theme-toggle'
 export function SiteHeader({ active }: { active?: string }) {
   return (
     <header className="site-header">
-      <Link href="/" className="brand-lockup" aria-label={`${brand.name} home`}>
+      <Link href="/" className="brand-lockup">
         <span className="brand-glyph" aria-hidden="true">
           {brand.mark}
         </span>
