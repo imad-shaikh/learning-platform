@@ -30,9 +30,20 @@ test.describe('visual regression baselines', () => {
           await page.goto(fixture.route)
           await page.evaluate(() => document.fonts.ready)
           await page.waitForLoadState('networkidle')
+          await page.locator('img').evaluateAll((images) => {
+            images.forEach((image) => {
+              const img = image as HTMLImageElement
+              img.loading = 'eager'
+              img.scrollIntoView({ block: 'center' })
+            })
+          })
           await page.locator('img').evaluateAll((images) => Promise.all(images.map((image) => {
             const img = image as HTMLImageElement
-            return img.complete ? Promise.resolve() : new Promise<void>((resolve) => img.addEventListener('load', () => resolve(), { once: true }))
+            return img.complete ? Promise.resolve() : new Promise<void>((resolve) => {
+              const done = () => resolve()
+              img.addEventListener('load', done, { once: true })
+              img.addEventListener('error', done, { once: true })
+            })
           })))
           await page.evaluate(() => window.scrollTo(0, 0))
           await expect(page.locator('h1')).toBeVisible()
