@@ -58,3 +58,11 @@ jobs:
         run: pnpm run test:smoke:chromium
         env:
           BASE_URL: http://127.0.0.1:3000/learning-platform/
+
+      - name: Upload browser failure artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results-${{ github.run_id }}
+          path: test-results
+          if-no-files-found: ignore
