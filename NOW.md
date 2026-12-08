@@ -10,4 +10,4 @@ Updated: 2026-12-07
 
 ## Blockers
 
-- Personal usability review and approval are required before content expansion.
+- Personal usability review and approval are required before promoting this branch to `main` or expanding content.
