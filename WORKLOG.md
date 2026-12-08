@@ -10,7 +10,7 @@ Prioritized future work for the learning-platform repository. Move active work t
 
 ## Proposed next capabilities
 
-- After the approved homepage pathfinding milestone, consider the proposed binary search tree reference module with an article, deterministic visualizer, reusable question bank, and local progress. Use it to validate module reuse and a repeatable content-production workflow before broader expansion.
+- After the completed homepage pathfinding milestone, consider the proposed binary search tree reference module with an article, deterministic visualizer, reusable question bank, and local progress. Use it to validate module reuse and a repeatable content-production workflow before broader expansion.
 - After that module is verified, evaluate a project-specific Stackwise content-creation skill based on the proven workflow; prefer existing/native skills until the repeated workflow justifies a custom skill.
 - Evaluate an open-source editorial layout and reusable application components without installing a complete template.
 - Add CI quality gates for preservation, accessibility, and performance without changing the static hosting model.
@@ -50,7 +50,6 @@ These are proposed long-term ideas, not approved implementation requirements. Ke
 
 ### Interactive visualizers and challenges
 
-- The current approved pathfinding scope is limited to the compact homepage BFS, DFS, and A* experience; the full visualizer and advanced capabilities below remain deferred.
 - Build the full pathfinding visualizer and additional visualizers for arrays, linked lists, stacks, queues, heaps, trees, graphs, hash maps, tries, sorting, union-find, recursion, backtracking, and dynamic programming.
 - Support animated step-by-step execution, custom inputs, execution controls, code highlighting, pseudocode, and complexity explanations.
 - Evaluate three interaction modes: Visualize, Experiment, and Challenge. Challenges may require manual operations such as sorting, heap construction, tree operations, linked-list manipulation, or graph traversal.
