@@ -21,7 +21,7 @@ test('core product navigation is available', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Explore systems in motion.' })).toBeVisible()
   await page.getByRole('link', { name: /Open visualizer/ }).first().click()
   await expect(page).toHaveURL(/\/playground\/load-balancing\/$/)
-  await expect(page.getByRole('heading', { name: 'A request finds a healthy path.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Load balancing request path' })).toBeVisible()
   await page.getByLabel('Routing strategy').selectOption('least-connections')
   await page.getByRole('button', { name: 'Step 100 ms' }).click()
   await expect(page.getByText('0.1s')).toBeVisible()
@@ -37,6 +37,27 @@ test('core product navigation is available', async ({ page }) => {
   await expect(page.getByRole('status').filter({ hasText: 'Correct.' })).toContainText('Correct.')
   await page.reload()
   await expect(page.getByText('1 of 7 questions attempted · 1 correct · 0 incorrect.')).toBeVisible()
+})
+
+test('pathfinding demo compares algorithms without changing the maze', async ({ page }) => {
+  await page.goto('./')
+  const wallCount = await page.locator('.path-cell-wall').count()
+
+  await page.getByLabel('Pathfinding algorithm').selectOption('dfs')
+  await expect(page.getByRole('button', { name: 'Run DFS' })).toBeVisible()
+  await expect(page.locator('.path-cell-wall')).toHaveCount(wallCount)
+  await page.getByRole('button', { name: 'Run DFS' }).click()
+  await expect(page.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
+  await expect(page.getByText(/explored/)).toBeVisible()
+  await expect(page.getByText(/path length/)).toBeVisible()
+
+  await page.getByLabel('Pathfinding algorithm').selectOption('a-star')
+  await expect(page.locator('.path-cell-wall')).toHaveCount(wallCount)
+  await page.getByRole('button', { name: /Run A\*/ }).click()
+  await expect(page.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
+  await page.getByRole('button', { name: 'Reset' }).click()
+  await expect(page.getByText('Click a cell to add a wall, choose an algorithm, then run it.')).toBeVisible()
+  await expect(page.getByText(/path length/)).toHaveCount(0)
 })
 
 test('lesson search and topic filtering narrow the library to real content', async ({ page }) => {
@@ -138,7 +159,7 @@ test('visualizer and practice libraries remain usable on mobile', async ({ page 
   await page.goto('./playground/')
   await expect(page.getByRole('heading', { name: 'Explore systems in motion.' })).toBeVisible()
   await page.getByRole('link', { name: /Open visualizer/ }).first().click()
-  await expect(page.getByRole('heading', { name: 'A request finds a healthy path.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Load balancing request path' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
   await page.goto('./practice/')

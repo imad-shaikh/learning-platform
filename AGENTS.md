@@ -10,7 +10,7 @@ This is the public Next.js learning-platform repository. Keep it focused on educ
 ## Project facts
 
 - The current foundation uses Next.js, React, TypeScript, Tailwind CSS, MDX, and static export.
-- Educational articles are under `content/articles/`; descriptive filenames are source slugs and `internalName` values are stable numeric IDs.
+- Educational articles are under `content/articles/`; descriptive filenames are source slugs, existing `internalName` values preserve legacy numeric IDs, and new articles may use stable slug IDs.
 - `content/manifest.ts` discovers and validates article files at build time; `lib/content.ts` derives metadata from frontmatter.
 - `lib/brand.ts` owns temporary product branding and navigation labels.
 - `pnpm run typecheck`, `pnpm run test`, `pnpm run test:smoke:chromium`, `pnpm run test:smoke:release`, and `pnpm run build` are the local verification commands.
@@ -36,6 +36,9 @@ This is the public Next.js learning-platform repository. Keep it focused on educ
 - Distinguish brainstorming, proposed decisions, approved requirements, and implemented work. Implement approved scope; make routine engineering decisions within it without unnecessary confirmation. Request approval for major architectural changes, destructive operations, paid services, or consequential product decisions.
 - When work or a decision changes, update the owning documentation, remove stale or redundant statements, and keep the tracking files concise.
 - Before marking work complete, run appropriate verification, review the diff for sensitive information, and record evidence. For meaningful code changes, run `pnpm run typecheck`, `pnpm run build`, relevant unit/browser checks, and `git diff --check`.
+- Verify relevant checks locally before pushing. When a failure is CI-specific, reproduce it in the matching runner or dependency environment where practical before changing code or configuration.
+- Investigate the root cause and inspect logs, traces, screenshots, or diffs before retrying or updating baselines. Never weaken tests, bypass checks, or regenerate visual baselines without reviewing the actual render.
+- After each push, check the exact remote workflow result before starting dependent work. Batch related verified changes when practical to avoid unnecessary duplicate push and pull-request runs.
 
 Private instructions and contact information stay outside this public repository.
 

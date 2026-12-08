@@ -41,7 +41,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
             <div className="article-meta article-meta-large"><span>{article.dateLabel}</span><span aria-hidden="true">·</span><span>{article.tags.slice(0, 3).join(' · ')}</span></div>
           </header>
           {article.heroImage ? <img className="article-hero-image" src={assetPath(article.heroImage)} alt={`${article.title} illustration`} /> : null}
-          {module ? <section className="module-bridge" aria-label={`${module.title} learning module`}><h2>{module.title}</h2><p>{module.description}</p><div className="hero-actions"><Link href={module.simulationHref} className="button button-primary">{module.simulationLabel} <span aria-hidden="true">↗</span></Link><Link href={module.practiceHref} className="button button-secondary">{module.practiceLabel}</Link></div></section> : null}
+          {module ? <section className="module-bridge" aria-label={`${module.title} learning module`}><h2>{module.title}</h2><p>{module.description}</p><div className="hero-actions">{module.simulationHref ? <Link href={module.simulationHref} className="button button-primary">{module.simulationLabel ?? 'Open simulation'} <span aria-hidden="true">↗</span></Link> : null}<Link href={module.practiceHref} className="button button-secondary">{module.practiceLabel}</Link></div></section> : null}
           <MdxContent source={article.source} />
         </article>
       </main>

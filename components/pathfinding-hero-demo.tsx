@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { createDemoGrid, findPath, pointKeyForTest, toggleWall, type PathfindingGrid, type Point } from '@/lib/pathfinding/grid'
+import { createDemoGrid, findPath, pointKeyForTest, toggleWall, type PathfindingAlgorithm, type PathfindingGrid, type Point } from '@/lib/pathfinding/grid'
 
 const cellLabel = (grid: PathfindingGrid, point: Point) => {
   const key = pointKeyForTest(point)
@@ -12,13 +12,17 @@ const cellLabel = (grid: PathfindingGrid, point: Point) => {
   return 'Open'
 }
 
+const algorithmLabel = (algorithm: PathfindingAlgorithm) => algorithm === 'a-star' ? 'A*' : algorithm.toUpperCase()
+
 export function PathfindingHeroDemo() {
   const [grid, setGrid] = useState(() => createDemoGrid())
+  const [algorithm, setAlgorithm] = useState<PathfindingAlgorithm>('bfs')
   const [visited, setVisited] = useState<string[]>([])
   const [path, setPath] = useState<string[]>([])
+  const [metrics, setMetrics] = useState<{ explored: number; pathLength: number } | null>(null)
   const [seed, setSeed] = useState(0)
   const [running, setRunning] = useState(false)
-  const [status, setStatus] = useState('Click a cell to add a wall, then run BFS.')
+  const [status, setStatus] = useState('Click a cell to add a wall, choose an algorithm, then run it.')
   const timers = useRef<number[]>([])
 
   const clearTimers = () => {
@@ -32,8 +36,9 @@ export function PathfindingHeroDemo() {
     clearTimers()
     setVisited([])
     setPath([])
+    setMetrics(null)
     setRunning(false)
-    setStatus('Click a cell to add a wall, then run BFS.')
+    setStatus('Click a cell to add a wall, choose an algorithm, then run it.')
   }
 
   const newMaze = () => {
@@ -47,18 +52,25 @@ export function PathfindingHeroDemo() {
     clearTimers()
     setVisited([])
     setPath([])
-    const result = findPath(grid)
+    setMetrics(null)
+    const result = findPath(grid, algorithm)
     const visitedKeys = result.visited.map(pointKeyForTest)
     const pathKeys = result.path.map(pointKeyForTest)
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const label = algorithmLabel(algorithm)
     setRunning(true)
-    setStatus(result.found ? 'BFS is exploring the grid.' : 'BFS could not reach the goal.')
+    setStatus(result.found ? `${label} is exploring the grid.` : `${label} could not reach the goal.`)
+
+    const finish = () => {
+      setMetrics({ explored: visitedKeys.length, pathLength: result.found ? Math.max(pathKeys.length - 1, 0) : 0 })
+      setRunning(false)
+      setStatus(result.found ? `Found a path through ${Math.max(pathKeys.length - 1, 0)} steps.` : 'No path found. Try removing a wall.')
+    }
 
     if (reducedMotion) {
       setVisited(visitedKeys)
       setPath(pathKeys)
-      setRunning(false)
-      setStatus(result.found ? `Found a path through ${pathKeys.length - 1} steps.` : 'No path found. Try removing a wall.')
+      finish()
       return
     }
 
@@ -69,17 +81,14 @@ export function PathfindingHeroDemo() {
     pathKeys.forEach((key, index) => {
       timers.current.push(window.setTimeout(() => setPath((current) => [...current, key]), pathStart + index * 70))
     })
-    timers.current.push(window.setTimeout(() => {
-      setRunning(false)
-      setStatus(result.found ? `Found a path through ${pathKeys.length - 1} steps.` : 'No path found. Try removing a wall.')
-    }, pathStart + pathKeys.length * 70 + 100))
+    timers.current.push(window.setTimeout(finish, pathStart + pathKeys.length * 70 + 100))
   }
 
   return (
     <section className="pathfinding-demo" aria-labelledby="pathfinding-demo-title">
       <div className="pathfinding-heading">
-        <div><h2 id="pathfinding-demo-title">Find a route</h2><p>Place a wall. Watch breadth-first search work.</p></div>
-        <span className="pathfinding-method">BFS</span>
+        <div><h2 id="pathfinding-demo-title">Find a route</h2><p>Place a wall, choose an algorithm, and watch it work.</p></div>
+        <label className="pathfinding-selector"><span>Algorithm</span><select aria-label="Pathfinding algorithm" value={algorithm} disabled={running} onChange={(event) => { setAlgorithm(event.target.value as PathfindingAlgorithm); reset() }}><option value="bfs">BFS</option><option value="dfs">DFS</option><option value="a-star">A*</option></select></label>
       </div>
       <div className="path-grid" role="grid" aria-label="Editable pathfinding grid" aria-rowcount={grid.rows} aria-colcount={grid.cols}>
         {Array.from({ length: grid.rows }, (_, row) => <div key={row} className="path-grid-row" role="row">
@@ -96,7 +105,8 @@ export function PathfindingHeroDemo() {
         </div>)}
       </div>
       <p className="pathfinding-status" aria-live="polite">{status}</p>
-      <div className="pathfinding-actions"><button type="button" className="button button-primary" onClick={run} disabled={running}>{running ? 'Exploring…' : 'Run BFS'}</button><button type="button" className="button button-secondary" onClick={newMaze} disabled={running}>New maze</button><button type="button" className="button button-quiet" onClick={reset} disabled={running}>Reset</button></div>
+      {metrics && <div className="pathfinding-metrics" aria-label="Pathfinding results"><span><strong>{metrics.explored}</strong> explored</span><span><strong>{metrics.pathLength}</strong> path length</span></div>}
+      <div className="pathfinding-actions"><button type="button" className="button button-primary" onClick={run} disabled={running}>{running ? 'Exploring…' : `Run ${algorithmLabel(algorithm)}`}</button><button type="button" className="button button-secondary" onClick={newMaze} disabled={running}>New maze</button><button type="button" className="button button-quiet" onClick={reset} disabled={running}>Reset</button></div>
       <Link href="/playground" className="pathfinding-link">Explore all visualizers <span aria-hidden="true">↗</span></Link>
     </section>
   )

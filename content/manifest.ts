@@ -11,6 +11,7 @@ export type AssetProvenance = {
 }
 
 export type ArticleFrontmatter = {
+  id?: unknown
   internalName?: unknown
   title?: unknown
   description?: unknown
@@ -33,6 +34,8 @@ export type ArticleSource = {
 
 const defaultArticlesDirectory = path.join(process.cwd(), 'content', 'articles')
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const stableIdPattern = /^(?:\d+|[a-z0-9]+(?:-[a-z0-9]+)*)$/
+const articleExtensionPattern = /\.(md|mdx)$/i
 
 function requireString(value: unknown, field: string, filename: string) {
   if (typeof value !== 'string' || value.trim() === '') {
@@ -42,13 +45,17 @@ function requireString(value: unknown, field: string, filename: string) {
   return value.trim()
 }
 
-function validateFrontmatter(data: ArticleFrontmatter, filename: string) {
-  const id = requireString(data.internalName, 'internalName', filename)
+function validateFrontmatter(data: ArticleFrontmatter, filename: string, sourceSlug: string) {
+  const explicitId = data.id ?? data.internalName
+  const id = requireString(explicitId ?? sourceSlug, explicitId === undefined ? 'filename-derived id' : 'id', filename)
   const title = requireString(data.title, 'title', filename)
   const description = requireString(data.description, 'description', filename)
   const pubDate = requireString(data.pubDate, 'pubDate', filename)
 
-  if (!/^\d{3}$/.test(id)) throw new Error(`${filename}: internalName must be a three-digit stable ID`)
+  if (!stableIdPattern.test(id)) throw new Error(`${filename}: id must be numeric or lowercase kebab-case`)
+  if (data.id !== undefined && data.internalName !== undefined && String(data.id).trim() !== String(data.internalName).trim()) {
+    throw new Error(`${filename}: id and internalName must identify the same article`)
+  }
   if (Number.isNaN(Date.parse(pubDate))) throw new Error(`${filename}: pubDate must be a valid date`)
   if (typeof data.tags !== 'undefined' && (!Array.isArray(data.tags) || data.tags.length === 0 || data.tags.some((tag) => typeof tag !== 'string' || tag.trim() === ''))) {
     throw new Error(`${filename}: tags must be a non-empty string array`)
@@ -87,18 +94,18 @@ function validateLocalImage(data: ArticleFrontmatter, filename: string) {
 }
 
 export function discoverArticleSources(directory = defaultArticlesDirectory): ArticleSource[] {
-  const files = fs.readdirSync(directory).filter((file) => file.endsWith('.md')).sort()
+  const files = fs.readdirSync(directory).filter((file) => articleExtensionPattern.test(file)).sort()
   const sources = files.map((filename) => {
-    const slug = filename.replace(/\.md$/, '')
+    const slug = filename.replace(articleExtensionPattern, '')
     if (!slugPattern.test(slug)) throw new Error(`${filename}: filename must be a lowercase kebab-case slug`)
 
     const filePath = path.join(directory, filename)
     const parsed = matter(fs.readFileSync(filePath, 'utf8'))
-    validateFrontmatter(parsed.data, filename)
+    const { id } = validateFrontmatter(parsed.data, filename, slug)
     validateLocalImage(parsed.data, filename)
 
     return {
-      id: String(parsed.data.internalName).trim(),
+      id,
       slug,
       filename,
       filePath,
@@ -110,7 +117,7 @@ export function discoverArticleSources(directory = defaultArticlesDirectory): Ar
   const ids = new Set<string>()
   const slugs = new Set<string>()
   for (const source of sources) {
-    if (ids.has(source.id)) throw new Error(`Duplicate article internalName: ${source.id}`)
+    if (ids.has(source.id)) throw new Error(`Duplicate article id: ${source.id}`)
     if (slugs.has(source.slug)) throw new Error(`Duplicate article slug: ${source.slug}`)
     ids.add(source.id)
     slugs.add(source.slug)

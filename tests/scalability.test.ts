@@ -12,8 +12,8 @@ describe('additive content workflow', () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stackwise-articles-'))
 
     try {
-      fs.writeFileSync(path.join(directory, 'binary-search-trees.md'), `---
-internalName: "099"
+      fs.writeFileSync(path.join(directory, 'binary-search-trees.mdx'), `---
+id: "binary-search-trees"
 title: "Binary search trees"
 description: "A fixture for validating additive content discovery."
 pubDate: "December 1 2026"
@@ -28,7 +28,7 @@ Fixture content.
 `)
 
       const [article] = discoverArticleSources(directory)
-      expect(article).toMatchObject({ id: '099', slug: 'binary-search-trees', filename: 'binary-search-trees.md' })
+      expect(article).toMatchObject({ id: 'binary-search-trees', slug: 'binary-search-trees', filename: 'binary-search-trees.mdx' })
       expect(article.data.sources).toEqual(['https://example.com/reference'])
 
       const module = getModuleByArticleId('020')!
