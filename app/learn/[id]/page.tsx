@@ -23,13 +23,12 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
         <article className="article-page">
           <div className="article-breadcrumbs"><Link href="/learn">Learn</Link><span aria-hidden="true">/</span><span>{article.topics[0] ?? 'Foundations'}</span></div>
           <header className="article-header">
-            <p className="eyebrow">{article.badge ?? 'Engineering lesson'}</p>
             <h1>{article.title}</h1>
             <p className="article-lede">{article.description}</p>
             <div className="article-meta article-meta-large"><span>{article.dateLabel}</span><span aria-hidden="true">·</span><span>{article.tags.slice(0, 3).join(' · ')}</span></div>
           </header>
           {article.heroImage ? <img className="article-hero-image" src={assetPath(article.heroImage)} alt="" /> : null}
-          {module ? <section className="module-bridge" aria-label={`${module.title} learning module`}><p className="eyebrow">Interactive module</p><h2>{module.title}</h2><p>{module.description}</p><div className="hero-actions"><Link href={module.simulationHref} className="button button-primary">{module.simulationLabel} <span aria-hidden="true">↗</span></Link><Link href={module.practiceHref} className="button button-secondary">{module.practiceLabel}</Link></div></section> : null}
+          {module ? <section className="module-bridge" aria-label={`${module.title} learning module`}><h2>{module.title}</h2><p>{module.description}</p><div className="hero-actions"><Link href={module.simulationHref} className="button button-primary">{module.simulationLabel} <span aria-hidden="true">↗</span></Link><Link href={module.practiceHref} className="button button-secondary">{module.practiceLabel}</Link></div></section> : null}
           <MdxContent source={article.source} />
         </article>
       </main>

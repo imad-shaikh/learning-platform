@@ -1,5 +1,6 @@
 import { loadBalancingQuestions } from '@/content/questions/load-balancing'
 import { cachingQuestions } from '@/content/questions/caching'
+import type { ReviewQuestion } from '@/content/questions/types'
 import type { ArticleId } from '@/content/manifest'
 import type { TopicSlug } from '@/lib/topics'
 
@@ -13,7 +14,7 @@ export interface LearningModule {
   practiceHref: string
   simulationLabel: string
   practiceLabel: string
-  reviewCount: number
+  questions: ReviewQuestion[]
 }
 
 export const learningModules: LearningModule[] = [
@@ -27,7 +28,7 @@ export const learningModules: LearningModule[] = [
     practiceHref: '/practice/load-balancing',
     simulationLabel: 'Open the simulation',
     practiceLabel: 'Review the questions',
-    reviewCount: loadBalancingQuestions.length,
+    questions: loadBalancingQuestions,
   },
   {
     id: 'caching',
@@ -39,7 +40,7 @@ export const learningModules: LearningModule[] = [
     practiceHref: '/practice/caching',
     simulationLabel: 'Open the cache simulator',
     practiceLabel: 'Review the questions',
-    reviewCount: cachingQuestions.length,
+    questions: cachingQuestions,
   },
 ]
 

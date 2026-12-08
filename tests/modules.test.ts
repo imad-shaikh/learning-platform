@@ -8,7 +8,7 @@ describe('learning module registry', () => {
     expect(module?.id).toBe('load-balancing')
     expect(module?.simulationHref).toBe('/playground/load-balancing')
     expect(module?.practiceHref).toBe('/practice/load-balancing')
-    expect(module?.reviewCount).toBe(7)
+    expect(module?.questions).toHaveLength(7)
   })
 
   it('registers caching alongside load balancing without changing article IDs', () => {
@@ -16,7 +16,7 @@ describe('learning module registry', () => {
 
     expect(module?.id).toBe('caching')
     expect(module?.simulationHref).toBe('/playground/caching')
-    expect(module?.reviewCount).toBe(6)
+    expect(module?.questions).toHaveLength(6)
   })
 
   it('only exposes modules that belong to a topic', () => {

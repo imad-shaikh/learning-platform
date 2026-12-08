@@ -36,7 +36,70 @@ test('core product navigation is available', async ({ page }) => {
   await page.getByRole('button', { name: 'Check answer' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Correct.' })).toContainText('Correct.')
   await page.reload()
-  await expect(page.getByText('1 of 7 questions answered locally.')).toBeVisible()
+  await expect(page.getByText('1 of 7 questions attempted · 1 correct · 0 incorrect.')).toBeVisible()
+})
+
+test('lesson search and topic filtering narrow the library to real content', async ({ page }) => {
+  await page.goto('./learn/')
+  const search = page.getByRole('searchbox', { name: 'Search lessons' })
+  await search.fill('caching')
+  await expect(page.getByText('1 shown')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Caching in System Design: When and Why It Helps' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Load Balancers and Horizontal Scaling' })).toHaveCount(0)
+
+  await search.fill('')
+  await page.getByLabel('Filter lessons by topic').selectOption('ai-ml')
+  await expect(page.getByText(/shown$/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'What actually is Artificial Intelligence?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Caching in System Design: When and Why It Helps' })).toHaveCount(0)
+})
+
+test('practice resumes, completes, and updates library actions', async ({ page }) => {
+  await page.goto('./practice/caching/')
+  const answerIds = ['A', 'B', 'B', 'A', 'A', 'A']
+  await page.getByRole('button', { name: /^A / }).click()
+  await page.getByRole('button', { name: 'Check answer' }).click()
+  await page.getByRole('button', { name: 'Next question' }).click()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'What is the usual cache-aside behavior after a miss?' })).toBeVisible()
+
+  for (let index = 1; index < answerIds.length; index += 1) {
+    await page.getByRole('button', { name: new RegExp(`^${answerIds[index]} `) }).click()
+    await page.getByRole('button', { name: 'Check answer' }).click()
+    await page.getByRole('button', { name: index === answerIds.length - 1 ? 'See results' : 'Next question' }).click()
+  }
+  await expect(page.getByRole('heading', { name: 'You finished this question bank.' })).toBeVisible()
+  await expect(page.getByText('6 correct', { exact: true })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Practice', exact: true }).click()
+  const cachingCard = page.getByRole('article').filter({ hasText: 'Caching' })
+  await expect(cachingCard.getByRole('link', { name: 'Review again' })).toBeVisible()
+
+  const loadBalancingCard = page.getByRole('article').filter({ hasText: 'Load balancing' })
+  await loadBalancingCard.getByRole('link', { name: 'Start review' }).click()
+  await page.getByRole('button', { name: /^B / }).click()
+  await page.getByRole('button', { name: 'Check answer' }).click()
+  await page.getByRole('link', { name: 'Practice', exact: true }).click()
+  await expect(page.getByRole('article').filter({ hasText: 'Load balancing' }).getByRole('link', { name: 'Continue review' })).toBeVisible()
+  await expect(page.getByText('1 of 7 attempted · 1 correct')).toBeVisible()
+})
+
+test('incorrect answers remain reviewable after quiz completion', async ({ page }) => {
+  await page.goto('./practice/caching/')
+  const answerIds = ['B', 'B', 'B', 'A', 'A', 'A']
+  for (let index = 0; index < answerIds.length; index += 1) {
+    await page.getByRole('button', { name: new RegExp(`^${answerIds[index]} `) }).click()
+    await page.getByRole('button', { name: 'Check answer' }).click()
+    await page.getByRole('button', { name: index === answerIds.length - 1 ? 'See results' : 'Next question' }).click()
+  }
+  await expect(page.getByRole('heading', { name: 'You finished this question bank.' })).toBeVisible()
+  await expect(page.getByText('5 correct', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Review incorrect answers' }).click()
+  await expect(page.getByRole('heading', { name: 'What happens on a cache hit?' })).toBeVisible()
+  await page.getByRole('button', { name: /^A / }).click()
+  await page.getByRole('button', { name: 'Check answer' }).click()
+  await page.getByRole('button', { name: 'See results' }).click()
+  await expect(page.getByText('6 correct', { exact: true })).toBeVisible()
 })
 
 test('the load-balancing learning journey connects topic, lesson, experiment, and practice', async ({ page }) => {
@@ -98,6 +161,35 @@ test('article media stays inside its card and app copy stays readable', async ({
   const sidebarSize = await page.locator('.practice-sidebar h1').evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))
   expect(promptSize).toBeLessThanOrEqual(18)
   expect(sidebarSize).toBeLessThanOrEqual(36)
+})
+
+test('implemented routes do not emit console or asset errors', async ({ page }) => {
+  const errors: string[] = []
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('requestfailed', (request) => errors.push(`${request.method()} ${request.url()} failed`))
+
+  for (const route of ['./', './learn/', './learn/topic/systems/', './learn/020/', './playground/', './playground/load-balancing/', './playground/caching/', './practice/', './practice/load-balancing/', './practice/caching/']) {
+    await page.goto(route)
+    await expect(page.locator('h1')).toBeVisible()
+  }
+
+  expect(errors).toEqual([])
+})
+
+test('reduced motion keeps pathfinding immediate and question focus usable', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Run BFS' }).click()
+  await expect(page.getByText(/Found a path through/)).toBeVisible()
+  await page.getByRole('button', { name: 'Run BFS' }).click()
+  await expect(page.getByText(/Found a path through/)).toBeVisible()
+
+  await page.goto('./practice/load-balancing/')
+  await page.getByRole('button', { name: /^B / }).click()
+  await page.getByRole('button', { name: 'Check answer' }).click()
+  await page.getByRole('button', { name: 'Next question' }).click()
+  await expect(page.locator('#practice-title')).toBeFocused()
 })
 
 test('articles, images, themes and direct routes work at the deployment base path', async ({ page }) => {

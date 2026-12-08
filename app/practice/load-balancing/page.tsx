@@ -1,7 +1,6 @@
-import Link from 'next/link'
-import { SiteHeader } from '@/components/site-header'
-import { LoadBalancingPractice } from '@/components/load-balancing-practice'
+import { PracticeModulePage } from '@/components/practice-module-page'
+import { loadBalancingModule } from '@/lib/modules'
 
 export default function LoadBalancingPracticePage() {
-  return <div className="page-shell"><SiteHeader active="Practice" /><main className="app-page"><div className="app-shell practice-shell"><aside className="app-sidebar practice-sidebar"><h1>Load balancing review.</h1><p>Retrieve the ideas behind routing, capacity, and failure recovery.</p><Link href="/practice" className="text-link">All question banks ↗</Link></aside><LoadBalancingPractice /></div></main></div>
+  return <PracticeModulePage module={loadBalancingModule} introCopy="Retrieve the ideas behind routing, capacity, and failure recovery." supportingCopy="Choose the explanation that best captures the system responsibility." />
 }

@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { emptyProgress, loadModuleProgress, loadProgress, moduleIsComplete, saveModuleProgress, saveProgress } from '@/lib/progress'
-import { gradeAnswer, loadBalancingQuestions } from '@/content/questions/load-balancing'
+import { loadBalancingQuestions } from '@/content/questions/load-balancing'
+import { gradeAnswer } from '@/content/questions/types'
+import {
+  allQuestionsAttempted,
+  attemptedQuestionCount,
+  correctQuestionCount,
+  emptyProgress,
+  incorrectQuestionIds,
+  loadModuleProgress,
+  loadProgress,
+  moduleIsComplete,
+  recordQuestionResult,
+  saveModuleProgress,
+  saveProgress,
+} from '@/lib/progress'
 
 const storage = () => {
   const values = new Map<string, string>()
@@ -10,28 +23,55 @@ const storage = () => {
   }
 }
 
-describe('load-balancing practice', () => {
+describe('learning progress', () => {
   it('grades answers with the question explanation', () => {
     const question = loadBalancingQuestions[0]
     expect(gradeAnswer(question, question.correctOptionId)).toEqual({ correct: true, explanation: question.explanation })
     expect(gradeAnswer(question, 'a').correct).toBe(false)
   })
 
-  it('persists local progress and recognizes module completion', () => {
+  it('persists attempted, correct, and incorrect answers independently', () => {
     const browserStorage = storage()
-    const progress = { answeredQuestionIds: loadBalancingQuestions.map((question) => question.id), challengeComplete: true }
-    saveProgress(progress, browserStorage)
-    expect(loadProgress(browserStorage)).toEqual(progress)
-    expect(moduleIsComplete(progress, loadBalancingQuestions.length)).toBe(true)
-    expect(moduleIsComplete(emptyProgress(), loadBalancingQuestions.length)).toBe(false)
+    let progress = emptyProgress()
+    progress = recordQuestionResult(progress, 'first', true)
+    progress = recordQuestionResult(progress, 'second', false)
+    saveProgress({ ...progress, challengeComplete: true }, browserStorage)
+
+    const loaded = loadProgress(browserStorage)
+    expect(loaded.questionResults).toEqual({
+      first: { attempted: true, correct: true },
+      second: { attempted: true, correct: false },
+    })
+    expect(attemptedQuestionCount(loaded)).toBe(2)
+    expect(correctQuestionCount(loaded)).toBe(1)
+    expect(incorrectQuestionIds(loaded)).toEqual(['second'])
+    expect(moduleIsComplete(loaded, 2)).toBe(true)
+  })
+
+  it('migrates legacy answered IDs without losing attempts or challenge state', () => {
+    const browserStorage = storage()
+    browserStorage.setItem('signal-forge:load-balancing-progress', JSON.stringify({ answeredQuestionIds: ['legacy-one'], challengeComplete: true }))
+
+    expect(loadProgress(browserStorage)).toEqual({
+      questionResults: { 'legacy-one': { attempted: true, correct: false } },
+      challengeComplete: true,
+    })
   })
 
   it('persists progress independently for another module', () => {
     const browserStorage = storage()
-    const progress = { answeredQuestionIds: ['caching-first-check'], challengeComplete: false }
+    const progress = recordQuestionResult(emptyProgress(), 'caching-first-check', true)
     saveModuleProgress('caching', progress, browserStorage)
 
     expect(loadModuleProgress('caching', browserStorage)).toEqual(progress)
     expect(loadProgress(browserStorage)).toEqual(emptyProgress())
+  })
+
+  it('recognizes when every question has been attempted', () => {
+    let progress = emptyProgress()
+    for (const question of loadBalancingQuestions) progress = recordQuestionResult(progress, question.id, true)
+
+    expect(allQuestionsAttempted(progress, loadBalancingQuestions)).toBe(true)
+    expect(moduleIsComplete({ ...progress, challengeComplete: true }, loadBalancingQuestions.length)).toBe(true)
   })
 })

@@ -11,6 +11,7 @@ Prioritized future work for the learning-platform repository. Move active work t
 
 ## Proposed next capabilities
 
+- Expand content only after the stabilization release is reviewed and approved.
 - Add Data Structures and Algorithms as major topic categories.
 - Build the full pathfinding visualizer after the shared visual foundation is stable; keep the homepage BFS demo lightweight.
 - Build interactive visualizers for arrays, linked lists, stacks, queues, heaps, binary search trees, graphs, hash maps, tries, sorting, union-find, recursion, backtracking, and dynamic programming.

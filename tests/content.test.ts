@@ -5,11 +5,16 @@ import { articleIds } from '@/content/manifest'
 import { getArticle, getArticles } from '@/lib/content'
 
 describe('content manifest', () => {
-  it('keeps all transferred article IDs stable and readable', () => {
+  it('keeps the manifest aligned with every transferred article file', () => {
     const articles = getArticles()
+    const articleFiles = fs.readdirSync(path.join(process.cwd(), 'content', 'articles'))
+      .filter((file) => /^\d+\.md$/.test(file))
+      .map((file) => file.replace('.md', ''))
+      .sort()
 
-    expect(articleIds).toHaveLength(23)
-    expect(articles).toHaveLength(23)
+    expect(new Set(articleIds).size).toBe(articleIds.length)
+    expect(articleFiles).toEqual([...articleIds].sort())
+    expect(articles).toHaveLength(articleIds.length)
     expect(articles.map((article) => article.id).sort()).toEqual([...articleIds].sort())
     expect(getArticle('020')?.title).toBe('Load Balancers and Horizontal Scaling')
     expect(getArticle('020')?.pubDate).toBe('October 29 2026')
@@ -24,6 +29,15 @@ describe('content manifest', () => {
     expect(getArticle('020')?.topics).toContain('systems')
     expect(getArticle('020')?.topics).toContain('networking')
     expect(getArticle('003')?.topics).toContain('ai-ml')
+  })
+
+  it('keeps article Markdown inside the trusted local-content boundary', () => {
+    for (const id of articleIds) {
+      const source = getArticle(id)!.source
+      expect(source).not.toMatch(/<script\b/i)
+      expect(source).not.toMatch(/javascript:/i)
+      expect(source).not.toMatch(/\son[a-z]+\s*=/i)
+    }
   })
 })
 

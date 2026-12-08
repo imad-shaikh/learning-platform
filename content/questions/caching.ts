@@ -1,15 +1,7 @@
-export interface CachingQuestionOption {
-  id: string
-  label: string
-}
+import type { ReviewQuestion } from './types'
 
-export interface CachingQuestion {
-  id: string
-  prompt: string
-  options: CachingQuestionOption[]
-  correctOptionId: string
-  explanation: string
-}
+export type CachingQuestion = ReviewQuestion
+export type { ReviewQuestion } from './types'
 
 export const cachingQuestions: CachingQuestion[] = [
   {
@@ -80,7 +72,4 @@ export const cachingQuestions: CachingQuestion[] = [
   },
 ]
 
-export const gradeCachingAnswer = (question: CachingQuestion, optionId: string) => ({
-  correct: question.correctOptionId === optionId,
-  explanation: question.explanation,
-})
+export { gradeAnswer as gradeCachingAnswer } from './types'

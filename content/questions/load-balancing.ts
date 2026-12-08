@@ -1,10 +1,6 @@
-export interface ReviewQuestion {
-  id: string
-  prompt: string
-  options: Array<{ id: string; label: string }>
-  correctOptionId: string
-  explanation: string
-}
+import type { ReviewQuestion } from './types'
+
+export type { ReviewQuestion } from './types'
 
 export const loadBalancingQuestions: ReviewQuestion[] = [
   {
@@ -86,7 +82,4 @@ export const loadBalancingQuestions: ReviewQuestion[] = [
   },
 ]
 
-export const gradeAnswer = (question: ReviewQuestion, optionId: string) => ({
-  correct: question.correctOptionId === optionId,
-  explanation: question.explanation,
-})
+export { gradeAnswer } from './types'
