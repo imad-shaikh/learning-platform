@@ -1,20 +1,6 @@
-import { SiteHeader } from '@/components/site-header'
-import { CachingPractice } from '@/components/caching-practice'
+import { PracticeModulePage } from '@/components/practice-module-page'
+import { cachingModule } from '@/lib/modules'
 
 export default function CachingPracticePage() {
-  return (
-    <div className="page-shell">
-      <SiteHeader active="Practice" />
-      <main className="app-page">
-        <div className="app-shell practice-shell">
-          <aside className="app-sidebar practice-sidebar">
-            <p className="eyebrow">Practice</p><h1>Retrieve what you learned.</h1>
-            <p>A calm review queue for turning recognition into recall. Progress stays in this browser.</p>
-            <div className="sidebar-list" aria-label="Practice collections"><span className="sidebar-item sidebar-item-active">Caching <small>module</small></span></div>
-          </aside>
-          <CachingPractice />
-        </div>
-      </main>
-    </div>
-  )
+  return <PracticeModulePage module={cachingModule} introCopy="Retrieve cache hits, misses, capacity, and eviction tradeoffs." supportingCopy="Choose the explanation that best captures the tradeoff." />
 }

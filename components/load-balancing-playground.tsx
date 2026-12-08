@@ -94,7 +94,6 @@ export function LoadBalancingPlayground() {
       <main className="app-page">
         <div className="app-shell simulation-shell">
           <aside className="app-sidebar simulation-sidebar">
-            <p className="eyebrow">Playground</p>
             <h1>Make the tradeoffs visible.</h1>
             <p>Run a deterministic model of request arrivals, routing, queues, capacity, and failure recovery.</p>
 
@@ -109,14 +108,14 @@ export function LoadBalancingPlayground() {
             </div>
 
             <div className="server-weight-controls">
-              <p className="eyebrow">Relative weights</p>
+              <h2 className="control-section-title">Relative weights</h2>
               {config.servers.map((server, index) => <label key={server.id}>{server.id.replace('service-', 'Service ')}<input type="number" min="1" max="5" value={settings.weights[index] ?? 1} onChange={(event) => setSettings((current) => ({ ...current, weights: current.weights.map((weight, weightIndex) => weightIndex === index ? Number(event.target.value) : weight) }))} /></label>)}
             </div>
           </aside>
 
           <section className="app-main simulation-main" aria-labelledby="simulation-title">
             <div className="app-toolbar"><div><span className="status-dot" aria-hidden="true" /> <span>{running ? 'Simulation running' : 'Paused'}</span></div><span className="muted-label">No data is sent anywhere</span></div>
-            <div className="app-heading"><p className="eyebrow">Load balancing module</p><h2 id="simulation-title">A request finds a healthy path.</h2><p>Simulated time advances by exactly 100 ms per step. Animation speed does not change the model’s clock.</p></div>
+            <div className="app-heading"><h2 id="simulation-title">A request finds a healthy path.</h2><p>Simulated time advances by exactly 100 ms per step. Animation speed does not change the model’s clock.</p></div>
             <div className="module-path-links" aria-label="Load balancing module links"><Link href={`/learn/${loadBalancingModule.articleId}`} className="text-link">Read the lesson <span aria-hidden="true">↗</span></Link><Link href={loadBalancingModule.practiceHref} className="text-link">Review questions <span aria-hidden="true">↗</span></Link><Link href="/playground/caching" className="text-link">Try caching <span aria-hidden="true">↗</span></Link></div>
 
             <div className="metric-grid" aria-label="Simulation metrics">
@@ -135,7 +134,6 @@ export function LoadBalancingPlayground() {
             <p className="simulation-note">Generated {simulation.metrics.generated} · Completed {simulation.metrics.completed} · In flight {simulation.metrics.inFlight} · Queued {simulation.metrics.queued} · Dropped {simulation.metrics.dropped} · Average utilization {percent(simulation.metrics.averageUtilization)}</p>
 
             <section className="challenge-card" aria-labelledby="challenge-title">
-              <p className="eyebrow">Engineering challenge</p>
               <h3 id="challenge-title">{loadBalancingChallenge.title}</h3>
               <p>{loadBalancingChallenge.prompt}</p>
               <ul>{loadBalancingChallenge.requirements.map((requirement) => <li key={requirement}>{requirement}</li>)}</ul>

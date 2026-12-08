@@ -39,6 +39,13 @@ This is the public Next.js learning-platform repository. Keep it focused on educ
 
 Private instructions and contact information stay outside this public repository.
 
+## Content quality
+
+- Articles are technically accurate, clearly explained, illustrated when useful, attributed where appropriate, and carry consistent metadata, stable IDs, and working related links.
+- Visualizers use deterministic logic independent of React, expose accessible responsive interactions, and include focused behavior tests.
+- Question banks use unique IDs, accurate explained answers, compatible progress persistence, completion behavior, and incorrect-answer review where applicable.
+- Mark content or module work complete only after the appropriate typecheck, unit, browser, build, accessibility, and diff checks pass.
+
 ## Release policy
 
 - Stackwise lives only in `imad-shaikh/learning-platform`; never modify the independent Astro portfolio repository from this project.

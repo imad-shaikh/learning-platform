@@ -1,53 +1,92 @@
+import type { ReviewQuestion } from '@/content/questions/types'
+
+export interface QuestionResult {
+  attempted: true
+  correct: boolean
+}
+
 export interface ModuleProgress {
-  answeredQuestionIds: string[]
+  questionResults: Record<string, QuestionResult>
   challengeComplete: boolean
 }
+
+export type LoadBalancingProgress = ModuleProgress
 
 export const loadBalancingProgressKey = 'stackwise:load-balancing-progress'
 const legacyLoadBalancingProgressKey = 'signal-forge:load-balancing-progress'
 export const moduleProgressKey = (moduleId: string) => `stackwise:${moduleId}-progress`
 
-export type LoadBalancingProgress = ModuleProgress
+export const emptyProgress = (): ModuleProgress => ({ questionResults: {}, challengeComplete: false })
 
-export const emptyProgress = (): ModuleProgress => ({ answeredQuestionIds: [], challengeComplete: false })
+const legacyKeysFor = (moduleId: string) => moduleId === 'load-balancing' ? [legacyLoadBalancingProgressKey] : []
 
-export const loadModuleProgress = (moduleId: string, storage?: Pick<Storage, 'getItem'>): ModuleProgress => {
-  if (!storage) return emptyProgress()
+const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+
+const parseProgress = (raw: string | null): ModuleProgress => {
+  if (!raw) return emptyProgress()
+
   try {
-    const raw = storage.getItem(moduleProgressKey(moduleId))
-    if (!raw) return emptyProgress()
-    const parsed = JSON.parse(raw) as Partial<ModuleProgress>
+    const parsed = JSON.parse(raw) as Partial<ModuleProgress> & { answeredQuestionIds?: unknown }
+    const questionResults: Record<string, QuestionResult> = {}
+
+    if (isRecord(parsed.questionResults)) {
+      for (const [id, result] of Object.entries(parsed.questionResults)) {
+        if (isRecord(result) && result.attempted === true && typeof result.correct === 'boolean') {
+          questionResults[id] = { attempted: true, correct: result.correct }
+        }
+      }
+    }
+
+    // Migrate the original format. It recorded attempts but not correctness, so
+    // preserve the attempt and use false until the learner reviews that answer.
+    if (Object.keys(questionResults).length === 0 && Array.isArray(parsed.answeredQuestionIds)) {
+      for (const id of parsed.answeredQuestionIds) {
+        if (typeof id === 'string') questionResults[id] = { attempted: true, correct: false }
+      }
+    }
+
     return {
-      answeredQuestionIds: Array.isArray(parsed.answeredQuestionIds) ? parsed.answeredQuestionIds.filter((id): id is string => typeof id === 'string') : [],
+      questionResults,
       challengeComplete: parsed.challengeComplete === true,
     }
   } catch {
     return emptyProgress()
   }
+}
+
+export const loadModuleProgress = (moduleId: string, storage?: Pick<Storage, 'getItem'>): ModuleProgress => {
+  if (!storage) return emptyProgress()
+  const keys = [moduleProgressKey(moduleId), ...legacyKeysFor(moduleId)]
+  return parseProgress(keys.reduce<string | null>((value, key) => value ?? storage.getItem(key), null))
 }
 
 export const saveModuleProgress = (moduleId: string, progress: ModuleProgress, storage?: Pick<Storage, 'setItem'>) => {
   storage?.setItem(moduleProgressKey(moduleId), JSON.stringify(progress))
 }
 
-export const loadProgress = (storage?: Pick<Storage, 'getItem'>): LoadBalancingProgress => {
-  if (!storage) return emptyProgress()
-  try {
-    const raw = storage.getItem(loadBalancingProgressKey) ?? storage.getItem(legacyLoadBalancingProgressKey)
-    if (!raw) return emptyProgress()
-    const parsed = JSON.parse(raw) as Partial<LoadBalancingProgress>
-    return {
-      answeredQuestionIds: Array.isArray(parsed.answeredQuestionIds) ? parsed.answeredQuestionIds.filter((id): id is string => typeof id === 'string') : [],
-      challengeComplete: parsed.challengeComplete === true,
-    }
-  } catch {
-    return emptyProgress()
-  }
-}
+export const loadProgress = (storage?: Pick<Storage, 'getItem'>): LoadBalancingProgress => loadModuleProgress('load-balancing', storage)
 
-export const saveProgress = (progress: LoadBalancingProgress, storage?: Pick<Storage, 'setItem'>) => {
-  storage?.setItem(loadBalancingProgressKey, JSON.stringify(progress))
-}
+export const saveProgress = (progress: LoadBalancingProgress, storage?: Pick<Storage, 'setItem'>) => saveModuleProgress('load-balancing', progress, storage)
+
+export const recordQuestionResult = (progress: ModuleProgress, questionId: string, correct: boolean): ModuleProgress => ({
+  ...progress,
+  questionResults: {
+    ...progress.questionResults,
+    [questionId]: { attempted: true, correct },
+  },
+})
+
+export const isQuestionAttempted = (progress: ModuleProgress, questionId: string) => progress.questionResults[questionId]?.attempted === true
+
+export const attemptedQuestionCount = (progress: ModuleProgress) => Object.values(progress.questionResults).filter((result) => result.attempted).length
+
+export const correctQuestionCount = (progress: ModuleProgress) => Object.values(progress.questionResults).filter((result) => result.attempted && result.correct).length
+
+export const incorrectQuestionIds = (progress: ModuleProgress) => Object.entries(progress.questionResults)
+  .filter(([, result]) => result.attempted && !result.correct)
+  .map(([id]) => id)
+
+export const allQuestionsAttempted = (progress: ModuleProgress, questions: Pick<ReviewQuestion, 'id'>[]) => questions.every((question) => isQuestionAttempted(progress, question.id))
 
 export const moduleIsComplete = (progress: ModuleProgress, questionCount: number) =>
-  progress.challengeComplete && progress.answeredQuestionIds.length >= questionCount
+  progress.challengeComplete && attemptedQuestionCount(progress) >= questionCount

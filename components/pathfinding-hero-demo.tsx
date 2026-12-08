@@ -45,6 +45,8 @@ export function PathfindingHeroDemo() {
 
   const run = () => {
     clearTimers()
+    setVisited([])
+    setPath([])
     const result = findPath(grid)
     const visitedKeys = result.visited.map(pointKeyForTest)
     const pathKeys = result.path.map(pointKeyForTest)
