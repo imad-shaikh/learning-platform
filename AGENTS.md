@@ -10,7 +10,7 @@ This is the public Next.js learning-platform repository. Keep it focused on educ
 ## Project facts
 
 - The current foundation uses Next.js, React, TypeScript, Tailwind CSS, MDX, and static export.
-- Educational articles are under `content/articles/`; descriptive filenames are source slugs and `internalName` values are stable numeric IDs.
+- Educational articles are under `content/articles/`; descriptive filenames are source slugs, existing `internalName` values preserve legacy numeric IDs, and new articles may use stable slug IDs.
 - `content/manifest.ts` discovers and validates article files at build time; `lib/content.ts` derives metadata from frontmatter.
 - `lib/brand.ts` owns temporary product branding and navigation labels.
 - `pnpm run typecheck`, `pnpm run test`, `pnpm run test:smoke:chromium`, `pnpm run test:smoke:release`, and `pnpm run build` are the local verification commands.

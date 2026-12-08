@@ -1,13 +1,14 @@
 # NOW.md
 
-Updated: 2026-12-07
+Updated: 2026-12-08
 
 ## Current work
 
-- Stabilization and scalability milestone is complete and ready for personal usability review.
-- Proposed next milestone: one complete binary search tree module, pending product approval; do not begin implementation yet.
-- Keep the full pathfinding visualizer and other advanced learning features in `WORKLOG.md`.
+- Final release refinements are implemented: slug-based article IDs, `.md`/`.mdx` discovery, generic practice routes, sitemap normalization, and concise simulator copy.
+- The temporary end-to-end article/question-bank fixture passed under `/learning-platform/` and was removed.
+- Release this verified milestone to `main`, deploy GitHub Pages, and verify the public site; then stop for personal usability review.
+- Keep the proposed BST module, full pathfinding visualizer, and other expansion work in `WORKLOG.md`.
 
 ## Blockers
 
-- Personal usability review and approval are required before promoting this branch to `main` or expanding content.
+- Personal usability review is required before beginning the proposed BST module or broader content expansion.

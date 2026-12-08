@@ -21,7 +21,7 @@ test('core product navigation is available', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Explore systems in motion.' })).toBeVisible()
   await page.getByRole('link', { name: /Open visualizer/ }).first().click()
   await expect(page).toHaveURL(/\/playground\/load-balancing\/$/)
-  await expect(page.getByRole('heading', { name: 'A request finds a healthy path.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Load balancing request path' })).toBeVisible()
   await page.getByLabel('Routing strategy').selectOption('least-connections')
   await page.getByRole('button', { name: 'Step 100 ms' }).click()
   await expect(page.getByText('0.1s')).toBeVisible()
@@ -138,7 +138,7 @@ test('visualizer and practice libraries remain usable on mobile', async ({ page 
   await page.goto('./playground/')
   await expect(page.getByRole('heading', { name: 'Explore systems in motion.' })).toBeVisible()
   await page.getByRole('link', { name: /Open visualizer/ }).first().click()
-  await expect(page.getByRole('heading', { name: 'A request finds a healthy path.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Load balancing request path' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
   await page.goto('./practice/')

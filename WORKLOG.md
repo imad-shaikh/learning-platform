@@ -37,7 +37,7 @@ Prioritized future work for the learning-platform repository. Move active work t
 - Decide whether future descriptive public article URLs are worth introducing; if so, retain numeric redirects/canonicals and progress compatibility.
 - Choose a stable cross-platform visual-baseline runner if local macOS and CI Linux rendering differences become noisy.
 - Refresh the checked-in macOS/Linux Chromium baselines when Playwright or runner operating-system changes are intentionally adopted; inspect the actuals before updating them.
-- After personal usability approval, promote this milestone to `main` and rerun the public smoke suite; the current live site intentionally predates the new accessibility fixes and baselines.
+- After the release, use the personal usability review to prioritize the next nonblocking improvements before content expansion.
 
 ## Deferred ideas
 

@@ -8,7 +8,7 @@ describe('content manifest', () => {
   it('discovers every descriptive article file without a manual inventory', () => {
     const articles = getArticles()
     const articleFiles = fs.readdirSync(path.join(process.cwd(), 'content', 'articles'))
-      .filter((file) => file.endsWith('.md'))
+      .filter((file) => /\.(md|mdx)$/i.test(file))
       .sort()
 
     expect(new Set(articleIds).size).toBe(articleIds.length)

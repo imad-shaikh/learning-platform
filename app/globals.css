@@ -482,6 +482,7 @@ html.dark .server-health { color: #79c49e; }
   .hero-copy h1, .page-intro h1 { font-size: 44px; }
   .pathfinding-demo { margin-top: 32px; padding: 16px; }
   .topic-grid, .topic-grid-compact, .article-grid, .article-grid-featured { grid-template-columns: 1fr; }
+  .topic-card { min-height: 96px; gap: 8px; padding: 13px; }
   .section-heading-row { align-items: start; flex-direction: column; gap: 10px; }
   .site-footer { align-items: start; flex-direction: column; }
   .page-intro { padding: 56px 0 34px; }
