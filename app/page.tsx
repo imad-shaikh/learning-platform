@@ -1,10 +1,18 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { ArticleCard } from '@/components/article-card'
 import { PathfindingHeroDemo } from '@/components/pathfinding-hero-demo'
 import { SiteHeader } from '@/components/site-header'
 import { brand } from '@/lib/brand'
 import { getArticles } from '@/lib/content'
 import { topics } from '@/lib/topics'
+import { sitePath } from '@/lib/site'
+
+export const metadata: Metadata = {
+  title: { absolute: `${brand.name} — ${brand.title}` },
+  description: brand.description,
+  alternates: { canonical: sitePath('/') },
+}
 
 export default function HomePage() {
   const featured = getArticles({ limit: 3 })
