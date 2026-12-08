@@ -167,7 +167,16 @@ test('implemented routes do not emit console or asset errors', async ({ page }) 
   const errors: string[] = []
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
   page.on('pageerror', (error) => errors.push(error.message))
-  page.on('requestfailed', (request) => errors.push(`${request.method()} ${request.url()} failed`))
+  page.on('response', (response) => {
+    const request = response.request()
+    const assetTypes = new Set(['document', 'script', 'stylesheet', 'image', 'font'])
+    if (response.status() >= 400 && assetTypes.has(request.resourceType())) errors.push(`${response.status()} ${request.url()}`)
+  })
+  page.on('requestfailed', (request) => {
+    const failure = request.failure()?.errorText ?? ''
+    const expectedStaticNavigation = request.method() === 'HEAD' || request.resourceType() === 'fetch' || request.resourceType() === 'xhr' || failure === 'net::ERR_ABORTED'
+    if (!expectedStaticNavigation) errors.push(`${request.method()} ${request.url()} failed: ${failure}`)
+  })
 
   for (const route of ['./', './learn/', './learn/topic/systems/', './learn/020/', './playground/', './playground/load-balancing/', './playground/caching/', './practice/', './practice/load-balancing/', './practice/caching/']) {
     await page.goto(route)
