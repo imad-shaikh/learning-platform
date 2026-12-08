@@ -39,6 +39,27 @@ test('core product navigation is available', async ({ page }) => {
   await expect(page.getByText('1 of 7 questions attempted · 1 correct · 0 incorrect.')).toBeVisible()
 })
 
+test('pathfinding demo compares algorithms without changing the maze', async ({ page }) => {
+  await page.goto('./')
+  const wallCount = await page.locator('.path-cell-wall').count()
+
+  await page.getByLabel('Pathfinding algorithm').selectOption('dfs')
+  await expect(page.getByRole('button', { name: 'Run DFS' })).toBeVisible()
+  await expect(page.locator('.path-cell-wall')).toHaveCount(wallCount)
+  await page.getByRole('button', { name: 'Run DFS' }).click()
+  await expect(page.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
+  await expect(page.getByText(/explored/)).toBeVisible()
+  await expect(page.getByText(/path length/)).toBeVisible()
+
+  await page.getByLabel('Pathfinding algorithm').selectOption('a-star')
+  await expect(page.locator('.path-cell-wall')).toHaveCount(wallCount)
+  await page.getByRole('button', { name: /Run A\*/ }).click()
+  await expect(page.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
+  await page.getByRole('button', { name: 'Reset' }).click()
+  await expect(page.getByText('Click a cell to add a wall, choose an algorithm, then run it.')).toBeVisible()
+  await expect(page.getByText(/path length/)).toHaveCount(0)
+})
+
 test('lesson search and topic filtering narrow the library to real content', async ({ page }) => {
   await page.goto('./learn/')
   const search = page.getByRole('searchbox', { name: 'Search lessons' })

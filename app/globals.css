@@ -397,7 +397,9 @@ h1, h2, h3 { font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif; fo
 .pathfinding-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .pathfinding-heading h2 { margin-bottom: 4px; font-size: 20px; }
 .pathfinding-heading p { margin-bottom: 0; color: var(--muted-foreground); font-size: 12px; }
-.pathfinding-method { color: var(--primary); font-size: 12px; font-weight: 750; }
+.pathfinding-selector { display: grid; gap: 4px; color: var(--muted-foreground); font-size: 10px; }
+.pathfinding-selector select { min-width: 78px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--foreground); font-size: 12px; }
+.pathfinding-selector select:focus { border-color: var(--primary); outline: 3px solid color-mix(in srgb, var(--primary) 20%, transparent); outline-offset: 0; }
 .path-grid { display: grid; gap: 3px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-strong); }
 .path-grid-row { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; }
 .path-cell { aspect-ratio: 1; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); color: var(--foreground); cursor: pointer; font-size: 10px; font-weight: 800; }
@@ -408,6 +410,8 @@ h1, h2, h3 { font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif; fo
 .path-cell-visited { background: var(--surface-accent); border-color: var(--surface-accent); }
 .path-cell-path { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
 .pathfinding-status { min-height: 22px; margin: 12px 0 0; color: var(--muted-foreground); font-size: 12px; }
+.pathfinding-metrics { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 4px; color: var(--muted-foreground); font-size: 11px; }
+.pathfinding-metrics strong { color: var(--foreground); font-weight: 650; }
 .pathfinding-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .pathfinding-actions .button { min-height: 36px; padding: 8px 11px; font-size: 12px; }
 .pathfinding-link { display: inline-block; margin-top: 14px; color: var(--primary); font-size: 12px; font-weight: 650; }

@@ -35,7 +35,41 @@ describe('pathfinding engine', () => {
       walls: ['0:1', '1:1', '1:2'],
     }
 
-    expect(findPath(grid)).toMatchObject({ found: false, path: [] })
+    for (const algorithm of ['bfs', 'dfs', 'a-star'] as const) {
+      expect(findPath(grid, algorithm)).toMatchObject({ found: false, path: [] })
+    }
+  })
+
+  it('runs BFS, DFS, and A* deterministically on the same walls', () => {
+    const grid = {
+      rows: 5,
+      cols: 6,
+      start: { row: 4, col: 0 },
+      goal: { row: 0, col: 5 },
+      walls: ['3:0', '3:1', '1:2', '2:2', '1:4', '2:4'],
+    }
+
+    for (const algorithm of ['bfs', 'dfs', 'a-star'] as const) {
+      const first = findPath(grid, algorithm)
+      expect(first).toEqual(findPath(grid, algorithm))
+      expect(first.found).toBe(true)
+      expect(new Set(first.visited.map(({ row, col }) => `${row}:${col}`)).size).toBe(first.visited.length)
+    }
+
+    const bfs = findPath(grid, 'bfs')
+    const aStar = findPath(grid, 'a-star')
+    expect(aStar.path.length).toBe(bfs.path.length)
+  })
+
+  it('does not retain execution state between runs', () => {
+    const grid = createDemoGrid()
+    const first = findPath(grid, 'bfs')
+    const second = findPath(grid, 'a-star')
+
+    expect(first.visited).not.toHaveLength(0)
+    expect(second.visited).not.toHaveLength(0)
+    expect(second).toEqual(findPath(grid, 'a-star'))
+    expect(grid.walls).toEqual(createDemoGrid().walls)
   })
 
   it('does not allow start or goal cells to become walls', () => {
