@@ -31,7 +31,7 @@ pnpm run build
 
 The production build uses Next.js static export and writes to `out/`. GitHub Pages is configured to publish that output from this repository's `main` branch.
 
-Routine CI runs Chromium. The release smoke command runs the functional suite in Chromium, Firefox, and WebKit. Visual baselines are intentionally Chromium-only and cover the homepage, Learn, article, Playground library and visualizers, Practice, and quiz at desktop/mobile sizes in both themes. Failed browser tests retain screenshots, video, and traces.
+Routine CI runs Chromium. The release smoke command runs the functional suite in Chromium, Firefox, and WebKit. Visual baselines are intentionally Chromium-only, platform-specific, and cover the homepage, Learn, article, Playground library and visualizers, Practice, and quiz at desktop/mobile sizes in both themes. Failed browser tests retain screenshots, video, and traces.
 
 ## Architecture and conventions
 

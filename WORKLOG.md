@@ -36,6 +36,7 @@ Prioritized future work for the learning-platform repository. Move active work t
 - Consider adding Lighthouse thresholds to CI after the baseline is reviewed, keeping the quality gate small and maintainable.
 - Decide whether future descriptive public article URLs are worth introducing; if so, retain numeric redirects/canonicals and progress compatibility.
 - Choose a stable cross-platform visual-baseline runner if local macOS and CI Linux rendering differences become noisy.
+- Refresh the checked-in macOS/Linux Chromium baselines when Playwright or runner operating-system changes are intentionally adopted; inspect the actuals before updating them.
 
 ## Deferred ideas
 
