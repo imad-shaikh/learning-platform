@@ -28,6 +28,9 @@ test.describe('visual regression baselines', () => {
         for (const theme of themes) {
           await page.emulateMedia({ colorScheme: theme })
           await page.goto(fixture.route)
+          await page.evaluate(() => document.fonts.ready)
+          await page.waitForLoadState('networkidle')
+          await page.locator('img').evaluateAll((images) => Promise.all(images.map((image) => image.complete ? Promise.resolve() : new Promise<void>((resolve) => image.addEventListener('load', () => resolve(), { once: true })))))
           await page.evaluate(() => window.scrollTo(0, 0))
           await expect(page.locator('h1')).toBeVisible()
           await expect(page).toHaveScreenshot(`${fixture.name}-${viewport.name}-${theme}.png`, {
