@@ -87,8 +87,7 @@ export function PathfindingHeroDemo() {
   return (
     <section className="pathfinding-demo" aria-labelledby="pathfinding-demo-title">
       <div className="pathfinding-heading">
-        <div><h2 id="pathfinding-demo-title">Find a route</h2><p>Place a wall, choose an algorithm, and watch it work.</p></div>
-        <label className="pathfinding-selector"><span>Algorithm</span><select aria-label="Pathfinding algorithm" value={algorithm} disabled={running} onChange={(event) => { setAlgorithm(event.target.value as PathfindingAlgorithm); reset() }}><option value="bfs">BFS</option><option value="dfs">DFS</option><option value="a-star">A*</option></select></label>
+        <h2 id="pathfinding-demo-title">Find a route</h2>
       </div>
       <div className="path-grid" role="grid" aria-label="Editable pathfinding grid" aria-rowcount={grid.rows} aria-colcount={grid.cols}>
         {Array.from({ length: grid.rows }, (_, row) => <div key={row} className="path-grid-row" role="row">
@@ -106,7 +105,16 @@ export function PathfindingHeroDemo() {
       </div>
       <p className="pathfinding-status" aria-live="polite">{status}</p>
       {metrics && <div className="pathfinding-metrics" aria-label="Pathfinding results"><span><strong>{metrics.explored}</strong> explored</span><span><strong>{metrics.pathLength}</strong> path length</span></div>}
-      <div className="pathfinding-actions"><button type="button" className="button button-primary" onClick={run} disabled={running}>{running ? 'Exploring…' : `Run ${algorithmLabel(algorithm)}`}</button><button type="button" className="button button-secondary" onClick={newMaze} disabled={running}>New maze</button><button type="button" className="button button-quiet" onClick={reset} disabled={running}>Reset</button></div>
+      <div className="pathfinding-actions">
+        <div className="pathfinding-primary-controls">
+          <label className="pathfinding-selector"><span>Algorithm</span><select aria-label="Pathfinding algorithm" value={algorithm} disabled={running} onChange={(event) => { setAlgorithm(event.target.value as PathfindingAlgorithm); reset() }}><option value="bfs">BFS</option><option value="dfs">DFS</option><option value="a-star">A*</option></select></label>
+          <button type="button" className="button button-primary" onClick={run} disabled={running}>{running ? 'Exploring…' : `Run ${algorithmLabel(algorithm)}`}</button>
+        </div>
+        <div className="pathfinding-secondary-controls">
+          <button type="button" className="button button-secondary" onClick={newMaze} disabled={running}>New maze</button>
+          <button type="button" className="button button-quiet" onClick={reset} disabled={running}>Reset</button>
+        </div>
+      </div>
       <Link href="/playground" className="pathfinding-link">Explore all visualizers <span aria-hidden="true">↗</span></Link>
     </section>
   )
