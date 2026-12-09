@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const representativeRoutes = ['./', './learn/', './learn/020/', './playground/', './playground/caching/', './practice/', './practice/caching/']
+const representativeRoutes = ['./', './learn/', './learn/020/', './learn/binary-search-trees/', './playground/', './playground/caching/', './playground/binary-search-trees/', './practice/', './practice/caching/', './practice/binary-search-trees/']
 
 test('representative pages expose usable landmarks and names', async ({ page }) => {
   for (const route of representativeRoutes) {

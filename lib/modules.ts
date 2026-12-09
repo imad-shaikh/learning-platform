@@ -1,5 +1,6 @@
 import { loadBalancingQuestions } from '@/content/questions/load-balancing'
 import { cachingQuestions } from '@/content/questions/caching'
+import { binarySearchTreeQuestions } from '@/content/questions/binary-search-trees'
 import type { ReviewQuestion } from '@/content/questions/types'
 import type { ArticleId } from '@/content/manifest'
 import type { TopicSlug } from '@/lib/topics'
@@ -42,6 +43,18 @@ export const learningModules: LearningModule[] = [
     practiceLabel: 'Review the questions',
     questions: cachingQuestions,
   },
+  {
+    id: 'binary-search-trees',
+    title: 'Binary search trees',
+    description: 'Explore ordering, operations, traversals, and the cost of balanced versus skewed trees.',
+    articleId: 'binary-search-trees',
+    topicSlugs: ['data-structures-algorithms'],
+    simulationHref: '/playground/binary-search-trees',
+    practiceHref: '/practice/binary-search-trees',
+    simulationLabel: 'Open the tree visualizer',
+    practiceLabel: 'Review the questions',
+    questions: binarySearchTreeQuestions,
+  },
 ]
 
 export function getModuleByArticleId(articleId: string) {
@@ -58,3 +71,4 @@ export function getModulesForTopic(topicSlug: TopicSlug) {
 
 export const loadBalancingModule = getModuleById('load-balancing')!
 export const cachingModule = getModuleById('caching')!
+export const binarySearchTreeModule = getModuleById('binary-search-trees')!

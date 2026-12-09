@@ -10,6 +10,7 @@ test.describe('visual regression baselines', () => {
     { name: 'playground-library', route: './playground/' },
     { name: 'load-balancing-visualizer', route: './playground/load-balancing/' },
     { name: 'caching-visualizer', route: './playground/caching/' },
+    { name: 'binary-search-tree-visualizer', route: './playground/binary-search-trees/' },
     { name: 'practice-library', route: './practice/' },
     { name: 'quiz', route: './practice/caching/' },
   ]
@@ -55,6 +56,40 @@ test.describe('visual regression baselines', () => {
           })
         }
       }
+    })
+  }
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`playground navigator expanded and collapsed states · ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 })
+      await page.emulateMedia({ colorScheme: theme })
+      await page.goto('./playground/load-balancing/')
+      await page.evaluate(() => localStorage.clear())
+      await page.reload()
+      await expect(page.getByRole('button', { name: 'Collapse visualizer navigator' })).toBeVisible()
+      await expect(page).toHaveScreenshot(`playground-navigator-expanded-desktop-${theme}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css' })
+
+      await page.getByRole('button', { name: 'Collapse visualizer navigator' }).click()
+      await expect(page.getByRole('button', { name: 'Expand visualizer navigator' })).toBeVisible()
+      await expect(page).toHaveScreenshot(`playground-navigator-collapsed-desktop-${theme}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css' })
+    })
+
+    test(`mobile visualizer navigator drawer · ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.emulateMedia({ colorScheme: theme })
+      await page.goto('./playground/load-balancing/')
+      await page.getByRole('button', { name: /Visualizer Load balancing/ }).click()
+      await expect(page.getByRole('dialog', { name: 'Choose a visualizer' })).toBeVisible()
+      await expect(page).toHaveScreenshot(`playground-navigator-drawer-mobile-${theme}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css' })
+    })
+
+    test(`mobile question-bank navigator drawer · ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.emulateMedia({ colorScheme: theme })
+      await page.goto('./practice/caching/')
+      await page.getByRole('button', { name: /Question bank Caching/ }).click()
+      await expect(page.getByRole('dialog', { name: 'Choose a question bank' })).toBeVisible()
+      await expect(page).toHaveScreenshot(`practice-navigator-drawer-mobile-${theme}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css' })
     })
   }
 })

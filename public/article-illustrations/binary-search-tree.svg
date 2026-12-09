@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Binary search tree ordering illustration</title>
+  <desc id="desc">A binary search tree with 50 at the root, smaller values on the left, and larger values on the right.</desc>
+  <rect width="1200" height="640" fill="#dcebe7"/>
+  <g stroke="#17232f" stroke-width="8" stroke-linecap="round">
+    <path d="M600 150 340 300M600 150l260 150M340 370 210 500M340 370l130 130M860 370 730 500M860 370l130 130" fill="none"/>
+  </g>
+  <g fill="#17232f" font-family="Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle">
+    <circle cx="600" cy="120" r="50" fill="#c65b35"/><text x="600" y="133" fill="#fff">50</text>
+    <circle cx="340" cy="340" r="50" fill="#4e927d"/><text x="340" y="353" fill="#fff">30</text>
+    <circle cx="860" cy="340" r="50" fill="#4e927d"/><text x="860" y="353" fill="#fff">70</text>
+    <circle cx="210" cy="540" r="50" fill="#fff" stroke="#17232f" stroke-width="8"/><text x="210" y="553">20</text>
+    <circle cx="470" cy="540" r="50" fill="#fff" stroke="#17232f" stroke-width="8"/><text x="470" y="553">40</text>
+    <circle cx="730" cy="540" r="50" fill="#fff" stroke="#17232f" stroke-width="8"/><text x="730" y="553">60</text>
+    <circle cx="990" cy="540" r="50" fill="#fff" stroke="#17232f" stroke-width="8"/><text x="990" y="553">80</text>
+  </g>
+  <g fill="#17232f" font-family="Arial, sans-serif" font-size="24" font-weight="600">
+    <text x="80" y="80">smaller values</text><text x="900" y="80">larger values</text>
+  </g>
+</svg>

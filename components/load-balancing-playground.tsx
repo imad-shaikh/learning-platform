@@ -1,10 +1,11 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { SiteHeader } from '@/components/site-header'
+import { ModuleContextNav } from '@/components/module-context-nav'
+import { ModuleContentNavigator } from '@/components/module-content-navigator'
 import { loadBalancingChallenge } from '@/content/challenges/load-balancing'
-import { loadBalancingModule } from '@/lib/modules'
+import { learningModules, loadBalancingModule } from '@/lib/modules'
 import {
   createSimulation,
   stepSimulation,
@@ -92,7 +93,8 @@ export function LoadBalancingPlayground() {
     <div className="page-shell">
       <SiteHeader active="Playground" />
       <main className="app-page">
-        <div className="app-shell simulation-shell">
+        <div className="app-shell app-shell-with-navigator simulation-shell">
+          <ModuleContentNavigator modules={learningModules} currentModuleId={loadBalancingModule.id} kind="visualizer" />
           <aside className="app-sidebar simulation-sidebar">
             <h1>Load Balancing Simulator</h1>
             <p>Explore routing, capacity, queues, failures, and recovery.</p>
@@ -115,8 +117,7 @@ export function LoadBalancingPlayground() {
 
           <section className="app-main simulation-main" aria-labelledby="simulation-title">
             <div className="app-toolbar"><div><span className="status-dot" aria-hidden="true" /> <span>{running ? 'Simulation running' : 'Paused'}</span></div></div>
-            <div className="app-heading"><h2 id="simulation-title">Load balancing request path</h2><p>Simulated time advances by exactly 100 ms per step. Animation speed does not change the model’s clock.</p></div>
-            <div className="module-path-links" aria-label="Load balancing module links"><Link href={`/learn/${loadBalancingModule.articleId}`} className="text-link">Read the lesson <span aria-hidden="true">↗</span></Link><Link href={loadBalancingModule.practiceHref} className="text-link">Review questions <span aria-hidden="true">↗</span></Link><Link href="/playground/caching" className="text-link">Try caching <span aria-hidden="true">↗</span></Link></div>
+            <div className="app-heading"><h2 id="simulation-title">Load balancing request path</h2><p>Simulated time advances by exactly 100 ms per step. Animation speed does not change the model’s clock.</p><ModuleContextNav module={loadBalancingModule} current="Experiment" /></div>
 
             <div className="metric-grid" aria-label="Simulation metrics">
               <div><span>Simulated time</span><strong>{(simulation.timeMs / 1000).toFixed(1)}s</strong></div>

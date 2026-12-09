@@ -1,0 +1,265 @@
+export const MAX_BST_NODES = 31
+
+export type BstDirection = 'left' | 'right'
+export type BstOperation = 'insert' | 'search' | 'delete' | 'inorder' | 'preorder' | 'postorder'
+
+export type BstNode = {
+  id: string
+  value: number
+  left: BstNode | null
+  right: BstNode | null
+}
+
+export type BstTree = {
+  root: BstNode | null
+  nodeCount: number
+  nextNodeId: number
+}
+
+export type BstStepKind = 'compare' | 'visit' | 'insert' | 'duplicate' | 'found' | 'not-found' | 'replace' | 'delete' | 'traversal'
+
+export type BstStep = {
+  kind: BstStepKind
+  nodeId: string | null
+  value?: number
+  direction?: BstDirection
+  message: string
+  pseudocodeLine: number
+  tree: BstTree
+}
+
+export type BstOperationPlan = {
+  operation: BstOperation
+  value?: number
+  steps: BstStep[]
+  finalTree: BstTree
+  result: 'inserted' | 'duplicate' | 'found' | 'not-found' | 'deleted' | 'empty' | 'limit'
+  values?: number[]
+}
+
+export type BstInsertionTarget = {
+  parentId: string | null
+  direction: BstDirection | 'root'
+  duplicate: boolean
+  blockedByLimit: boolean
+}
+
+export type BstInsertionSlot = {
+  parentId: string
+  direction: BstDirection
+  depth: number
+}
+
+export function emptyBst(): BstTree {
+  return { root: null, nodeCount: 0, nextNodeId: 1 }
+}
+
+function cloneNode(node: BstNode | null): BstNode | null {
+  if (!node) return null
+  return { id: node.id, value: node.value, left: cloneNode(node.left), right: cloneNode(node.right) }
+}
+
+export function cloneBst(tree: BstTree): BstTree {
+  return { root: cloneNode(tree.root), nodeCount: tree.nodeCount, nextNodeId: tree.nextNodeId }
+}
+
+function step(tree: BstTree, details: Omit<BstStep, 'tree'>): BstStep {
+  return { ...details, tree: cloneBst(tree) }
+}
+
+export function insertBst(tree: BstTree, value: number): { tree: BstTree; steps: BstStep[]; result: BstOperationPlan['result'] } {
+  const next = cloneBst(tree)
+  const steps: BstStep[] = []
+
+  if (!Number.isInteger(value)) return { tree, steps, result: 'not-found' }
+  if (next.nodeCount >= MAX_BST_NODES) {
+    steps.push(step(next, { kind: 'not-found', nodeId: null, value, message: `The tree limit is ${MAX_BST_NODES} nodes.`, pseudocodeLine: 1 }))
+    return { tree, steps, result: 'limit' }
+  }
+
+  if (!next.root) {
+    next.root = { id: `n${next.nextNodeId}`, value, left: null, right: null }
+    next.nextNodeId += 1
+    next.nodeCount = 1
+    steps.push(step(next, { kind: 'insert', nodeId: next.root.id, value, message: `${value} becomes the root.`, pseudocodeLine: 2 }))
+    return { tree: next, steps, result: 'inserted' }
+  }
+
+  let current = next.root
+  while (current) {
+    if (value === current.value) {
+      steps.push(step(next, { kind: 'duplicate', nodeId: current.id, value, message: `${value} is already in the tree; duplicates are ignored.`, pseudocodeLine: 3 }))
+      return { tree: next, steps, result: 'duplicate' }
+    }
+
+    const direction: BstDirection = value < current.value ? 'left' : 'right'
+    steps.push(step(next, { kind: 'compare', nodeId: current.id, value, direction, message: `${value} is ${direction === 'left' ? 'less' : 'greater'} than ${current.value}; move ${direction}.`, pseudocodeLine: direction === 'left' ? 4 : 5 }))
+
+    if (!current[direction]) {
+      const inserted: BstNode = { id: `n${next.nextNodeId}`, value, left: null, right: null }
+      next.nextNodeId += 1
+      current[direction] = inserted
+      next.nodeCount += 1
+      steps.push(step(next, { kind: 'insert', nodeId: inserted.id, value, direction, message: `Insert ${value} as the ${direction} child of ${current.value}.`, pseudocodeLine: 6 }))
+      return { tree: next, steps, result: 'inserted' }
+    }
+
+    current = current[direction]!
+  }
+
+  return { tree: next, steps, result: 'inserted' }
+}
+
+export function searchBst(tree: BstTree, value: number): { steps: BstStep[]; result: 'found' | 'not-found'; nodeId?: string } {
+  const steps: BstStep[] = []
+  let current = tree.root
+
+  while (current) {
+    const direction: BstDirection | undefined = value === current.value ? undefined : value < current.value ? 'left' : 'right'
+    steps.push(step(tree, {
+      kind: 'compare',
+      nodeId: current.id,
+      value,
+      direction,
+      message: value === current.value ? `${value} matches this node.` : `${value} is ${direction === 'left' ? 'less' : 'greater'} than ${current.value}; move ${direction}.`,
+      pseudocodeLine: value === current.value ? 3 : direction === 'left' ? 4 : 5,
+    }))
+
+    if (value === current.value) {
+      steps.push(step(tree, { kind: 'found', nodeId: current.id, value, message: `Found ${value}.`, pseudocodeLine: 6 }))
+      return { steps, result: 'found', nodeId: current.id }
+    }
+
+    current = current[direction!]!
+  }
+
+  steps.push(step(tree, { kind: 'not-found', nodeId: null, value, message: `${value} is not in the tree.`, pseudocodeLine: 7 }))
+  return { steps, result: 'not-found' }
+}
+
+export function deleteBst(tree: BstTree, value: number): { tree: BstTree; steps: BstStep[]; result: 'deleted' | 'not-found' } {
+  const next = cloneBst(tree)
+  const steps: BstStep[] = []
+  let parent: BstNode | null = null
+  let directionFromParent: BstDirection | null = null
+  let current = next.root
+
+  while (current && current.value !== value) {
+    const direction: BstDirection = value < current.value ? 'left' : 'right'
+    steps.push(step(next, { kind: 'compare', nodeId: current.id, value, direction, message: `${value} is ${direction === 'left' ? 'less' : 'greater'} than ${current.value}; move ${direction}.`, pseudocodeLine: direction === 'left' ? 3 : 4 }))
+    parent = current
+    directionFromParent = direction
+    current = current[direction]
+  }
+
+  if (!current) {
+    steps.push(step(next, { kind: 'not-found', nodeId: null, value, message: `${value} is not in the tree, so nothing changes.`, pseudocodeLine: 5 }))
+    return { tree: next, steps, result: 'not-found' }
+  }
+
+  steps.push(step(next, { kind: 'compare', nodeId: current.id, value, message: `Found ${value}; inspect its children.`, pseudocodeLine: 5 }))
+
+  if (current.left && current.right) {
+    let successorParent = current
+    let successor = current.right
+    while (successor.left) {
+      steps.push(step(next, { kind: 'visit', nodeId: successor.id, value: successor.value, message: `Move left to find the smallest value in the right subtree.`, pseudocodeLine: 6 }))
+      successorParent = successor
+      successor = successor.left
+    }
+
+    current.value = successor.value
+    steps.push(step(next, { kind: 'replace', nodeId: current.id, value: successor.value, message: `Replace the deleted value with its inorder successor, ${successor.value}.`, pseudocodeLine: 7 }))
+    const successorChild = successor.right
+    if (successorParent === current) successorParent.right = successorChild
+    else successorParent.left = successorChild
+  } else {
+    const replacement = current.left ?? current.right
+    if (!parent) next.root = replacement
+    else parent[directionFromParent!] = replacement
+    steps.push(step(next, { kind: 'delete', nodeId: current.id, value, message: current.left || current.right ? `Remove ${value} and connect its child to the parent.` : `Remove leaf ${value}.`, pseudocodeLine: 8 }))
+  }
+
+  next.nodeCount -= 1
+  if (current.left && current.right) {
+    steps.push(step(next, { kind: 'delete', nodeId: current.id, value, message: `Remove the successor node after copying its value.`, pseudocodeLine: 8 }))
+  }
+  return { tree: next, steps, result: 'deleted' }
+}
+
+function traverseNode(node: BstNode | null, order: 'inorder' | 'preorder' | 'postorder', values: number[], steps: BstStep[], tree: BstTree) {
+  if (!node) return
+  if (order === 'preorder') {
+    values.push(node.value)
+    steps.push(step(tree, { kind: 'visit', nodeId: node.id, value: node.value, message: `Visit ${node.value} before its children.`, pseudocodeLine: 3 }))
+  }
+  traverseNode(node.left, order, values, steps, tree)
+  if (order === 'inorder') {
+    values.push(node.value)
+    steps.push(step(tree, { kind: 'visit', nodeId: node.id, value: node.value, message: `Visit ${node.value} after its left subtree.`, pseudocodeLine: 4 }))
+  }
+  traverseNode(node.right, order, values, steps, tree)
+  if (order === 'postorder') {
+    values.push(node.value)
+    steps.push(step(tree, { kind: 'visit', nodeId: node.id, value: node.value, message: `Visit ${node.value} after both subtrees.`, pseudocodeLine: 5 }))
+  }
+}
+
+export function traverseBst(tree: BstTree, order: 'inorder' | 'preorder' | 'postorder'): { steps: BstStep[]; values: number[] } {
+  const steps: BstStep[] = []
+  const values: number[] = []
+  traverseNode(tree.root, order, values, steps, tree)
+  if (values.length === 0) steps.push(step(tree, { kind: 'traversal', nodeId: null, message: 'The tree is empty.', pseudocodeLine: 2 }))
+  else steps.push(step(tree, { kind: 'traversal', nodeId: null, message: `${order} traversal: ${values.join(', ')}.`, pseudocodeLine: 6 }))
+  return { steps, values }
+}
+
+export function planBstOperation(tree: BstTree, operation: BstOperation, value?: number): BstOperationPlan {
+  if (operation === 'insert') {
+    const result = insertBst(tree, value ?? Number.NaN)
+    return { operation, value, steps: result.steps, finalTree: result.tree, result: result.result }
+  }
+  if (operation === 'search') {
+    const result = searchBst(tree, value ?? Number.NaN)
+    return { operation, value, steps: result.steps, finalTree: tree, result: result.result }
+  }
+  if (operation === 'delete') {
+    const result = deleteBst(tree, value ?? Number.NaN)
+    return { operation, value, steps: result.steps, finalTree: result.tree, result: result.result }
+  }
+
+  const result = traverseBst(tree, operation)
+  return { operation, steps: result.steps, finalTree: tree, result: result.values.length ? 'found' : 'empty', values: result.values }
+}
+
+export function createBst(values: readonly number[] = []): BstTree {
+  return values.slice(0, MAX_BST_NODES).reduce((tree, value) => insertBst(tree, value).tree, emptyBst())
+}
+
+export function findInsertionTarget(tree: BstTree, value: number): BstInsertionTarget {
+  if (tree.nodeCount >= MAX_BST_NODES) return { parentId: null, direction: 'root', duplicate: false, blockedByLimit: true }
+  if (!tree.root) return { parentId: null, direction: 'root', duplicate: false, blockedByLimit: false }
+
+  let current: BstNode | null = tree.root
+  while (current) {
+    if (value === current.value) return { parentId: current.id, direction: 'root', duplicate: true, blockedByLimit: false }
+    const direction: BstDirection = value < current.value ? 'left' : 'right'
+    if (!current[direction]) return { parentId: current.id, direction, duplicate: false, blockedByLimit: false }
+    current = current[direction]
+  }
+
+  return { parentId: null, direction: 'root', duplicate: false, blockedByLimit: false }
+}
+
+export function getInsertionSlots(tree: BstTree): BstInsertionSlot[] {
+  if (!tree.root) return []
+  const slots: BstInsertionSlot[] = []
+  const visit = (node: BstNode, depth: number) => {
+    if (node.left) visit(node.left, depth + 1)
+    else slots.push({ parentId: node.id, direction: 'left', depth: depth + 1 })
+    if (node.right) visit(node.right, depth + 1)
+    else slots.push({ parentId: node.id, direction: 'right', depth: depth + 1 })
+  }
+  visit(tree.root, 0)
+  return slots
+}

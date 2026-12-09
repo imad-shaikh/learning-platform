@@ -16,6 +16,7 @@ export type ArticleFrontmatter = {
   title?: unknown
   description?: unknown
   pubDate?: unknown
+  learningOrder?: unknown
   heroImage?: unknown
   badge?: unknown
   tags?: unknown
@@ -57,6 +58,9 @@ function validateFrontmatter(data: ArticleFrontmatter, filename: string, sourceS
     throw new Error(`${filename}: id and internalName must identify the same article`)
   }
   if (Number.isNaN(Date.parse(pubDate))) throw new Error(`${filename}: pubDate must be a valid date`)
+  if (typeof data.learningOrder !== 'undefined' && (!Number.isInteger(data.learningOrder) || Number(data.learningOrder) < 0)) {
+    throw new Error(`${filename}: learningOrder must be a non-negative integer`)
+  }
   if (typeof data.tags !== 'undefined' && (!Array.isArray(data.tags) || data.tags.length === 0 || data.tags.some((tag) => typeof tag !== 'string' || tag.trim() === ''))) {
     throw new Error(`${filename}: tags must be a non-empty string array`)
   }

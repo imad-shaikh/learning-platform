@@ -1,0 +1,148 @@
+import type { ReviewQuestion } from './types'
+
+export const binarySearchTreeQuestions: ReviewQuestion[] = [
+  {
+    id: 'bst-ordering-invariant',
+    prompt: 'A node contains 40. Which placement preserves the BST ordering invariant?',
+    options: [
+      { id: 'A', label: '52 in the left subtree' },
+      { id: 'B', label: '28 in the left subtree' },
+      { id: 'C', label: '35 in the right subtree' },
+      { id: 'D', label: '40 as a duplicate child' },
+    ],
+    correctOptionId: 'B',
+    explanation: 'Values less than a node belong in its left subtree; values greater belong in its right subtree. This bank uses a duplicate policy of ignoring equal values.',
+  },
+  {
+    id: 'bst-search-path',
+    prompt: 'In a BST rooted at 50 with a right child 75, where does a search for 62 go after comparing with 50?',
+    options: [
+      { id: 'A', label: 'It stops because 62 is not 50' },
+      { id: 'B', label: 'It moves to the left subtree of 50' },
+      { id: 'C', label: 'It moves to the right subtree of 50' },
+      { id: 'D', label: 'It visits every node before deciding' },
+    ],
+    correctOptionId: 'C',
+    explanation: 'Because 62 is greater than 50, a valid BST search discards the left subtree and continues right. The next comparison is with 75.',
+  },
+  {
+    id: 'bst-leaf-delete',
+    prompt: 'What structural change is needed to delete a leaf node from a BST?',
+    options: [
+      { id: 'A', label: 'Replace it with the root' },
+      { id: 'B', label: 'Remove the parent as well' },
+      { id: 'C', label: 'Set the parent link to empty' },
+      { id: 'D', label: 'Rotate the entire tree' },
+    ],
+    correctOptionId: 'C',
+    explanation: 'A leaf has no children, so its parent can point to an empty child link. No replacement or rotation is necessary.',
+  },
+  {
+    id: 'bst-one-child-delete',
+    prompt: 'A deleted node has one right child. What should replace the deleted node in its parent link?',
+    options: [
+      { id: 'A', label: 'The deleted node’s right child' },
+      { id: 'B', label: 'The smallest node in the whole tree' },
+      { id: 'C', label: 'An empty link, dropping the child' },
+      { id: 'D', label: 'The deleted node’s parent' },
+    ],
+    correctOptionId: 'A',
+    explanation: 'The child can take the deleted node’s position because every value in that child subtree already belongs on that side of the parent.',
+  },
+  {
+    id: 'bst-two-child-delete',
+    prompt: 'When deleting a node with two children, which replacement is commonly used to preserve ordering?',
+    options: [
+      { id: 'A', label: 'Any leaf from the left side' },
+      { id: 'B', label: 'The inorder successor from the right subtree' },
+      { id: 'C', label: 'The root of the current tree' },
+      { id: 'D', label: 'The largest value in an unrelated tree' },
+    ],
+    correctOptionId: 'B',
+    explanation: 'The inorder successor is the smallest value in the right subtree. Copying it into the deleted node’s position preserves the left-less/right-greater relationship.',
+  },
+  {
+    id: 'bst-inorder-sorted',
+    prompt: 'What does inorder traversal produce for a valid BST with unique values?',
+    options: [
+      { id: 'A', label: 'Values in nondecreasing order' },
+      { id: 'B', label: 'Values in insertion order' },
+      { id: 'C', label: 'Values in reverse level order' },
+      { id: 'D', label: 'Only the leaf values' },
+    ],
+    correctOptionId: 'A',
+    explanation: 'Inorder visits the left subtree, node, then right subtree. The BST invariant makes that sequence sorted for unique values.',
+  },
+  {
+    id: 'bst-preorder-use',
+    prompt: 'Which traversal visits a node before both of its subtrees?',
+    options: [
+      { id: 'A', label: 'Inorder' },
+      { id: 'B', label: 'Postorder' },
+      { id: 'C', label: 'Preorder' },
+      { id: 'D', label: 'Reverse inorder only' },
+    ],
+    correctOptionId: 'C',
+    explanation: 'Preorder follows node, left subtree, right subtree. It is useful when a parent must be processed before its descendants.',
+  },
+  {
+    id: 'bst-postorder-use',
+    prompt: 'Why is postorder a useful order for freeing every node in a tree?',
+    options: [
+      { id: 'A', label: 'It processes children before their parent' },
+      { id: 'B', label: 'It always visits the root first' },
+      { id: 'C', label: 'It sorts values automatically' },
+      { id: 'D', label: 'It skips nodes with two children' },
+    ],
+    correctOptionId: 'A',
+    explanation: 'Postorder follows left subtree, right subtree, node. Children are handled before the parent, so a parent never loses access to a child that still needs processing.',
+  },
+  {
+    id: 'bst-balanced-complexity',
+    prompt: 'A roughly balanced BST has n nodes. What is the typical search complexity?',
+    options: [
+      { id: 'A', label: 'O(1)' },
+      { id: 'B', label: 'O(log n)' },
+      { id: 'C', label: 'O(n log n)' },
+      { id: 'D', label: 'O(n²)' },
+    ],
+    correctOptionId: 'B',
+    explanation: 'A balanced tree keeps its height proportional to log n, so each comparison discards roughly half of the remaining search space.',
+  },
+  {
+    id: 'bst-skewed-complexity',
+    prompt: 'Inserting already sorted values into an unbalanced BST can produce what worst-case search complexity?',
+    options: [
+      { id: 'A', label: 'O(1)' },
+      { id: 'B', label: 'O(log n)' },
+      { id: 'C', label: 'O(n)' },
+      { id: 'D', label: 'O(2ⁿ)' },
+    ],
+    correctOptionId: 'C',
+    explanation: 'Sorted insertion can make each node have only one child. The tree then behaves like a linked list with height n, making search linear.',
+  },
+  {
+    id: 'bst-duplicate-policy',
+    prompt: 'This visualizer receives the value 40 twice. What should happen under its duplicate policy?',
+    options: [
+      { id: 'A', label: 'Add a second 40 on the right' },
+      { id: 'B', label: 'Add a second 40 on the left' },
+      { id: 'C', label: 'Ignore the duplicate and keep one node' },
+      { id: 'D', label: 'Delete the existing 40' },
+    ],
+    correctOptionId: 'C',
+    explanation: 'The engine uses unique values: an equal comparison ends insertion without changing the tree. Defining this policy avoids ambiguous traversal and deletion behavior.',
+  },
+  {
+    id: 'bst-root-delete',
+    prompt: 'If the root has one child and is deleted, what becomes the new root?',
+    options: [
+      { id: 'A', label: 'The root remains with an empty value' },
+      { id: 'B', label: 'Its only child' },
+      { id: 'C', label: 'The deepest leaf' },
+      { id: 'D', label: 'A random node' },
+    ],
+    correctOptionId: 'B',
+    explanation: 'With one child, the child takes the root’s position. The parent link is the tree’s root reference, so it is updated directly.',
+  },
+]
