@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { articleIds, articleSources } from '@/content/manifest'
-import { getArticle, getArticleBySlug, getArticles } from '@/lib/content'
+import { getArticle, getArticleBySlug, getArticleHeadings, getArticles, getTopicArticles } from '@/lib/content'
 
 describe('content manifest', () => {
   it('discovers every descriptive article file without a manual inventory', () => {
@@ -24,6 +24,17 @@ describe('content manifest', () => {
   it('orders lessons by actual publication date', () => {
     const timestamps = getArticles().map((article) => Date.parse(article.pubDate))
     expect(timestamps).toEqual([...timestamps].sort((a, b) => b - a))
+  })
+
+  it('uses deterministic topic ordering and stable heading anchors', () => {
+    const systems = getTopicArticles('systems')
+    expect(systems.map((article) => article.id)).toEqual(getTopicArticles('systems').map((article) => article.id))
+
+    expect(getArticleHeadings('## Overview\n### Details\n## Overview')).toEqual([
+      { level: 2, title: 'Overview', id: 'overview' },
+      { level: 3, title: 'Details', id: 'details' },
+      { level: 2, title: 'Overview', id: 'overview-2' },
+    ])
   })
 
   it('derives topic membership from article tags', () => {

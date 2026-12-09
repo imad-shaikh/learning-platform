@@ -1,0 +1,176 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { topics } from '@/lib/topics'
+import { attemptedQuestionCount, correctQuestionCount, emptyProgress, loadModuleProgress, type ModuleProgress } from '@/lib/progress'
+import type { LearningModule } from '@/lib/modules'
+
+type NavigatorKind = 'visualizer' | 'practice'
+
+type ModuleContentNavigatorProps = {
+  modules: LearningModule[]
+  currentModuleId: string
+  kind: NavigatorKind
+}
+
+const preferenceKey = (kind: NavigatorKind) => `stackwise:${kind}-navigator-collapsed`
+
+function hrefFor(module: LearningModule, kind: NavigatorKind) {
+  return kind === 'visualizer' ? module.simulationHref : module.practiceHref
+}
+
+function itemDescription(module: LearningModule, kind: NavigatorKind, progress?: ModuleProgress) {
+  if (kind === 'visualizer') return module.description
+
+  const attempted = progress ? attemptedQuestionCount(progress) : 0
+  const correct = progress ? correctQuestionCount(progress) : 0
+  if (attempted === 0) return `${module.questions.length} questions · Start`
+  if (attempted >= module.questions.length) return `${attempted} of ${module.questions.length} · ${correct} correct · Review`
+  return `${attempted} of ${module.questions.length} · ${correct} correct · Continue`
+}
+
+export function ModuleContentNavigator({ modules, currentModuleId, kind }: ModuleContentNavigatorProps) {
+  const availableModules = useMemo(() => modules.filter((module) => hrefFor(module, kind)), [kind, modules])
+  const currentModule = availableModules.find((module) => module.id === currentModuleId) ?? availableModules[0]
+  const [query, setQuery] = useState('')
+  const [collapsed, setCollapsed] = useState(false)
+  const [preferenceLoaded, setPreferenceLoaded] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [progressByModule, setProgressByModule] = useState<Record<string, ModuleProgress>>({})
+  const mobileTriggerRef = useRef<HTMLButtonElement>(null)
+  const mobileSearchRef = useRef<HTMLInputElement>(null)
+  const mobileDrawerRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    setCollapsed(window.localStorage.getItem(preferenceKey(kind)) === 'true')
+    setPreferenceLoaded(true)
+    if (kind !== 'practice') return
+
+    const nextProgress = Object.fromEntries(
+      availableModules.map((module) => [module.id, loadModuleProgress(module.id, window.localStorage)]),
+    )
+    setProgressByModule(nextProgress)
+  }, [availableModules, kind])
+
+  useEffect(() => {
+    if (!preferenceLoaded) return
+    window.localStorage.setItem(preferenceKey(kind), String(collapsed))
+  }, [collapsed, kind, preferenceLoaded])
+
+  useEffect(() => {
+    if (mobileOpen) {
+      mobileSearchRef.current?.focus()
+      return
+    }
+    mobileTriggerRef.current?.focus()
+  }, [mobileOpen])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false)
+      if (event.key !== 'Tab') return
+
+      const drawer = mobileDrawerRef.current
+      if (!drawer) return
+      const focusable = Array.from(drawer.querySelectorAll<HTMLElement>('button, input, a[href]')).filter((element) => !element.hasAttribute('disabled'))
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (!first || !last) return
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [mobileOpen])
+
+  const filteredModules = useMemo(() => {
+    const normalized = query.trim().toLowerCase()
+    if (!normalized) return availableModules
+    return availableModules.filter((module) => {
+      const topicLabels = module.topicSlugs.map((slug) => topics.find((topic) => topic.slug === slug)?.label ?? slug)
+      return `${module.title} ${module.description} ${topicLabels.join(' ')}`.toLowerCase().includes(normalized)
+    })
+  }, [availableModules, query])
+
+  const groups = topics.map((topic) => ({
+    ...topic,
+    // Use the registry's first topic as the browse group so multi-topic modules
+    // remain discoverable without appearing as duplicate links.
+    modules: filteredModules.filter((module) => module.topicSlugs[0] === topic.slug),
+  })).filter((group) => group.modules.length > 0)
+
+  const renderItems = (mobile = false) => (
+    <div className="content-navigator-groups">
+      {groups.map((group) => (
+        <section className="content-navigator-group" key={group.slug} aria-labelledby={`${kind}-${group.slug}-heading`}>
+          <h3 id={`${kind}-${group.slug}-heading`}>{group.label}</h3>
+          <div className="content-navigator-items">
+            {group.modules.map((module) => {
+              const active = module.id === currentModule?.id
+              return (
+                <Link
+                  key={`${group.slug}-${module.id}`}
+                  href={hrefFor(module, kind)!}
+                  className={active ? 'content-navigator-item content-navigator-item-active' : 'content-navigator-item'}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={mobile ? () => setMobileOpen(false) : undefined}
+                >
+                  <span>{module.title}</span>
+                  {kind === 'practice' ? <small>{itemDescription(module, kind, progressByModule[module.id])}</small> : null}
+                </Link>
+              )
+            })}
+          </div>
+        </section>
+      ))}
+      {groups.length === 0 ? <p className="content-navigator-empty">No matching {kind === 'visualizer' ? 'visualizers' : 'question banks'}.</p> : null}
+    </div>
+  )
+
+  return (
+    <>
+      <aside className={collapsed ? 'content-navigator content-navigator-collapsed' : 'content-navigator'} aria-label={kind === 'visualizer' ? 'Visualizer navigator' : 'Question-bank navigator'}>
+        {collapsed ? (
+          <button type="button" className="content-navigator-expand" onClick={() => setCollapsed(false)} aria-label={`Expand ${kind} navigator`} aria-expanded={false}>
+            <span aria-hidden="true">›</span>
+          </button>
+        ) : (
+          <>
+            <div className="content-navigator-heading">
+              <div><span className="eyebrow">Browse</span><h2>{kind === 'visualizer' ? 'Visualizers' : 'Question banks'}</h2></div>
+              <button type="button" className="content-navigator-collapse" onClick={() => setCollapsed(true)} aria-label={`Collapse ${kind} navigator`} aria-expanded={true}>‹</button>
+            </div>
+            <label className="content-navigator-search">
+              <span className="sr-only">Search {kind === 'visualizer' ? 'visualizers' : 'question banks'}</span>
+              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={kind === 'visualizer' ? 'Search visualizers' : 'Search question banks'} type="search" />
+            </label>
+            {renderItems()}
+          </>
+        )}
+      </aside>
+
+      <div className="content-navigator-mobile">
+        <button ref={mobileTriggerRef} type="button" className="content-navigator-mobile-trigger" onClick={() => setMobileOpen(true)} aria-expanded={mobileOpen} aria-haspopup="dialog">
+          <span><span className="eyebrow">{kind === 'visualizer' ? 'Visualizer' : 'Question bank'}</span><strong>{currentModule?.title ?? 'Choose one'}</strong></span>
+          <span aria-hidden="true">⌄</span>
+        </button>
+        {mobileOpen ? (
+          <div className="content-navigator-drawer-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setMobileOpen(false) }}>
+            <section ref={mobileDrawerRef} className="content-navigator-drawer" role="dialog" aria-modal="true" aria-label={kind === 'visualizer' ? 'Choose a visualizer' : 'Choose a question bank'}>
+              <div className="content-navigator-heading"><div><span className="eyebrow">Browse</span><h2>{kind === 'visualizer' ? 'Visualizers' : 'Question banks'}</h2></div><button type="button" className="content-navigator-close" onClick={() => setMobileOpen(false)} aria-label="Close navigator">×</button></div>
+              <label className="content-navigator-search"><span className="sr-only">Search {kind === 'visualizer' ? 'visualizers' : 'question banks'}</span><input ref={mobileSearchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={kind === 'visualizer' ? 'Search visualizers' : 'Search question banks'} type="search" /></label>
+              {renderItems(true)}
+            </section>
+          </div>
+        ) : null}
+      </div>
+    </>
+  )
+}

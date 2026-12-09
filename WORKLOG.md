@@ -10,13 +10,12 @@ Prioritized future work for the learning-platform repository. Move active work t
 
 ## Proposed next capabilities
 
-- After the completed homepage pathfinding milestone, consider the proposed binary search tree reference module with an article, deterministic visualizer, reusable question bank, and local progress. Use it to validate module reuse and a repeatable content-production workflow before broader expansion.
+- After this completed navigation milestone, consider the proposed binary search tree reference module with an article, deterministic visualizer, reusable question bank, and local progress. Use it to validate module reuse and a repeatable content-production workflow before broader expansion.
 - After that module is verified, evaluate a project-specific Stackwise content-creation skill based on the proven workflow; prefer existing/native skills until the repeated workflow justifies a custom skill.
 - Evaluate an open-source editorial layout and reusable application components without installing a complete template.
 - Add CI quality gates for preservation, accessibility, and performance without changing the static hosting model.
 - Extend the initial metadata, stable-ID, image, and article-rendering preservation checks with content snapshots and future URL mappings.
 - Evolve the load-balancing engine toward reusable simulation architecture while keeping logic independent of presentation.
-- When multiple modules exist, make Playground and Practice browsable libraries while keeping each module connected through the shared registry.
 - Add broader automated unit and browser coverage as modules grow.
 - Complete trademark, domain, and social-handle checks before treating Stackwise as final branding.
 
@@ -30,7 +29,6 @@ Prioritized future work for the learning-platform repository. Move active work t
 - Decide whether future descriptive public article URLs are worth introducing; if so, retain numeric redirects/canonicals and progress compatibility.
 - Choose a stable cross-platform visual-baseline runner if local macOS and CI Linux rendering differences become noisy.
 - Refresh the checked-in macOS/Linux Chromium baselines when Playwright or runner operating-system changes are intentionally adopted; inspect the actuals before updating them.
-- After the release, use the personal usability review to prioritize the next nonblocking improvements before content expansion.
 
 ## Deferred ideas
 

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: `%s · ${brand.name}`,
   },
   description: brand.description,
-  icons: { icon: sitePath('/icon.svg') },
+  icons: { icon: process.env.NEXT_PUBLIC_BASE_PATH ? sitePath('/icon.svg') : '/icon.svg' },
   alternates: { canonical: sitePath('/') },
 }
 

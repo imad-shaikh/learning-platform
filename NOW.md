@@ -1,12 +1,12 @@
 # NOW.md
 
-Updated: 2026-12-08
+Updated: 2026-12-09
 
 ## Current work
 
 - Personal usability review is approved; the stabilization phase is concluded.
-- The compact homepage pathfinding milestone is implemented on `website-v2`: BFS, DFS, and A* use the shared deterministic engine with editable walls, animation, results, reset, and reduced-motion support.
-- Local checks and remote CI passed after inspecting and refreshing only the four affected Linux and four affected macOS homepage baselines.
+- The focused navigation milestone is implemented on `codex/navigation-milestone`: registry-driven Playground and Practice navigators, contextual module links, topic lesson browsing, deterministic ordering, and conditional article contents.
+- Local typecheck, 34 unit tests, static export, 60 Chromium/Firefox/WebKit functional and accessibility checks, and 10 affected visual checks pass. Remote CI and release remain pending for this branch.
 - The proposed BST reference module and full pathfinding visualizer remain deferred in `WORKLOG.md` pending separate milestone approval.
 
 ## Blockers

@@ -1,9 +1,10 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { SiteHeader } from '@/components/site-header'
-import { cachingModule } from '@/lib/modules'
+import { ModuleContextNav } from '@/components/module-context-nav'
+import { ModuleContentNavigator } from '@/components/module-content-navigator'
+import { cachingModule, learningModules } from '@/lib/modules'
 import { createCache, requestCache, resetCache, type CacheState } from '@/lib/caching/cache'
 
 const items = ['user:42', 'product:7', 'feed:home', 'settings', 'course:020']
@@ -24,20 +25,19 @@ export function CachingPlayground() {
     <div className="page-shell">
       <SiteHeader active="Playground" />
       <main className="app-page">
-        <div className="app-shell caching-shell">
+        <div className="app-shell app-shell-with-navigator caching-shell">
+          <ModuleContentNavigator modules={learningModules} currentModuleId={cachingModule.id} kind="visualizer" />
           <aside className="app-sidebar caching-sidebar">
             <h1>Caching Simulator</h1>
             <p>Explore cache hits, misses, capacity, and LRU eviction.</p>
             <div className="simulation-controls" aria-label="Cache configuration">
               <label>Cache capacity <output>{capacity} items</output><input type="range" min="1" max="5" value={capacity} onChange={(event) => setCapacity(Number(event.target.value))} /></label>
             </div>
-            <div className="module-path-links"><Link href={`/learn/${cachingModule.articleId}`} className="text-link">Read the lesson <span aria-hidden="true">↗</span></Link><Link href={cachingModule.practiceHref} className="text-link">Review questions <span aria-hidden="true">↗</span></Link></div>
-            <Link href="/playground/load-balancing" className="text-link">Open load balancing ↗</Link>
           </aside>
 
           <section className="app-main caching-main" aria-labelledby="caching-title">
             <div className="app-toolbar"><div><span className="status-dot" aria-hidden="true" /> <span>Cache-aside model</span></div></div>
-            <div className="app-heading"><h2 id="caching-title">Cache request path</h2><p>Check the cache first; misses read the database and populate the cache.</p></div>
+            <div className="app-heading"><h2 id="caching-title">Cache request path</h2><p>Check the cache first; misses read the database and populate the cache.</p><ModuleContextNav module={cachingModule} current="Experiment" /></div>
 
             <div className="cache-topology" aria-label="Client cache database topology">
               <div className="cache-topology-flow"><div className="cache-topology-node"><strong>Client</strong><small>request</small></div><span aria-hidden="true">→</span><div className="cache-topology-node cache-topology-cache"><strong>Cache</strong><small>{cache.entries.length} / {capacity} stored</small></div><span aria-hidden="true">→</span><div className="cache-topology-node"><strong>Database</strong><small>source of truth</small></div></div>

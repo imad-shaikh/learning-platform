@@ -8,6 +8,7 @@ export type ArticleMeta = {
   title: string
   description: string
   pubDate: string
+  learningOrder?: number
   dateLabel: string
   heroImage?: string
   badge?: string
@@ -27,6 +28,10 @@ function asString(value: unknown, fallback = '') {
 
 function asStringArray(value: unknown) {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
+}
+
+function asNumber(value: unknown) {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : undefined
 }
 
 function asAssetProvenance(value: unknown): AssetProvenance | undefined {
@@ -66,6 +71,7 @@ function readArticle(source: (typeof articleSources)[number]): Article {
     title,
     description,
     pubDate,
+    learningOrder: asNumber(source.data.learningOrder),
     dateLabel: dateLabel(pubDate),
     heroImage: asString(source.data.heroImage) || getArticleIllustration(source.slug),
     badge: asString(source.data.badge) || undefined,
@@ -79,12 +85,59 @@ function readArticle(source: (typeof articleSources)[number]): Article {
 
 const allArticles = articleSources.map(readArticle).sort((a, b) => Date.parse(b.pubDate) - Date.parse(a.pubDate))
 
+function compareTopicArticles(a: ArticleMeta, b: ArticleMeta) {
+  if (a.learningOrder !== undefined && b.learningOrder !== undefined && a.learningOrder !== b.learningOrder) {
+    return a.learningOrder - b.learningOrder
+  }
+  if (a.learningOrder !== undefined) return -1
+  if (b.learningOrder !== undefined) return 1
+
+  const dateDifference = Date.parse(b.pubDate) - Date.parse(a.pubDate)
+  return dateDifference || a.id.localeCompare(b.id, 'en')
+}
+
 export function getArticles(options?: { topic?: TopicSlug; limit?: number }) {
   const filtered = options?.topic
     ? allArticles.filter((article) => article.topics.includes(options.topic as TopicSlug))
     : allArticles
 
   return options?.limit ? filtered.slice(0, options.limit) : filtered
+}
+
+export function getTopicArticles(topic: TopicSlug) {
+  return allArticles.filter((article) => article.topics.includes(topic)).sort(compareTopicArticles)
+}
+
+export type ArticleHeading = {
+  level: 2 | 3
+  title: string
+  id: string
+}
+
+export function slugifyHeading(title: string) {
+  return title
+    .toLowerCase()
+    .replace(/[`*_]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-') || 'section'
+}
+
+export function getArticleHeadings(source: string): ArticleHeading[] {
+  const usedIds = new Map<string, number>()
+  const headings: ArticleHeading[] = []
+
+  for (const match of source.matchAll(/^(#{2,3})\s+(.+?)\s*#?\s*$/gm)) {
+    const level = match[1].length as 2 | 3
+    const title = match[2].replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim()
+    const baseId = slugifyHeading(title)
+    const count = usedIds.get(baseId) ?? 0
+    usedIds.set(baseId, count + 1)
+    headings.push({ level, title, id: count === 0 ? baseId : `${baseId}-${count + 1}` })
+  }
+
+  return headings
 }
 
 export function getArticle(id: string) {
