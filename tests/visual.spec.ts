@@ -10,6 +10,7 @@ test.describe('visual regression baselines', () => {
     { name: 'playground-library', route: './playground/' },
     { name: 'load-balancing-visualizer', route: './playground/load-balancing/' },
     { name: 'caching-visualizer', route: './playground/caching/' },
+    { name: 'binary-search-tree-visualizer', route: './playground/binary-search-trees/' },
     { name: 'practice-library', route: './practice/' },
     { name: 'quiz', route: './practice/caching/' },
   ]

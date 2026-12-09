@@ -154,6 +154,40 @@ test('the caching learning journey connects article, simulator, and practice', a
   await expect(page.getByRole('heading', { name: 'What happens on a cache hit?' })).toBeVisible()
 })
 
+test('the BST module connects topic, article, visualizer, challenge, and practice', async ({ page }) => {
+  await page.goto('./learn/topic/data-structures-algorithms/')
+  await expect(page.getByRole('heading', { name: 'Data Structures & Algorithms', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs' })).toBeVisible()
+  await page.getByRole('link', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs' }).click()
+  await expect(page).toHaveURL(/\/learn\/binary-search-trees\/$/)
+  await expect(page.getByRole('heading', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs' })).toBeVisible()
+
+  await page.getByRole('navigation', { name: 'Binary search trees module navigation' }).getByRole('link', { name: 'Experiment', exact: true }).click()
+  await expect(page).toHaveURL(/\/playground\/binary-search-trees\/$/)
+  await page.getByLabel('Operation', { exact: true }).selectOption('insert')
+  await page.getByLabel('Value', { exact: true }).fill('not-a-number')
+  await page.getByRole('button', { name: 'Run insert' }).click()
+  await expect(page.locator('.bst-validation')).toContainText('Enter a whole number')
+  await page.getByLabel('Value', { exact: true }).fill('65')
+  await page.getByRole('button', { name: 'Run insert' }).click()
+  await expect(page.getByRole('button', { name: 'Pause operation' })).toBeVisible()
+  await page.getByRole('button', { name: 'Pause operation' }).click()
+  await page.getByRole('button', { name: 'Step' }).click()
+  await expect(page.getByText(/65 is (greater|less) than|Insert 65/).first()).toBeVisible()
+
+  await page.getByRole('tab', { name: 'Challenge' }).click()
+  await page.getByRole('button', { name: 'Place 65 right of 60' }).click()
+  await expect(page.getByRole('status')).toContainText('Correct.')
+
+  await page.getByRole('navigation', { name: 'Binary search trees module navigation' }).getByRole('link', { name: 'Practice', exact: true }).click()
+  await expect(page).toHaveURL(/\/practice\/binary-search-trees\/$/)
+  await page.getByRole('button', { name: /^B / }).click()
+  await page.getByRole('button', { name: 'Check answer' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Correct.' })).toContainText('Correct.')
+  await page.reload()
+  await expect(page.getByText('1 of 12 questions attempted · 1 correct · 0 incorrect.')).toBeVisible()
+})
+
 test('visualizer and practice libraries remain usable on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./playground/')

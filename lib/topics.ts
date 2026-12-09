@@ -47,6 +47,14 @@ export const topics = [
     concepts: ['identity', 'authorization', 'trust boundaries'],
     startingArticleId: '017',
   },
+  {
+    slug: 'data-structures-algorithms',
+    label: 'Data Structures & Algorithms',
+    description: 'Structures, algorithms, and the costs of organizing information.',
+    introduction: 'Build working intuition for the structures and algorithms that shape how programs store, find, and transform data.',
+    concepts: ['trees', 'invariants', 'complexity'],
+    startingArticleId: 'binary-search-trees',
+  },
 ] as const
 
 export type TopicSlug = (typeof topics)[number]['slug']
@@ -59,6 +67,7 @@ const topicRules: Record<TopicSlug, string[]> = {
   networking: ['Networking', 'Web', 'API'],
   cloud: ['AWS', 'Cloud', 'Docker', 'DevOps', 'Linux'],
   security: ['Security'],
+  'data-structures-algorithms': ['Data Structures', 'Algorithms', 'Trees', 'DSA'],
 }
 
 export function getTopic(slug: string) {

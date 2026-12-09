@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest'
+import {
+  MAX_BST_NODES,
+  createBst,
+  emptyBst,
+  findInsertionTarget,
+  getInsertionSlots,
+  insertBst,
+  planBstOperation,
+  searchBst,
+  type BstNode,
+  type BstTree,
+} from '@/lib/binary-search-tree/tree'
+
+const values = (node: BstNode | null): number[] => node ? [node.value, ...values(node.left), ...values(node.right)] : []
+
+const assertInvariant = (node: BstNode | null, min = -Infinity, max = Infinity) => {
+  if (!node) return
+  expect(node.value).toBeGreaterThan(min)
+  expect(node.value).toBeLessThan(max)
+  assertInvariant(node.left, min, node.value)
+  assertInvariant(node.right, node.value, max)
+}
+
+describe('binary search tree engine', () => {
+  it('preserves ordering, ignores duplicates, and searches deterministically', () => {
+    const tree = createBst([50, 30, 70, 30, 60, 80])
+    expect(tree.nodeCount).toBe(5)
+    assertInvariant(tree.root)
+    expect(searchBst(tree, 60).result).toBe('found')
+    expect(searchBst(tree, 61).result).toBe('not-found')
+    expect(planBstOperation(tree, 'search', 60)).toEqual(planBstOperation(tree, 'search', 60))
+  })
+
+  it('handles leaf, one-child, two-child, and root deletion', () => {
+    const base = createBst([50, 30, 70, 20, 40, 60, 80, 65])
+    const leaf = planBstOperation(base, 'delete', 20).finalTree
+    const oneChild = planBstOperation(leaf, 'delete', 60).finalTree
+    const twoChildren = planBstOperation(oneChild, 'delete', 70).finalTree
+    const root = planBstOperation(twoChildren, 'delete', 50).finalTree
+
+    expect(values(leaf.root)).toContain(50)
+    expect(values(oneChild.root)).not.toContain(60)
+    expect(values(twoChildren.root)).not.toContain(70)
+    expect(root.root?.value).toBe(65)
+    assertInvariant(root.root)
+  })
+
+  it('returns all depth-first traversal orders', () => {
+    const tree = createBst([50, 30, 70, 20, 40, 60, 80])
+    expect(planBstOperation(tree, 'inorder').values).toEqual([20, 30, 40, 50, 60, 70, 80])
+    expect(planBstOperation(tree, 'preorder').values).toEqual([50, 30, 20, 40, 70, 60, 80])
+    expect(planBstOperation(tree, 'postorder').values).toEqual([20, 40, 30, 60, 80, 70, 50])
+    expect(planBstOperation(emptyBst(), 'inorder').result).toBe('empty')
+  })
+
+  it('keeps repeated operation plans independent and respects the node limit', () => {
+    const full = createBst(Array.from({ length: MAX_BST_NODES }, (_, index) => index))
+    const limited = insertBst(full, MAX_BST_NODES + 1)
+    expect(limited.result).toBe('limit')
+    expect(limited.tree).toEqual(full)
+
+    const first = planBstOperation(createBst([50, 30, 70]), 'insert', 65)
+    const second = planBstOperation(createBst([50, 30, 70]), 'insert', 65)
+    expect(first).toEqual(second)
+  })
+
+  it('exposes insertion targets and accessible empty-link slots for the challenge', () => {
+    const tree = createBst([50, 30, 70, 20, 40, 60, 80])
+    expect(findInsertionTarget(tree, 65)).toMatchObject({ parentId: 'n6', direction: 'right', duplicate: false })
+    expect(findInsertionTarget(tree, 50).duplicate).toBe(true)
+    expect(getInsertionSlots(tree)).toHaveLength(8)
+  })
+})

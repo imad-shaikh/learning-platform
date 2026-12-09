@@ -10,7 +10,7 @@ Prioritized future work for the learning-platform repository. Move active work t
 
 ## Proposed next capabilities
 
-- After this completed navigation milestone, consider the proposed binary search tree reference module with an article, deterministic visualizer, reusable question bank, and local progress. Use it to validate module reuse and a repeatable content-production workflow before broader expansion.
+- After the completed Binary Search Trees reference module, evaluate the repeatable content-production workflow before broader expansion; prefer additive modules that reuse the registry, shared Practice surface, and pure engine pattern.
 - After that module is verified, evaluate a project-specific Stackwise content-creation skill based on the proven workflow; prefer existing/native skills until the repeated workflow justifies a custom skill.
 - Evaluate an open-source editorial layout and reusable application components without installing a complete template.
 - Add CI quality gates for preservation, accessibility, and performance without changing the static hosting model.

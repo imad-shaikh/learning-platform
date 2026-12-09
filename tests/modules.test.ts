@@ -19,8 +19,18 @@ describe('learning module registry', () => {
     expect(module?.questions).toHaveLength(6)
   })
 
+  it('registers the BST article, visualizer, and question bank once', () => {
+    const module = getModuleByArticleId('binary-search-trees')
+
+    expect(module?.id).toBe('binary-search-trees')
+    expect(module?.simulationHref).toBe('/playground/binary-search-trees')
+    expect(module?.practiceHref).toBe('/practice/binary-search-trees')
+    expect(module?.questions).toHaveLength(12)
+  })
+
   it('only exposes modules that belong to a topic', () => {
-    expect(getModulesForTopic('systems')).toEqual(learningModules)
+    expect(getModulesForTopic('systems').map((module) => module.id)).toEqual(['load-balancing', 'caching'])
+    expect(getModulesForTopic('data-structures-algorithms').map((module) => module.id)).toEqual(['binary-search-trees'])
     expect(getModulesForTopic('cloud')).toEqual([])
   })
 })
