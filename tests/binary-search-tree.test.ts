@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   MAX_BST_NODES,
+  chooseInsertionChallengeValue,
   createBst,
   emptyBst,
   findInsertionTarget,
@@ -87,5 +88,16 @@ describe('binary search tree engine', () => {
     expect(findInsertionTarget(tree, 65)).toMatchObject({ parentId: 'n6', direction: 'right', duplicate: false })
     expect(findInsertionTarget(tree, 50).duplicate).toBe(true)
     expect(getInsertionSlots(tree)).toHaveLength(8)
+  })
+
+  it('selects deterministic unused challenge values and avoids unsolvable trees', () => {
+    const tree = createBst([50, 65, 35, 0])
+    const first = chooseInsertionChallengeValue(tree)
+    expect(first).toBe(1)
+    expect(chooseInsertionChallengeValue(tree, first)).toBe(2)
+    expect(chooseInsertionChallengeValue(insertBst(tree, first!).tree)).toBe(2)
+    expect(chooseInsertionChallengeValue(createBst([Number.MAX_VALUE, 65, 35]))).toBe(0)
+    expect(chooseInsertionChallengeValue(createBst(Array.from({ length: MAX_BST_NODES }, (_, index) => index)))).toBeNull()
+    expect(chooseInsertionChallengeValue(emptyBst())).toBeNull()
   })
 })
