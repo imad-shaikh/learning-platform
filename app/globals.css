@@ -589,11 +589,13 @@ html.dark .bst-challenge-panel .bst-challenge-success { color: #79c49e; }
 }
 
 @media (max-width: 360px) {
+  .visualizer-page-shell .site-header { flex-wrap: wrap; column-gap: 4px; }
   .visualizer-page-shell .brand-lockup { gap: 6px; }
   .visualizer-page-shell .brand-glyph { width: 30px; height: 30px; }
+  .visualizer-page-shell .brand-name { font-size: 12px; }
   .visualizer-page-shell .site-nav { gap: 0; }
-  .visualizer-page-shell .nav-link { padding-inline: 5px; }
-  .visualizer-page-shell .nav-link::after { inset-inline: 5px; }
+  .visualizer-page-shell .nav-link { padding-inline: 3px; }
+  .visualizer-page-shell .nav-link::after { inset-inline: 3px; }
 }
 
 @media (max-width: 1000px) {
