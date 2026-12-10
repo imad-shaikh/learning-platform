@@ -1,10 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { SiteHeader } from '@/components/site-header'
-import { ModuleContextNav } from '@/components/module-context-nav'
-import { ModuleContentNavigator } from '@/components/module-content-navigator'
-import { cachingModule, learningModules } from '@/lib/modules'
+import { VisualizerWorkspace } from '@/components/visualizer-workspace'
+import { cachingModule } from '@/lib/modules'
 import { createCache, requestCache, resetCache, type CacheState } from '@/lib/caching/cache'
 
 const items = ['user:42', 'product:7', 'feed:home', 'settings', 'course:020']
@@ -22,46 +20,32 @@ export function CachingPlayground() {
   const outcome = cache.lastAccess
 
   return (
-    <div className="page-shell">
-      <SiteHeader active="Playground" />
-      <main className="app-page">
-        <div className="app-shell app-shell-with-navigator caching-shell">
-          <ModuleContentNavigator modules={learningModules} currentModuleId={cachingModule.id} kind="visualizer" />
-          <aside className="app-sidebar caching-sidebar">
-            <h1>Caching Simulator</h1>
-            <p>Explore cache hits, misses, capacity, and LRU eviction.</p>
-            <div className="simulation-controls" aria-label="Cache configuration">
-              <label>Cache capacity <output>{capacity} items</output><input type="range" min="1" max="5" value={capacity} onChange={(event) => setCapacity(Number(event.target.value))} /></label>
-            </div>
-          </aside>
+    <VisualizerWorkspace title="Caching Simulator" module={cachingModule}>
+      <div className="simulation-controls cache-config" role="group" aria-label="Cache configuration">
+        <label>Cache capacity <output>{capacity} items</output><input type="range" min="1" max="5" value={capacity} onChange={(event) => setCapacity(Number(event.target.value))} /></label>
+      </div>
 
-          <section className="app-main caching-main" aria-labelledby="caching-title">
-            <div className="app-toolbar"><div><span className="status-dot" aria-hidden="true" /> <span>Cache-aside model</span></div></div>
-            <div className="app-heading"><h2 id="caching-title">Cache request path</h2><p>Check the cache first; misses read the database and populate the cache.</p><ModuleContextNav module={cachingModule} current="Experiment" /></div>
-
-            <div className="cache-topology" aria-label="Client cache database topology">
-              <div className="cache-topology-flow"><div className="cache-topology-node"><strong>Client</strong><small>request</small></div><span aria-hidden="true">→</span><div className="cache-topology-node cache-topology-cache"><strong>Cache</strong><small>{cache.entries.length} / {capacity} stored</small></div><span aria-hidden="true">→</span><div className="cache-topology-node"><strong>Database</strong><small>source of truth</small></div></div>
-              <div className="cache-request-list" role="group" aria-label="Request an item">
-                {items.map((item) => <button key={item} type="button" className="cache-request-button" onClick={() => requestItem(item)}>{item}<span aria-hidden="true">↗</span></button>)}
-              </div>
-            </div>
-
-            <div className="metric-grid" aria-label="Cache metrics">
-              <div><span>Hit rate</span><strong>{Math.round(cache.metrics.hitRate * 100)}%</strong></div>
-              <div><span>Requests</span><strong>{cache.metrics.requests}</strong></div>
-              <div><span>Evictions</span><strong>{cache.metrics.evictions}</strong></div>
-              <div><span>Average latency</span><strong>{cache.metrics.averageLatencyMs.toFixed(0)} ms</strong></div>
-            </div>
-
-            <div className="cache-result" aria-live="polite">
-              <div><h3>{outcome ? `${outcome.key} was a cache ${outcome.outcome}` : 'Choose an item to begin.'}</h3><p>{outcome ? `${outcome.latencyMs} ms from the ${outcome.source}${outcome.evictedKey ? ` · evicted ${outcome.evictedKey}` : ''}.` : 'The first request for an item will travel to the database.'}</p></div>
-              <button type="button" className="button button-secondary" onClick={reset}>Reset simulation</button>
-            </div>
-
-            <section className="cache-entries-panel" aria-labelledby="cache-entries-title"><div className="section-heading-row"><h3 id="cache-entries-title">Cache contents</h3><span className="muted-label">Front = most recent</span></div><div className="cache-entry-list">{cache.entries.length > 0 ? cache.entries.map((entry) => <div key={entry.key} className="cache-entry-row"><strong>{entry.key}</strong><span>{entry.value}</span></div>) : <p className="muted-note">No items cached yet.</p>}</div></section>
-          </section>
+      <div className="cache-topology" aria-label="Client cache database topology">
+        <div className="cache-topology-flow"><div className="cache-topology-node"><strong>Client</strong><small>request</small></div><span aria-hidden="true">→</span><div className="cache-topology-node cache-topology-cache"><strong>Cache</strong><small>{cache.entries.length} / {capacity} stored</small></div><span aria-hidden="true">→</span><div className="cache-topology-node"><strong>Database</strong><small>source of truth</small></div></div>
+        <div className="cache-request-list" role="group" aria-label="Request an item">
+          {items.map((item) => <button key={item} type="button" className="cache-request-button" onClick={() => requestItem(item)}>{item}<span aria-hidden="true">↗</span></button>)}
         </div>
-      </main>
-    </div>
+        <p className="visualizer-canvas-note">Check the cache first. Misses read the database and populate the cache.</p>
+      </div>
+
+      <div className="metric-grid" aria-label="Cache metrics">
+        <div><span>Hit rate</span><strong>{Math.round(cache.metrics.hitRate * 100)}%</strong></div>
+        <div><span>Requests</span><strong>{cache.metrics.requests}</strong></div>
+        <div><span>Evictions</span><strong>{cache.metrics.evictions}</strong></div>
+        <div><span>Average latency</span><strong>{cache.metrics.averageLatencyMs.toFixed(0)} ms</strong></div>
+      </div>
+
+      <div className="cache-result" aria-live="polite">
+        <div><h3>{outcome ? `${outcome.key} was a cache ${outcome.outcome}` : 'Choose an item to begin.'}</h3><p>{outcome ? `${outcome.latencyMs} ms from the ${outcome.source}${outcome.evictedKey ? ` · evicted ${outcome.evictedKey}` : ''}.` : 'The first request for an item will travel to the database.'}</p></div>
+        <button type="button" className="button button-secondary" onClick={reset}>Reset simulation</button>
+      </div>
+
+      <section className="cache-entries-panel" aria-labelledby="cache-entries-title"><div className="section-heading-row"><h3 id="cache-entries-title">Cache contents</h3><span className="muted-label">Front = most recent</span></div><div className="cache-entry-list">{cache.entries.length > 0 ? cache.entries.map((entry) => <div key={entry.key} className="cache-entry-row"><strong>{entry.key}</strong><span>{entry.value}</span></div>) : <p className="muted-note">No items cached yet.</p>}</div></section>
+    </VisualizerWorkspace>
   )
 }
