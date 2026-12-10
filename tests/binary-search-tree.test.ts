@@ -46,6 +46,23 @@ describe('binary search tree engine', () => {
     assertInvariant(root.root)
   })
 
+  it.each([
+    { kind: 'leaf', input: [50, 30, 70], target: 30 },
+    { kind: 'root with one child', input: [50, 70], target: 50 },
+    { kind: 'deeper successor with a child', input: [50, 30, 80, 60, 65], target: 50 },
+    { kind: 'immediate successor with no right child', input: [50, 30, 70], target: 50 },
+    { kind: 'only node', input: [50], target: 50 },
+  ])('keeps every deletion snapshot consistent for a $kind', ({ input, target }) => {
+    const original = createBst(input)
+    const plan = planBstOperation(original, 'delete', target)
+    for (const { tree } of plan.steps) expect(tree.nodeCount).toBe(values(tree.root).length)
+    expect(plan.steps.at(-1)).toMatchObject({ kind: 'delete', tree: plan.finalTree })
+    expect(plan.finalTree.nodeCount).toBe(input.length - 1)
+    expect(values(plan.finalTree.root)).not.toContain(target)
+    expect(values(original.root)).toContain(target)
+    assertInvariant(plan.finalTree.root)
+  })
+
   it('returns all depth-first traversal orders', () => {
     const tree = createBst([50, 30, 70, 20, 40, 60, 80])
     expect(planBstOperation(tree, 'inorder').values).toEqual([20, 30, 40, 50, 60, 70, 80])

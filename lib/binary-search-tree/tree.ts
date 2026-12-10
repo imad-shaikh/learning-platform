@@ -159,6 +159,7 @@ export function deleteBst(tree: BstTree, value: number): { tree: BstTree; steps:
 
   steps.push(step(next, { kind: 'compare', nodeId: current.id, value, message: `Found ${value}; inspect its children.`, pseudocodeLine: 5 }))
 
+  let removalMessage: string
   if (current.left && current.right) {
     let successorParent = current
     let successor = current.right
@@ -173,17 +174,16 @@ export function deleteBst(tree: BstTree, value: number): { tree: BstTree; steps:
     const successorChild = successor.right
     if (successorParent === current) successorParent.right = successorChild
     else successorParent.left = successorChild
+    removalMessage = `Deleted ${value}. Removed the original successor node after copying ${successor.value}.`
   } else {
     const replacement = current.left ?? current.right
     if (!parent) next.root = replacement
     else parent[directionFromParent!] = replacement
-    steps.push(step(next, { kind: 'delete', nodeId: current.id, value, message: current.left || current.right ? `Remove ${value} and connect its child to the parent.` : `Remove leaf ${value}.`, pseudocodeLine: 8 }))
+    removalMessage = replacement ? `Deleted ${value} and reconnected its child.` : `Removed leaf ${value}.`
   }
 
   next.nodeCount -= 1
-  if (current.left && current.right) {
-    steps.push(step(next, { kind: 'delete', nodeId: current.id, value, message: `Remove the successor node after copying its value.`, pseudocodeLine: 8 }))
-  }
+  steps.push(step(next, { kind: 'delete', nodeId: current.id, value, message: removalMessage, pseudocodeLine: 8 }))
   return { tree: next, steps, result: 'deleted' }
 }
 
