@@ -251,6 +251,21 @@ export function findInsertionTarget(tree: BstTree, value: number): BstInsertionT
   return { parentId: null, direction: 'root', duplicate: false, blockedByLimit: false }
 }
 
+export function chooseInsertionChallengeValue(tree: BstTree, previous?: number | null): number | null {
+  if (!tree.root || tree.nodeCount >= MAX_BST_NODES) return null
+
+  const available = (value: number) => value !== previous && !findInsertionTarget(tree, value).duplicate
+  const preferred = tree.root.value === 50 ? 65 : tree.root.value + 1
+  for (const value of [preferred, 65, 35]) {
+    if (available(value)) return value
+  }
+  // More distinct candidates than the tree and the previous target can occupy.
+  for (let value = 0; value <= MAX_BST_NODES; value += 1) {
+    if (available(value)) return value
+  }
+  return null
+}
+
 export function getInsertionSlots(tree: BstTree): BstInsertionSlot[] {
   if (!tree.root) return []
   const slots: BstInsertionSlot[] = []

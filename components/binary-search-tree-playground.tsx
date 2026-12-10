@@ -1,21 +1,20 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { BstTreeDiagram } from '@/components/bst-tree-diagram'
 import { VisualizerWorkspace } from '@/components/visualizer-workspace'
 import { binarySearchTreeModule } from '@/lib/modules'
 import {
   MAX_BST_NODES,
   createBst,
-  emptyBst,
+  chooseInsertionChallengeValue,
   findInsertionTarget,
-  getInsertionSlots,
   insertBst,
   planBstOperation,
   type BstDirection,
   type BstNode,
   type BstOperation,
   type BstOperationPlan,
-  type BstStep,
   type BstTree,
 } from '@/lib/binary-search-tree/tree'
 import { loadModuleProgress, saveModuleProgress } from '@/lib/progress'
@@ -26,7 +25,9 @@ const presets = {
   skewed: [20, 30, 40, 50, 60, 70, 80],
 } as const
 
-type PresetKey = keyof typeof presets | 'custom'
+type TreeSeed = { preset: keyof typeof presets } | { preset: 'custom'; values: number[] }
+type Playback = { plan: BstOperationPlan; index: number; playing: boolean }
+type Challenge = { value: number | null; feedback?: { message: string; correct: boolean } }
 
 const traversalPseudocode = [
   'Start at the root.',
@@ -56,13 +57,11 @@ const operationLabels: Record<BstOperation, string> = {
 }
 
 const needsValue = (operation: BstOperation) => operation === 'insert' || operation === 'search' || operation === 'delete'
-const canvasArrowOffsets = {
-  ArrowLeft: [-40, 0],
-  ArrowRight: [40, 0],
-  ArrowUp: [0, -40],
-  ArrowDown: [0, 40],
-} as const
+const initialFeedback = 'Choose an operation to see each comparison.'
 
+function formatTraversal(plan: BstOperationPlan) {
+  return plan.values?.length ? `${operationLabels[plan.operation]}: ${plan.values.join(' → ')}` : null
+}
 function parseValues(raw: string) {
   const values = raw.split(',').map((part) => part.trim()).filter(Boolean)
   if (values.length > MAX_BST_NODES) return { error: `Use at most ${MAX_BST_NODES} values.` }
@@ -72,165 +71,36 @@ function parseValues(raw: string) {
   return { values: parsed }
 }
 
-function layoutTree(tree: BstTree, workspaceWidth: number) {
-  const nodes: { node: BstNode; depth: number }[] = []
-  const visit = (node: BstNode | null, depth: number) => {
-    if (!node) return
-    visit(node.left, depth + 1)
-    nodes.push({ node, depth })
-    visit(node.right, depth + 1)
-  }
-  visit(tree.root, 0)
-  const compact = workspaceWidth < 480
-  const diameter = compact ? 34 : 42
-  const labelWidth = (value: number) => Math.max(diameter, String(value).length * 8 + 14)
-  const nodeWidth = Math.max(diameter, ...nodes.map(({ node }) => labelWidth(node.value)))
-  const depth = Math.max(0, ...nodes.map((item) => item.depth))
-  const rowGap = depth > 4 ? 49 : compact ? 55 : 72
-  const padding = nodeWidth / 2 + 8
-  // Nodes at the same depth have at least one ancestor's column between them.
-  const minWidth = padding * 2 + Math.max(0, nodes.length - 1) * (nodeWidth / 2 + 5)
-  const width = Math.max(workspaceWidth, minWidth)
-  const height = Math.max(depth * rowGap + 68, compact ? 204 : 280)
-  const span = Math.min(width - padding * 2, Math.max(640, minWidth - padding * 2))
-  const positions = nodes.map((item, index) => ({
-    ...item,
-    x: width / 2 + (nodes.length > 1 ? (index / (nodes.length - 1) - 0.5) * span : 0),
-    y: (height - depth * rowGap) / 2 + item.depth * rowGap,
-    width: labelWidth(item.node.value),
-  }))
-  return { positions, byId: new Map(positions.map((item) => [item.node.id, item])), width, height, depth, diameter }
-}
-
-function TreeDiagram({ tree, activeNodeId, visitedNodeIds, challenge, targetValue, onSlotSelect }: { tree: BstTree; activeNodeId: string | null; visitedNodeIds: Set<string>; challenge?: boolean; targetValue?: number; onSlotSelect?: (parentId: string, direction: BstDirection) => void }) {
-  const viewport = useRef<HTMLDivElement>(null)
-  const activeNode = useRef<SVGGElement>(null)
-  const [width, setWidth] = useState(300)
-  const [zoom, setZoom] = useState<'fit' | 1 | 1.5>('fit')
-  const layout = useMemo(() => layoutTree(tree, width), [tree, width])
-  const maxHeight = width < 480 ? 370 : 430
-  const fitScale = Math.min(1, width / layout.width, maxHeight / layout.height)
-  const needsZoom = fitScale < 1
-  const scale = needsZoom && zoom !== 'fit' ? zoom : fitScale
-  const scrollable = needsZoom && zoom !== 'fit'
-  const slots = challenge ? getInsertionSlots(tree) : []
-
-  useEffect(() => {
-    const element = viewport.current
-    if (!element) return
-    const measure = () => setWidth(Math.max(1, element.clientWidth))
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
-
-  useEffect(() => {
-    const element = viewport.current
-    if (!element || !scrollable) return
-    const node = activeNode.current?.getBoundingClientRect()
-    if (!node) return
-    const bounds = element.getBoundingClientRect()
-    if (node.left >= bounds.left && node.right <= bounds.left + element.clientWidth &&
-        node.top >= bounds.top && node.bottom <= bounds.top + element.clientHeight) return
-    element.scrollBy(node.left + node.width / 2 - bounds.left - element.clientWidth / 2,
-      node.top + node.height / 2 - bounds.top - element.clientHeight / 2)
-  }, [activeNodeId, scrollable, scale, width])
-
-  return (
-    <>
-      <div className="bst-canvas-toolbar">
-        <div className="bst-tree-stats"><span>Height <strong>{tree.root ? layout.depth + 1 : 0}</strong></span><span>Nodes <strong>{tree.nodeCount}</strong></span></div>
-        {needsZoom ? <div className="bst-zoom" role="group" aria-label="Tree zoom">
-          <button type="button" aria-pressed={zoom === 'fit'} onClick={() => setZoom('fit')}>Fit</button>
-          <button type="button" aria-pressed={zoom === 1} onClick={() => setZoom(1)}>100%</button>
-          <button type="button" aria-pressed={zoom === 1.5} onClick={() => setZoom(1.5)}>150%</button>
-        </div> : null}
-      </div>
-      <div className={`bst-tree-viewport${scrollable ? ' bst-tree-scrollable' : ''}`} ref={viewport}
-        style={scrollable ? { maxHeight } : undefined} role="region" aria-label="Tree canvas"
-        tabIndex={scrollable ? 0 : undefined}
-        onKeyDown={scrollable ? (event) => {
-          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-          const offset = canvasArrowOffsets[event.key as keyof typeof canvasArrowOffsets]
-          if (!offset) return
-          event.preventDefault()
-          event.currentTarget.scrollBy(offset[0], offset[1])
-        } : undefined}>
-        {tree.root ? (
-          <svg className="bst-tree-canvas" viewBox={`0 0 ${layout.width} ${layout.height}`}
-            width={Math.floor(layout.width * scale)} height={Math.floor(layout.height * scale)}
-            aria-label={`Binary search tree with ${tree.nodeCount} nodes`}>
-            <g aria-hidden="true" className="bst-tree-edges">
-              {layout.positions.flatMap(({ node, x, y }) => [node.left, node.right].map((child) => {
-                const target = child && layout.byId.get(child.id)
-                return target ? <line key={target.node.id} x1={x} y1={y} x2={target.x} y2={target.y} /> : null
-              }))}
-            </g>
-            {layout.positions.map(({ node, x, y, width: nodeWidth }) => {
-              const active = node.id === activeNodeId
-              const visited = visitedNodeIds.has(node.id)
-              const radius = layout.diameter / 2
-              return (
-                <g key={node.id} ref={active ? activeNode : undefined}
-                  className={`bst-node${active ? ' bst-node-active' : ''}${visited ? ' bst-node-visited' : ''}`}
-                  aria-label={`Node ${node.value}${active ? ', current step' : ''}`} role="img">
-                  <title>{node.value}</title>
-                  <rect x={x - nodeWidth / 2} y={y - radius} width={nodeWidth} height={layout.diameter} rx={radius} />
-                  <text x={x} y={y} textAnchor="middle" dominantBaseline="central">{node.value}</text>
-                </g>
-              )
-            })}
-          </svg>
-        ) : <p className="bst-empty">The tree is empty. Insert a value to create the root.</p>}
-      </div>
-      {challenge ? <div className="bst-slot-list" role="group" aria-label={`Choose an empty link for ${targetValue}`}>
-        {slots.map((slot) => {
-          const parent = layout.byId.get(slot.parentId)
-          if (!parent) return null
-          const label = `Place ${targetValue} ${slot.direction} of ${parent.node.value}`
-          return <button key={`${slot.parentId}-${slot.direction}`} type="button" className="bst-insertion-slot" onClick={() => onSlotSelect?.(slot.parentId, slot.direction)} aria-label={label}><span aria-hidden="true">{slot.direction === 'left' ? '↙' : '↘'}</span><span>{slot.direction} of {parent.node.value}</span></button>
-        })}
-      </div> : null}
-    </>
-  )
-}
-
 export function BinarySearchTreePlayground() {
   const [tree, setTree] = useState<BstTree>(() => createBst(presets.balanced))
-  const [preset, setPreset] = useState<PresetKey>('balanced')
+  const [seed, setSeed] = useState<TreeSeed>({ preset: 'balanced' })
   const [operation, setOperation] = useState<BstOperation>('insert')
   const [valueInput, setValueInput] = useState('65')
   const [initialValues, setInitialValues] = useState(presets.balanced.join(', '))
-  const [customValues, setCustomValues] = useState<number[]>([...presets.balanced])
-  const [plan, setPlan] = useState<BstOperationPlan | null>(null)
-  const [stepIndex, setStepIndex] = useState(0)
-  const [playing, setPlaying] = useState(false)
+  const [playback, setPlayback] = useState<Playback | null>(null)
   const [speed, setSpeed] = useState('700')
   const [mode, setMode] = useState<'explore' | 'challenge'>('explore')
-  const [challengeTarget, setChallengeTarget] = useState(65)
-  const [challengeFeedback, setChallengeFeedback] = useState<string | null>(null)
+  const [challenge, setChallenge] = useState<Challenge>({ value: null })
   const [challengeComplete, setChallengeComplete] = useState(false)
   const [validationError, setValidationError] = useState<string | null>(null)
   const [configurationError, setConfigurationError] = useState<string | null>(null)
-  const [operationSummary, setOperationSummary] = useState('Choose an operation to see each comparison.')
+  const [operationSummary, setOperationSummary] = useState(initialFeedback)
   const [reducedMotion, setReducedMotion] = useState(false)
+  const newChallengeButton = useRef<HTMLButtonElement>(null)
+  const resetChallengeButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     setChallengeComplete(loadModuleProgress(binarySearchTreeModule.id, window.localStorage).challengeComplete)
     setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   }, [])
 
-  const displayTree = plan?.steps[stepIndex]?.tree ?? tree
-  const currentStep: BstStep | undefined = plan?.steps[stepIndex]
-  const visitedNodeIds = useMemo(() => new Set((plan?.steps.slice(0, stepIndex + 1) ?? []).map((step) => step.nodeId).filter((id): id is string => Boolean(id))), [plan, stepIndex])
-  const traversalOutput = plan?.values?.join(' → ')
-
-  const cancelPlan = () => {
-    setPlaying(false)
-    setPlan(null)
-    setStepIndex(0)
-  }
+  const currentStep = playback?.plan.steps[playback.index]
+  const displayTree = currentStep?.tree ?? tree
+  const visitedNodeIds = useMemo(() => new Set(
+    (playback?.plan.steps.slice(0, playback.index + 1) ?? []).flatMap(({ nodeId }) => nodeId ? [nodeId] : []),
+  ), [playback])
+  const traversalOutput = playback && formatTraversal(playback.plan)
+  const terminalTraversal = currentStep?.kind === 'traversal' ? traversalOutput : null
 
   const finishChallenge = () => {
     setChallengeComplete(true)
@@ -238,39 +108,34 @@ export function BinarySearchTreePlayground() {
     saveModuleProgress(binarySearchTreeModule.id, { ...current, challengeComplete: true }, window.localStorage)
   }
 
-  const advanceStep = () => {
-    if (!plan) return
-    if (stepIndex + 1 >= plan.steps.length) {
+  const advanceStep = useCallback(({ plan, index, playing }: Playback) => {
+    if (index + 1 === plan.steps.length) {
       setTree(plan.finalTree)
-      setOperationSummary(plan.steps[plan.steps.length - 1]?.message ?? 'Operation complete.')
-      setPlaying(false)
-      setPlan(null)
-      setStepIndex(0)
+      setOperationSummary(formatTraversal(plan) ?? plan.steps[index].message)
+      setPlayback(null)
       return
     }
-    setStepIndex((current) => current + 1)
-  }
+    setPlayback({ plan, index: index + 1, playing })
+  }, [])
 
   useEffect(() => {
-    if (!playing || !plan) return
-    const timer = window.setTimeout(advanceStep, reducedMotion ? 1 : Number(speed))
+    if (!playback?.playing) return
+    const timer = window.setTimeout(() => advanceStep(playback), reducedMotion ? 1 : Number(speed))
     return () => window.clearTimeout(timer)
-  }, [playing, plan, stepIndex, speed, reducedMotion])
+  }, [playback, speed, reducedMotion, advanceStep])
 
-  const resetToTree = (nextTree: BstTree, nextPreset: PresetKey, nextCustomValues = customValues) => {
-    cancelPlan()
+  const resetToSeed = (nextSeed: TreeSeed, message = 'Tree reset. Choose an operation to begin.') => {
+    const values = nextSeed.preset === 'custom' ? nextSeed.values : presets[nextSeed.preset]
+    const nextTree = createBst(values)
+    setPlayback(null)
     setTree(nextTree)
-    setPreset(nextPreset)
-    if (nextPreset === 'custom') {
-      setCustomValues(nextCustomValues)
-      setInitialValues(nextCustomValues.join(', '))
-    } else {
-      setInitialValues(nextPreset === 'empty' ? '' : nextTree.root ? valuesInOrder(nextTree.root).join(', ') : '')
-    }
-    setOperationSummary('Tree reset. Choose an operation to begin.')
+    setSeed(nextSeed)
+    setInitialValues(values.join(', '))
+    setOperationSummary(message)
     setValidationError(null)
     setConfigurationError(null)
-    setChallengeFeedback(null)
+    if (mode === 'challenge') setChallenge({ value: chooseInsertionChallengeValue(nextTree) })
+    return nextTree
   }
 
   const runOperation = () => {
@@ -285,10 +150,7 @@ export function BinarySearchTreePlayground() {
       setOperationSummary('Enter a whole number to run this operation.')
       return
     }
-    setPlan(nextPlan)
-    setStepIndex(0)
-    setPlaying(true)
-    setOperationSummary(nextPlan.steps[0].message)
+    setPlayback({ plan: nextPlan, index: 0, playing: true })
   }
 
   const loadInitialValues = () => {
@@ -297,45 +159,46 @@ export function BinarySearchTreePlayground() {
       setConfigurationError(parsed.error)
       return
     }
-    resetToTree(createBst(parsed.values ?? []), 'custom', parsed.values ?? [])
-    setOperationSummary(parsed.values?.length ? 'Custom values loaded. Choose an operation to begin.' : 'Empty tree loaded.')
+    const values = parsed.values ?? []
+    resetToSeed({ preset: 'custom', values }, values.length ? 'Custom values loaded. Choose an operation to begin.' : 'Empty tree loaded.')
   }
 
   const startChallenge = () => {
-    cancelPlan()
-    const nextTree = tree.nodeCount === 0 ? createBst(presets.balanced) : tree
-    if (tree.nodeCount === 0) setTree(nextTree)
+    setPlayback(null)
+    const nextTree = tree.root ? tree : resetToSeed({ preset: 'balanced' })
     setMode('challenge')
-    setChallengeTarget(nextTree.root?.value === 50 ? 65 : nextTree.root ? nextTree.root.value + 1 : 65)
-    setChallengeFeedback(null)
+    setChallenge({ value: chooseInsertionChallengeValue(nextTree) })
+    setOperationSummary(initialFeedback)
     setValidationError(null)
   }
 
   const chooseInsertionSlot = (parentId: string, direction: BstDirection) => {
-    const target = findInsertionTarget(tree, challengeTarget)
-    if (target.blockedByLimit) {
-      setChallengeFeedback(`The tree already has ${MAX_BST_NODES} nodes. Reset it before trying another challenge.`)
-      return
-    }
-    if (target.duplicate) {
-      setChallengeFeedback('That value is already present. Choose a different challenge value.')
-      return
-    }
+    const { value } = challenge
+    if (value === null || challenge.feedback?.correct) return
+    const target = findInsertionTarget(tree, value)
+    const parentValue = findNode(tree.root, target.parentId)?.value
     if (target.parentId !== parentId || target.direction !== direction) {
-      const parent = findNode(tree.root, target.parentId)
-      setChallengeFeedback(`Not quite. Compare ${challengeTarget} with ${parent?.value ?? 'the root'} and choose the ${target.direction} link.`)
+      setChallenge({ value, feedback: { correct: false, message: `Not quite. Compare ${value} with ${parentValue} and choose the ${target.direction} link.` } })
       return
     }
-    const inserted = insertBst(tree, challengeTarget)
+    const inserted = insertBst(tree, value)
+    if (inserted.result !== 'inserted') return
+    const message = `${value} belongs ${direction} of ${parentValue}.`
+    // The answer buttons are removed on success. Keep keyboard focus in the challenge.
+    const nextAction = inserted.tree.nodeCount < MAX_BST_NODES ? newChallengeButton : resetChallengeButton
+    nextAction.current?.focus()
     setTree(inserted.tree)
-    setChallengeFeedback(`Correct. ${challengeTarget} belongs ${direction} of ${parentLabel(tree.root, parentId)}.`)
+    setChallenge({ value, feedback: { correct: true, message: `Correct. ${message}` } })
+    setOperationSummary(`Inserted ${value} ${direction} of ${parentValue}.`)
     finishChallenge()
   }
+
+  const canAnswer = mode === 'challenge' && challenge.value !== null && !challenge.feedback?.correct
 
   return (
     <VisualizerWorkspace title="Binary search trees" module={binarySearchTreeModule}>
       <div className="bst-config" role="group" aria-label="Tree configuration">
-        <label className="bst-field"><span>Preset</span><select value={preset} onChange={(event) => { const selected = event.target.value; if (selected === 'custom') return; const nextPreset = selected as keyof typeof presets; resetToTree(createBst(presets[nextPreset]), nextPreset) }}><option value="empty">Empty tree</option><option value="balanced">Balanced example</option><option value="skewed">Skewed example</option><option value="custom">Custom values</option></select></label>
+        <label className="bst-field"><span>Preset</span><select value={seed.preset} onChange={(event) => { const selected = event.target.value; if (selected !== 'custom') resetToSeed({ preset: selected as keyof typeof presets }) }}><option value="empty">Empty tree</option><option value="balanced">Balanced example</option><option value="skewed">Skewed example</option><option value="custom">Custom values</option></select></label>
         <label className="bst-field"><span>Custom values</span><input value={initialValues} onChange={(event) => setInitialValues(event.target.value)} placeholder="50, 30, 70" aria-describedby="bst-value-limit" aria-invalid={Boolean(configurationError)} /></label>
         <button type="button" className="button button-secondary" onClick={loadInitialValues}>Load values</button>
       </div>
@@ -343,36 +206,41 @@ export function BinarySearchTreePlayground() {
       {configurationError ? <p className="bst-validation" role="alert">{configurationError}</p> : null}
 
       <div className="bst-mode-tabs" role="tablist" aria-label="BST activity mode">
-        <button type="button" role="tab" aria-selected={mode === 'explore'} className={mode === 'explore' ? 'bst-mode-tab bst-mode-tab-active' : 'bst-mode-tab'} onClick={() => { cancelPlan(); setMode('explore'); setChallengeFeedback(null) }}>Explore</button>
+        <button type="button" role="tab" aria-selected={mode === 'explore'} className={mode === 'explore' ? 'bst-mode-tab bst-mode-tab-active' : 'bst-mode-tab'} onClick={() => setMode('explore')}>Explore</button>
         <button type="button" role="tab" aria-selected={mode === 'challenge'} className={mode === 'challenge' ? 'bst-mode-tab bst-mode-tab-active' : 'bst-mode-tab'} onClick={startChallenge}>Challenge</button>
       </div>
 
       {mode === 'challenge' ? (
         <section className="bst-challenge-panel" aria-labelledby="bst-challenge-title">
-          <div><h2 id="bst-challenge-title">Where should {challengeTarget} go?</h2><p>Choose an empty link using the buttons below the tree.</p></div>
-          <div className="bst-challenge-actions"><button type="button" className="button button-secondary" onClick={() => { setChallengeTarget(challengeTarget === 65 ? 35 : 65); setChallengeFeedback(null) }}>New value</button><button type="button" className="button button-quiet" onClick={() => resetToTree(createBst(presets.balanced), 'balanced')}>Reset tree</button></div>
-          {challengeFeedback ? <p className={challengeComplete ? 'bst-challenge-feedback bst-challenge-success' : 'bst-challenge-feedback'} role="status">{challengeFeedback}</p> : challengeComplete ? <p className="bst-challenge-feedback bst-challenge-success" role="status">Challenge complete in this browser.</p> : null}
+          <div>
+            <h2 id="bst-challenge-title">{challenge.feedback?.correct ? 'Insertion complete' : challenge.value === null ? 'Insertion challenge' : `Where should ${challenge.value} go?`}</h2>
+            <p>{challenge.value === null
+              ? (tree.root ? `The tree has ${MAX_BST_NODES} nodes. Reset it or load a smaller tree.` : 'Load a non-empty tree to choose an insertion link.')
+              : challenge.feedback?.correct ? 'Choose a new value to try another insertion.' : 'Choose an empty link using the buttons below the tree.'}</p>
+          </div>
+          <div className="bst-challenge-actions"><button ref={newChallengeButton} type="button" className="button button-secondary" disabled={!tree.root || tree.nodeCount >= MAX_BST_NODES} onClick={() => setChallenge({ value: chooseInsertionChallengeValue(tree, challenge.value) })}>New value</button><button ref={resetChallengeButton} type="button" className="button button-quiet" onClick={() => resetToSeed({ preset: 'balanced' })}>Reset tree</button></div>
+          {challenge.feedback ? <p className={challenge.feedback.correct ? 'bst-challenge-feedback bst-challenge-success' : 'bst-challenge-feedback'} role="status">{challenge.feedback.message}</p> : challengeComplete ? <p className="bst-challenge-feedback bst-challenge-success" role="status">Challenge complete in this browser.</p> : null}
         </section>
       ) : null}
 
       <section className="bst-tree-panel" aria-label="Tree visualization">
-        <TreeDiagram tree={displayTree} activeNodeId={currentStep?.nodeId ?? null} visitedNodeIds={visitedNodeIds} challenge={mode === 'challenge'} targetValue={challengeTarget} onSlotSelect={chooseInsertionSlot} />
-        {mode === 'explore' ? <p className="bst-tree-status" aria-live="polite">{currentStep?.message ?? operationSummary}</p> : null}
-        {traversalOutput ? <p className="bst-tree-status">{operationLabels[plan?.operation ?? operation]}: {traversalOutput}</p> : null}
+        <BstTreeDiagram tree={displayTree} activeNodeId={currentStep?.nodeId ?? null} visitedNodeIds={visitedNodeIds} challenge={canAnswer && challenge.value !== null ? { value: challenge.value, onSlotSelect: chooseInsertionSlot } : null} />
+        {mode === 'explore' ? <p className="bst-tree-status" aria-live="polite">{terminalTraversal ?? currentStep?.message ?? operationSummary}</p> : null}
+        {traversalOutput && !terminalTraversal ? <p className="bst-tree-status">{traversalOutput}</p> : null}
       </section>
 
       {mode === 'explore' ? <>
         <section className="bst-controls" aria-label="BST operation controls">
           <div className="bst-operation">
-            <label className="bst-field"><span>Operation</span><select aria-label="Operation" value={operation} onChange={(event) => { cancelPlan(); setOperation(event.target.value as BstOperation); setValidationError(null) }}>{Object.entries(operationLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+            <label className="bst-field"><span>Operation</span><select aria-label="Operation" value={operation} onChange={(event) => { if (playback) setOperationSummary('Operation canceled. Choose Run to start again.'); setPlayback(null); setOperation(event.target.value as BstOperation); setValidationError(null) }}>{Object.entries(operationLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
             {needsValue(operation) ? <label className="bst-field bst-operation-value"><span>Value</span><input aria-label="Value" value={valueInput} onChange={(event) => setValueInput(event.target.value)} inputMode="numeric" aria-invalid={Boolean(validationError)} /></label> : null}
             <button type="button" className="button button-primary" aria-label={`Run ${operationLabels[operation].toLowerCase()}`} onClick={runOperation}>{needsValue(operation) ? `Run ${operation}` : 'Run'}</button>
           </div>
           <div className="bst-playback" role="group" aria-label="Playback">
-            <button type="button" className="button button-secondary" onClick={() => setPlaying((current) => !current)} disabled={!plan} aria-label={playing ? 'Pause operation' : 'Play operation'}>{playing ? 'Pause' : 'Play'}</button>
-            <button type="button" className="button button-secondary" onClick={() => { setPlaying(false); advanceStep() }} disabled={!plan}>Step</button>
+            <button type="button" className="button button-secondary" onClick={() => setPlayback((current) => current && { ...current, playing: !current.playing })} disabled={!playback} aria-label={playback?.playing ? 'Pause operation' : 'Play operation'}>{playback?.playing ? 'Pause' : 'Play'}</button>
+            <button type="button" className="button button-secondary" onClick={() => playback && advanceStep({ ...playback, playing: false })} disabled={!playback}>Step</button>
             <label className="bst-field bst-speed-field"><span>Speed</span><select value={speed} onChange={(event) => setSpeed(event.target.value)}><option value="1100">Slow</option><option value="700">Steady</option><option value="320">Fast</option></select></label>
-            <button type="button" className="button button-quiet" onClick={() => resetToTree(createBst(preset === 'custom' ? customValues : presets[preset]), preset)}>Reset</button>
+            <button type="button" className="button button-quiet" onClick={() => resetToSeed(seed)}>Reset</button>
           </div>
           {validationError ? <p className="bst-validation" role="alert">{validationError}</p> : null}
         </section>
@@ -385,17 +253,8 @@ export function BinarySearchTreePlayground() {
   )
 }
 
-function valuesInOrder(node: BstNode | null): number[] {
-  if (!node) return []
-  return [...valuesInOrder(node.left), node.value, ...valuesInOrder(node.right)]
-}
-
 function findNode(node: BstNode | null, id: string | null): BstNode | null {
   if (!node || !id) return null
   if (node.id === id) return node
   return findNode(node.left, id) ?? findNode(node.right, id)
-}
-
-function parentLabel(root: BstNode | null, parentId: string) {
-  return findNode(root, parentId)?.value ?? 'the selected node'
 }
