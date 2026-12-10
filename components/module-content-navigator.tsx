@@ -144,7 +144,7 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
         ) : (
           <>
             <div className="content-navigator-heading">
-              <div><span className="eyebrow">Browse</span><h2>{kind === 'visualizer' ? 'Visualizers' : 'Question banks'}</h2></div>
+              <div>{kind === 'practice' ? <span className="eyebrow">Browse</span> : null}<h2>{kind === 'visualizer' ? 'Visualizers' : 'Question banks'}</h2></div>
               <button type="button" className="content-navigator-collapse" onClick={() => setCollapsed(true)} aria-label={`Collapse ${kind} navigator`} aria-expanded={true}>‹</button>
             </div>
             <label className="content-navigator-search">
@@ -158,7 +158,7 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
 
       <div className="content-navigator-mobile">
         <button ref={mobileTriggerRef} type="button" className="content-navigator-mobile-trigger" onClick={() => setMobileOpen(true)} aria-expanded={mobileOpen} aria-haspopup="dialog">
-          <span><span className="eyebrow">{kind === 'visualizer' ? 'Visualizer' : 'Question bank'}</span><strong>{currentModule?.title ?? 'Choose one'}</strong></span>
+          {kind === 'visualizer' ? <strong>Switch visualizer</strong> : <span><span className="eyebrow">Question bank</span><strong>{currentModule?.title ?? 'Choose one'}</strong></span>}
           <span aria-hidden="true">⌄</span>
         </button>
         {mobileOpen ? (

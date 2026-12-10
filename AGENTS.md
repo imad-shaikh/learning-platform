@@ -25,6 +25,7 @@ This is the public Next.js learning-platform repository. Keep it focused on educ
 - Keep brand configuration centralized and keep question data and simulation logic independent from UI rendering.
 - Connect available Learn, Experiment, and Practice surfaces through the shared module registry; never link to unavailable features or invent empty topic content.
 - Keep homepage demonstrations lightweight and action-driven; put comprehensive controls, metrics, and configuration in Playground.
+- Use the shared Playground workspace and one collapsible visualizer navigator. Keep configuration and controls in the workspace. During visualizer changes, inspect renders during real operations and verify canvas and control bounds at narrow and wide widths.
 - Keep public UI restrained and content-first: prefer clear navigation, readable type, useful educational state, and one strong action over oversized headings, repeated marketing copy, decorative labels, numbered cards, or ornamental sections.
 - Use the shared visual language: neutral sans-serif UI type, serif only for editorial article content, consistent tokens, calm borders/radii, and accessible light/dark states. Reuse existing components and tokens before adding page-specific styles.
 - Use native Codex capabilities and one agent for routine work. Delegate only when independent work or review provides meaningful value.

@@ -23,10 +23,10 @@ test.describe('visual regression baselines', () => {
   const themes = ['light', 'dark'] as const
 
   for (const fixture of fixtures) {
-    test(`${fixture.name} remains stable across representative views`, async ({ page }) => {
-      for (const viewport of viewports) {
-        await page.setViewportSize({ width: viewport.width, height: viewport.height })
-        for (const theme of themes) {
+    for (const viewport of viewports) {
+      for (const theme of themes) {
+        test(`${fixture.name} · ${viewport.name} · ${theme}`, async ({ page }) => {
+          await page.setViewportSize({ width: viewport.width, height: viewport.height })
           await page.emulateMedia({ colorScheme: theme })
           await page.goto(fixture.route)
           await page.evaluate(() => document.fonts.ready)
@@ -54,31 +54,32 @@ test.describe('visual regression baselines', () => {
             caret: 'hide',
             scale: 'css',
           })
-        }
+        })
       }
-    })
+    }
   }
 
   for (const theme of ['light', 'dark'] as const) {
-    test(`playground navigator expanded and collapsed states · ${theme}`, async ({ page }) => {
-      await page.setViewportSize({ width: 1280, height: 900 })
-      await page.emulateMedia({ colorScheme: theme })
-      await page.goto('./playground/load-balancing/')
-      await page.evaluate(() => localStorage.clear())
-      await page.reload()
-      await expect(page.getByRole('button', { name: 'Collapse visualizer navigator' })).toBeVisible()
-      await expect(page).toHaveScreenshot(`playground-navigator-expanded-desktop-${theme}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css' })
-
-      await page.getByRole('button', { name: 'Collapse visualizer navigator' }).click()
-      await expect(page.getByRole('button', { name: 'Expand visualizer navigator' })).toBeVisible()
-      await expect(page).toHaveScreenshot(`playground-navigator-collapsed-desktop-${theme}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css' })
-    })
+    for (const state of ['expanded', 'collapsed'] as const) {
+      test(`playground navigator ${state} · ${theme}`, async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 900 })
+        await page.emulateMedia({ colorScheme: theme })
+        await page.goto('./playground/load-balancing/')
+        const collapse = page.getByRole('button', { name: 'Collapse visualizer navigator' })
+        await expect(collapse).toBeVisible()
+        if (state === 'collapsed') {
+          await collapse.click()
+          await expect(page.getByRole('button', { name: 'Expand visualizer navigator' })).toBeVisible()
+        }
+        await expect(page).toHaveScreenshot(`playground-navigator-${state}-desktop-${theme}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css' })
+      })
+    }
 
     test(`mobile visualizer navigator drawer · ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 })
       await page.emulateMedia({ colorScheme: theme })
       await page.goto('./playground/load-balancing/')
-      await page.getByRole('button', { name: /Visualizer Load balancing/ }).click()
+      await page.getByRole('button', { name: 'Switch visualizer' }).click()
       await expect(page.getByRole('dialog', { name: 'Choose a visualizer' })).toBeVisible()
       await expect(page).toHaveScreenshot(`playground-navigator-drawer-mobile-${theme}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css' })
     })
