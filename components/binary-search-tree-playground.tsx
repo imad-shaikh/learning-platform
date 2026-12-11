@@ -38,12 +38,29 @@ const traversalPseudocode = [
   'Return the visited values.',
 ]
 
+function neighborPseudocode(operation: 'predecessor' | 'successor') {
+  const subtree = operation === 'predecessor' ? 'left' : 'right'
+  const opposite = subtree === 'left' ? 'right' : 'left'
+  return [
+    'Read the target and start at the root.',
+    'Compare the target and follow the search path.',
+    `When moving ${opposite}, save this node as the candidate.`,
+    'If the search finds no target, report it absent.',
+    `If the target has a ${subtree} child, enter that subtree.`,
+    `Follow ${opposite} children to the subtree extreme.`,
+    `Otherwise, use the saved ancestor if one exists.`,
+    `Return the ${operation} or report that there is none.`,
+  ]
+}
+
 const pseudocode: Record<BstOperation, string[]> = {
   insert: ['Start at the root.', 'If the tree is empty, create the root.', 'If equal, ignore the duplicate.', 'If smaller, move left.', 'If larger, move right.', 'Create a node at the empty link.'],
   search: ['Start at the root.', 'Compare at each node.', 'If equal, the search is complete.', 'If smaller, move left.', 'If larger, move right.', 'Return the matching node.', 'If no node remains, report absent.'],
   delete: ['Start at the root.', 'Compare the target with the current node.', 'If smaller, move left.', 'If larger, move right.', 'If absent, stop. Otherwise inspect its children.', 'For two children, find the smallest value on the right.', 'Copy the successor value into the target node.', 'Remove the target or successor and reconnect any child.'],
   minimum: ['Start at the root.', 'If the tree is empty, report no minimum.', 'Follow left children until there are no more.', 'Return the last node.'],
   maximum: ['Start at the root.', 'If the tree is empty, report no maximum.', 'Follow right children until there are no more.', 'Return the last node.'],
+  predecessor: neighborPseudocode('predecessor'),
+  successor: neighborPseudocode('successor'),
   inorder: traversalPseudocode,
   preorder: traversalPseudocode,
   postorder: traversalPseudocode,
@@ -56,13 +73,16 @@ const operationLabels: Record<BstOperation, string> = {
   delete: 'Delete',
   minimum: 'Minimum',
   maximum: 'Maximum',
+  predecessor: 'Inorder predecessor',
+  successor: 'Inorder successor',
   inorder: 'Inorder traversal',
   preorder: 'Preorder traversal',
   postorder: 'Postorder traversal',
   'level-order': 'Level-order traversal (BFS)',
 }
 
-const needsValue = (operation: BstOperation) => operation === 'insert' || operation === 'search' || operation === 'delete'
+const editOrSearch = (operation: BstOperation) => operation === 'insert' || operation === 'search' || operation === 'delete'
+const needsValue = (operation: BstOperation) => editOrSearch(operation) || operation === 'predecessor' || operation === 'successor'
 const initialFeedback = 'Choose an operation to see each comparison.'
 
 function formatTraversal(operation: BstOperation, values?: number[]) {
@@ -242,7 +262,7 @@ export function BinarySearchTreePlayground() {
           <div className="bst-operation">
             <label className="bst-field"><span>Operation</span><select aria-label="Operation" value={operation} onChange={(event) => { if (playback) setOperationSummary('Operation canceled. Choose Run to start again.'); setPlayback(null); setOperation(event.target.value as BstOperation); setValidationError(null) }}>{Object.entries(operationLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
             {needsValue(operation) ? <label className="bst-field bst-operation-value"><span>Value</span><input aria-label="Value" value={valueInput} onChange={(event) => setValueInput(event.target.value)} inputMode="numeric" aria-invalid={Boolean(validationError)} /></label> : null}
-            <button type="button" className="button button-primary" aria-label={`Run ${operationLabels[operation].toLowerCase()}`} onClick={runOperation}>{needsValue(operation) ? `Run ${operation}` : 'Run'}</button>
+            <button type="button" className="button button-primary" aria-label={`Run ${operationLabels[operation].toLowerCase()}`} onClick={runOperation}>{editOrSearch(operation) ? `Run ${operation}` : 'Run'}</button>
           </div>
           <div className="bst-playback" role="group" aria-label="Playback">
             <button type="button" className="button button-secondary" onClick={() => setPlayback((current) => current && { ...current, playing: !current.playing })} disabled={!playback} aria-label={playback?.playing ? 'Pause operation' : 'Play operation'}>{playback?.playing ? 'Pause' : 'Play'}</button>

@@ -64,6 +64,33 @@ describe('binary search tree engine', () => {
     assertInvariant(plan.finalTree.root)
   })
 
+  it.each([
+    { operation: 'predecessor', target: 50, result: 45, trace: [50, 30, 40, 45] },
+    { operation: 'successor', target: 50, result: 55, trace: [50, 70, 60, 55] },
+    { operation: 'predecessor', target: 55, result: 50, trace: [50, 70, 60, 55, 50] },
+    { operation: 'successor', target: 45, result: 50, trace: [50, 30, 40, 45, 50] },
+  ] as const)('finds the $operation of $target through the correct path', ({ operation, target, result, trace }) => {
+    const tree = createBst([50, 30, 70, 40, 60, 45, 55])
+    const plan = planBstOperation(tree, operation, target)
+    const idAt = (node: BstNode | null, value: number): string | undefined => {
+      if (!node || node.value === value) return node?.id
+      return idAt(value < node.value ? node.left : node.right, value)
+    }
+    expect(plan.steps.map(({ nodeId }) => nodeId)).toEqual(trace.map((value) => idAt(tree.root, value)))
+    expect(plan).toMatchObject({ result: 'found', matchedValue: result, finalTree: tree })
+    expect(planBstOperation(tree, operation, target)).toEqual(plan)
+  })
+
+  it('distinguishes absent targets, absent neighbors, and an empty tree', () => {
+    const tree = createBst([0, -2, 2])
+    expect(planBstOperation(tree, 'successor', -1)).toMatchObject({ result: 'not-found' })
+    expect(planBstOperation(tree, 'predecessor', -2)).toMatchObject({ result: 'no-neighbor' })
+    expect(planBstOperation(tree, 'successor', 2)).toMatchObject({ result: 'no-neighbor' })
+    expect(planBstOperation(createBst([0]), 'predecessor', 0)).toMatchObject({ result: 'no-neighbor' })
+    expect(planBstOperation(emptyBst(), 'successor', 0)).toMatchObject({ result: 'empty' })
+    expect(planBstOperation(tree, 'predecessor', 0.5)).toMatchObject({ result: 'not-found' })
+  })
+
   it('returns all depth-first traversal orders', () => {
     const tree = createBst([50, 30, 70, 20, 40, 60, 80])
     expect(planBstOperation(tree, 'inorder').values).toEqual([20, 30, 40, 50, 60, 70, 80])

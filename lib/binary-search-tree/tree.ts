@@ -4,7 +4,8 @@ export type BstDirection = 'left' | 'right'
 type DepthFirstOrder = 'inorder' | 'preorder' | 'postorder'
 type TraversalOrder = DepthFirstOrder | 'level-order'
 type ExtremaOperation = 'minimum' | 'maximum'
-export type BstOperation = 'insert' | 'search' | 'delete' | TraversalOrder | ExtremaOperation
+type NeighborOperation = 'predecessor' | 'successor'
+export type BstOperation = 'insert' | 'search' | 'delete' | TraversalOrder | ExtremaOperation | NeighborOperation
 
 export type BstNode = {
   id: string
@@ -36,7 +37,7 @@ export type BstOperationPlan = {
   value?: number
   steps: BstStep[]
   finalTree: BstTree
-  result: 'inserted' | 'duplicate' | 'found' | 'not-found' | 'deleted' | 'empty' | 'limit'
+  result: 'inserted' | 'duplicate' | 'found' | 'not-found' | 'no-neighbor' | 'deleted' | 'empty' | 'limit'
   values?: number[]
   matchedValue?: number
 }
@@ -262,6 +263,64 @@ function planExtreme(tree: BstTree, operation: ExtremaOperation): BstOperationPl
   return { operation, steps, finalTree: tree, result: 'found', matchedValue: match.value }
 }
 
+function planNeighbor(tree: BstTree, operation: NeighborOperation, value?: number): BstOperationPlan {
+  const steps: BstStep[] = []
+  const plan = { operation, value, steps, finalTree: tree }
+  if (value === undefined || !Number.isInteger(value)) {
+    steps.push(step(tree, { kind: 'not-found', nodeId: null, message: 'Enter a whole number to look up.', pseudocodeLine: 1 }))
+    return { ...plan, result: 'not-found' }
+  }
+
+  const subtreeDirection = operation === 'predecessor' ? 'left' : 'right'
+  const extremeDirection = subtreeDirection === 'left' ? 'right' : 'left'
+  let current = tree.root
+  let candidate: BstNode | null = null
+  while (current && current.value !== value) {
+    const direction: BstDirection = value < current.value ? 'left' : 'right'
+    if (direction === extremeDirection) {
+      candidate = current
+      steps.push(step(tree, {
+        kind: 'compare', nodeId: current.id, direction, value, pseudocodeLine: 3,
+        message: `Save ${current.value} as a ${operation} candidate and move ${direction} toward ${value}.`,
+      }))
+    } else {
+      steps.push(step(tree, {
+        kind: 'compare', nodeId: current.id, direction, value, pseudocodeLine: 2,
+        message: `${value} is ${direction === 'left' ? 'less' : 'greater'} than ${current.value}. Move ${direction}.`,
+      }))
+    }
+    current = current[direction]
+  }
+
+  if (!current) {
+    steps.push(step(tree, { kind: 'not-found', nodeId: null, value, message: `${value} is not in the tree.${tree.root ? '' : ' The tree is empty.'}`, pseudocodeLine: 4 }))
+    return { ...plan, result: tree.root ? 'not-found' : 'empty' }
+  }
+
+  const subtree = current[subtreeDirection]
+  if (subtree) {
+    steps.push(step(tree, {
+      kind: 'visit', nodeId: current.id, value, direction: subtreeDirection, pseudocodeLine: 5,
+      message: `Found ${value}. Look in its ${subtreeDirection} subtree for the ${operation}.`,
+    }))
+    candidate = walkToExtreme(tree, subtree, extremeDirection, steps, 6)
+  } else {
+    steps.push(step(tree, {
+      kind: 'visit', nodeId: current.id, value, pseudocodeLine: 7,
+      message: candidate ? `${value} has no ${subtreeDirection} child. Use the saved ancestor, ${candidate.value}.` : `${value} has no ${subtreeDirection} child and no qualifying ancestor.`,
+    }))
+  }
+
+  steps.push(step(tree, candidate ? {
+    kind: 'found', nodeId: candidate.id, value: candidate.value, pseudocodeLine: 8,
+    message: `The inorder ${operation} of ${value} is ${candidate.value}.`,
+  } : {
+    kind: 'not-found', nodeId: null, value, pseudocodeLine: 8,
+    message: `${value} has no inorder ${operation}.`,
+  }))
+  return candidate ? { ...plan, result: 'found', matchedValue: candidate.value } : { ...plan, result: 'no-neighbor' }
+}
+
 export function planBstOperation(tree: BstTree, operation: BstOperation, value?: number): BstOperationPlan {
   if (operation === 'insert') {
     const result = insertBst(tree, value ?? Number.NaN)
@@ -276,6 +335,7 @@ export function planBstOperation(tree: BstTree, operation: BstOperation, value?:
     return { operation, value, steps: result.steps, finalTree: result.tree, result: result.result }
   }
   if (operation === 'minimum' || operation === 'maximum') return planExtreme(tree, operation)
+  if (operation === 'predecessor' || operation === 'successor') return planNeighbor(tree, operation, value)
 
   const result = traverseBst(tree, operation)
   return { operation, steps: result.steps, finalTree: tree, result: result.values.length ? 'found' : 'empty', values: result.values }
