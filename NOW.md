@@ -1,4 +1,4 @@
 # Now
 
-- **Current** — Visualizer layouts approved. The BST correctness follow-up is the latest milestone.
-- **Next** — Await the next approved task.
+- **Current** — No active implementation.
+- **Next** — Await review of the AVL visualizer on the development branch.
