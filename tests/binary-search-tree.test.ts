@@ -72,6 +72,23 @@ describe('binary search tree engine', () => {
     expect(planBstOperation(emptyBst(), 'inorder').result).toBe('empty')
   })
 
+  it('visits each breadth-first level left to right, even with missing children', () => {
+    const tree = createBst([50, 30, 70, 40, 60, 35, 65])
+    const plan = planBstOperation(tree, 'level-order')
+    expect(plan.values).toEqual([50, 30, 70, 40, 60, 35, 65])
+    expect(plan.steps.filter(({ kind }) => kind === 'visit').map(({ value }) => value)).toEqual(plan.values)
+    expect(plan.steps.at(-1)?.kind).toBe('traversal')
+    expect(plan.finalTree).toBe(tree)
+    expect(planBstOperation(tree, 'level-order')).toEqual(plan)
+  })
+
+  it('traverses an empty tree and a skewed tree in level order', () => {
+    const empty = planBstOperation(emptyBst(), 'level-order')
+    expect(empty).toMatchObject({ result: 'empty', values: [] })
+    expect(empty.steps).toHaveLength(1)
+    expect(planBstOperation(createBst([40, 30, 20]), 'level-order').values).toEqual([40, 30, 20])
+  })
+
   it('keeps repeated operation plans independent and respects the node limit', () => {
     const full = createBst(Array.from({ length: MAX_BST_NODES }, (_, index) => index))
     const limited = insertBst(full, MAX_BST_NODES + 1)

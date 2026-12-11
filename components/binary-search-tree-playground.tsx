@@ -45,6 +45,7 @@ const pseudocode: Record<BstOperation, string[]> = {
   inorder: traversalPseudocode,
   preorder: traversalPseudocode,
   postorder: traversalPseudocode,
+  'level-order': ['Put the root in the first level.', 'If the tree is empty, stop.', 'Process levels from top to bottom.', 'Visit the current level in order, adding left then right children to the next level.', 'Continue with the next level.', 'Return the visited values.'],
 }
 
 const operationLabels: Record<BstOperation, string> = {
@@ -54,13 +55,14 @@ const operationLabels: Record<BstOperation, string> = {
   inorder: 'Inorder traversal',
   preorder: 'Preorder traversal',
   postorder: 'Postorder traversal',
+  'level-order': 'Level-order traversal (BFS)',
 }
 
 const needsValue = (operation: BstOperation) => operation === 'insert' || operation === 'search' || operation === 'delete'
 const initialFeedback = 'Choose an operation to see each comparison.'
 
-function formatTraversal(plan: BstOperationPlan) {
-  return plan.values?.length ? `${operationLabels[plan.operation]}: ${plan.values.join(' → ')}` : null
+function formatTraversal(operation: BstOperation, values?: number[]) {
+  return values?.length ? `${operationLabels[operation]}: ${values.join(' → ')}` : null
 }
 function parseValues(raw: string) {
   const values = raw.split(',').map((part) => part.trim()).filter(Boolean)
@@ -99,7 +101,9 @@ export function BinarySearchTreePlayground() {
   const visitedNodeIds = useMemo(() => new Set(
     (playback?.plan.steps.slice(0, playback.index + 1) ?? []).flatMap(({ nodeId }) => nodeId ? [nodeId] : []),
   ), [playback])
-  const traversalOutput = playback && formatTraversal(playback.plan)
+  const traversalOutput = playback?.plan.values && formatTraversal(playback.plan.operation,
+    playback.plan.steps.slice(0, playback.index + 1).flatMap(({ kind, value }) => kind === 'visit' && value !== undefined ? [value] : []),
+  )
   const terminalTraversal = currentStep?.kind === 'traversal' ? traversalOutput : null
 
   const finishChallenge = () => {
@@ -111,7 +115,7 @@ export function BinarySearchTreePlayground() {
   const advanceStep = useCallback(({ plan, index, playing }: Playback) => {
     if (index + 1 === plan.steps.length) {
       setTree(plan.finalTree)
-      setOperationSummary(formatTraversal(plan) ?? plan.steps[index].message)
+      setOperationSummary(formatTraversal(plan.operation, plan.values) ?? plan.steps[index].message)
       setPlayback(null)
       return
     }

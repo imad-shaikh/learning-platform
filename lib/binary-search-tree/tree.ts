@@ -1,7 +1,9 @@
 export const MAX_BST_NODES = 31
 
 export type BstDirection = 'left' | 'right'
-export type BstOperation = 'insert' | 'search' | 'delete' | 'inorder' | 'preorder' | 'postorder'
+type DepthFirstOrder = 'inorder' | 'preorder' | 'postorder'
+type TraversalOrder = DepthFirstOrder | 'level-order'
+export type BstOperation = 'insert' | 'search' | 'delete' | TraversalOrder
 
 export type BstNode = {
   id: string
@@ -187,7 +189,7 @@ export function deleteBst(tree: BstTree, value: number): { tree: BstTree; steps:
   return { tree: next, steps, result: 'deleted' }
 }
 
-function traverseNode(node: BstNode | null, order: 'inorder' | 'preorder' | 'postorder', values: number[], steps: BstStep[], tree: BstTree) {
+function traverseNode(node: BstNode | null, order: DepthFirstOrder, values: number[], steps: BstStep[], tree: BstTree) {
   if (!node) return
   if (order === 'preorder') {
     values.push(node.value)
@@ -205,10 +207,27 @@ function traverseNode(node: BstNode | null, order: 'inorder' | 'preorder' | 'pos
   }
 }
 
-export function traverseBst(tree: BstTree, order: 'inorder' | 'preorder' | 'postorder'): { steps: BstStep[]; values: number[] } {
+function traverseLevels(tree: BstTree, values: number[], steps: BstStep[]) {
+  let level = tree.root ? [tree.root] : []
+  let depth = 0
+  while (level.length) {
+    const nextLevel: BstNode[] = []
+    for (const node of level) {
+      values.push(node.value)
+      if (node.left) nextLevel.push(node.left)
+      if (node.right) nextLevel.push(node.right)
+      steps.push(step(tree, { kind: 'visit', nodeId: node.id, value: node.value, message: `Visit ${node.value} at depth ${depth}. Add any children left to right for the next level.`, pseudocodeLine: 4 }))
+    }
+    level = nextLevel
+    depth += 1
+  }
+}
+
+export function traverseBst(tree: BstTree, order: TraversalOrder): { steps: BstStep[]; values: number[] } {
   const steps: BstStep[] = []
   const values: number[] = []
-  traverseNode(tree.root, order, values, steps, tree)
+  if (order === 'level-order') traverseLevels(tree, values, steps)
+  else traverseNode(tree.root, order, values, steps, tree)
   if (values.length === 0) steps.push(step(tree, { kind: 'traversal', nodeId: null, message: 'The tree is empty.', pseudocodeLine: 2 }))
   else steps.push(step(tree, { kind: 'traversal', nodeId: null, message: `${order} traversal: ${values.join(', ')}.`, pseudocodeLine: 6 }))
   return { steps, values }
