@@ -43,6 +43,13 @@ describe('content manifest', () => {
     expect(getArticle('003')?.topics).toContain('ai-ml')
   })
 
+  it('discovers AVL as the next data structures lesson after BSTs', () => {
+    const topicIds = getTopicArticles('data-structures-algorithms').map(({ id }) => id)
+    const bstIndex = topicIds.indexOf('binary-search-trees')
+    expect(topicIds[bstIndex + 1]).toBe('avl-trees')
+    expect(getArticleBySlug('avl-trees')?.assetProvenance?.attribution).toBe('Stackwise')
+  })
+
   it('keeps article Markdown inside the trusted local-content boundary', () => {
     for (const id of articleIds) {
       const source = getArticle(id)!.source

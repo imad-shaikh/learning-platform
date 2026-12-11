@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 570" role="img" aria-labelledby="title desc">
+  <title id="title">A right rotation preserves key order</title>
+  <desc id="desc">Before: 40 has left child 20, which has children 10 and 30. After rotating right at 40, 20 becomes the root with children 10 and 40, and 30 becomes the left child of 40.</desc>
+  <rect width="1100" height="570" fill="#dcebe7"/>
+  <g fill="#17232f" text-anchor="middle" font-family="Arial, sans-serif" font-size="38" font-weight="700">
+    <text x="270" y="75">Before</text>
+    <text x="830" y="75">After</text>
+  </g>
+  <g fill="none" stroke="#17232f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M350 166 230 310 120 450M230 310l110 140M790 166 670 310M790 166l130 144-100 140"/>
+    <path d="M474 294h144m-24-24 24 24-24 24"/>
+  </g>
+  <g fill="#fff" stroke="#17232f" stroke-width="4">
+    <circle cx="350" cy="166" r="43"/><circle cx="120" cy="450" r="43"/>
+    <circle cx="340" cy="450" r="43" fill="#dcebe7" stroke-dasharray="7 5"/>
+    <circle cx="670" cy="310" r="43"/><circle cx="920" cy="310" r="43"/>
+    <circle cx="820" cy="450" r="43" fill="#dcebe7" stroke-dasharray="7 5"/>
+  </g>
+  <g fill="#22604e">
+    <circle cx="230" cy="310" r="45"/><circle cx="790" cy="166" r="45"/>
+  </g>
+  <g fill="#17232f" text-anchor="middle" font-family="Arial, sans-serif" font-size="38" font-weight="700">
+    <text x="350" y="180">40</text><text x="230" y="324" fill="#fff">20</text>
+    <text x="120" y="464">10</text><text x="340" y="464">30</text>
+    <text x="790" y="180" fill="#fff">20</text><text x="670" y="324">10</text>
+    <text x="920" y="324">40</text><text x="820" y="464">30</text>
+    <text x="548" y="249" font-size="30">Rotate right</text>
+    <text x="550" y="537" font-size="30">Inorder: 10, 20, 30, 40</text>
+  </g>
+</svg>
