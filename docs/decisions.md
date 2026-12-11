@@ -16,4 +16,4 @@ Only durable decisions and their rationale belong here. Current status is in [NO
 
 ## Homepage stack
 
-The approved prototype uses a homepage-only four-layer stack with native reversible scroll and direct navigation to the three libraries. The stack ends empty. Short viewports and reduced motion use document flow. The lowercase homepage wordmark is provisional. Internal branding and public URLs remain as established. The branch preview awaits release approval.
+The approved prototype uses a homepage-only four-layer stack with native reversible scroll and direct navigation to the three libraries. The stack ends empty. Homepage examples emphasize visual exploration and direct interaction. The linked libraries carry the instructional detail. Short viewports and reduced motion use document flow. The lowercase homepage wordmark is provisional. Internal branding and public URLs remain as established. The branch preview awaits release approval.
