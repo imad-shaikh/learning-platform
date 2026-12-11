@@ -1,5 +1,8 @@
+import type { ArticleId } from '@/content/manifest'
+
 export interface ReviewQuestion {
   id: string
+  lessonId?: ArticleId
   prompt: string
   options: Array<{ id: string; label: string }>
   correctOptionId: string
