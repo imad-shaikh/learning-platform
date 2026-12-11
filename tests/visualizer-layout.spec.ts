@@ -23,7 +23,7 @@ async function expectWorkspaceBounds(page: Page) {
     for (const control of workspace.querySelectorAll('select, input, button, summary')) {
       const rect = control.getBoundingClientRect()
       if (!rect.width || !rect.height) continue
-      const group = control.closest('.bst-field, .bst-playback, .bst-config, .simulation-controls, .server-weight-controls, .simulation-actions, .bst-slot-list, .cache-request-list, .cache-result')
+      const group = control.closest('.bst-field, .bst-operation, .bst-playback, .bst-config, .simulation-controls, .server-weight-controls, .simulation-actions, .bst-slot-list, .cache-request-list, .cache-result')
       const limit = group?.getBoundingClientRect() ?? parent
       if (rect.left < limit.left - 1 || rect.right > limit.right + 1 || rect.top < limit.top - 1 || rect.bottom > limit.bottom + 1) {
         issues.push(`overflowing control: ${control.textContent?.trim() || control.outerHTML.slice(0, 90)}`)
@@ -32,6 +32,67 @@ async function expectWorkspaceBounds(page: Page) {
     return issues
   })).toEqual([])
 }
+
+for (const { width, theme } of [{ width: 320, theme: 'light' }, { width: 1440, theme: 'dark' }] as const) {
+  test(`BST lookup and BFS keep their traces and results · ${width}px · ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ colorScheme: theme })
+    await page.goto('./playground/binary-search-trees/')
+    const operation = page.getByRole('combobox', { name: 'Operation' })
+    const feedback = page.locator('.bst-tree-status[aria-live]')
+    const highlightedLine = page.locator('.bst-pseudocode [aria-current="step"]')
+
+    await operation.selectOption('level-order')
+    await page.getByLabel('Speed').selectOption('1100')
+    await page.getByRole('button', { name: 'Run level-order (BFS)' }).press('Enter')
+    await page.getByRole('button', { name: 'Pause operation' }).click()
+    await expect(highlightedLine).toContainText('adding left then right children')
+    await expect(page.locator('.bst-node-active')).toHaveCount(1)
+    await page.getByRole('button', { name: 'Step', exact: true }).press('Enter')
+    await expect(page.getByText('Level-order (BFS): 50 → 30', { exact: true })).toBeVisible()
+    await expectFittedTree(page, 7)
+    await expectWorkspaceBounds(page)
+
+    await page.getByLabel('Speed').selectOption('320')
+    await page.getByRole('button', { name: 'Play operation' }).click()
+    await expect(page.getByRole('button', { name: 'Play operation' })).toBeDisabled()
+    await expect(feedback).toHaveText('Level-order (BFS): 50 → 30 → 70 → 20 → 40 → 60 → 80')
+
+    await operation.selectOption('successor')
+    await page.getByRole('textbox', { name: 'Value', exact: true }).fill('60')
+    await page.getByRole('button', { name: 'Run successor' }).press('Enter')
+    await expectWorkspaceBounds(page)
+    await expect(highlightedLine).toHaveCount(1)
+    await expect(page.getByRole('button', { name: 'Play operation' })).toBeDisabled()
+    await expect(feedback).toHaveText('The inorder successor of 60 is 70.')
+    await expectFittedTree(page, 7)
+  })
+}
+
+test('BST lookup distinguishes missing values under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./playground/binary-search-trees/')
+  const operation = page.getByRole('combobox', { name: 'Operation' })
+  const feedback = page.locator('.bst-tree-status[aria-live]')
+  const value = page.getByRole('textbox', { name: 'Value', exact: true })
+
+  await operation.selectOption('maximum')
+  await expect(value).toHaveCount(0)
+  await page.getByRole('button', { name: 'Run maximum' }).click()
+  await expect(feedback).toContainText('The maximum is 80.')
+  await operation.selectOption('predecessor')
+  await value.fill('20')
+  await page.getByRole('button', { name: 'Run predecessor' }).click()
+  await expect(feedback).toHaveText('20 has no inorder predecessor.')
+  await value.fill('21')
+  await page.getByRole('button', { name: 'Run predecessor' }).click()
+  await expect(feedback).toHaveText('21 is not in the tree.')
+  await page.getByLabel('Preset').selectOption('empty')
+  await operation.selectOption('minimum')
+  await page.getByRole('button', { name: 'Run minimum' }).click()
+  await expect(feedback).toHaveText('The tree is empty. There is no minimum.')
+  await expect(page.getByRole('button', { name: 'Play operation' })).toBeDisabled()
+})
 
 async function expectFittedTree(page: Page, nodes: number) {
   const canvas = page.getByRole('region', { name: 'Tree canvas' })

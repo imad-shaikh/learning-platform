@@ -73,12 +73,12 @@ const operationLabels: Record<BstOperation, string> = {
   delete: 'Delete',
   minimum: 'Minimum',
   maximum: 'Maximum',
-  predecessor: 'Inorder predecessor',
-  successor: 'Inorder successor',
+  predecessor: 'Predecessor',
+  successor: 'Successor',
   inorder: 'Inorder traversal',
   preorder: 'Preorder traversal',
   postorder: 'Postorder traversal',
-  'level-order': 'Level-order traversal (BFS)',
+  'level-order': 'Level-order (BFS)',
 }
 
 const editOrSearch = (operation: BstOperation) => operation === 'insert' || operation === 'search' || operation === 'delete'
