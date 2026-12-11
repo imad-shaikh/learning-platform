@@ -1,5 +1,6 @@
 import { articleIds } from '../content/manifest'
 import { expect, test } from '@playwright/test'
+import { binarySearchTreeQuestions } from '../content/questions/binary-search-trees'
 
 test('core product navigation is available', async ({ page }) => {
   await page.goto('./')
@@ -185,7 +186,27 @@ test('the BST module connects topic, article, visualizer, challenge, and practic
   await page.getByRole('button', { name: 'Check answer' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Correct.' })).toContainText('Correct.')
   await page.reload()
-  await expect(page.getByText('1 of 12 questions attempted · 1 correct · 0 incorrect.')).toBeVisible()
+  await expect(page.getByText(`1 of ${binarySearchTreeQuestions.length} questions attempted · 1 correct · 0 incorrect.`)).toBeVisible()
+})
+
+test('BST practice resumes at the new operations after the original bank was completed', async ({ page }) => {
+  const newQuestionIndex = binarySearchTreeQuestions.findIndex(({ id }) => id === 'bst-level-order-fifo')
+  const questionResults = Object.fromEntries(binarySearchTreeQuestions.slice(0, newQuestionIndex).map(({ id }, index) => [id, { attempted: true, correct: index > 0 }]))
+  await page.addInitScript((legacyAnswers) => {
+    const key = 'stackwise:binary-search-trees-progress'
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ questionResults: legacyAnswers, challengeComplete: true }))
+  }, questionResults)
+
+  await page.goto('./practice/binary-search-trees/')
+  await expect(page.getByRole('heading', { name: /what is the level-order visit sequence/i })).toBeVisible()
+  await page.getByRole('button', { name: /^A 50, 30, 70, 20, 40, 60, 80, 45$/ }).click()
+  await page.getByRole('button', { name: 'Check answer' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Correct.' })).toContainText('FIFO queue')
+
+  await page.reload()
+  await expect(page.getByRole('heading', { name: /which values are the minimum and maximum/i })).toBeVisible()
+  await expect(page.getByText(`${newQuestionIndex + 1} of ${binarySearchTreeQuestions.length} questions attempted · ${newQuestionIndex} correct · 1 incorrect.`)).toBeVisible()
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('stackwise:binary-search-trees-progress') ?? '{}').challengeComplete)).toBe(true)
 })
 
 test('visualizer and practice libraries remain usable on mobile', async ({ page }) => {

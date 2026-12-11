@@ -25,7 +25,11 @@ describe('learning module registry', () => {
     expect(module?.id).toBe('binary-search-trees')
     expect(module?.simulationHref).toBe('/playground/binary-search-trees')
     expect(module?.practiceHref).toBe('/practice/binary-search-trees')
-    expect(module?.questions).toHaveLength(12)
+    const questionIds = module?.questions.map(({ id }) => id) ?? []
+    expect(questionIds).toEqual(expect.arrayContaining([
+      'bst-level-order-fifo', 'bst-extrema-spines', 'bst-neighbor-subtree-ancestor', 'bst-absent-vs-no-neighbor',
+    ]))
+    expect(new Set(questionIds).size).toBe(questionIds.length)
   })
 
   it('only exposes modules that belong to a topic', () => {

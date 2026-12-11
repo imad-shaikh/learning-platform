@@ -8,7 +8,9 @@ tags: ["Data Structures", "Algorithms", "Trees", "DSA", "Beginner"]
 heroImage: "/article-illustrations/binary-search-tree.svg"
 sources:
   - "https://algs4.cs.princeton.edu/32bst/"
+  - "https://algs4.cs.princeton.edu/32bst/LevelOrder.java.html"
   - "https://opendatastructures.org/ods-python/6_Binary_Search_Trees.html"
+  - "https://www.cse.iitb.ac.in/~akg/courses/2025-ds/lec-06-bst.pdf#page=24"
 assetProvenance:
   source: "Original Stackwise illustration"
   license: "Original work"
@@ -58,6 +60,38 @@ Depth-first traversals differ only in when they visit the current node:
 
 These orders are useful for different jobs. Inorder is a natural sorted readout. Preorder can serialize a tree while preserving parent-before-child structure. Postorder is useful when children must be processed before a parent is removed.
 
+## Level-order traversal with a queue
+
+Breadth-first search (BFS), also called level-order traversal for a tree, visits every node one level at a time. A first-in, first-out (FIFO) queue keeps the frontier in that order: enqueue the root, then repeatedly remove the front node, visit it, and enqueue its left child before its right child. Children join behind nodes already waiting, so every level is completed before the next. Left-before-right makes the order deterministic within each level.
+
+Use this tree for the examples below. The extra 45 is the right child of 40:
+
+```text
+             50
+           /    \
+         30      70
+        /  \    /  \
+      20   40  60   80
+             \
+             45
+```
+
+Starting with `[50]`, removing 50 and adding its children gives `[30, 70]`. Removing 30 and adding 20 then 40 gives `[70, 20, 40]`. Continuing in the same way visits `50, 30, 70, 20, 40, 60, 80, 45`. An empty tree produces an empty traversal.
+
+The traversal visits each of the n nodes once, so it takes O(n) time. The queue can contain nodes from two adjacent levels, so it uses O(w) auxiliary space, where w is the maximum width of any level. Collecting all output values takes O(n) additional space. The visualizer processes one level at a time in the same order and records snapshots to show the visits.
+
+## Minimum and maximum
+
+The BST ordering invariant gives a direct route to either extreme. Follow left-child links from the root to find the minimum. Follow right-child links to find the maximum. In the example, these paths end at 20 and 80. Each lookup takes O(h) time for a tree of height h and O(1) working space when performed iteratively. An empty tree has neither a minimum nor a maximum.
+
+## Predecessor and successor of an existing key
+
+The inorder predecessor of a key is the greatest key smaller than it; its successor is the least key greater than it. These are neighbors in sorted order. First locate the key and confirm it exists. For a present node with a left subtree, its predecessor is the maximum of that subtree (follow right links); with a right subtree, its successor is the minimum of that subtree (follow left links). For 50, those subtree routes give predecessor 45 and successor 60.
+
+If the relevant subtree is empty, use a candidate from the search path. When searching for a successor, save the current node each time the search turns left. Its key is larger than the target, and later candidates are closer. For a predecessor, save the node each time the search turns right. The search for 60 saves 70 when turning left from it. Since 60 has no right child, its successor is 70. Likewise, 40 has no left child and its predecessor is 30. The search and any descent into a child subtree take O(h) time together.
+
+The visualizer requires a present key for these operations. A present minimum has no predecessor, and a present maximum has no successor. For an absent query, a *floor* or *ceiling* operation answers a related question by returning the greatest key at most the query or the least key at least the query, when one exists.
+
 ## Balanced and skewed shapes
 
 The height of a tree—not only its node count—controls the cost of a comparison-based operation. A roughly balanced tree with n nodes has height close to log₂ n, so search, insertion, and deletion are typically O(log n). Traversing every node is always O(n).
@@ -68,9 +102,11 @@ Balanced search trees such as AVL trees and red-black trees add rules and rotati
 
 ## Try the tree
 
-Use the [BST visualizer](../../playground/binary-search-trees/) to insert, search, delete, and traverse values step by step. Then use the [review questions](../../practice/binary-search-trees/) to check whether you can predict the next comparison and explain the complexity tradeoff. The visualizer uses the same deterministic engine that validates its interactive insertion challenge.
+In the [BST visualizer](../../playground/binary-search-trees/), load `50, 30, 70, 20, 40, 60, 80, 45` to recreate the example. Predict the level-order traversal, the predecessor of 50, and the successor of 60, then step through each operation. Use the [review questions](../../practice/binary-search-trees/) to check your reasoning about the paths and their costs.
 
 ## Sources
 
 - [Algorithms, 4th Edition: Binary Search Trees](https://algs4.cs.princeton.edu/32bst/) — Robert Sedgewick and Kevin Wayne, Princeton.
+- [Algorithms, 4th Edition: LevelOrder implementation](https://algs4.cs.princeton.edu/32bst/LevelOrder.java.html) — queue-based level-order traversal.
 - [Open Data Structures: Binary Search Trees](https://opendatastructures.org/ods-python/6_Binary_Search_Trees.html) — Pat Morin.
+- [IIT Bombay: Binary Search Trees lecture](https://www.cse.iitb.ac.in/~akg/courses/2025-ds/lec-06-bst.pdf#page=24) — subtree and ancestor cases for successor lookup.

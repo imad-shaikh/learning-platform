@@ -145,4 +145,53 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
     correctOptionId: 'B',
     explanation: 'With one child, the child takes the root’s position. The parent link is the tree’s root reference, so it is updated directly.',
   },
+
+  {
+    id: 'bst-level-order-fifo',
+    prompt: 'A BST has root 50 with children 30 and 70. Node 30 has children 20 and 40. Node 70 has children 60 and 80. Node 40 has a right child, 45. What is the level-order visit sequence when left children are queued first?',
+    options: [
+      { id: 'A', label: '50, 30, 70, 20, 40, 60, 80, 45' },
+      { id: 'B', label: '50, 70, 30, 80, 60, 40, 20, 45' },
+      { id: 'C', label: '20, 30, 40, 45, 50, 60, 70, 80' },
+      { id: 'D', label: '50, 30, 20, 40, 45, 70, 60, 80' },
+    ],
+    correctOptionId: 'A',
+    explanation: 'A FIFO queue visits nodes by level. Removing 50 enqueues 30 then 70; removing 30 enqueues 20 then 40 behind 70. The same rule yields the stated sequence. The traversal is O(n) time and uses O(w) auxiliary queue space, excluding collected output.',
+  },
+  {
+    id: 'bst-extrema-spines',
+    prompt: 'The left spine of a BST is 50 → 30 → 20. Its right spine is 50 → 70 → 80. Which values are the minimum and maximum, and what is the worst-case time for either lookup in a tree of height h?',
+    options: [
+      { id: 'A', label: '20 and 80, both O(1)' },
+      { id: 'B', label: '30 and 70, both O(h)' },
+      { id: 'C', label: '20 and 80, both O(h)' },
+      { id: 'D', label: '80 and 20, both O(h)' },
+    ],
+    correctOptionId: 'C',
+    explanation: 'Continue to the end of each spine. The leftmost node is 20 and the rightmost node is 80. The number of links followed is bounded by the tree height.',
+  },
+  {
+    id: 'bst-neighbor-subtree-ancestor',
+    prompt: 'A BST contains 50 at the root, with children 30 and 70. Node 30 has a right child, 45. Node 70 has a left child, 60, which is a leaf. What are the predecessor of 50 and the successor of 60?',
+    options: [
+      { id: 'A', label: '30 and 70' },
+      { id: 'B', label: '45 and 70' },
+      { id: 'C', label: '45 and 50' },
+      { id: 'D', label: '30, and 60 has no successor' },
+    ],
+    correctOptionId: 'B',
+    explanation: 'The maximum in 50’s left subtree is 45. Node 60 has no right subtree, so its successor comes from the search path. The left turn from 70 to 60 makes 70 the closest larger ancestor.',
+  },
+  {
+    id: 'bst-absent-vs-no-neighbor',
+    prompt: 'A BST contains 20, 30, 40, 45, and 50. In this visualizer, predecessor lookup requires an existing key. What happens when you look up the predecessor of 20 and then of 42?',
+    options: [
+      { id: 'A', label: 'The predecessor of 20 is 50, and 42 is absent.' },
+      { id: 'B', label: 'Both keys are absent.' },
+      { id: 'C', label: '20 has no predecessor, and the predecessor of 42 is 40.' },
+      { id: 'D', label: '20 exists with no predecessor, and 42 is absent.' },
+    ],
+    correctOptionId: 'D',
+    explanation: '20 is the minimum, so it exists but has no smaller neighbor. Looking up 42 reports an absent key. A floor query for 42 would return 40.',
+  },
 ]
