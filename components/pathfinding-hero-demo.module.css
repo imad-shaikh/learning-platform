@@ -1,0 +1,73 @@
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.grid {
+  display: grid;
+  gap: 4px;
+  padding: 13px;
+  border: 1px solid #627088;
+  background: #1a1d24;
+}
+
+.gridRow { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: inherit; }
+
+.cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 1px solid #414959;
+  background: #292f3b;
+  color: #111;
+  font: 800 11px var(--stack-mono);
+  cursor: pointer;
+}
+
+.cell:hover:not([aria-disabled='true']) { border-color: #8ad8cb; }
+.cell:focus-visible { z-index: 1; outline: 2px solid #8ad8cb; outline-offset: 1px; }
+.cell[aria-disabled='true'] { cursor: default; }
+.cell[data-state='wall'] { border-color: #b6b9bd; background: #b6b9bd; }
+.cell[data-state='visited'] { border-color: #527b91; background: #527b91; }
+.cell:is([data-state='start'], [data-state='path']) { border-color: #91d8cb; background: #91d8cb; }
+.cell[data-state='goal'] { border-color: var(--stack-accent); background: var(--stack-accent); }
+
+.status, .metrics { color: var(--stack-muted); font: 12px/1.5 var(--stack-mono); }
+.status { margin-top: 9px; }
+.metrics { display: flex; flex-wrap: wrap; column-gap: 14px; }
+.metrics strong { color: var(--stack-ink); }
+
+.actions, .controlGroup { display: flex; align-items: center; gap: 8px; }
+.actions { flex-wrap: wrap; margin-top: 12px; }
+
+.actions :is(button, select) {
+  min-height: 38px;
+  border: 1px solid var(--stack-control-border);
+  border-radius: 3px;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--stack-ink);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.actions select { background: var(--stack-playground); }
+.actions button.primary { border-color: var(--stack-accent); background: var(--stack-accent); color: var(--stack-button-ink); }
+.actions :is(button, select):hover:not(:disabled, [aria-disabled='true']) { border-color: var(--stack-accent-text); }
+.actions button.primary:hover:not(:disabled, [aria-disabled='true']) { background: var(--stack-accent-hover); }
+.actions :is(button, select):is(:disabled, [aria-disabled='true']) { opacity: .55; cursor: default; }
+
+@media (max-width: 760px) {
+  .grid { max-width: 340px; padding: 9px; gap: 3px; }
+  .cell { font-size: 10px; }
+  .status, .metrics { font-size: 10px; }
+  .actions, .controlGroup { gap: 6px; }
+  .actions :is(button, select) { min-height: 34px; padding: 6px 8px; font-size: 12px; }
+}
