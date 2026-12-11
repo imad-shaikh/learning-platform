@@ -5,7 +5,6 @@ import { createDemoGrid, findPath, pointKeyForTest, toggleWall, type Pathfinding
 import styles from './pathfinding-hero-demo.module.css'
 
 const initialWalls = ['0:3', '1:3', '1:6', '1:7', '2:7', '3:4', '3:5', '3:6', '4:2', '4:3', '4:6', '5:2', '5:6', '6:2']
-const idleStatus = 'Example: pathfinding · S: start · G: goal'
 
 function makeGrid(seed = 0): PathfindingGrid {
   const grid = createDemoGrid(seed)
@@ -29,7 +28,7 @@ export function PathfindingHeroDemo() {
   const [metrics, setMetrics] = useState<{ explored: number; pathLength: number } | null>(null)
   const [seed, setSeed] = useState(0)
   const [running, setRunning] = useState(false)
-  const [status, setStatus] = useState(idleStatus)
+  const [status, setStatus] = useState('')
   const [focusCell, setFocusCell] = useState('0:0')
   const timers = useRef<number[]>([])
   const gridRef = useRef<HTMLDivElement>(null)
@@ -47,7 +46,7 @@ export function PathfindingHeroDemo() {
     setPath([])
     setMetrics(null)
     setRunning(false)
-    setStatus(idleStatus)
+    setStatus('')
   }
 
   const newMaze = () => {
@@ -153,8 +152,15 @@ export function PathfindingHeroDemo() {
           <button type="button" onClick={reset} disabled={running}>Reset</button>
         </div>
       </div>
-      <p className={styles.status} role="status">{status}</p>
-      {metrics && <div className={styles.metrics} aria-label="Pathfinding results"><span><strong>{metrics.explored}</strong> explored</span><span><strong>{metrics.pathLength}</strong> path length</span></div>}
+      <div className={styles.output}>
+        <p role="status">{status}</p>
+        {metrics && (
+          <div className={styles.metrics} aria-label="Pathfinding results">
+            <span><strong>{metrics.explored}</strong> explored</span>
+            <span><strong>{metrics.pathLength}</strong> path length</span>
+          </div>
+        )}
+      </div>
     </section>
   )
 }

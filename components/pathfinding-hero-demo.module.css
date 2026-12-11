@@ -38,16 +38,21 @@
 .cell:is([data-state='start'], [data-state='path']) { border-color: #91d8cb; background: #91d8cb; }
 .cell[data-state='goal'] { border-color: var(--stack-accent); background: var(--stack-accent); }
 
-.status, .metrics { color: var(--stack-muted); font: 12px/1.5 var(--stack-mono); }
-.status { margin-top: 9px; }
+.output {
+  min-block-size: 2lh;
+  margin-top: 9px;
+  color: var(--stack-muted);
+  font: 12px/1.5 var(--stack-mono);
+}
 .metrics { display: flex; flex-wrap: wrap; column-gap: 14px; }
 .metrics strong { color: var(--stack-ink); }
 
-.actions, .controlGroup { display: flex; align-items: center; gap: 8px; }
+.actions, .controlGroup { display: flex; align-items: center; gap: 6px; }
 .actions { flex-wrap: wrap; margin-top: 12px; }
+.controlGroup { flex: 0 0 auto; white-space: nowrap; }
 
 .actions :is(button, select) {
-  min-height: 38px;
+  height: 38px;
   border: 1px solid var(--stack-control-border);
   border-radius: 3px;
   padding: 8px 10px;
@@ -58,7 +63,10 @@
   cursor: pointer;
 }
 
-.actions select { background: var(--stack-playground); }
+.actions select { width: 66px; flex: 0 0 66px; padding-inline: 6px; background: var(--stack-playground); }
+.actions button.primary { width: 98px; flex: 0 0 98px; white-space: nowrap; }
+.controlGroup:last-child button:first-child { width: 78px; padding-inline: 5px; }
+.controlGroup:last-child button:last-child { width: 52px; padding-inline: 5px; }
 .actions button.primary { border-color: var(--stack-accent); background: var(--stack-accent); color: var(--stack-button-ink); }
 .actions :is(button, select):hover:not(:disabled, [aria-disabled='true']) { border-color: var(--stack-accent-text); }
 .actions button.primary:hover:not(:disabled, [aria-disabled='true']) { background: var(--stack-accent-hover); }
@@ -67,7 +75,6 @@
 @media (max-width: 760px) {
   .grid { max-width: 340px; padding: 9px; gap: 3px; }
   .cell { font-size: 10px; }
-  .status, .metrics { font-size: 10px; }
-  .actions, .controlGroup { gap: 6px; }
-  .actions :is(button, select) { min-height: 34px; padding: 6px 8px; font-size: 12px; }
+  .output { font-size: 10px; }
+  .actions :is(button, select) { height: 34px; padding: 6px 8px; font-size: 12px; }
 }

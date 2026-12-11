@@ -41,7 +41,21 @@ test('pathfinding demo compares algorithms without changing the maze', async ({ 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
   const playground = page.locator('#playground')
+  const actions = playground.locator('[class*="actions"]')
+  const controlGroups = actions.locator('div[class*="controlGroup"]')
+  const controlGeometry = () => actions.evaluate((row) => {
+    const card = row.closest('article')!.getBoundingClientRect()
+    return [...row.querySelectorAll('select, button')].map((control) => {
+      const box = control.getBoundingClientRect()
+      return { x: Math.round(box.x - card.x), y: Math.round(box.y - card.y), width: Math.round(box.width), height: Math.round(box.height) }
+    })
+  })
   const wallCount = await playground.getByRole('gridcell', { name: /^Wall cell/ }).count()
+
+  await page.setViewportSize({ width: 1024, height: 900 })
+  const desktopControlGeometry = await controlGeometry()
+  const desktopControlY = desktopControlGeometry.map((control) => control.y)
+  expect(Math.max(...desktopControlY) - Math.min(...desktopControlY)).toBeLessThanOrEqual(1)
 
   await playground.getByLabel('Pathfinding algorithm').selectOption('dfs')
   await expect(playground.getByRole('button', { name: 'Run DFS' })).toBeVisible()
@@ -50,14 +64,21 @@ test('pathfinding demo compares algorithms without changing the maze', async ({ 
   await expect(playground.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
   await expect(playground.getByText(/explored/)).toBeVisible()
   await expect(playground.getByText(/path length/)).toBeVisible()
+  expect(await controlGeometry()).toEqual(desktopControlGeometry)
 
   await playground.getByLabel('Pathfinding algorithm').selectOption('a-star')
   await expect(playground.getByRole('gridcell', { name: /^Wall cell/ })).toHaveCount(wallCount)
   await playground.getByRole('button', { name: /Run A\*/ }).click()
   await expect(playground.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
+  expect(await controlGeometry()).toEqual(desktopControlGeometry)
   await playground.getByRole('button', { name: 'Reset' }).click()
-  await expect(playground.getByText('Example: pathfinding · S: start · G: goal')).toBeVisible()
+  await expect(playground.getByRole('status')).toBeEmpty()
   await expect(playground.getByText(/path length/)).toHaveCount(0)
+
+  await page.setViewportSize({ width: 320, height: 844 })
+  await expect.poll(() => controlGroups.evaluateAll(([primary, secondary]) =>
+    secondary.getBoundingClientRect().top - primary.getBoundingClientRect().top,
+  )).toBeGreaterThan(0)
 })
 
 test('lesson search and topic filtering narrow the library to real content', async ({ page }) => {
