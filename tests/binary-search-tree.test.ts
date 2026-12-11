@@ -89,6 +89,20 @@ describe('binary search tree engine', () => {
     expect(planBstOperation(createBst([40, 30, 20]), 'level-order').values).toEqual([40, 30, 20])
   })
 
+  it.each([
+    { operation: 'minimum', expected: [-5, -9, -12] },
+    { operation: 'maximum', expected: [-5, 0, 8] },
+  ] as const)('follows only the correct spine to find the $operation', ({ operation, expected }) => {
+    const tree = createBst([-5, -9, 0, -12, -8, -2, 8])
+    const plan = planBstOperation(tree, operation)
+    expect(plan.steps.map(({ value }) => value)).toEqual(expected)
+    expect(plan).toMatchObject({ result: 'found', matchedValue: expected.at(-1), finalTree: tree })
+    expect(plan.steps.at(-1)?.kind).toBe('found')
+    expect(planBstOperation(tree, operation)).toEqual(plan)
+    expect(planBstOperation(createBst([0]), operation)).toMatchObject({ result: 'found', matchedValue: 0 })
+    expect(planBstOperation(emptyBst(), operation)).toMatchObject({ result: 'empty' })
+  })
+
   it('keeps repeated operation plans independent and respects the node limit', () => {
     const full = createBst(Array.from({ length: MAX_BST_NODES }, (_, index) => index))
     const limited = insertBst(full, MAX_BST_NODES + 1)

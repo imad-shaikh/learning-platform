@@ -3,7 +3,8 @@ export const MAX_BST_NODES = 31
 export type BstDirection = 'left' | 'right'
 type DepthFirstOrder = 'inorder' | 'preorder' | 'postorder'
 type TraversalOrder = DepthFirstOrder | 'level-order'
-export type BstOperation = 'insert' | 'search' | 'delete' | TraversalOrder
+type ExtremaOperation = 'minimum' | 'maximum'
+export type BstOperation = 'insert' | 'search' | 'delete' | TraversalOrder | ExtremaOperation
 
 export type BstNode = {
   id: string
@@ -37,6 +38,7 @@ export type BstOperationPlan = {
   finalTree: BstTree
   result: 'inserted' | 'duplicate' | 'found' | 'not-found' | 'deleted' | 'empty' | 'limit'
   values?: number[]
+  matchedValue?: number
 }
 
 export type BstInsertionTarget = {
@@ -233,6 +235,33 @@ export function traverseBst(tree: BstTree, order: TraversalOrder): { steps: BstS
   return { steps, values }
 }
 
+function walkToExtreme(tree: BstTree, start: BstNode, direction: BstDirection, steps: BstStep[], pseudocodeLine: number) {
+  let current = start
+  while (current[direction]) {
+    steps.push(step(tree, {
+      kind: 'visit', nodeId: current.id, value: current.value, direction, pseudocodeLine,
+      message: `Move ${direction} from ${current.value} to find a ${direction === 'left' ? 'smaller' : 'larger'} value.`,
+    }))
+    current = current[direction]!
+  }
+  return current
+}
+
+function planExtreme(tree: BstTree, operation: ExtremaOperation): BstOperationPlan {
+  const steps: BstStep[] = []
+  if (!tree.root) {
+    steps.push(step(tree, { kind: 'not-found', nodeId: null, message: `The tree is empty. There is no ${operation}.`, pseudocodeLine: 2 }))
+    return { operation, steps, finalTree: tree, result: 'empty' }
+  }
+  const direction = operation === 'minimum' ? 'left' : 'right'
+  const match = walkToExtreme(tree, tree.root, direction, steps, 3)
+  steps.push(step(tree, {
+    kind: 'found', nodeId: match.id, value: match.value, pseudocodeLine: 4,
+    message: `The ${operation} is ${match.value}. It has no ${direction} child.`,
+  }))
+  return { operation, steps, finalTree: tree, result: 'found', matchedValue: match.value }
+}
+
 export function planBstOperation(tree: BstTree, operation: BstOperation, value?: number): BstOperationPlan {
   if (operation === 'insert') {
     const result = insertBst(tree, value ?? Number.NaN)
@@ -246,6 +275,7 @@ export function planBstOperation(tree: BstTree, operation: BstOperation, value?:
     const result = deleteBst(tree, value ?? Number.NaN)
     return { operation, value, steps: result.steps, finalTree: result.tree, result: result.result }
   }
+  if (operation === 'minimum' || operation === 'maximum') return planExtreme(tree, operation)
 
   const result = traverseBst(tree, operation)
   return { operation, steps: result.steps, finalTree: tree, result: result.values.length ? 'found' : 'empty', values: result.values }
