@@ -4,8 +4,13 @@
 
 - Before substantial work, read [NOW.md](NOW.md). Load only relevant source, documentation, and skill references. Reuse what you already learned and avoid repeated repository-wide searches.
 - Use [README.md](README.md) for setup and contribution instructions, [WORKLOG.md](WORKLOG.md) for future work, [COMPLETED.md](COMPLETED.md) for milestone evidence, and [docs/decisions.md](docs/decisions.md) for durable rationale. Update the owning file and remove displaced or stale text.
-- Use one agent and native Codex capabilities by default. Delegate only when independent work or review adds meaningful value. Keep prompts, reports, and tool output concise.
 - Prefer existing, reusable skills before authoring new ones. Use Frontend App Builder and project-scoped Impeccable for substantial UI work. Prefer native Build Web Apps and GitHub capabilities when useful. Avoid global installs, entire skill collections, and custom roles for routine work.
+
+## Delegation
+
+- The primary agent owns planning, architecture, integration, correctness, and final verification. At the start of substantial work, assess whether independent work or review would help. Handle small or tightly coupled tasks directly.
+- Use native Codex subagents. Prefer the project’s Luna/Medium default for file discovery, code exploration, log analysis, test triage, and independent repetitive edits. Use deterministic scripts for mechanical work and stronger models for complex implementation or correctness-sensitive independent review.
+- Assign each subagent a bounded task, only relevant context, and clear file boundaries. Ask for concise findings with file references. Avoid nested delegation, overlapping edits, duplicated exploration, redundant reviews, and repeated checks on unchanged work. Keep prompts, reports, and tool output concise.
 
 ## Engineering boundaries
 
