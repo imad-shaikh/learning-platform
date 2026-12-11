@@ -75,10 +75,15 @@ test('pathfinding demo compares algorithms without changing the maze', async ({ 
   await expect(playground.getByRole('status')).toBeEmpty()
   await expect(playground.getByText(/path length/)).toHaveCount(0)
 
-  await page.setViewportSize({ width: 320, height: 844 })
-  await expect.poll(() => controlGroups.evaluateAll(([primary, secondary]) =>
+  const rowGap = () => controlGroups.evaluateAll(([primary, secondary]) =>
     secondary.getBoundingClientRect().top - primary.getBoundingClientRect().top,
-  )).toBeGreaterThan(0)
+  )
+  for (const width of [768, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect.poll(rowGap).toBe(0)
+  }
+  await page.setViewportSize({ width: 320, height: 844 })
+  await expect.poll(rowGap).toBeGreaterThan(0)
 })
 
 test('lesson search and topic filtering narrow the library to real content', async ({ page }) => {

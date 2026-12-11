@@ -47,7 +47,7 @@
 .metrics { display: flex; flex-wrap: wrap; column-gap: 14px; }
 .metrics strong { color: var(--stack-ink); }
 
-.actions, .controlGroup { display: flex; align-items: center; gap: 6px; }
+.actions, .controlGroup { display: flex; align-items: center; gap: 4px; }
 .actions { flex-wrap: wrap; margin-top: 12px; }
 .controlGroup { flex: 0 0 auto; white-space: nowrap; }
 
@@ -55,7 +55,7 @@
   height: 38px;
   border: 1px solid var(--stack-control-border);
   border-radius: 3px;
-  padding: 8px 10px;
+  padding: 6px;
   background: transparent;
   color: var(--stack-ink);
   font-size: 13px;
@@ -63,10 +63,10 @@
   cursor: pointer;
 }
 
-.actions select { width: 66px; flex: 0 0 66px; padding-inline: 6px; background: var(--stack-playground); }
-.actions button.primary { width: 98px; flex: 0 0 98px; white-space: nowrap; }
-.controlGroup:last-child button:first-child { width: 78px; padding-inline: 5px; }
-.controlGroup:last-child button:last-child { width: 52px; padding-inline: 5px; }
+.actions select { width: 64px; padding-inline: 5px; background: var(--stack-playground); }
+.actions button.primary { width: 92px; white-space: nowrap; }
+.controlGroup:last-child button:first-child { width: 72px; padding-inline: 5px; }
+.controlGroup:last-child button:last-child { width: 48px; padding-inline: 5px; }
 .actions button.primary { border-color: var(--stack-accent); background: var(--stack-accent); color: var(--stack-button-ink); }
 .actions :is(button, select):hover:not(:disabled, [aria-disabled='true']) { border-color: var(--stack-accent-text); }
 .actions button.primary:hover:not(:disabled, [aria-disabled='true']) { background: var(--stack-accent-hover); }
@@ -76,5 +76,5 @@
   .grid { max-width: 340px; padding: 9px; gap: 3px; }
   .cell { font-size: 10px; }
   .output { font-size: 10px; }
-  .actions :is(button, select) { height: 34px; padding: 6px 8px; font-size: 12px; }
+  .actions :is(button, select) { height: 34px; font-size: 12px; }
 }
