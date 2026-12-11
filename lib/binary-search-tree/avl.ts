@@ -12,9 +12,11 @@ export type AvlRotationCase = 'LL' | 'RR' | 'LR' | 'RL'
 export type AvlStep =
   | { kind: 'compare'; nodeId: string; nodeValue: number; target: number; direction?: BstDirection }
   | { kind: 'insert'; nodeId: string; value: number; tree: AvlTree }
+  | { kind: 'find-successor'; nodeId: string; value: number }
+  | { kind: 'delete'; nodeId: string; value: number; replacementId?: string; tree: AvlTree }
   | { kind: 'rotate'; rotationCase: AvlRotationCase; direction: BstDirection; pivotId: string; promotedId: string; tree: AvlTree }
 
-type AvlResult = { tree: AvlTree; steps: AvlStep[]; result: 'inserted' | 'duplicate' | 'invalid-value' }
+type AvlResult = { tree: AvlTree; steps: AvlStep[]; result: 'inserted' | 'duplicate' | 'deleted' | 'not-found' | 'invalid-value' }
 type Ancestor = { node: AvlNode; direction: BstDirection }
 
 export function emptyAvl(): AvlTree {
@@ -113,6 +115,35 @@ export function insertAvl(tree: AvlTree, value: number): AvlResult {
   const next = { ...tree, nodeCount: tree.nodeCount + 1, nextNodeId: tree.nextNodeId + 1 }
   steps.push({ kind: 'insert', nodeId: leaf.id, value, tree: snapshot(next, path, leaf) })
   return { tree: rebuild(next, path, leaf, steps), steps, result: 'inserted' }
+}
+
+export function deleteAvl(tree: AvlTree, value: number): AvlResult {
+  const steps: AvlStep[] = []
+  if (!Number.isInteger(value)) return { tree, steps, result: 'invalid-value' }
+  const { node, path } = locate(tree, value, steps)
+  if (!node) return { tree, steps, result: 'not-found' }
+
+  let subtree = node.left ?? node.right
+  let replacementId = subtree?.id
+  if (node.left && node.right) {
+    const successorPath: Ancestor[] = []
+    let successor = node.right
+    for (;;) {
+      steps.push({ kind: 'find-successor', nodeId: successor.id, value: successor.value })
+      if (!successor.left) break
+      successorPath.push({ node: successor, direction: 'left' })
+      successor = successor.left
+    }
+
+    // Move the successor by ID and remove its old link in the same frame.
+    path.push({ node: withChild(successor, 'left', node.left), direction: 'right' }, ...successorPath)
+    subtree = successor.right
+    replacementId = successor.id
+  }
+
+  const next = { ...tree, nodeCount: tree.nodeCount - 1 }
+  steps.push({ kind: 'delete', nodeId: node.id, value, replacementId, tree: snapshot(next, path, subtree) })
+  return { tree: rebuild(next, path, subtree, steps), steps, result: 'deleted' }
 }
 
 export function createAvl(values: readonly number[] = []): AvlTree {
