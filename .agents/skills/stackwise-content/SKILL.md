@@ -36,6 +36,7 @@ Read the closest example and the schemas, implementation, or tests relevant to t
 
 - Vary the reasoning within the supported question format. Ask learners to predict a result, trace a state change, diagnose a misconception, or choose between tradeoffs. Use plausible distractors and one defensible answer under stated assumptions.
 - Explain why the answer follows and address the main misconception. Check each answer against the article, credible sources, or a reproducible engine case as appropriate. Keep question and option IDs stable and reuse the shared quiz and local progress infrastructure.
+- When expanding an existing question bank, verify that saved answers and challenge progress survive and learners who completed the original bank resume at the first new question.
 
 ## Integrate and verify
 
