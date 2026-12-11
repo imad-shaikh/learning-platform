@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { avlBalanceFactor, type AvlNode } from '@/lib/binary-search-tree/avl'
 import { getInsertionSlots, type BstDirection, type BstNode, type BstTree } from '@/lib/binary-search-tree/tree'
 
 const canvasArrowOffsets = {
@@ -8,7 +9,7 @@ const canvasArrowOffsets = {
   ArrowDown: [0, 40],
 } as const
 
-function layoutTree(tree: BstTree, workspaceWidth: number) {
+function layoutTree(tree: BstTree, workspaceWidth: number, showBalance: boolean) {
   const nodes: { node: BstNode; depth: number }[] = []
   const visit = (node: BstNode | null, depth: number) => {
     if (!node) return
@@ -28,7 +29,8 @@ function layoutTree(tree: BstTree, workspaceWidth: number) {
   const minWidth = padding * 2 + Math.max(0, nodes.length - 1) * (nodeWidth / 2 + 5)
   const width = Math.max(workspaceWidth, minWidth)
   const height = Math.max(depth * rowGap + 68, compact ? 204 : 280)
-  const span = Math.min(width - padding * 2, Math.max(640, minWidth - padding * 2))
+  const preferredSpan = showBalance ? Math.min(640, Math.max(0, nodes.length - 1) * 110) : 640
+  const span = Math.min(width - padding * 2, Math.max(preferredSpan, minWidth - padding * 2))
   const positions = nodes.map((item, index) => ({
     ...item,
     x: width / 2 + (nodes.length > 1 ? (index / (nodes.length - 1) - 0.5) * span : 0),
@@ -38,17 +40,23 @@ function layoutTree(tree: BstTree, workspaceWidth: number) {
   return { positions, byId: new Map(positions.map((item) => [item.node.id, item])), width, height, depth, diameter }
 }
 
-export function BstTreeDiagram({ tree, activeNodeId, visitedNodeIds, challenge }: {
+function isAvlNode(node: BstNode): node is AvlNode {
+  return 'height' in node
+}
+
+export function BstTreeDiagram({ tree, activeNodeId, visitedNodeIds, challenge, showBalance, rotationPivotId }: {
   tree: BstTree
   activeNodeId: string | null
   visitedNodeIds: ReadonlySet<string>
   challenge: { value: number; onSlotSelect: (parentId: string, direction: BstDirection) => void } | null
+  showBalance: boolean
+  rotationPivotId?: string
 }) {
   const viewport = useRef<HTMLDivElement>(null)
   const activeNode = useRef<SVGGElement>(null)
   const [width, setWidth] = useState(300)
   const [zoom, setZoom] = useState<'fit' | 1 | 1.5>('fit')
-  const layout = useMemo(() => layoutTree(tree, width), [tree, width])
+  const layout = useMemo(() => layoutTree(tree, width, showBalance), [tree, width, showBalance])
   const maxHeight = width < 480 ? 370 : 430
   const fitScale = Math.min(1, width / layout.width, maxHeight / layout.height)
   const needsZoom = fitScale < 1
@@ -81,7 +89,7 @@ export function BstTreeDiagram({ tree, activeNodeId, visitedNodeIds, challenge }
   return (
     <>
       <div className="bst-canvas-toolbar">
-        <div className="bst-tree-stats"><span>Height <strong>{tree.root ? layout.depth + 1 : 0}</strong></span><span>Nodes <strong>{tree.nodeCount}</strong></span></div>
+        <div className="bst-tree-stats"><span>Height <strong>{tree.root ? layout.depth + 1 : 0}</strong></span><span>Nodes <strong>{tree.nodeCount}</strong></span>{showBalance ? <span>Node labels: height · balance (left − right)</span> : null}</div>
         {needsZoom ? <div className="bst-zoom" role="group" aria-label="Tree zoom">
           <button type="button" aria-pressed={zoom === 'fit'} onClick={() => setZoom('fit')}>Fit</button>
           <button type="button" aria-pressed={zoom === 1} onClick={() => setZoom(1)}>100%</button>
@@ -99,10 +107,10 @@ export function BstTreeDiagram({ tree, activeNodeId, visitedNodeIds, challenge }
           event.currentTarget.scrollBy(offset[0], offset[1])
         } : undefined}>
         {tree.root ? (
-          <svg className="bst-tree-canvas" viewBox={`0 0 ${layout.width} ${layout.height}`}
+          <svg className={`bst-tree-canvas${rotationPivotId ? ' bst-tree-canvas-rotating' : ''}`} viewBox={`0 0 ${layout.width} ${layout.height}`}
             width={Math.floor(layout.width * scale)} height={Math.floor(layout.height * scale)}
-            aria-label={`Binary search tree with ${tree.nodeCount} nodes`}>
-            <g aria-hidden="true" className="bst-tree-edges">
+            aria-label={`${showBalance ? 'AVL tree' : 'Binary search tree'} with ${tree.nodeCount} nodes`}>
+            <g key={rotationPivotId ?? 'edges'} aria-hidden="true" className="bst-tree-edges">
               {layout.positions.flatMap(({ node, x, y }) => [node.left, node.right].map((child) => {
                 const target = child && layout.byId.get(child.id)
                 return target ? <line key={target.node.id} x1={x} y1={y} x2={target.x} y2={target.y} /> : null
@@ -112,13 +120,20 @@ export function BstTreeDiagram({ tree, activeNodeId, visitedNodeIds, challenge }
               const active = node.id === activeNodeId
               const visited = visitedNodeIds.has(node.id)
               const radius = layout.diameter / 2
+              const balance = showBalance && isAvlNode(node) ? { height: node.height, factor: avlBalanceFactor(node) } : null
+              const rotatingPivot = rotationPivotId === node.id
+              const originX = showBalance ? 0 : x
+              const originY = showBalance ? 0 : y
+              const label = `Node ${node.value}${balance ? `, height ${balance.height}, balance factor ${balance.factor}` : ''}`
               return (
-                <g key={node.id} ref={active ? activeNode : undefined}
-                  className={`bst-node${active ? ' bst-node-active' : ''}${visited ? ' bst-node-visited' : ''}`}
-                  aria-label={`Node ${node.value}${active ? ', current step' : ''}`} role="img">
-                  <title>{node.value}</title>
-                  <rect x={x - nodeWidth / 2} y={y - radius} width={nodeWidth} height={layout.diameter} rx={radius} />
-                  <text x={x} y={y} textAnchor="middle" dominantBaseline="central">{node.value}</text>
+                <g key={node.id} ref={active ? activeNode : undefined} data-node-id={node.id}
+                  style={showBalance ? { transform: `translate(${x}px, ${y}px)` } : undefined}
+                  className={`bst-node${active ? ' bst-node-active' : ''}${visited ? ' bst-node-visited' : ''}${rotatingPivot ? ' bst-node-rotating-pivot' : ''}${balance && Math.abs(balance.factor) > 1 ? ' bst-node-unbalanced' : ''}`}
+                  aria-label={`${label}${active ? ', current step' : ''}${rotatingPivot ? ', rotation pivot' : ''}`} role="img">
+                  <title>{balance ? label : node.value}</title>
+                  <rect x={originX - nodeWidth / 2} y={originY - radius} width={nodeWidth} height={layout.diameter} rx={radius} />
+                  <text x={originX} y={originY - (balance ? 6 : 0)} textAnchor="middle" dominantBaseline="central">{node.value}</text>
+                  {balance ? <text className="bst-node-metadata" x={originX} y={originY + 7} textAnchor="middle" dominantBaseline="central" aria-hidden="true">{balance.height} · {balance.factor}</text> : null}
                 </g>
               )
             })}

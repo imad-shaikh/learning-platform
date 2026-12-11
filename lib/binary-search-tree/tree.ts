@@ -55,6 +55,12 @@ export type BstInsertionSlot = {
   depth: number
 }
 
+export function findBstNode(node: BstNode | null, id: string | null): BstNode | null {
+  if (!node || !id) return null
+  if (node.id === id) return node
+  return findBstNode(node.left, id) ?? findBstNode(node.right, id)
+}
+
 export function emptyBst(): BstTree {
   return { root: null, nodeCount: 0, nextNodeId: 1 }
 }
