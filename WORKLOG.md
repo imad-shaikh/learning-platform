@@ -4,7 +4,7 @@ Future work only. These proposals and deferred ideas require separate approval b
 
 ## Workflow and release quality
 
-- Evaluate the BST reference module's content-production workflow separately from platform engineering. Consider a Stackwise authoring skill once repeated work justifies it.
+- Evaluate the content-creation skill on the next approved educational deliverable, separately from platform engineering. Revise it when real use exposes gaps.
 - Audit transferred articles for technical accuracy, primary citations, and asset provenance and licenses before broader publication.
 - Extend existing preservation, accessibility, and browser coverage as content grows. Consider content snapshots, URL-mapping checks, and lightweight Lighthouse thresholds. Investigate measured unused JavaScript (about 28–29 KiB) and variable Learn/Practice load performance before changing client code.
 - Extract reusable load-balancing behavior when a second simulation or embedded lesson demonstrates a need.
