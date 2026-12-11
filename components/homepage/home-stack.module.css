@@ -221,21 +221,15 @@
 .treeLabels { fill: #f5f4ef; font-family: var(--stack-mono); }
 .shell:has(.themeToggle[data-theme='light']) .treeEdges { stroke: #547d72; }
 
-.treeShowcase .treeAdvance {
-  position: absolute;
-  right: 0;
-  top: 0;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 3px;
-  color: var(--stack-muted);
-  cursor: pointer;
+.treeShowcase { display: block; border-radius: 3px; cursor: pointer; }
+
+@media (hover: hover) {
+  .treeShowcase:hover .treeNodes { fill: #34504b; }
 }
 
-.treeAdvance:hover { color: var(--stack-accent-text); }
-.treeAdvance svg { width: 19px; height: 19px; }
+@media (prefers-reduced-motion: no-preference) {
+  .treeShowcase .treeNodes { transition: fill 150ms ease; }
+}
 
 .question { margin-bottom: 14px; font-size: 20px; font-weight: 700; }
 .question code, .code code { font: inherit; font-family: var(--stack-mono); }

@@ -6,15 +6,16 @@ import styles from './home-stack.module.css'
 
 const holdMs = 2350
 const moveMs = 1050
+const manualIdleMs = 5000
 
 export function TreeShowcase({ active }: { active: boolean }) {
-  const illustration = useRef<HTMLDivElement>(null)
+  const illustration = useRef<HTMLButtonElement>(null)
   const progress = useRef(0)
+  const manual = useRef<{ target: number; resumeAt: number } | null>(null)
+  const startManual = useRef<(() => void) | null>(null)
   const [position, setPosition] = useState(0)
   const [visible, setVisible] = useState(false)
   const [reduced, setReduced] = useState(true)
-  const [automatic, setAutomatic] = useState(true)
-  const [requestedStep, setRequestedStep] = useState<number | null>(null)
 
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -23,7 +24,7 @@ export function TreeShowcase({ active }: { active: boolean }) {
       if (motion.matches) {
         progress.current = Math.round(progress.current)
         setPosition(progress.current)
-        setRequestedStep(null)
+        manual.current = null
       }
     }
     syncMotion()
@@ -47,13 +48,25 @@ export function TreeShowcase({ active }: { active: boolean }) {
   }, [])
 
   useEffect(() => {
-    if (!active || !visible || reduced || (!automatic && requestedStep === null)) return
+    if (!active || !visible || reduced) return
     let frame = 0
     let hold = 0
     let previousTime: number | undefined
-    let target = Math.floor(progress.current) + 1
+    let target = 0
+
+    function schedule() {
+      const delay = manual.current ? Math.max(0, manual.current.resumeAt - performance.now()) : holdMs
+      hold = window.setTimeout(() => {
+        if (document.hidden) return
+        manual.current = null
+        begin()
+      }, delay)
+    }
 
     function advanceFrame(time: number) {
+      frame = 0
+      if (document.hidden) return
+
       const elapsed = previousTime === undefined ? 0 : Math.min(50, time - previousTime)
       previousTime = time
       const next = Math.min(target, progress.current + elapsed / moveMs)
@@ -64,45 +77,56 @@ export function TreeShowcase({ active }: { active: boolean }) {
       // Smoothstep makes both the first and final moment of a rotation ease into the hold.
       setPosition(start + fraction * fraction * (3 - 2 * fraction))
 
-      if (next < target) {
-        frame = requestAnimationFrame(advanceFrame)
-      } else if (automatic) {
-        hold = window.setTimeout(begin, holdMs)
-      } else {
-        setRequestedStep(null)
-      }
+      if (next < target) frame = requestAnimationFrame(advanceFrame)
+      else schedule()
     }
 
     function begin() {
+      if (document.hidden) return
       previousTime = undefined
-      target = requestedStep ?? Math.floor(progress.current) + 1
+      target = Math.floor(progress.current) + 1
       frame = requestAnimationFrame(advanceFrame)
     }
 
-    if (automatic && Number.isInteger(progress.current)) hold = window.setTimeout(begin, holdMs)
-    else begin()
+    startManual.current = () => {
+      window.clearTimeout(hold)
+      if (!frame) begin()
+    }
+
+    // Resume a paused rotation or honor an advance made just before the illustration became visible.
+    if (!Number.isInteger(progress.current) || (manual.current?.target ?? 0) > progress.current) begin()
+    else schedule()
 
     return () => {
+      startManual.current = null
       cancelAnimationFrame(frame)
       window.clearTimeout(hold)
     }
-  }, [active, visible, reduced, automatic, requestedStep])
+  }, [active, visible, reduced])
 
   function advance() {
-    setAutomatic(false)
-    const next = Math.floor(progress.current) + 1
+    const target = Math.floor(progress.current) + 1
     if (reduced) {
-      progress.current = next
-      setPosition(next)
-    } else {
-      setRequestedStep(next)
+      progress.current = target
+      setPosition(target)
+      return
     }
+
+    // Repeated input during a rotation claims that same destination and extends the manual hold.
+    manual.current = { target, resumeAt: performance.now() + manualIdleMs }
+    startManual.current?.()
   }
 
   const { nodes, edges } = showcasePose(position)
   return (
-    <div ref={illustration} className={`${styles.object} ${styles.treeShowcase}`}>
-      <svg viewBox="0 0 416 242" role="img" aria-label="Binary search tree rotating through four shapes">
+    <button
+      ref={illustration}
+      type="button"
+      className={`${styles.object} ${styles.treeShowcase}`}
+      onClick={advance}
+      aria-label="Advance tree"
+    >
+      <svg viewBox="0 0 416 242" aria-hidden="true">
         <g className={styles.treeEdges} strokeWidth="2">
           {edges.map(({ from, to }, index) => <line key={index} x1={from.x} y1={from.y} x2={to.x} y2={to.y} />)}
         </g>
@@ -113,17 +137,6 @@ export function TreeShowcase({ active }: { active: boolean }) {
           </g>
         ))}
       </svg>
-      <button
-        type="button"
-        className={styles.treeAdvance}
-        onClick={advance}
-        aria-label="Advance tree"
-        title={automatic && !reduced ? 'Advance tree and stop autoplay' : 'Advance tree'}
-      >
-        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 10h9m-4-4 4 4-4 4" />
-        </svg>
-      </button>
-    </div>
+    </button>
   )
 }

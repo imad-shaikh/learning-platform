@@ -79,7 +79,8 @@ test('keyboard push and pop reach each layer and stop at the ends', async ({ pag
 test('homepage examples use real interactions and link to the libraries', async ({ page }) => {
   await openStack(page, 390, 844)
   await scrollToLayer(page, 1)
-  const tree = page.getByRole('img', { name: 'Binary search tree rotating through four shapes' })
+  const tree = page.getByRole('button', { name: 'Advance tree' })
+  await expect(tree).toHaveCSS('cursor', 'pointer')
   await expect(tree.locator('[data-tree-node]')).toHaveCount(9)
   await expect(tree.locator('line')).toHaveCount(8)
 
@@ -150,7 +151,7 @@ test('showcase animates the same nodes and edges, then pauses on an inactive car
   await openStack(page)
   await scrollToLayer(page, 1)
   const nodes = page.locator('#learn [data-tree-node]')
-  const edges = page.locator('#learn svg[role="img"] line')
+  const edges = page.getByRole('button', { name: 'Advance tree' }).locator('line')
   const identity = () => nodes.evaluateAll((items) => items.map((item) => item.getAttribute('data-tree-node')))
   const pose = () => nodes.evaluateAll((items) => items.map((item) => item.getAttribute('transform')))
   const connectors = () => edges.evaluateAll((items) => items.map((item) => ['x1', 'y1', 'x2', 'y2'].map((attribute) => item.getAttribute(attribute))))
@@ -183,4 +184,39 @@ test('the showcase advances discretely when motion is reduced', async ({ page })
   const advanced = await root.getAttribute('transform')
   await page.waitForTimeout(1100)
   await expect(root).toHaveAttribute('transform', advanced!)
+})
+
+
+test('manual tree input coalesces rapid advances and resumes autoplay after five idle seconds', async ({ page }) => {
+  await page.clock.install()
+  await openStack(page)
+  await scrollToLayer(page, 1)
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 250)))
+  const tree = page.getByRole('button', { name: 'Advance tree' })
+  const nodes = tree.locator('[data-tree-node]')
+  const pose = () => nodes.evaluateAll((items) => items.map((item) => item.getAttribute('transform')))
+  const initial = await pose()
+
+  await tree.press('Enter')
+  await page.clock.runFor(320)
+  expect(await pose()).not.toEqual(initial)
+  await tree.press('Space')
+  await page.clock.runFor(1400)
+  // The second input claims the same rotation rather than stacking another one.
+  await expect(nodes.filter({ hasText: /^60$/ })).toHaveAttribute('transform', / 23\)$/)
+  const manualPose = await pose()
+
+  await page.clock.runFor(3450)
+  expect(await pose()).toEqual(manualPose)
+  await page.clock.runFor(520)
+  const autoplayPose = await pose()
+  expect(autoplayPose).not.toEqual(manualPose)
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await page.clock.runFor(1800)
+  expect(await pose()).toEqual(autoplayPose)
 })
