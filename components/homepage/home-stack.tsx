@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { PathfindingHeroDemo } from '@/components/pathfinding-hero-demo'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { brand } from '@/lib/brand'
-import { RotationExample, StackQuestion } from './stack-examples'
+import { StackQuestion } from './stack-examples'
+import { TreeShowcase } from './tree-showcase'
 import { StackIllustration, StackMark } from './stack-illustration'
 import styles from './home-stack.module.css'
 
@@ -155,7 +156,7 @@ export function HomeStack() {
               <PillarCopy index={1} title="Understand how things work." action="Browse lessons">
                 Explore computer science through clear explanations, visual examples, and the reasoning behind them.
               </PillarCopy>
-              <RotationExample />
+              <TreeShowcase active={!sticky || active === 1} />
             </StackLayer>
             <StackLayer index={2} inactive={sticky && active !== 2}>
               <PillarCopy index={2} title="See the logic in action." action="Open the playground">

@@ -79,11 +79,9 @@ test('keyboard push and pop reach each layer and stop at the ends', async ({ pag
 test('homepage examples use real interactions and link to the libraries', async ({ page }) => {
   await openStack(page, 390, 844)
   await scrollToLayer(page, 1)
-  await page.getByRole('button', { name: 'Rotate right' }).click()
-  await expect(page.getByRole('img', { name: /^Balanced tree/ })).toBeVisible()
-  await expect(page.getByText(/Height 2 · Balance factor 0/)).toBeVisible()
-  await page.getByRole('button', { name: 'Restore tree' }).click()
-  await expect(page.getByRole('img', { name: /^Unbalanced tree/ })).toBeVisible()
+  const tree = page.getByRole('img', { name: 'Binary search tree rotating through four shapes' })
+  await expect(tree.locator('[data-tree-node]')).toHaveCount(9)
+  await expect(tree.locator('line')).toHaveCount(8)
 
   await scrollToLayer(page, 2)
   const firstCell = page.getByRole('gridcell', { name: 'Open cell, row 1, column 1' })
@@ -145,4 +143,44 @@ test('reduced motion and short viewports expose all four cards in document order
   await end.scrollIntoViewIfNeeded()
   await expect(end).toBeInViewport()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+
+test('showcase animates the same nodes and edges, then pauses on an inactive card', async ({ page }) => {
+  await openStack(page)
+  await scrollToLayer(page, 1)
+  const nodes = page.locator('#learn [data-tree-node]')
+  const edges = page.locator('#learn svg[role="img"] line')
+  const identity = () => nodes.evaluateAll((items) => items.map((item) => item.getAttribute('data-tree-node')))
+  const pose = () => nodes.evaluateAll((items) => items.map((item) => item.getAttribute('transform')))
+  const connectors = () => edges.evaluateAll((items) => items.map((item) => ['x1', 'y1', 'x2', 'y2'].map((attribute) => item.getAttribute(attribute))))
+  const initialIds = await identity()
+  const initialPose = await pose()
+  const initialConnectors = await connectors()
+
+  await expect.poll(pose, { timeout: 6000 }).not.toEqual(initialPose)
+  await expect.poll(connectors).not.toEqual(initialConnectors)
+  expect(await identity()).toEqual(initialIds)
+
+  await scrollToLayer(page, 2)
+  const paused = await pose()
+  // Sample beyond a rotation's duration to catch an animation still running on the hidden card.
+  await page.waitForTimeout(1200)
+  expect(await pose()).toEqual(paused)
+  await scrollToLayer(page, 1)
+  await expect.poll(pose, { timeout: 6000 }).not.toEqual(paused)
+})
+
+test('the showcase advances discretely when motion is reduced', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./')
+  await expect(page.locator('[data-stack-mode]')).toHaveAttribute('data-stack-mode', 'flow')
+  await expect(page.locator('html')).toHaveClass(/dark/)
+  const root = page.locator('#learn [data-tree-node]').filter({ hasText: /^40$/ })
+  const initial = await root.getAttribute('transform')
+  await page.getByRole('button', { name: 'Advance tree' }).click()
+  await expect(root).not.toHaveAttribute('transform', initial!)
+  const advanced = await root.getAttribute('transform')
+  await page.waitForTimeout(1100)
+  await expect(root).toHaveAttribute('transform', advanced!)
 })

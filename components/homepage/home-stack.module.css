@@ -216,16 +216,27 @@
 
 .object { width: 100%; min-width: 0; position: relative; }
 .object svg { display: block; width: 100%; height: auto; overflow: visible; }
-.caption { margin-top: 9px; color: var(--stack-muted); font: 12px/1.5 var(--stack-mono); }
-.exampleActions { display: flex; margin-top: 12px; }
-.exampleActions button { gap: 4px; }
 .treeEdges { stroke: #b0c7c1; }
 .treeNodes { fill: #293f3c; stroke: #8ad8cb; }
-.treeLabels { fill: #f5f4ef; }
+.treeLabels { fill: #f5f4ef; font-family: var(--stack-mono); }
 .shell:has(.themeToggle[data-theme='light']) .treeEdges { stroke: #547d72; }
 
-.quiz { padding-top: 20px; border-top: 1px solid var(--stack-control-border); }
-.exampleLabel { margin-bottom: 9px; color: var(--stack-description); font: 11px var(--stack-mono); }
+.treeShowcase .treeAdvance {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 3px;
+  color: var(--stack-muted);
+  cursor: pointer;
+}
+
+.treeAdvance:hover { color: var(--stack-accent-text); }
+.treeAdvance svg { width: 19px; height: 19px; }
+
 .question { margin-bottom: 14px; font-size: 20px; font-weight: 700; }
 .question code, .code code { font: inherit; font-family: var(--stack-mono); }
 
@@ -331,9 +342,6 @@
   .action { margin-top: 13px; padding: 9px 12px; font-size: 13px; }
   .secondary { padding: 7px 10px; font-size: 12px; }
   .object svg { max-height: 200px; }
-  .caption { font-size: 10px; }
-  .quiz { padding-top: 10px; }
-  .exampleLabel { margin-bottom: 5px; font-size: 10px; }
   .question { margin-bottom: 9px; font-size: 17px; }
   .code { margin-bottom: 8px; padding: 8px; font-size: 13px; line-height: 1.5; }
   .choices { gap: 6px; }
