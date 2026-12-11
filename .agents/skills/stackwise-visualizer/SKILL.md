@@ -1,0 +1,30 @@
+---
+name: stackwise-visualizer
+description: Build or refine a Stackwise Playground or embedded visualizer. Use for interactive rendering, animation playback, learner challenges, and responsive and accessible simulator controls.
+---
+
+# Stackwise visualizer
+
+Follow [AGENTS.md](../../../AGENTS.md). Start with the existing engine contract and shared workspace.
+
+## Reuse the closest surface
+
+- Use `components/visualizer-workspace.tsx` for the shared header, navigator, and layout. Inspect `components/binary-search-tree-playground.tsx` and `components/bst-tree-diagram.tsx` for stable-node playback and challenge focus.
+- Use `components/caching-playground.tsx` for request-driven feedback or `components/load-balancing-playground.tsx` for pacing a simulation independently of modeled time.
+- Before writing new rendering or playback code, compare relevant licensed implementations. [Algorithm Visualizer](https://github.com/algorithm-visualizer/algorithm-visualizer) separates recorded commands from rendering. [OpenDSA](https://github.com/OpenDSA/OpenDSA) demonstrates explanations alongside visible state changes. Reuse the method without adopting a new framework. Check the exact license and preserve required notices for any code or asset adapted.
+
+## Design the interaction
+
+- Give learners a useful starting scenario. Let them predict, change one condition, and see why the outcome changes. Explain significant transitions and keep finished results visible.
+- Render engine state or frames. Preserve stable identity across meaningful moves. Keep layout, playback speeds, and accessibility presentation in the UI. Use the engine for challenge answers, simulated time, and acceptance of operations.
+- Reuse existing configuration, playback, and challenge controls. Make cancellation, reset, and mode-switch behavior predictable. Where animations apply, support pause and step, make the next action clear after completion, and preserve explanations with reduced motion.
+- Pair color with labels or a distinct shape for meaningful states such as the active pivot, an invalid action, or completion.
+- Wire to the existing module via `lib/modules.ts` where appropriate. A standalone visualizer can surface a real registry limitation without inventing a question bank or another registry.
+
+## Verify rendered behavior
+
+- Start with `tests/visualizer-layout.spec.ts` or the closest module's browser test. Verify normal and edge states, an active operation, pause and completion, and a challenge where applicable.
+- Inspect desktop and narrow mobile renders in light and dark modes. Check actual clipping and overflow during operations, including with shared navigation open and closed. Use the engine's real frames for animation checks.
+- Verify keyboard focus and operation of controls, labels and live feedback, and reduced motion. Review affected visual differences against the static export before updating baselines.
+
+Report the tested interactions and representative rendered states, including limits of any checks.
