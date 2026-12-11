@@ -1,4 +1,4 @@
 # Now
 
-- **Current** — Visualizer layouts approved. The BST correctness follow-up is the latest milestone.
+- **Current** — No active implementation.
 - **Next** — Await the next approved task.
