@@ -23,7 +23,7 @@ Follow [AGENTS.md](../../../AGENTS.md). Start with the existing engine contract 
 
 ## Verify rendered behavior
 
-- Start with `tests/visualizer-layout.spec.ts` or the closest module's browser test. Verify normal and edge states, an active operation, pause and completion, and a challenge where applicable.
+- Use `tests/visualizer-layout.spec.ts` for layout bounds and `tests/avl-visualizer.spec.ts` for individual rotations and reduced motion. Check normal and edge states, active, paused, and completed operations, and challenges where applicable.
 - Inspect desktop and narrow mobile renders in light and dark modes. Check actual clipping and overflow during operations, including with shared navigation open and closed. Use the engine's real frames for animation checks.
 - Verify keyboard focus and operation of controls, labels and live feedback, and reduced motion. Review affected visual differences against the static export before updating baselines.
 
