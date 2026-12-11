@@ -209,6 +209,62 @@ test('BST practice resumes at the new operations after the original bank was com
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('stackwise:binary-search-trees-progress') ?? '{}').challengeComplete)).toBe(true)
 })
 
+test('the AVL lesson connects to the shared visualizer and extends completed BST practice', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+  const progressKey = 'stackwise:binary-search-trees-progress'
+  const avlQuestions = binarySearchTreeQuestions.filter(({ lessonId }) => lessonId === 'avl-trees')
+  const bstQuestions = binarySearchTreeQuestions.filter(({ lessonId }) => !lessonId)
+  const legacyAnswers = Object.fromEntries(bstQuestions.map(({ id }, index) => [id, { attempted: true, correct: index > 0 }]))
+  await page.addInitScript(({ key, answers }) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ questionResults: answers, challengeComplete: true }))
+  }, { key: progressKey, answers: legacyAnswers })
+
+  await page.goto('./learn/')
+  await page.getByRole('searchbox', { name: 'Search lessons' }).fill('AVL')
+  await expect(page.getByRole('heading', { name: 'AVL Trees: How Rotations Keep Search Fast' })).toBeVisible()
+  await page.goto('./learn/topic/data-structures-algorithms/')
+  await page.getByRole('link', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs' }).click()
+  const navigation = page.getByRole('navigation', { name: 'Binary search trees module navigation' })
+  await navigation.getByRole('link', { name: 'AVL lesson', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'AVL Trees: How Rotations Keep Search Fast' })).toBeVisible()
+  await expect(navigation.getByRole('link', { name: 'AVL lesson', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(navigation.getByRole('link', { name: 'BST lesson', exact: true })).toBeVisible()
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /\/learning-platform\/learn\/avl-trees\/$/)
+  const diagram = page.getByRole('img', { name: /Inserting 20 under 10 creates a left-right bend/ })
+  await diagram.scrollIntoViewIfNeeded()
+  await expect.poll(() => diagram.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+
+  await navigation.getByRole('link', { name: 'Experiment', exact: true }).click()
+  await expect(page).toHaveURL(/\/playground\/binary-search-trees\/\?tree=avl$/)
+  await expect(page.getByLabel('Tree type')).toHaveValue('avl')
+  await page.getByLabel('Preset').selectOption('lr')
+  await page.getByLabel('Speed').selectOption('320')
+  await page.getByRole('button', { name: 'Run insert' }).click()
+  await expect(page.locator('.bst-tree-status[aria-live]')).toHaveText('Inserted 20. Balanced with 2 rotations.')
+
+  await navigation.getByRole('link', { name: 'Practice', exact: true }).click()
+  await expect(page).toHaveURL(/\/practice\/binary-search-trees\/$/)
+  await expect(page.getByRole('heading', { name: avlQuestions[0].prompt })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Read the lesson', exact: true })).toHaveAttribute('href', /\/learn\/avl-trees\/$/)
+  await expect(page.getByRole('link', { name: /Open simulation/ })).toHaveAttribute('href', /\/playground\/binary-search-trees\/\?tree=avl$/)
+
+  for (const [index, question] of avlQuestions.entries()) {
+    await expect(page.getByRole('heading', { name: question.prompt })).toBeVisible()
+    await page.getByRole('button', { name: new RegExp(`^${question.correctOptionId} `) }).click()
+    await page.getByRole('button', { name: 'Check answer' }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'Correct.' })).toContainText(question.explanation)
+    if (index === 0) await page.reload()
+    else await page.getByRole('button', { name: index === avlQuestions.length - 1 ? 'See results' : 'Next question' }).click()
+  }
+
+  await expect(page.getByRole('heading', { name: 'You finished this question bank.' })).toBeVisible()
+  const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), progressKey)
+  expect(stored.challengeComplete).toBe(true)
+  expect(stored.questionResults).toMatchObject(legacyAnswers)
+  expect(Object.keys(stored.questionResults)).toHaveLength(binarySearchTreeQuestions.length)
+})
+
 test('visualizer and practice libraries remain usable on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./playground/')

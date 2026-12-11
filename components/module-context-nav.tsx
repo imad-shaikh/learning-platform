@@ -6,25 +6,28 @@ type ModuleSurface = 'Learn' | 'Experiment' | 'Practice'
 type ModuleContextNavProps = {
   module: LearningModule
   current: ModuleSurface
+  lessonId?: string
 }
 
-const surfaceLinks = (module: LearningModule) => [
-  { label: 'Learn' as const, href: `/learn/${module.articleId}`, available: true },
-  { label: 'Experiment' as const, href: module.simulationHref, available: Boolean(module.simulationHref) },
-  { label: 'Practice' as const, href: module.practiceHref, available: Boolean(module.practiceHref) },
-]
-
-export function ModuleContextNav({ module, current }: ModuleContextNavProps) {
+export function ModuleContextNav({ module, current, lessonId = module.articleId }: ModuleContextNavProps) {
+  const companion = module.companionLesson
+  const onCompanion = current === 'Learn' && companion?.articleId === lessonId
+  const links = [
+    { label: onCompanion ? 'BST lesson' : 'Learn', href: `/learn/${module.articleId}`, active: current === 'Learn' && !onCompanion },
+    { label: 'Experiment', href: onCompanion ? companion.simulationHref : module.simulationHref, active: current === 'Experiment' },
+    { label: 'Practice', href: module.practiceHref, active: current === 'Practice' },
+    ...(companion ? [{ label: companion.label, href: `/learn/${companion.articleId}`, active: onCompanion }] : []),
+  ]
   return (
     <nav className="module-context-nav" aria-label={`${module.title} module navigation`}>
       <span className="module-context-label">This module</span>
       <div className="module-context-links">
-        {surfaceLinks(module).filter((link) => link.available && link.href).map((link) => (
+        {links.map((link) => link.href && (
           <Link
             key={link.label}
-            href={link.href!}
-            className={link.label === current ? 'module-context-link module-context-link-active' : 'module-context-link'}
-            aria-current={link.label === current ? 'page' : undefined}
+            href={link.href}
+            className={link.active ? 'module-context-link module-context-link-active' : 'module-context-link'}
+            aria-current={link.active ? 'page' : undefined}
           >
             {link.label}
           </Link>

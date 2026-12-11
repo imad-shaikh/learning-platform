@@ -32,6 +32,15 @@ describe('learning module registry', () => {
     expect(new Set(questionIds).size).toBe(questionIds.length)
   })
 
+  it('connects the AVL lesson to the existing tree module and question bank', () => {
+    const module = getModuleByArticleId('binary-search-trees')!
+    expect(getModuleByArticleId('avl-trees')).toBe(module)
+    expect(module.companionLesson?.simulationHref).toBe(`${module.simulationHref}/?tree=avl`)
+    const firstAvlQuestion = module.questions.findIndex((question) => question.id === 'avl-rr-insertion')
+    expect(module.questions[firstAvlQuestion - 1]?.id).toBe('bst-absent-vs-no-neighbor')
+    expect(module.questions.slice(firstAvlQuestion).every((question) => question.lessonId === 'avl-trees')).toBe(true)
+  })
+
   it('only exposes modules that belong to a topic', () => {
     expect(getModulesForTopic('systems').map((module) => module.id)).toEqual(['load-balancing', 'caching'])
     expect(getModulesForTopic('data-structures-algorithms').map((module) => module.id)).toEqual(['binary-search-trees'])

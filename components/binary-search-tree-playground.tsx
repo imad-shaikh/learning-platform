@@ -138,6 +138,9 @@ export function BinarySearchTreePlayground() {
   useEffect(() => {
     setChallengeComplete(loadModuleProgress(binarySearchTreeModule.id, window.localStorage).challengeComplete)
     setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if (new URLSearchParams(window.location.search).get('tree') === 'avl') {
+      setState({ type: 'avl', tree: createAvl(presets.balanced.values) })
+    }
   }, [])
 
   const currentStep = playback?.plan.steps[playback.index]

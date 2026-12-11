@@ -49,7 +49,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
             <div className="article-meta article-meta-large"><span>{article.dateLabel}</span><span aria-hidden="true">·</span><span>{article.tags.slice(0, 3).join(' · ')}</span></div>
           </header>
           {article.heroImage ? <img className="article-hero-image" src={assetPath(article.heroImage)} alt={`${article.title} illustration`} /> : null}
-          {module ? <section className="module-bridge" aria-label={`${module.title} learning module`}><h2>{module.title}</h2><p>{module.description}</p><ModuleContextNav module={module} current="Learn" /></section> : null}
+          {module ? <section className="module-bridge" aria-label={`${module.title} learning module`}><h2>{module.title}</h2><p>{module.description}</p><ModuleContextNav module={module} current="Learn" lessonId={article.id} /></section> : null}
           <ArticleToc headings={headings} />
           <MdxContent source={article.source} />
         </article>

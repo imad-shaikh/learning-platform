@@ -120,6 +120,11 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
 
   if (!question) return null
 
+  const companion = module.companionLesson
+  const companionQuestion = companion && question.lessonId === companion.articleId
+  const lessonId = companionQuestion ? companion.articleId : module.articleId
+  const simulationHref = companionQuestion ? companion.simulationHref : module.simulationHref
+
   return (
     <section className="practice-main module-practice" aria-labelledby="practice-title">
       <div className="practice-topline"><span>Question {String((reviewQueue ? reviewPosition + 1 : questions.findIndex((item) => item.id === question.id) + 1)).padStart(2, '0')} / {questions.length}</span><span className="muted-label">{module.title}</span></div>
@@ -129,7 +134,7 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
         {question.options.map((option) => <button key={option.id} type="button" className={`answer-option ${selectedOption === option.id ? 'answer-option-selected' : ''} ${submitted && option.id === question.correctOptionId ? 'answer-option-correct' : ''}`} onClick={() => !submitted && setSelectedOption(option.id)} disabled={submitted}><span className="answer-letter">{option.id.toUpperCase()}</span>{option.label}</button>)}
       </div>
       {result ? <div className={`answer-feedback ${result.correct ? 'answer-feedback-correct' : 'answer-feedback-incorrect'}`} role="status"><strong>{result.correct ? 'Correct.' : 'Not quite.'}</strong><span>{result.explanation}</span></div> : null}
-      <div className="practice-actions"><button type="button" className="button button-primary" onClick={submitAnswer} disabled={!selectedOption || submitted}>Check answer</button>{submitted ? <button type="button" className="button button-secondary" onClick={nextQuestion}>{(reviewQueue && reviewPosition === reviewQueue.length - 1) || (!reviewQueue && allQuestionsAttempted(progress, questions)) ? 'See results' : 'Next question'}</button> : null}<Link href={`/learn/${module.articleId}`} className="button button-secondary">Read the lesson</Link>{module.simulationHref ? <Link href={module.simulationHref} className="text-link">Open simulation <span aria-hidden="true">↗</span></Link> : null}</div>
+      <div className="practice-actions"><button type="button" className="button button-primary" onClick={submitAnswer} disabled={!selectedOption || submitted}>Check answer</button>{submitted ? <button type="button" className="button button-secondary" onClick={nextQuestion}>{(reviewQueue && reviewPosition === reviewQueue.length - 1) || (!reviewQueue && allQuestionsAttempted(progress, questions)) ? 'See results' : 'Next question'}</button> : null}<Link href={`/learn/${lessonId}`} className="button button-secondary">Read the lesson</Link>{simulationHref ? <Link href={simulationHref} className="text-link">Open simulation <span aria-hidden="true">↗</span></Link> : null}</div>
       <p className="muted-note" aria-live="polite">{attemptedCount} of {questions.length} questions attempted · {correctCount} correct · {incorrectCount} incorrect.</p>
     </section>
   )
