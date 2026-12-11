@@ -13,3 +13,7 @@ Only durable decisions and their rationale belong here. Current status is in [NO
 | D-027/D-048 — Use Chromium for routine CI, Firefox and WebKit for release behavior, and platform-specific Chromium visual baselines. Use Ubuntu 24.04 for Playwright 1.55. | Implemented | Covers browser and renderer differences while keeping routine CI focused. Revisit the runner pin once the Playwright dependency installation supports newer Ubuntu runners. |
 | D-055 — Use BST as the post-stabilization reference module. Ignore duplicate inserts and cap the interactive tree at 31 nodes. | Implemented | Proves that the existing manifest, registry, progress model, and pure engine structure support a full module without a generic simulation framework. |
 | D-056 — Use one shared collapsible navigator per visualizer, with simulation-specific controls in the workspace. Fit ordinary BSTs to available width and contain large-tree zoom and panning inside the canvas. | Implemented | Keeps comparisons and topology legible across navigation states and prevents control and canvas overflow without duplicating layout infrastructure. |
+
+## Homepage stack
+
+The approved prototype uses a homepage-only four-layer stack with native reversible scroll and direct navigation to the three libraries. The stack ends empty. Short viewports and reduced motion use document flow. The lowercase homepage wordmark is provisional. Internal branding and public URLs remain as established. The branch preview awaits release approval.
