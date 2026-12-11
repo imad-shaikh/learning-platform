@@ -1,0 +1,148 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const layerNames = ['stkwise', 'Understand how things work.', 'See the logic in action.', 'Test your understanding.']
+
+const counter = (page: Page, count: number) => page.getByText(`len(stk) = ${count}`, { exact: true })
+const pop = (page: Page) => page.getByRole('button', { name: /^Pop (current|final) layer$/ })
+const push = (page: Page) => page.getByRole('button', { name: 'Push previous layer back' })
+
+async function openStack(page: Page, width = 1280, height = 900) {
+  await page.setViewportSize({ width, height })
+  await page.goto('./')
+  await expect(page.locator('[data-stack-mode]')).toHaveAttribute('data-stack-mode', 'sticky')
+  await expect(counter(page, 4)).toBeVisible()
+}
+
+async function scrollToLayer(page: Page, index: number) {
+  await page.evaluate((layer) => {
+    const range = document.documentElement.scrollHeight - window.innerHeight
+    window.scrollTo(0, range * layer / 4)
+  }, index)
+  await expect(counter(page, 4 - index)).toBeVisible()
+}
+
+for (const [viewport, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844]] as const) {
+  test(`homepage stack follows reversible native scrolling on ${viewport}`, async ({ page }) => {
+    const theme = viewport === 'desktop' ? 'dark' : 'light'
+    await page.addInitScript((preference) => localStorage.setItem('stackwise-theme', preference), theme)
+    await openStack(page, width, height)
+    await expect(page.locator('[data-stack-mode]')).toHaveCSS('color-scheme', theme)
+    await expect(page.locator('[data-on]')).toHaveCount(4)
+    for (const index of [0, 1, 2, 3, 4, 3, 2, 1, 0]) {
+      await scrollToLayer(page, index)
+      await expect(page.locator('[data-on="true"]')).toHaveCount(4 - index)
+      const active = page.getByRole('article')
+      if (index < 4) {
+        await expect(active).toHaveCount(1)
+        await expect(active).toHaveAccessibleName(layerNames[index])
+        await expect(active.getByRole('heading', { name: layerNames[index], exact: true })).toBeInViewport()
+        const contained = await active.evaluate((card) => {
+          const outer = card.getBoundingClientRect()
+          return [...card.querySelectorAll('a, button, select, [role="img"]')].every((element) => {
+            const box = element.getBoundingClientRect()
+            return box.left >= outer.left - 1 && box.right <= outer.right + 1 &&
+              box.top >= outer.top - 1 && box.bottom <= outer.bottom + 1
+          })
+        })
+        expect(contained).toBe(true)
+      } else {
+        await expect(active).toHaveCount(0)
+        await expect(page.getByText('Stack empty.', { exact: true })).toBeInViewport()
+        await expect(pop(page)).toBeDisabled()
+        expect(await page.evaluate(() => Math.abs(document.documentElement.scrollHeight - scrollY - innerHeight))).toBeLessThan(2)
+      }
+      await expect(page.getByRole('navigation', { name: 'Primary navigation' })).toBeInViewport()
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await expect(page.locator('footer')).toHaveCount(0)
+  })
+}
+
+test('keyboard push and pop reach each layer and stop at the ends', async ({ page }) => {
+  await openStack(page)
+  await expect(push(page)).toBeDisabled()
+  await pop(page).focus()
+  for (const count of [3, 2, 1, 0]) {
+    await page.keyboard.press('Enter')
+    await expect(counter(page, count)).toBeVisible()
+    await expect(pop(page)).toBeFocused()
+  }
+  await expect(pop(page)).toBeDisabled()
+  await push(page).focus()
+  for (const count of [1, 2, 3, 4]) {
+    await page.keyboard.press('Space')
+    await expect(counter(page, count)).toBeVisible()
+  }
+  await expect(push(page)).toBeDisabled()
+})
+
+test('homepage examples use real interactions and link to the libraries', async ({ page }) => {
+  await openStack(page, 390, 844)
+  await scrollToLayer(page, 1)
+  await page.getByRole('button', { name: 'Rotate right' }).click()
+  await expect(page.getByRole('img', { name: /^Balanced tree/ })).toBeVisible()
+  await expect(page.getByText(/Height 2 · Balance factor 0/)).toBeVisible()
+  await page.getByRole('button', { name: 'Restore tree' }).click()
+  await expect(page.getByRole('img', { name: /^Unbalanced tree/ })).toBeVisible()
+
+  await scrollToLayer(page, 2)
+  const firstCell = page.getByRole('gridcell', { name: 'Open cell, row 1, column 1' })
+  await firstCell.focus()
+  await page.keyboard.press('ArrowRight')
+  const secondCell = page.getByRole('gridcell', { name: 'Open cell, row 1, column 2' })
+  await expect(secondCell).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('gridcell', { name: 'Wall cell, row 1, column 2' })).toBeFocused()
+  await page.getByRole('button', { name: 'New maze' }).click()
+  await expect(secondCell).toBeVisible()
+  await page.getByRole('button', { name: 'Run BFS' }).click()
+  await expect(page.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
+
+  await scrollToLayer(page, 3)
+  await page.getByRole('button', { name: 'B. 9' }).click()
+  await expect(page.getByText(/^Not quite/)).toBeVisible()
+  await page.getByRole('button', { name: 'C. 12' }).click()
+  await expect(page.getByText(/^Correct\./)).toBeVisible()
+
+  const destinations = [
+    [3, 'Open practice', /\/practice\/$/],
+    [2, 'Open the playground', /\/playground\/$/],
+    [1, 'Browse lessons', /\/learn\/$/],
+  ] as const
+  for (const [index, linkName, url] of destinations) {
+    await scrollToLayer(page, index)
+    await page.getByRole('link', { name: linkName, exact: true }).click()
+    await expect(page).toHaveURL(url)
+    await expect(page.locator('[data-stack-mode]')).toHaveCount(0)
+    await page.goBack()
+    await expect(page.locator('[data-stack-mode="sticky"]')).toBeVisible()
+  }
+})
+
+test('dark is the default and theme preference survives a refresh', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await openStack(page)
+  const toggle = page.getByRole('button', { name: 'Toggle color theme' })
+  const shell = page.locator('[data-stack-mode]')
+  await expect(shell).toHaveCSS('color-scheme', 'dark')
+  await toggle.click()
+  await expect(shell).toHaveCSS('color-scheme', 'light')
+  await page.reload()
+  await expect(shell).toHaveCSS('color-scheme', 'light')
+})
+
+test('reduced motion and short viewports expose all four cards in document order', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./')
+  await expect(page.locator('[data-stack-mode="flow"]')).toBeVisible()
+  await expect(pop(page)).toHaveCount(0)
+  await expect(page.getByRole('article')).toHaveCount(4)
+  await page.setViewportSize({ width: 320, height: 600 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(page.locator('[data-stack-mode="flow"]')).toBeVisible()
+  const end = page.getByText('Stack empty.', { exact: true })
+  await end.scrollIntoViewIfNeeded()
+  await expect(end).toBeInViewport()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
