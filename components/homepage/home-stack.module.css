@@ -117,7 +117,7 @@
 .deck { width: 100%; max-width: 1280px; margin: 0 auto; padding: 28px 30px 48px; }
 .stage { position: relative; }
 .deckHead { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px; }
-.state { color: var(--stack-muted); font: 12px var(--stack-mono); letter-spacing: .025em; }
+.state { color: var(--stack-muted); font: 12px/14px var(--stack-mono); letter-spacing: .025em; }
 .depthReadout { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .depth { display: flex; gap: 5px; }
 
@@ -319,7 +319,7 @@
   .deck { padding: 20px 16px 32px; }
   .deckHead { margin-bottom: 12px; }
   .depthReadout { gap: 8px; }
-  .state { font-size: 10px; }
+  .state { font-size: 10px; line-height: 12px; }
   .depth span { width: 16px; }
   .layer { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 20px; min-height: auto; padding: 24px 20px; }
   .layerMark { top: 10px; right: 12px; font-size: 9px; }
