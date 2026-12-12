@@ -294,7 +294,15 @@ test('visualizer and practice libraries remain usable on mobile', async ({ page 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./playground/')
   await expect(page.getByRole('heading', { name: 'Explore systems in motion.' })).toBeVisible()
-  await page.getByRole('link', { name: /Open visualizer/ }).first().click()
+  for (const title of ['Load balancing', 'Caching', 'Binary search trees']) {
+    const card = page.getByRole('link', { name: `Open visualizer: ${title}`, exact: true })
+    const diagram = card.locator('svg').first()
+    await expect(diagram).toBeVisible()
+    expect((await diagram.boundingBox())?.width).toBeGreaterThan(200)
+    expect((await diagram.boundingBox())?.height).toBeGreaterThan(90)
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await page.getByRole('link', { name: 'Open visualizer: Load balancing' }).locator('svg').first().click()
   await expect(page.getByRole('heading', { name: 'Load Balancing Simulator' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
