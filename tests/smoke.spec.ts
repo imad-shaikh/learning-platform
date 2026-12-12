@@ -461,8 +461,8 @@ test('reduced motion keeps pathfinding immediate and question focus usable', asy
   await expect(page.locator('#practice-title')).toBeFocused()
 })
 
-test('articles, images, themes and direct routes work at the deployment base path', async ({ page }) => {
-  for (const width of [390, 1280]) {
+for (const width of [390, 1280]) {
+  test(`articles, images, themes and direct routes work at the deployment base path · ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     for (const route of ['./', './learn/', './learn/010/', './learn/019/', './learn/020/', './playground/', './playground/load-balancing/', './playground/caching/', './practice/', './practice/load-balancing/', './practice/caching/']) {
       const response = await page.goto(route)
@@ -478,8 +478,8 @@ test('articles, images, themes and direct routes work at the deployment base pat
       await page.getByRole('button', { name: 'Toggle color theme' }).click()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     }
-  }
-})
+  })
+}
 
 test('every preserved article renders with working images', async ({ page }) => {
   for (const id of articleIds) {
