@@ -12,6 +12,7 @@ import styles from './home-stack.module.css'
 
 const layers = ['welcome', 'learn', 'playground', 'practice'] as const
 const stackSize = layers.length
+const digits = Array.from({ length: stackSize + 1 }, (_, digit) => digit)
 const clamp = (value: number) => Math.max(0, Math.min(stackSize, value))
 const scrollRange = () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
 
@@ -51,6 +52,7 @@ function PillarCopy({
 export function HomeStack() {
   const [sticky, setSticky] = useState(false)
   const [active, setActive] = useState(0)
+  const remaining = stackSize - active
   const surface = useRef<HTMLDivElement>(null)
   const popButton = useRef<HTMLButtonElement>(null)
   const pushButton = useRef<HTMLButtonElement>(null)
@@ -136,9 +138,19 @@ export function HomeStack() {
             <div className={styles.deckHead}>
               <span className={styles.state}>{active === stackSize ? 'stk = [ ]' : `stk.peek() → ${layers[active]}`}</span>
               <div className={styles.depthReadout}>
-                <span className={styles.state} aria-live="polite" aria-atomic="true">len(stk) = {stackSize - active}</span>
+                <span className={styles.state} aria-live="polite" aria-atomic="true">
+                  len(stk) ={' '}
+                  <span className={styles.digit}>
+                    <span className={styles.digitValue}>{remaining}</span>
+                    <span className={styles.digitWindow} aria-hidden="true">
+                      <span className={styles.digitReel} style={{ '--digit': remaining } as CSSProperties}>
+                        {digits.map((digit) => <span key={digit} data-digit={digit} />)}
+                      </span>
+                    </span>
+                  </span>
+                </span>
                 <div className={styles.depth} aria-hidden="true">
-                  {layers.map((layer, i) => <span key={layer} data-on={i < stackSize - active} />)}
+                  {layers.map((layer, i) => <span key={layer} data-on={i < remaining} />)}
                 </div>
               </div>
             </div>

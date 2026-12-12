@@ -61,6 +61,43 @@ for (const [viewport, width, height] of [['desktop', 1440, 900], ['mobile', 390,
   })
 }
 
+test('the stack digit reverses with scrolling and settles on the actual count', async ({ page }) => {
+  await openStack(page, 320, 800)
+  const readout = page.locator('[aria-atomic="true"]')
+  const reel = readout.locator('[style*="--digit"]')
+  const row = readout.locator('../..')
+  const height = await row.evaluate((element) => element.getBoundingClientRect().height)
+  const lineHeight = await reel.evaluate((element) => parseFloat(getComputedStyle(element).lineHeight))
+  const position = () => reel.evaluate((element) => new DOMMatrixReadOnly(getComputedStyle(element).transform).m42)
+
+  await expect(reel).toHaveCSS('transition-property', 'transform')
+  await expect.poll(position).toBe(-4 * lineHeight)
+
+  await page.evaluate(async () => {
+    window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * .075)
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+  })
+  expect(await readout.evaluate((element) => {
+    const box = element.getBoundingClientRect()
+    return element.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+  })).toBe(true)
+
+  await scrollToLayer(page, 2)
+  await expect.poll(position).toBe(-2 * lineHeight)
+  await scrollToLayer(page, 1)
+  await expect.poll(position).toBeLessThan(-2 * lineHeight)
+
+  // Reverse before the push animation has time to finish.
+  for (const layer of [4, 3, 0, 4]) {
+    await scrollToLayer(page, layer)
+    await expect(reel).toHaveCSS('--digit', String(4 - layer))
+    await expect(page.locator('[data-on="true"]')).toHaveCount(4 - layer)
+    expect(await row.evaluate((element) => element.getBoundingClientRect().height)).toBe(height)
+  }
+  await expect.poll(position).toBe(0)
+  await expect(emptyAnnouncement(page)).toHaveCount(1)
+})
+
 test('short desktop cards share a centerline before and after interaction', async ({ page }) => {
   await openStack(page, 1920, 768)
   const card = page.getByRole('article')
@@ -175,6 +212,9 @@ test('reduced motion and short viewports expose all four cards in document order
   await expect(page.locator('[data-stack-mode="flow"]')).toBeVisible()
   await expect(pop(page)).toHaveCount(0)
   await expect(page.getByRole('article')).toHaveCount(4)
+  await page.getByRole('button', { name: 'B. 9' }).click()
+  const feedback = page.getByText(/^Not quite/)
+  await expect(feedback).toHaveCSS('animation-name', 'none')
   await page.setViewportSize({ width: 320, height: 600 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect(page.locator('[data-stack-mode="flow"]')).toBeVisible()
