@@ -2,6 +2,7 @@ import { assetPath } from '@/lib/asset-path'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { InlineQuiz } from '@/components/inline-quiz'
 import { MdxContent } from '@/components/mdx-content'
 import { ArticleToc } from '@/components/article-toc'
 import { LessonNeighbors } from '@/components/lesson-navigator'
@@ -60,6 +61,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
             <div className={styles.readingBody}>
               {article.heroImage && <img className="article-hero-image" src={assetPath(article.heroImage)} alt={`${article.title} illustration`} />}
               <MdxContent source={article.source} />
+              {module && <InlineQuiz module={module} lessonId={article.id} surface="lesson" />}
               {topic && <LessonNeighbors article={article} topic={topic} topicArticles={getTopicArticles(topic.slug)} />}
             </div>
           </div>

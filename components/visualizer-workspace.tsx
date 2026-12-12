@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
+import { InlineQuiz } from '@/components/inline-quiz'
 import { ModuleContentNavigator } from '@/components/module-content-navigator'
 import { ModuleContextNav } from '@/components/module-context-nav'
 import { SiteHeader } from '@/components/site-header'
 import { learningModules, type LearningModule } from '@/lib/modules'
 
-export function VisualizerWorkspace({ title, module, children }: {
+export function VisualizerWorkspace({ title, module, lessonId = module.articleId, children }: {
   title: string
   module: LearningModule
+  lessonId?: LearningModule['articleId']
   children: ReactNode
 }) {
   return (
@@ -21,6 +23,7 @@ export function VisualizerWorkspace({ title, module, children }: {
               <ModuleContextNav module={module} current="Experiment" />
             </header>
             {children}
+            <InlineQuiz module={module} lessonId={lessonId} surface="visualizer" />
           </section>
         </div>
       </main>

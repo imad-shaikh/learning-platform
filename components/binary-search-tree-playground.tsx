@@ -262,10 +262,11 @@ export function BinarySearchTreePlayground() {
     finishChallenge()
   }
 
+  const lessonId = treeType === 'avl' ? binarySearchTreeModule.companionLesson?.articleId : undefined
   const canAnswer = mode === 'challenge' && challenge.value !== null && !challenge.feedback?.correct
 
   return (
-    <VisualizerWorkspace title="Binary search trees" module={binarySearchTreeModule}>
+    <VisualizerWorkspace title="Binary search trees" module={binarySearchTreeModule} lessonId={lessonId}>
       <div className="bst-config" role="group" aria-label="Tree configuration">
         <label className="bst-field"><span>Tree type</span><select value={treeType} aria-describedby="bst-switch-note" onChange={(event) => {
           const nextType = event.target.value as TreeState['type']
