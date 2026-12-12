@@ -8,7 +8,19 @@ User research: [Chinmay Govind website](https://cgovind.com), [repository](https
 
 Independently inspected [root instructions](https://github.com/chinmaygovind/website/blob/main/CLAUDE.md), [Drive router](https://github.com/chinmaygovind/website/blob/main/drive/CLAUDE.md), [push skill](https://github.com/chinmaygovind/website/blob/main/.claude/skills/push/SKILL.md), and selected passages in [scoring](https://github.com/chinmaygovind/website/blob/main/drive/docs/runs-and-scoring.md) and [testing](https://github.com/chinmaygovind/website/blob/main/drive/docs/testing.md). Useful patterns: scoped task-to-doc routing; independently testable subsystems; explicit invariants and regression history; tests selected by affected subsystem; avoid disrupting unrelated live sessions during deployment; replay validation and physics re-simulation. These are design references, not an audit of the whole codebase or a certification of security. Adapt principles rather than copying code, text, or tooling. Verify license and attribution for any future reuse.
 
-## Candidate games (research only)
+## First-priority game — head-to-head trivia
+
+**User direction (2026-12-12):** Basic competitive trivia is the preferred first game, ahead of Server Tycoon and Strategy Arena. Players select topics, challenge a friend, and each gets 10 questions and 60 seconds to answer them. Wrong answers subtract points. This is a future product priority, not permission to implement now.
+
+Suggested MVP (recommendations, not settled decisions): select one or more supported topics, create a private invite link/code, both players ready up, answer the same ten verified questions within a synchronized round, view final scores and review answers after both finish. No account required for a first private-room prototype if secure short-lived guest sessions suffice. Do not expose the answer key or correct-answer feedback before both players finish. Reuse canonical question IDs and verified educational material, but select short, unambiguous questions suited to timed play; keep competitive results separate from normal Practice progress.
+
+Scoring to review: +100 correct, -25 incorrect, 0 skipped/unanswered; no time bonus initially, ties allowed. These values, skipping, timing interpretation (60 seconds total per round recommended), readiness/start, question/option order, disconnect behavior, and tie rules need approval. Keep scores virtual. Offer untimed ordinary Practice outside the competitive mode; consider accessibility accommodations in later design.
+
+A local single-player timed round can validate question selection and scoring first, followed by a small authoritative private-room service for friend challenges. Static frontend can remain on GitHub Pages. A backend must validate room membership, immutable question-set/version, server deadline, one accepted answer per question, duplicate requests, scoring and final result; never trust client clocks or scores. Reconnect should restore accepted answers and remaining time. Test negative/zero scores, skips, deadline boundaries, concurrent submissions, stale/duplicate messages, two real browser sessions, mobile and accessibility. Do not build matchmaking, global leaderboards, accounts, chat, paid infrastructure or a general multiplayer framework for the first pilot.
+
+Question-bank readiness is a gate: enough distinct, accurate questions for the selected topics, balanced difficulty and a clean end-of-round explanation experience. Do not bulk-generate questions just to populate trivia before the content-quality audit and pilot are complete.
+
+## Other candidate games (research only)
 
 | Idea | Learning mechanic |
 | --- | --- |
@@ -19,7 +31,7 @@ Independently inspected [root instructions](https://github.com/chinmaygovind/web
 | Model Builder | Make learning decisions with data, model complexity, accuracy and computation tradeoffs. |
 | Probability/statistics puzzles | Reason about conditional probability, inference, sampling, risk and expected value. |
 
-Start with one polished browser-only pilot, chosen after researching existing games and observing actual learner needs. Evaluate fun, repeat play, transfer of learning, accessibility, performance and maintenance. Server Tycoon and Strategy Arena are leading candidates, not commitments. Use original mechanics/assets; verify intellectual-property rights. Keep scores virtual, not financial stakes. Initially discover games through Playground/Experiment, linked to relevant concepts; only consider a separate Arcade when volume and usage justify it. No additional top-level navigation now.
+Start with one polished browser-only pilot, chosen after researching existing games and observing actual learner needs. Evaluate fun, repeat play, transfer of learning, accessibility, performance and maintenance. Trivia is now the user-prioritized first game. Server Tycoon and Strategy Arena remain promising later candidates, not commitments. Use original mechanics/assets; verify intellectual-property rights. Keep scores virtual, not financial stakes. Initially discover games through Playground/Experiment, linked to relevant concepts; only consider a separate Arcade when volume and usage justify it. No additional top-level navigation now.
 
 ## Architecture: adopt principles now, infrastructure later
 

@@ -29,7 +29,7 @@ Future work only. These proposals and deferred ideas require separate approval b
 
 ### Educational games and multiplayer
 
-- Educational browser games and eventual online multiplayer are long-term product goals, not current implementation tasks. See [games roadmap](docs/games-roadmap.md) for pilot candidates, architecture boundaries, reference-project findings and staged infrastructure options. No new libraries, navigation section, account system or paid service until explicitly approved.
+- Educational browser games and eventual online multiplayer are long-term product goals, not current implementation tasks. First-priority game: friend-vs-friend trivia with topic selection, 10 questions per player, 60 seconds and negative scoring for wrong answers. See [games roadmap](docs/games-roadmap.md) for pilot candidates, architecture boundaries, reference-project findings and staged infrastructure options. No new libraries, navigation section, account system or paid service until explicitly approved.
 
 ### AI assistance, accounts, and infrastructure
 
