@@ -28,9 +28,7 @@ test.describe('visual regression baselines', () => {
         test(`${fixture.name} · ${viewport.name} · ${theme}`, async ({ page }) => {
           await page.setViewportSize({ width: viewport.width, height: viewport.height })
           await page.emulateMedia({ colorScheme: theme })
-          if (fixture.name === 'homepage') {
-            await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
-          }
+          await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
           await page.goto(fixture.route)
           if (fixture.name === 'homepage') {
             await expect(page.locator('[data-stack-mode]')).toHaveAttribute('data-stack-mode', 'sticky')
@@ -71,6 +69,7 @@ test.describe('visual regression baselines', () => {
       test(`playground navigator ${state} · ${theme}`, async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 900 })
         await page.emulateMedia({ colorScheme: theme })
+        await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
         await page.goto('./playground/load-balancing/')
         const collapse = page.getByRole('button', { name: 'Collapse visualizer navigator' })
         await expect(collapse).toBeVisible()
@@ -85,6 +84,7 @@ test.describe('visual regression baselines', () => {
     test(`mobile visualizer navigator drawer · ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 })
       await page.emulateMedia({ colorScheme: theme })
+      await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
       await page.goto('./playground/load-balancing/')
       await page.getByRole('button', { name: 'Switch visualizer' }).click()
       await expect(page.getByRole('dialog', { name: 'Choose a visualizer' })).toBeVisible()
@@ -94,6 +94,7 @@ test.describe('visual regression baselines', () => {
     test(`mobile question-bank navigator drawer · ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 })
       await page.emulateMedia({ colorScheme: theme })
+      await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
       await page.goto('./practice/caching/')
       await page.getByRole('button', { name: /Question bank Caching/ }).click()
       await expect(page.getByRole('dialog', { name: 'Choose a question bank' })).toBeVisible()

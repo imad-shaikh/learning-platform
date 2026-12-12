@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function PracticePage() {
   return (
     <div className="page-shell">
-      <SiteHeader active="Practice" />
+      <SiteHeader active="Practice" sectionHome />
       <main><section className="page-intro library-intro"><h1>Practice what you understand.</h1><p className="page-intro-copy">Choose a question bank, retrieve the idea, and connect it back to a working system.</p></section><PracticeLibrary modules={learningModules} /></main>
     </div>
   )

@@ -16,7 +16,7 @@ export default function LearnPage() {
 
   return (
     <div className="page-shell">
-      <SiteHeader active="Learn" />
+      <SiteHeader active="Learn" sectionHome />
       <main>
         <section className="page-intro">
           <h1>Learn the ideas behind the systems.</h1>

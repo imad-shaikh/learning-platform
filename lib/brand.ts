@@ -1,7 +1,8 @@
+const wordmark = ['stk', 'wise'] as const
+
 export const brand = {
-  name: 'Stackwise',
-  shortName: 'Stackwise',
-  mark: 'SW',
+  name: wordmark.join(''),
+  wordmark,
   title: 'Learn computer science by doing.',
   description: 'Learn computer science through clear explanations, interactive simulations, and hands-on practice.',
   nav: [
@@ -10,3 +11,5 @@ export const brand = {
     { label: 'Practice', href: '/practice' },
   ],
 } as const
+
+export type BrandSection = typeof brand.nav[number]['label']

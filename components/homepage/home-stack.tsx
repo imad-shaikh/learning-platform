@@ -3,11 +3,13 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { PathfindingHeroDemo } from '@/components/pathfinding-hero-demo'
+import { PrimaryNavigation } from '@/components/primary-navigation'
+import { StackMark } from '@/components/stack-mark'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { brand } from '@/lib/brand'
 import { StackQuestion } from './stack-examples'
 import { TreeShowcase } from './tree-showcase'
-import { StackIllustration, StackMark } from './stack-illustration'
+import { StackIllustration } from './stack-illustration'
 import styles from './home-stack.module.css'
 
 const layers = ['welcome', 'learn', 'playground', 'practice'] as const
@@ -124,12 +126,10 @@ export function HomeStack() {
       <Link className={styles.skip} href="/learn">Skip introduction and browse lessons</Link>
       <header className={styles.header}>
         <div className={styles.headerStart}>
-          <a className={styles.brand} href="#home" aria-label="stkwise home"><StackMark />stkwise</a>
-          <ThemeToggle className={styles.themeToggle} defaultDark iconOnly />
+          <a className={styles.brand} href="#home" aria-label={`${brand.name} home`}><StackMark />{brand.name}</a>
+          <ThemeToggle className={styles.themeToggle} />
         </div>
-        <nav className={styles.navigation} aria-label="Primary navigation">
-          {brand.nav.map(({ label, href }) => <Link key={href} href={href}>{label}</Link>)}
-        </nav>
+        <PrimaryNavigation className={styles.navigation} />
       </header>
 
       <main className={styles.deck} aria-label="Interactive homepage stack">
@@ -158,7 +158,7 @@ export function HomeStack() {
           <div className={styles.layers} ref={surface}>
             <StackLayer index={0} inactive={sticky && active !== 0}>
               <div>
-                <h1 id="welcome-title">stk<em>wise</em></h1>
+                <h1 id="welcome-title">{brand.wordmark[0]}<em>{brand.wordmark[1]}</em></h1>
                 <p className={styles.intro}>Learn the stack.</p>
                 <p className={styles.description}>From algorithms to systems, networking, and AI. Learn the ideas, run experiments, and test yourself.</p>
               </div>

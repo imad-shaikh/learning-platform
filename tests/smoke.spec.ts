@@ -4,7 +4,7 @@ import { binarySearchTreeQuestions } from '../content/questions/binary-search-tr
 
 test('core product navigation is available', async ({ page }) => {
   await page.goto('./')
-  await expect(page).toHaveTitle('Stackwise — Learn computer science by doing.')
+  await expect(page).toHaveTitle('stkwise — Learn computer science by doing.')
   await expect(page.getByRole('heading', { name: 'stkwise' })).toBeVisible()
   await expect(page.getByText('Learn the stack.', { exact: true })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Primary navigation' })).toBeVisible()
@@ -438,7 +438,11 @@ test('metadata and discovery endpoints preserve the deployment base path', async
 
   await page.goto('./learn/020/')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/learn\/020\/$/)
+  await expect(page.locator('meta[name="application-name"]')).toHaveAttribute('content', 'stkwise')
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /\/icon\.svg(?:\?.*)?$/)
+  const icon = await request.get('./icon.svg')
+  expect(icon.ok()).toBe(true)
+  expect(await icon.text()).toContain('<svg')
 })
 
 test('reduced motion keeps pathfinding immediate and question focus usable', async ({ page }) => {

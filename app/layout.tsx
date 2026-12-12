@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { brand } from '@/lib/brand'
 import { sitePath, siteUrl } from '@/lib/site'
+import { defaultTheme, themeInitializationScript } from '@/lib/theme'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -20,5 +21,10 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  return <html lang="en" suppressHydrationWarning><body>{children}</body></html>
+  return (
+    <html lang="en" className={defaultTheme} data-theme={defaultTheme} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} /></head>
+      <body>{children}</body>
+    </html>
+  )
 }
