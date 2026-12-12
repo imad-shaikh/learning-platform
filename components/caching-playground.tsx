@@ -1,5 +1,6 @@
 'use client'
 
+import { ArrowUpRight } from '@/components/control-icons'
 import { useEffect, useMemo, useState } from 'react'
 import { VisualizerWorkspace } from '@/components/visualizer-workspace'
 import { cachingModule } from '@/lib/modules'
@@ -28,7 +29,7 @@ export function CachingPlayground() {
       <div className="cache-topology" aria-label="Client cache database topology">
         <div className="cache-topology-flow"><div className="cache-topology-node"><strong>Client</strong><small>request</small></div><span aria-hidden="true">→</span><div className="cache-topology-node cache-topology-cache"><strong>Cache</strong><small>{cache.entries.length} / {capacity} stored</small></div><span aria-hidden="true">→</span><div className="cache-topology-node"><strong>Database</strong><small>source of truth</small></div></div>
         <div className="cache-request-list" role="group" aria-label="Request an item">
-          {items.map((item) => <button key={item} type="button" className="cache-request-button" onClick={() => requestItem(item)}>{item}<span aria-hidden="true">↗</span></button>)}
+          {items.map((item) => <button key={item} type="button" className="cache-request-button" onClick={() => requestItem(item)}>{item}<ArrowUpRight /></button>)}
         </div>
         <p className="visualizer-canvas-note">Check the cache first. Misses read the database and populate the cache.</p>
       </div>

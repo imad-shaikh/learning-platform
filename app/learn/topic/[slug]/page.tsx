@@ -1,3 +1,4 @@
+import { ArrowUpRight } from '@/components/control-icons'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -58,7 +59,7 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
           <div className="module-card-list">
             {modules.map((module) => <article className="module-card" key={module.id}>
               <div><h3>{module.title}</h3><p>{module.description}</p></div>
-              <div className="module-links">{module.simulationHref ? <Link href={module.simulationHref} className="text-link">{module.simulationLabel ?? 'Open simulation'} <span aria-hidden="true">↗</span></Link> : null}<Link href={module.practiceHref} className="text-link">{module.practiceLabel} <span aria-hidden="true">↗</span></Link></div>
+              <div className="module-links">{module.simulationHref ? <Link href={module.simulationHref} className="text-link">{module.simulationLabel ?? 'Open simulation'} <ArrowUpRight /></Link> : null}<Link href={module.practiceHref} className="text-link">{module.practiceLabel} <ArrowUpRight /></Link></div>
             </article>)}
           </div>
         </section> : null}

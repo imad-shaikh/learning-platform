@@ -1,5 +1,6 @@
 'use client'
 
+import { ChevronDown } from '@/components/control-icons'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { topics } from '@/lib/topics'
@@ -159,7 +160,7 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
       <div className="content-navigator-mobile">
         <button ref={mobileTriggerRef} type="button" className="content-navigator-mobile-trigger" onClick={() => setMobileOpen(true)} aria-expanded={mobileOpen} aria-haspopup="dialog">
           {kind === 'visualizer' ? <strong>Switch visualizer</strong> : <span><span className="eyebrow">Question bank</span><strong>{currentModule?.title ?? 'Choose one'}</strong></span>}
-          <span aria-hidden="true">⌄</span>
+          <ChevronDown />
         </button>
         {mobileOpen ? (
           <div className="content-navigator-drawer-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setMobileOpen(false) }}>

@@ -1,5 +1,6 @@
 'use client'
 
+import { ArrowUpRight } from '@/components/control-icons'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { gradeAnswer } from '@/content/questions/types'
@@ -111,7 +112,7 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
         <div className="practice-actions">
           {incorrectCount > 0 ? <button type="button" className="button button-primary" onClick={reviewIncorrect}>Review incorrect answers</button> : null}
           <Link href={`/learn/${module.articleId}`} className="button button-secondary">Read the lesson</Link>
-          {module.simulationHref ? <Link href={module.simulationHref} className="text-link">Open simulation <span aria-hidden="true">↗</span></Link> : null}
+          {module.simulationHref ? <Link href={module.simulationHref} className="text-link">Open simulation <ArrowUpRight /></Link> : null}
         </div>
         <p className="muted-note" aria-live="polite">Progress stays in this browser.</p>
       </section>
@@ -134,7 +135,7 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
         {question.options.map((option) => <button key={option.id} type="button" className={`answer-option ${selectedOption === option.id ? 'answer-option-selected' : ''} ${submitted && option.id === question.correctOptionId ? 'answer-option-correct' : ''}`} onClick={() => !submitted && setSelectedOption(option.id)} disabled={submitted}><span className="answer-letter">{option.id.toUpperCase()}</span>{option.label}</button>)}
       </div>
       {result ? <div className={`answer-feedback ${result.correct ? 'answer-feedback-correct' : 'answer-feedback-incorrect'}`} role="status"><strong>{result.correct ? 'Correct.' : 'Not quite.'}</strong><span>{result.explanation}</span></div> : null}
-      <div className="practice-actions"><button type="button" className="button button-primary" onClick={submitAnswer} disabled={!selectedOption || submitted}>Check answer</button>{submitted ? <button type="button" className="button button-secondary" onClick={nextQuestion}>{(reviewQueue && reviewPosition === reviewQueue.length - 1) || (!reviewQueue && allQuestionsAttempted(progress, questions)) ? 'See results' : 'Next question'}</button> : null}<Link href={`/learn/${lessonId}`} className="button button-secondary">Read the lesson</Link>{simulationHref ? <Link href={simulationHref} className="text-link">Open simulation <span aria-hidden="true">↗</span></Link> : null}</div>
+      <div className="practice-actions"><button type="button" className="button button-primary" onClick={submitAnswer} disabled={!selectedOption || submitted}>Check answer</button>{submitted ? <button type="button" className="button button-secondary" onClick={nextQuestion}>{(reviewQueue && reviewPosition === reviewQueue.length - 1) || (!reviewQueue && allQuestionsAttempted(progress, questions)) ? 'See results' : 'Next question'}</button> : null}<Link href={`/learn/${lessonId}`} className="button button-secondary">Read the lesson</Link>{simulationHref ? <Link href={simulationHref} className="text-link">Open simulation <ArrowUpRight /></Link> : null}</div>
       <p className="muted-note" aria-live="polite">{attemptedCount} of {questions.length} questions attempted · {correctCount} correct · {incorrectCount} incorrect.</p>
     </section>
   )
