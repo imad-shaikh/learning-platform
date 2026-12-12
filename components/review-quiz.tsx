@@ -4,18 +4,8 @@ import { ArrowUpRight } from '@/components/control-icons'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { gradeAnswer } from '@/content/questions/types'
-import {
-  allQuestionsAttempted,
-  attemptedQuestionCount,
-  correctQuestionCount,
-  emptyProgress,
-  incorrectQuestionIds,
-  isQuestionAttempted,
-  loadModuleProgress,
-  recordQuestionResult,
-  saveModuleProgress,
-  type ModuleProgress,
-} from '@/lib/progress'
+import { allQuestionsAttempted, emptyProgress, loadModuleProgress, questionProgress, saveModuleProgress } from '@/lib/progress'
+import { advanceQuizSession, beginIncorrectReview, selectQuizAnswer, startQuizSession, submitQuizAnswer } from '@/lib/quiz-session'
 import type { LearningModule } from '@/lib/modules'
 
 interface ReviewQuizProps {
@@ -25,22 +15,14 @@ interface ReviewQuizProps {
 
 export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
   const questions = module.questions
-  const [progress, setProgress] = useState<ModuleProgress>(() => emptyProgress())
-  const [questionId, setQuestionId] = useState<string | null>(null)
-  const [selectedOption, setSelectedOption] = useState<string | null>(null)
-  const [submitted, setSubmitted] = useState(false)
-  const [reviewQueue, setReviewQueue] = useState<string[] | null>(null)
-  const [reviewPosition, setReviewPosition] = useState(0)
+  const [session, setSession] = useState(() => startQuizSession(questions, emptyProgress()))
+  const { progress, questionId, selectedOption, submitted, reviewQueue, reviewPosition } = session
   const [hydrated, setHydrated] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
     const stored = loadModuleProgress(module.id, window.localStorage)
-    const firstUnanswered = questions.find((question) => !isQuestionAttempted(stored, question.id))
-    setProgress(stored)
-    setQuestionId(firstUnanswered?.id ?? null)
-    setReviewQueue(null)
-    setReviewPosition(0)
+    setSession(startQuizSession(questions, stored))
     setHydrated(true)
   }, [module.id, questions])
 
@@ -53,50 +35,19 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
     () => question && selectedOption && submitted ? gradeAnswer(question, selectedOption) : null,
     [question, selectedOption, submitted],
   )
-  const attemptedCount = attemptedQuestionCount(progress)
-  const correctCount = correctQuestionCount(progress)
+  const { attempted: attemptedCount, correct: correctCount } = questionProgress(progress, questions)
   const incorrectCount = attemptedCount - correctCount
   const complete = hydrated && allQuestionsAttempted(progress, questions) && !question
 
-  const clearAnswer = () => {
-    setSelectedOption(null)
-    setSubmitted(false)
-  }
-
   const submitAnswer = () => {
-    if (!question || !selectedOption) return
-    const graded = gradeAnswer(question, selectedOption)
-    const nextProgress = recordQuestionResult(progress, question.id, graded.correct)
-    setProgress(nextProgress)
-    saveModuleProgress(module.id, nextProgress, window.localStorage)
-    setSubmitted(true)
+    const next = submitQuizAnswer(session, questions, loadModuleProgress(module.id, window.localStorage))
+    if (next === session) return
+    setSession(next)
+    saveModuleProgress(module.id, next.progress, window.localStorage)
   }
 
-  const nextQuestion = () => {
-    if (reviewQueue) {
-      const nextId = reviewQueue[reviewPosition + 1]
-      if (!nextId) {
-        setReviewQueue(null)
-        setReviewPosition(0)
-        setQuestionId(null)
-      } else {
-        setReviewPosition((current) => current + 1)
-        setQuestionId(nextId)
-      }
-    } else {
-      const nextId = questions.find((item) => !isQuestionAttempted(progress, item.id))?.id ?? null
-      setQuestionId(nextId)
-    }
-    clearAnswer()
-  }
-
-  const reviewIncorrect = () => {
-    const queue = incorrectQuestionIds(progress).filter((id) => questions.some((item) => item.id === id))
-    setReviewQueue(queue)
-    setReviewPosition(0)
-    setQuestionId(queue[0] ?? null)
-    clearAnswer()
-  }
+  const nextQuestion = () => setSession((current) => advanceQuizSession(current, questions))
+  const reviewIncorrect = () => setSession((current) => beginIncorrectReview(current, questions))
 
   if (!hydrated) {
     return <section className="practice-main module-practice" aria-labelledby="practice-title"><p className="muted-note">Loading your review…</p></section>
@@ -132,7 +83,7 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
       <h2 id="practice-title" ref={headingRef} tabIndex={-1}>{question.prompt}</h2>
       <p className="practice-prompt">{supportingCopy}</p>
       <div className="answer-list">
-        {question.options.map((option) => <button key={option.id} type="button" className={`answer-option ${selectedOption === option.id ? 'answer-option-selected' : ''} ${submitted && option.id === question.correctOptionId ? 'answer-option-correct' : ''}`} onClick={() => !submitted && setSelectedOption(option.id)} disabled={submitted}><span className="answer-letter">{option.id.toUpperCase()}</span>{option.label}</button>)}
+        {question.options.map((option) => <button key={option.id} type="button" className={`answer-option ${selectedOption === option.id ? 'answer-option-selected' : ''} ${submitted && option.id === question.correctOptionId ? 'answer-option-correct' : ''}`} onClick={() => setSession((current) => selectQuizAnswer(current, questions, option.id))} disabled={submitted}><span className="answer-letter">{option.id.toUpperCase()}</span>{option.label}</button>)}
       </div>
       {result ? <div className={`answer-feedback ${result.correct ? 'answer-feedback-correct' : 'answer-feedback-incorrect'}`} role="status"><strong>{result.correct ? 'Correct.' : 'Not quite.'}</strong><span>{result.explanation}</span></div> : null}
       <div className="practice-actions"><button type="button" className="button button-primary" onClick={submitAnswer} disabled={!selectedOption || submitted}>Check answer</button>{submitted ? <button type="button" className="button button-secondary" onClick={nextQuestion}>{(reviewQueue && reviewPosition === reviewQueue.length - 1) || (!reviewQueue && allQuestionsAttempted(progress, questions)) ? 'See results' : 'Next question'}</button> : null}<Link href={`/learn/${lessonId}`} className="button button-secondary">Read the lesson</Link>{simulationHref ? <Link href={simulationHref} className="text-link">Open simulation <ArrowUpRight /></Link> : null}</div>
