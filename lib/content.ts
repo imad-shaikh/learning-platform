@@ -129,9 +129,9 @@ export function slugifyHeading(title: string) {
     .replace(/-+/g, '-') || 'section'
 }
 
-export function getArticleHeadings(source: string): ArticleHeading[] {
+function locateArticleHeadings(source: string) {
   const usedIds = new Map<string, number>()
-  const headings: ArticleHeading[] = []
+  const headings: Array<{ heading: ArticleHeading; start: number; end: number }> = []
 
   for (const match of source.matchAll(/^(#{2,3})\s+(.+?)\s*#?\s*$/gm)) {
     const level = match[1].length as 2 | 3
@@ -139,10 +139,30 @@ export function getArticleHeadings(source: string): ArticleHeading[] {
     const baseId = slugifyHeading(title)
     const count = usedIds.get(baseId) ?? 0
     usedIds.set(baseId, count + 1)
-    headings.push({ level, title, id: count === 0 ? baseId : `${baseId}-${count + 1}` })
+    headings.push({
+      heading: { level, title, id: count === 0 ? baseId : `${baseId}-${count + 1}` },
+      start: match.index!,
+      end: match.index! + match[0].length,
+    })
   }
 
   return headings
+}
+
+export function getArticleHeadings(source: string): ArticleHeading[] {
+  return locateArticleHeadings(source).map(({ heading }) => heading)
+}
+
+/** Return the direct body of a heading, excluding the next heading and its contents. */
+export function getArticleSection(source: string, sectionId: string) {
+  const headings = locateArticleHeadings(source)
+  const index = headings.findIndex(({ heading }) => heading.id === sectionId)
+  if (index === -1) return undefined
+  const current = headings[index]
+  return {
+    ...current.heading,
+    source: source.slice(current.end, headings[index + 1]?.start ?? source.length).trim(),
+  }
 }
 
 export function getArticle(id: string) {

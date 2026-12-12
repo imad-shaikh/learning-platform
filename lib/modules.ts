@@ -59,6 +59,10 @@ export const learningModules: LearningModule[] = [
   },
 ]
 
+export function questionsForLesson(module: LearningModule, articleId: ArticleId) {
+  return module.questions.filter((question) => (question.lessonId ?? module.articleId) === articleId)
+}
+
 export function getModuleByArticleId(articleId: string) {
   return learningModules.find((module) => module.articleId === articleId || module.companionLesson?.articleId === articleId)
 }
