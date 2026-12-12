@@ -6,6 +6,7 @@ export type { ReviewQuestion } from './types'
 export const cachingQuestions: CachingQuestion[] = [
   {
     id: 'caching-first-check',
+    reference: { sectionId: 'a-common-pattern' },
     prompt: 'What happens on a cache hit?',
     options: [
       { id: 'a', label: 'The value is served from the cache without querying the database.' },
@@ -17,6 +18,7 @@ export const cachingQuestions: CachingQuestion[] = [
   },
   {
     id: 'caching-miss-path',
+    reference: { sectionId: 'a-common-pattern' },
     prompt: 'What is the usual cache-aside behavior after a miss?',
     options: [
       { id: 'a', label: 'Return an empty response and never consult the source.' },
@@ -28,6 +30,7 @@ export const cachingQuestions: CachingQuestion[] = [
   },
   {
     id: 'caching-lru',
+    reference: { sectionId: 'a-common-pattern', note: "A cache with limited capacity needs an eviction policy. LRU (least recently used) tracks access recency and removes the least recently accessed entry when a new entry needs room." },
     prompt: 'Which key does LRU evict when a full cache receives a new key?',
     options: [
       { id: 'a', label: 'The key used most recently.' },
@@ -39,6 +42,7 @@ export const cachingQuestions: CachingQuestion[] = [
   },
   {
     id: 'caching-capacity',
+    reference: { sectionId: 'a-common-pattern', note: "Capacity limits how much of the active working set can remain cached. Increasing capacity costs memory and can reduce misses, but freshness is a separate concern." },
     prompt: 'What tradeoff does a larger cache capacity usually introduce?',
     options: [
       { id: 'a', label: 'It can improve hit rate but consumes more memory.' },
@@ -50,6 +54,7 @@ export const cachingQuestions: CachingQuestion[] = [
   },
   {
     id: 'caching-staleness',
+    reference: { sectionId: 'freshness-is-the-hard-part' },
     prompt: 'Why is cache invalidation part of cache design?',
     options: [
       { id: 'a', label: 'Cached copies can outlive changes in the source data.' },
@@ -61,6 +66,7 @@ export const cachingQuestions: CachingQuestion[] = [
   },
   {
     id: 'caching-measurement',
+    reference: { sectionId: 'freshness-is-the-hard-part', note: "Measure hit rate alongside request latency, eviction rate, and traffic to the backing source. A high hit rate alone does not guarantee a faster or less expensive system." },
     prompt: 'Which metric best shows whether a read cache is helping its workload?',
     options: [
       { id: 'a', label: 'Cache hit rate together with latency and source-load measurements.' },

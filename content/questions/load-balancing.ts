@@ -5,6 +5,7 @@ export type { ReviewQuestion } from './types'
 export const loadBalancingQuestions: ReviewQuestion[] = [
   {
     id: 'load-balancing-responsibility',
+    reference: { sectionId: 'what-a-load-balancer-does' },
     prompt: 'What is the primary responsibility of a load balancer?',
     options: [
       { id: 'a', label: 'Store every request for replay.' },
@@ -16,6 +17,7 @@ export const loadBalancingQuestions: ReviewQuestion[] = [
   },
   {
     id: 'load-balancing-statelessness',
+    reference: { sectionId: 'keep-services-stateless' },
     prompt: 'Why does statelessness make horizontal scaling easier?',
     options: [
       { id: 'a', label: 'Any healthy instance can handle the next request.' },
@@ -27,6 +29,7 @@ export const loadBalancingQuestions: ReviewQuestion[] = [
   },
   {
     id: 'load-balancing-round-robin',
+    reference: { sectionId: 'what-a-load-balancer-does', note: "Round robin selects eligible targets in a repeating order. It does not measure how much work each request requires." },
     prompt: 'What does round robin optimize for in its simplest form?',
     options: [
       { id: 'a', label: 'Sending every request to the fastest server.' },
@@ -38,6 +41,7 @@ export const loadBalancingQuestions: ReviewQuestion[] = [
   },
   {
     id: 'load-balancing-weighted',
+    reference: { sectionId: 'what-a-load-balancer-does', note: "Weighted round robin assigns each eligible target a relative weight, often based on capacity, and distributes a proportionate share of requests across the schedule." },
     prompt: 'When is weighted round robin useful?',
     options: [
       { id: 'a', label: 'When all servers must receive exactly the same traffic.' },
@@ -49,6 +53,7 @@ export const loadBalancingQuestions: ReviewQuestion[] = [
   },
   {
     id: 'load-balancing-least-connections',
+    reference: { sectionId: 'what-a-load-balancer-does', note: "Least connections selects a healthy target based on the current number of active connections. The simulation models active requests as that load signal." },
     prompt: 'What signal does least connections use to choose a target?',
     options: [
       { id: 'a', label: 'The number of active requests on each eligible target.' },
@@ -60,6 +65,7 @@ export const loadBalancingQuestions: ReviewQuestion[] = [
   },
   {
     id: 'load-balancing-queues',
+    reference: { sectionId: 'keep-services-stateless', note: "A bounded queue limits outstanding work. Once eligible servers and their queues are full, an overload policy must reject, shed, or otherwise control new work rather than allow the backlog to grow indefinitely." },
     prompt: 'What happens when all healthy servers reach their active and queue capacity?',
     options: [
       { id: 'a', label: 'The system should accept unlimited work.' },
@@ -71,6 +77,7 @@ export const loadBalancingQuestions: ReviewQuestion[] = [
   },
   {
     id: 'load-balancing-failure-recovery',
+    reference: { sectionId: 'what-a-load-balancer-does', note: "Health checks determine routing eligibility, not whether unfinished work completed. The simulation requeues unfinished work when a server fails. Real services need explicit failure handling, retry limits, and idempotency where retries could repeat side effects." },
     prompt: 'What should happen when a target fails while it has unfinished work?',
     options: [
       { id: 'a', label: 'Keep routing new work to it until it recovers.' },
