@@ -270,6 +270,10 @@ export function BinarySearchTreePlayground() {
       <div className="bst-config" role="group" aria-label="Tree configuration">
         <label className="bst-field"><span>Tree type</span><select value={treeType} aria-describedby="bst-switch-note" onChange={(event) => {
           const nextType = event.target.value as TreeState['type']
+          const url = new URL(window.location.href)
+          if (nextType === 'avl') url.searchParams.set('tree', nextType)
+          else url.searchParams.delete('tree')
+          window.history.replaceState(null, '', url)
           resetToSeed(seed, `${nextType === 'avl' ? 'AVL' : 'Standard BST'} reloaded from the same starting values.`, nextType)
         }}><option value="bst">Standard BST</option><option value="avl">AVL</option></select></label>
         <label className="bst-field"><span>Preset</span><select value={seed.preset} onChange={(event) => selectPreset(event.target.value as keyof typeof presets)}>

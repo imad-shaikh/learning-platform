@@ -8,7 +8,7 @@ import { ArticleToc } from '@/components/article-toc'
 import { LessonNeighbors } from '@/components/lesson-navigator'
 import { TopicExplorer } from '@/components/topic-explorer'
 import styles from '@/components/learn-layout.module.css'
-import { ModuleContextNav } from '@/components/module-context-nav'
+import { LearningHeader } from '@/components/module-context-nav'
 import { SiteHeader } from '@/components/site-header'
 import { getArticle, getArticleHeadings, getArticleIds, getArticleCards, getTopicArticles } from '@/lib/content'
 import { getModuleByArticleId } from '@/lib/modules'
@@ -27,6 +27,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: article.title,
     description: article.description,
     alternates: { canonical: sitePath(`/learn/${article.id}/`) },
+    openGraph: {
+      type: 'article',
+      publishedTime: new Date(article.pubDate).toISOString(),
+    },
   }
 }
 
@@ -42,7 +46,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
 
   return (
     <div className={`page-shell ${styles.shell}`}>
-      <SiteHeader active="Learn" />
+      {module ? <LearningHeader module={module} current="Learn" lessonId={article.id} /> : <SiteHeader active="Learn" />}
       <main className={`${styles.workspace} ${styles.reading}`}>
         <TopicExplorer lessons={links} currentLesson={currentLesson} />
         <article className={styles.editorial}>
@@ -53,9 +57,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
           <header className="article-header">
             <h1>{article.title}</h1>
             <p className="article-lede">{article.description}</p>
-            <div className="article-meta article-meta-large"><span>{article.dateLabel}</span><span aria-hidden="true">·</span><span>{article.tags.slice(0, 3).join(' · ')}</span></div>
+            {article.tags.length > 0 && (
+              <div className="article-meta article-meta-large"><span>{article.tags.slice(0, 3).join(' · ')}</span></div>
+            )}
           </header>
-          {module && <ModuleContextNav module={module} current="Learn" lessonId={article.id} />}
           <div className={`${styles.readingGrid} ${headings.length >= 4 ? styles.hasContents : ''}`}>
             <ArticleToc headings={headings} />
             <div className={styles.readingBody}>

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { topics } from '@/lib/topics'
 import { loadModuleProgress, questionProgress, type ModuleProgress } from '@/lib/progress'
-import { browserProgressStorage } from '@/lib/progress-storage'
+import { browserProgressStorage, subscribeBrowserProgress } from '@/lib/progress-storage'
 import type { LearningModule } from '@/lib/modules'
 import practiceStyles from './practice-library.module.css'
 
@@ -52,12 +52,19 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
       setCollapsed(false)
     }
     setPreferenceLoaded(true)
+  }, [kind])
+
+  useEffect(() => {
     if (kind !== 'practice') return
 
-    const nextProgress = Object.fromEntries(
-      availableModules.map((module) => [module.id, loadModuleProgress(module.id, browserProgressStorage())]),
-    )
-    setProgressByModule(nextProgress)
+    function readProgress() {
+      setProgressByModule(Object.fromEntries(
+        availableModules.map((module) => [module.id, loadModuleProgress(module.id, browserProgressStorage())]),
+      ))
+    }
+
+    readProgress()
+    return subscribeBrowserProgress(readProgress)
   }, [availableModules, kind])
 
   useEffect(() => {

@@ -1,4 +1,7 @@
-.shell { overflow: clip; }
+.shell {
+  --learn-sticky-top: calc(var(--learning-chrome-height, 0px) + 16px);
+  overflow: clip;
+}
 
 .intro {
   padding: 42px 0 22px;
@@ -19,8 +22,8 @@
 
 .explorer {
   position: sticky;
-  top: 16px;
-  max-height: calc(100dvh - 32px);
+  top: var(--learn-sticky-top);
+  max-height: calc(100dvh - var(--learn-sticky-top) - 16px);
   overflow-y: auto;
   border-right: 1px solid var(--border);
   padding: 0 14px 8px 0;
@@ -102,11 +105,6 @@
 .editorial :global(.article-header h1) { margin: 0 0 12px; font-size: clamp(34px, 4vw, 54px); }
 .editorial :global(.article-lede) { margin-bottom: 0; }
 .editorial :global(.article-meta-large) { margin-top: 12px; }
-.editorial :global(.module-context-nav) { margin-top: 18px; border-bottom: 1px solid var(--border); }
-.editorial :global(.module-context-label) { display: none; }
-.editorial :global(.module-context-links) { gap: 18px; }
-.editorial :global(.module-context-link) { padding: 8px 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; font-size: 13px; }
-.editorial :global(.module-context-link-active) { border-color: var(--primary); }
 
 .readingGrid { display: grid; align-items: start; padding-top: 26px; }
 .readingBody { min-width: 0; width: 100%; max-width: 70ch; }
@@ -130,7 +128,7 @@
 @media (min-width: 1051px) {
   .hasContents { grid-template-columns: minmax(0, 1fr) minmax(155px, 190px); gap: 24px; }
   .hasContents .readingBody { grid-area: 1 / 1; }
-  .editorial .contents { grid-area: 1 / 2; position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+  .editorial .contents { grid-area: 1 / 2; position: sticky; top: var(--learn-sticky-top); max-height: calc(100dvh - var(--learn-sticky-top) - 16px); overflow-y: auto; }
 }
 
 @media (max-width: 800px) {

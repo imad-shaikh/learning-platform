@@ -5,7 +5,7 @@ import { QuizAnswers } from '@/components/quiz-answers'
 import { ArrowUpRight } from '@/components/control-icons'
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
-import { useQuizSession } from '@/lib/use-quiz-session'
+import type { useQuizSession } from '@/lib/use-quiz-session'
 import type { LearningModule } from '@/lib/modules'
 import styles from './review-quiz.module.css'
 
@@ -13,15 +13,16 @@ interface ReviewQuizProps {
   module: LearningModule
   supportingCopy: string
   references: PracticeReferences
+  session: ReturnType<typeof useQuizSession>
 }
 
-export function ReviewQuiz({ module, supportingCopy, references }: ReviewQuizProps) {
+export function ReviewQuiz({ module, supportingCopy, references, session }: ReviewQuizProps) {
   const questions = module.questions
   const {
     hydrated, question, selectedOption, submitted, result, attemptedCount,
     correctCount, incorrectCount, complete, questionNumber, lastQuestion, progressUnsaved,
     selectAnswer, submitAnswer, nextQuestion, reviewIncorrect,
-  } = useQuizSession(module.id, questions)
+  } = session
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -51,10 +52,6 @@ export function ReviewQuiz({ module, supportingCopy, references }: ReviewQuizPro
 
   if (!question) return null
 
-  const companion = module.companionLesson
-  const companionQuestion = companion && question.lessonId === companion.articleId
-  const lessonId = companionQuestion ? companion.articleId : module.articleId
-  const simulationHref = companionQuestion ? companion.simulationHref : module.simulationHref
   const reference = references.questions[question.id]
   const section = reference && references.sections[reference.section]
 
@@ -76,8 +73,6 @@ export function ReviewQuiz({ module, supportingCopy, references }: ReviewQuizPro
             {lastQuestion ? 'See results' : 'Next question'}
           </button>
         ) : null}
-        <Link href={`/learn/${lessonId}`} className="button button-secondary">Read the lesson</Link>
-        {simulationHref ? <Link href={simulationHref} className="text-link">Open simulation <ArrowUpRight /></Link> : null}
       </div>
       {progressUnsaved && <p className="muted-note" role="status">Browser storage is unavailable. Progress may be lost on refresh.</p>}
       <p className="muted-note" aria-live="polite">{attemptedCount} of {questions.length} questions attempted · {correctCount} correct · {incorrectCount} incorrect.</p>

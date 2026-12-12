@@ -19,8 +19,6 @@ export function ArticleCard({ article, featured = false }: { article: ArticleMet
         )}
         <div className="article-card-body">
           <div className="article-meta">
-            <span>{article.dateLabel}</span>
-            <span aria-hidden="true">·</span>
             <span>{article.topics[0] ? topicLabel(article.topics[0]) : 'Foundations'}</span>
           </div>
           <h3>{article.title} <ArrowUpRight /></h3>

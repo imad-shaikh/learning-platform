@@ -9,7 +9,6 @@ export type ArticleMeta = {
   description: string
   pubDate: string
   learningOrder?: number
-  dateLabel: string
   heroImage?: string
   badge?: string
   tags: string[]
@@ -47,18 +46,6 @@ function asAssetProvenance(value: unknown): AssetProvenance | undefined {
   }
 }
 
-function dateLabel(value: string) {
-  const date = new Date(value)
-  if (Number.isNaN(date.valueOf())) return value
-
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(date)
-}
-
 function readArticle(source: (typeof articleSources)[number]): Article {
   const title = asString(source.data.title, `Article ${source.id}`)
   const description = asString(source.data.description)
@@ -73,7 +60,6 @@ function readArticle(source: (typeof articleSources)[number]): Article {
     description,
     pubDate,
     learningOrder: asNumber(source.data.learningOrder),
-    dateLabel: dateLabel(pubDate),
     heroImage: asString(source.data.heroImage) || getArticleIllustration(source.slug),
     badge: asString(source.data.badge) || undefined,
     tags,

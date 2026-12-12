@@ -37,8 +37,26 @@ export function createResilientProgressStorage(getStorage: () => ProgressStorage
 }
 
 const browserStorage = createResilientProgressStorage(() => window.localStorage)
+const progressEvent = 'stkwise:progress-change'
+
+const observableStorage = {
+  ...browserStorage,
+  setItem(key: string, value: string) {
+    browserStorage.setItem(key, value)
+    window.dispatchEvent(new Event(progressEvent))
+  },
+}
+
+export function subscribeBrowserProgress(listener: () => void) {
+  window.addEventListener(progressEvent, listener)
+  window.addEventListener('storage', listener)
+  return () => {
+    window.removeEventListener(progressEvent, listener)
+    window.removeEventListener('storage', listener)
+  }
+}
 
 /** Do not read browser state during static rendering. */
 export function browserProgressStorage() {
-  return typeof window === 'undefined' ? undefined : browserStorage
+  return typeof window === 'undefined' ? undefined : observableStorage
 }

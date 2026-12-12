@@ -19,7 +19,7 @@ test('Learn and Playground share matching quiz selections and expose their pract
   await expect(page.getByRole('button', { name: /^A The value is served from the cache/ })).toHaveAttribute('aria-pressed', 'true')
 
   await page.getByRole('button', { name: /^B The cache deletes the value/ }).click()
-  await page.getByRole('link', { name: 'Read the lesson' }).click()
+  await page.getByRole('navigation', { name: 'Caching module navigation' }).getByRole('link', { name: 'Learn', exact: true }).click()
   const otherChoice = learnQuiz.getByRole('button', { name: /^B The cache deletes the value/ })
   await expect(otherChoice).toHaveAttribute('aria-pressed', 'true')
   await page.reload()
@@ -34,6 +34,7 @@ test('Learn and Playground share matching quiz selections and expose their pract
   await matchingChoice.click()
   await playgroundQuiz.getByRole('button', { name: 'Check answer' }).click()
   await expect(playgroundQuiz.getByRole('status')).toContainText('Correct.')
+  await expect(page.locator('[data-learning-header]')).toContainText('1 / 6 reviewed')
   await page.goto('./practice/caching/')
   await expect(page.getByRole('heading', { name: cachingQuestions[1].prompt })).toBeVisible()
   await expect(page.getByText('1 of 6 questions attempted · 1 correct · 0 incorrect.')).toBeVisible()

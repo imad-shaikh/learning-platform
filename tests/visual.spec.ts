@@ -80,8 +80,10 @@ test.describe('visual regression baselines', () => {
       await page.getByText('Lesson reference', { exact: true }).click()
       await expect(page.getByRole('link', { name: 'Read this section in Learn' })).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
-      await expect(page.locator('.module-practice')).toHaveScreenshot(`practice-reference-${viewport.name}-${theme}.png`, {
-        animations: 'disabled', caret: 'hide', scale: 'css',
+      // A scrolled element capture can place the sticky header over the first quiz row.
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await expect(page).toHaveScreenshot(`practice-reference-${viewport.name}-${theme}.png`, {
+        fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css',
       })
     })
   }

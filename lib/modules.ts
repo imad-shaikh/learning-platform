@@ -15,7 +15,7 @@ export interface LearningModule {
   practiceHref: string
   simulationLabel?: string
   practiceLabel: string
-  companionLesson?: { articleId: ArticleId; label: string; simulationHref: string }
+  companionLesson?: { articleId: ArticleId; title: string; label: string; simulationHref: string }
   questions: ReviewQuestion[]
 }
 
@@ -54,7 +54,7 @@ export const learningModules: LearningModule[] = [
     practiceHref: '/practice/binary-search-trees',
     simulationLabel: 'Open the tree visualizer',
     practiceLabel: 'Review the questions',
-    companionLesson: { articleId: 'avl-trees', label: 'AVL lesson', simulationHref: '/playground/binary-search-trees/?tree=avl' },
+    companionLesson: { articleId: 'avl-trees', title: 'AVL Trees', label: 'AVL lesson', simulationHref: '/playground/binary-search-trees/?tree=avl' },
     questions: binarySearchTreeQuestions,
   },
 ]

@@ -8,7 +8,7 @@ test('unsubmitted practice selection survives lesson navigation and refresh with
   await expect(question).toBeVisible()
   await answer.click()
   await expect(answer).toHaveClass(/answer-option-selected/)
-  await page.getByRole('link', { name: 'Read the lesson', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Caching module navigation' }).getByRole('link', { name: 'Learn', exact: true }).click()
   await expect(page).toHaveURL(/\/learn\/019\/$/)
   await page.goBack()
   await expect(question).toBeVisible()
