@@ -18,6 +18,8 @@ Teach an observable skill, not a news item or personal blog narrative. Start wit
 
 ## Existing example and simulation audit matrix
 
+See the [linked learning experiences audit](content-audit.md) for the first-pass evidence.
+
 | Experience | Minimum evidence |
 | --- | --- |
 | Caching | Cold miss, repeated hit, LRU recency and eviction at capacity, capacity changes/reset, latency and metric calculations; distinguish TTL/invalidation in the lesson from what the simulator actually implements. |
