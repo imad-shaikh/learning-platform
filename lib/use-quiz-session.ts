@@ -57,6 +57,7 @@ export function useQuizSession(moduleId: string, questions: ReviewQuestion[], sc
     incorrectCount,
     complete,
     progressUnsaved: hydrated && Boolean(browserProgressStorage()?.hasUnsaved(moduleProgressKey(moduleId))),
+    reviewQuestionCount: reviewQueue?.length,
     questionNumber: reviewQueue ? reviewPosition + 1 : questions.findIndex((item) => item.id === questionId) + 1,
     lastQuestion: reviewQueue ? reviewPosition === reviewQueue.length - 1 : allQuestionsAttempted(progress, questions),
     selectAnswer: (optionId: string) => updateSession(selectQuizAnswer(session, questions, optionId)),

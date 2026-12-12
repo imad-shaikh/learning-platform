@@ -136,7 +136,7 @@ async function expectNavigationFits(navigation: Locator, label: string, hitTest 
 for (const width of [1280, 768, 390, 320]) {
   for (const theme of ['light', 'dark'] as const) {
     test(`Caching header geometry · ${width}px · ${theme}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: width >= 768 ? 480 : 720 })
+      await page.setViewportSize({ width, height: width >= 768 ? 480 : 520 })
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
       const baselines = new Map<string, Box[]>()

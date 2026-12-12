@@ -141,12 +141,19 @@ test('incorrect answers remain reviewable after quiz completion', async ({ page 
   const answerIds = ['B', 'B', 'B', 'A', 'A', 'A']
   for (let index = 0; index < answerIds.length; index += 1) {
     await page.getByRole('button', { name: new RegExp(`^${answerIds[index]} `) }).click()
-    await page.getByRole('button', { name: 'Check answer' }).click()
+    await page.getByRole('button', { name: 'Check answer' }).press('Enter')
+    if (index === 0) {
+      await expect(page.getByRole('button', { name: 'Next question' })).toBeFocused()
+      await expect(page.getByRole('button', { name: /^B The cache deletes/ })).toHaveAttribute('data-outcome', 'incorrect')
+      await expect(page.getByRole('button', { name: /^A The value is served/ })).toHaveAttribute('data-outcome', 'correct')
+    }
     await page.getByRole('button', { name: index === answerIds.length - 1 ? 'See results' : 'Next question' }).click()
   }
   await expect(page.getByRole('heading', { name: 'You finished this question bank.' })).toBeVisible()
   await expect(page.getByText('5 correct', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Review incorrect answers' }).click()
+  await expect(page.getByText('Review 1 of 1', { exact: true })).toBeVisible()
+  await expect(page.getByRole('progressbar', { name: 'Question bank progress' })).toHaveAttribute('value', '6')
   await expect(page.getByRole('heading', { name: 'What happens on a cache hit?' })).toBeVisible()
   await page.getByRole('button', { name: /^A / }).click()
   await page.getByRole('button', { name: 'Check answer' }).click()
@@ -409,10 +416,13 @@ test('article media stays inside its card and app copy stays readable', async ({
   }
 
   await page.goto('./practice/load-balancing/')
-  const promptSize = await page.locator('.practice-prompt').evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))
-  const sidebarSize = await page.locator('.practice-page-intro h1').evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))
-  expect(promptSize).toBeLessThanOrEqual(18)
-  expect(sidebarSize).toBeLessThanOrEqual(36)
+  const choice = page.locator('.module-practice .answer-option').first()
+  const answerSize = await choice.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))
+  const titleSize = await page.getByRole('heading', { level: 1 }).evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))
+  expect(answerSize).toBeGreaterThanOrEqual(14)
+  expect(answerSize).toBeLessThanOrEqual(18)
+  expect(titleSize).toBeLessThanOrEqual(36)
+  expect((await choice.boundingBox())?.height).toBeGreaterThanOrEqual(44)
 })
 
 test('implemented routes do not emit console or asset errors', async ({ page }) => {
