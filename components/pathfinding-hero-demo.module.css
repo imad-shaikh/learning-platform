@@ -71,6 +71,16 @@
 .actions :is(button, select):hover:not(:disabled, [aria-disabled='true']) { border-color: var(--stack-accent-text); }
 .actions button.primary:hover:not(:disabled, [aria-disabled='true']) { background: var(--stack-accent-hover); }
 .actions :is(button, select):is(:disabled, [aria-disabled='true']) { opacity: .55; cursor: default; }
+.actions :is(button, select):focus-visible { outline-offset: 1px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .actions :is(button, select) {
+    transition: background-color var(--stack-feedback), border-color var(--stack-feedback),
+      opacity var(--stack-feedback), translate var(--stack-press);
+  }
+
+  .actions button:active:not(:disabled, [aria-disabled='true']) { translate: 0 1px; }
+}
 
 @media (min-width: 761px) {
   .demo { position: relative; }
