@@ -28,7 +28,14 @@ test.describe('visual regression baselines', () => {
         test(`${fixture.name} · ${viewport.name} · ${theme}`, async ({ page }) => {
           await page.setViewportSize({ width: viewport.width, height: viewport.height })
           await page.emulateMedia({ colorScheme: theme })
+          if (fixture.name === 'homepage') {
+            await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
+          }
           await page.goto(fixture.route)
+          if (fixture.name === 'homepage') {
+            await expect(page.locator('[data-stack-mode]')).toHaveAttribute('data-stack-mode', 'sticky')
+            await expect(page.getByRole('button', { name: 'Toggle color theme' })).toHaveAttribute('data-theme', theme)
+          }
           await page.evaluate(() => document.fonts.ready)
           await page.waitForLoadState('networkidle')
           await page.locator('img').evaluateAll((images) => {
@@ -49,7 +56,7 @@ test.describe('visual regression baselines', () => {
           await page.evaluate(() => window.scrollTo(0, 0))
           await expect(page.locator('h1')).toBeVisible()
           await expect(page).toHaveScreenshot(`${fixture.name}-${viewport.name}-${theme}.png`, {
-            fullPage: true,
+            fullPage: fixture.name !== 'homepage',
             animations: 'disabled',
             caret: 'hide',
             scale: 'css',

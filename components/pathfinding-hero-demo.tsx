@@ -1,29 +1,37 @@
 'use client'
 
-import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { createDemoGrid, findPath, pointKeyForTest, toggleWall, type PathfindingAlgorithm, type PathfindingGrid, type Point } from '@/lib/pathfinding/grid'
+import styles from './pathfinding-hero-demo.module.css'
 
-const cellLabel = (grid: PathfindingGrid, point: Point) => {
-  const key = pointKeyForTest(point)
-  if (pointKeyForTest(grid.start) === key) return 'Start'
-  if (pointKeyForTest(grid.goal) === key) return 'Goal'
-  if (grid.walls.includes(key)) return 'Wall'
-  return 'Open'
+const initialWalls = ['0:3', '1:3', '1:6', '1:7', '2:7', '3:4', '3:5', '3:6', '4:2', '4:3', '4:6', '5:2', '5:6', '6:2']
+
+function makeGrid(seed = 0): PathfindingGrid {
+  const grid = createDemoGrid(seed)
+  return { ...grid, cols: 10, goal: { row: 0, col: 9 }, walls: seed === 0 ? initialWalls : grid.walls }
+}
+
+const moves: Partial<Record<string, Point>> = {
+  ArrowUp: { row: -1, col: 0 },
+  ArrowDown: { row: 1, col: 0 },
+  ArrowLeft: { row: 0, col: -1 },
+  ArrowRight: { row: 0, col: 1 },
 }
 
 const algorithmLabel = (algorithm: PathfindingAlgorithm) => algorithm === 'a-star' ? 'A*' : algorithm.toUpperCase()
 
 export function PathfindingHeroDemo() {
-  const [grid, setGrid] = useState(() => createDemoGrid())
+  const [grid, setGrid] = useState(() => makeGrid())
   const [algorithm, setAlgorithm] = useState<PathfindingAlgorithm>('bfs')
   const [visited, setVisited] = useState<string[]>([])
   const [path, setPath] = useState<string[]>([])
   const [metrics, setMetrics] = useState<{ explored: number; pathLength: number } | null>(null)
   const [seed, setSeed] = useState(0)
   const [running, setRunning] = useState(false)
-  const [status, setStatus] = useState('Click a cell to add a wall, choose an algorithm, then run it.')
+  const [status, setStatus] = useState('')
+  const [focusCell, setFocusCell] = useState('0:0')
   const timers = useRef<number[]>([])
+  const gridRef = useRef<HTMLDivElement>(null)
 
   const clearTimers = () => {
     timers.current.forEach((timer) => window.clearTimeout(timer))
@@ -38,33 +46,30 @@ export function PathfindingHeroDemo() {
     setPath([])
     setMetrics(null)
     setRunning(false)
-    setStatus('Click a cell to add a wall, choose an algorithm, then run it.')
+    setStatus('')
   }
 
   const newMaze = () => {
     const nextSeed = seed + 1
     setSeed(nextSeed)
-    setGrid(createDemoGrid(nextSeed))
+    setGrid(makeGrid(nextSeed))
     reset()
   }
 
   const run = () => {
-    clearTimers()
-    setVisited([])
-    setPath([])
-    setMetrics(null)
+    reset()
     const result = findPath(grid, algorithm)
     const visitedKeys = result.visited.map(pointKeyForTest)
     const pathKeys = result.path.map(pointKeyForTest)
+    const pathLength = Math.max(0, pathKeys.length - 1)
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const label = algorithmLabel(algorithm)
     setRunning(true)
-    setStatus(result.found ? `${label} is exploring the grid.` : `${label} could not reach the goal.`)
+    setStatus(`${algorithmLabel(algorithm)} is exploring the grid.`)
 
     const finish = () => {
-      setMetrics({ explored: visitedKeys.length, pathLength: result.found ? Math.max(pathKeys.length - 1, 0) : 0 })
+      setMetrics({ explored: visitedKeys.length, pathLength })
       setRunning(false)
-      setStatus(result.found ? `Found a path through ${Math.max(pathKeys.length - 1, 0)} steps.` : 'No path found. Try removing a wall.')
+      setStatus(result.found ? `Found a path through ${pathLength} steps.` : 'No path found. Try removing a wall.')
     }
 
     if (reducedMotion) {
@@ -74,48 +79,88 @@ export function PathfindingHeroDemo() {
       return
     }
 
-    visitedKeys.forEach((key, index) => {
-      timers.current.push(window.setTimeout(() => setVisited((current) => [...current, key]), index * 28))
-    })
+    visitedKeys.forEach((key, index) => timers.current.push(window.setTimeout(() => setVisited((current) => [...current, key]), index * 28)))
     const pathStart = visitedKeys.length * 28 + 100
-    pathKeys.forEach((key, index) => {
-      timers.current.push(window.setTimeout(() => setPath((current) => [...current, key]), pathStart + index * 70))
-    })
+    pathKeys.forEach((key, index) => timers.current.push(window.setTimeout(() => setPath((current) => [...current, key]), pathStart + index * 70)))
     timers.current.push(window.setTimeout(finish, pathStart + pathKeys.length * 70 + 100))
   }
 
+  function moveFocus(event: KeyboardEvent<HTMLButtonElement>, point: Point) {
+    const offset = moves[event.key]
+    if (!offset) return
+    event.preventDefault()
+    const row = Math.max(0, Math.min(grid.rows - 1, point.row + offset.row))
+    const col = Math.max(0, Math.min(grid.cols - 1, point.col + offset.col))
+    gridRef.current?.querySelector<HTMLButtonElement>(`[data-cell="${row}:${col}"]`)?.focus()
+  }
+
+  function renderCell(point: Point) {
+    const key = pointKeyForTest(point)
+    const label = key === pointKeyForTest(grid.start) ? 'Start'
+      : key === pointKeyForTest(grid.goal) ? 'Goal' : grid.walls.includes(key) ? 'Wall' : 'Open'
+    const state = label !== 'Open' ? label.toLowerCase()
+      : path.includes(key) ? 'path' : visited.includes(key) ? 'visited' : undefined
+
+    return (
+      <button
+        key={key}
+        type="button"
+        role="gridcell"
+        className={styles.cell}
+        data-cell={key}
+        data-state={state}
+        tabIndex={key === focusCell ? 0 : -1}
+        aria-label={`${label} cell, row ${point.row + 1}, column ${point.col + 1}`}
+        aria-disabled={running || label === 'Start' || label === 'Goal'}
+        onFocus={() => setFocusCell(key)}
+        onKeyDown={(event) => moveFocus(event, point)}
+        onClick={() => {
+          if (running || label === 'Start' || label === 'Goal') return
+          setGrid((current) => toggleWall(current, point))
+          reset()
+        }}
+      >
+        {label === 'Start' ? 'S' : label === 'Goal' ? 'G' : ''}
+      </button>
+    )
+  }
+
   return (
-    <section className="pathfinding-demo" aria-labelledby="pathfinding-demo-title">
-      <div className="pathfinding-heading">
-        <h2 id="pathfinding-demo-title">Find a route</h2>
+    <section className={styles.demo} aria-labelledby="pathfinding-demo-title">
+      <h3 id="pathfinding-demo-title" className={styles.visuallyHidden}>Find a route</h3>
+      <div ref={gridRef} className={styles.grid} role="grid" aria-label="Editable pathfinding grid" aria-rowcount={grid.rows} aria-colcount={grid.cols}>
+        {Array.from({ length: grid.rows }, (_, row) => (
+          <div key={row} className={styles.gridRow} role="row">
+            {Array.from({ length: grid.cols }, (_, col) => renderCell({ row, col }))}
+          </div>
+        ))}
       </div>
-      <div className="path-grid" role="grid" aria-label="Editable pathfinding grid" aria-rowcount={grid.rows} aria-colcount={grid.cols}>
-        {Array.from({ length: grid.rows }, (_, row) => <div key={row} className="path-grid-row" role="row">
-          {Array.from({ length: grid.cols }, (_, col) => {
-            const point = { row, col }
-            const key = pointKeyForTest(point)
-            const isStart = key === pointKeyForTest(grid.start)
-            const isGoal = key === pointKeyForTest(grid.goal)
-            const isWall = grid.walls.includes(key)
-            const isVisited = visited.includes(key)
-            const isPath = path.includes(key)
-            return <button key={key} type="button" role="gridcell" className={`path-cell ${isWall ? 'path-cell-wall' : ''} ${isStart ? 'path-cell-start' : ''} ${isGoal ? 'path-cell-goal' : ''} ${isVisited ? 'path-cell-visited' : ''} ${isPath ? 'path-cell-path' : ''}`} aria-rowindex={row + 1} aria-colindex={col + 1} aria-label={`${cellLabel(grid, point)} cell, row ${row + 1}, column ${col + 1}`} onClick={() => { if (!running) { setGrid((current) => toggleWall(current, point)); reset() } }} disabled={running}>{isStart ? 'S' : isGoal ? 'G' : ''}</button>
-          })}
-        </div>)}
-      </div>
-      <p className="pathfinding-status" aria-live="polite">{status}</p>
-      {metrics && <div className="pathfinding-metrics" aria-label="Pathfinding results"><span><strong>{metrics.explored}</strong> explored</span><span><strong>{metrics.pathLength}</strong> path length</span></div>}
-      <div className="pathfinding-actions">
-        <div className="pathfinding-primary-controls">
-          <label className="pathfinding-selector"><span>Algorithm</span><select aria-label="Pathfinding algorithm" value={algorithm} disabled={running} onChange={(event) => { setAlgorithm(event.target.value as PathfindingAlgorithm); reset() }}><option value="bfs">BFS</option><option value="dfs">DFS</option><option value="a-star">A*</option></select></label>
-          <button type="button" className="button button-primary" onClick={run} disabled={running}>{running ? 'Exploring…' : `Run ${algorithmLabel(algorithm)}`}</button>
+      <div className={styles.actions}>
+        <div className={styles.controlGroup}>
+          <select aria-label="Pathfinding algorithm" value={algorithm} disabled={running} onChange={(event) => {
+            setAlgorithm(event.target.value as PathfindingAlgorithm)
+            reset()
+          }}>
+            <option value="bfs">BFS</option><option value="dfs">DFS</option><option value="a-star">A*</option>
+          </select>
+          <button type="button" className={styles.primary} onClick={() => { if (!running) run() }} aria-disabled={running}>
+            {running ? 'Exploring…' : `Run ${algorithmLabel(algorithm)}`}
+          </button>
         </div>
-        <div className="pathfinding-secondary-controls">
-          <button type="button" className="button button-secondary" onClick={newMaze} disabled={running}>New maze</button>
-          <button type="button" className="button button-quiet" onClick={reset} disabled={running}>Reset</button>
+        <div className={styles.controlGroup}>
+          <button type="button" onClick={newMaze} disabled={running}>New maze</button>
+          <button type="button" onClick={reset} disabled={running}>Reset</button>
         </div>
       </div>
-      <Link href="/playground" className="pathfinding-link">Explore all visualizers <span aria-hidden="true">↗</span></Link>
+      <div className={styles.output}>
+        <p role="status">{status}</p>
+        {metrics && (
+          <div className={styles.metrics} aria-label="Pathfinding results">
+            <span><strong>{metrics.explored}</strong> explored</span>
+            <span><strong>{metrics.pathLength}</strong> path length</span>
+          </div>
+        )}
+      </div>
     </section>
   )
 }

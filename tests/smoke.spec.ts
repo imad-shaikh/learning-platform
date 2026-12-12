@@ -5,12 +5,9 @@ import { binarySearchTreeQuestions } from '../content/questions/binary-search-tr
 test('core product navigation is available', async ({ page }) => {
   await page.goto('./')
   await expect(page).toHaveTitle('Stackwise — Learn computer science by doing.')
-  await expect(page.getByRole('heading', { name: 'Understand how technology actually works.' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Find a route' })).toBeVisible()
-  await page.getByRole('button', { name: 'Run BFS' }).click()
-  await expect(page.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
-  await expect(page.getByText('Learn the model. Test the tradeoff.')).toHaveCount(0)
-  await expect(page.getByText(/© 2026 Stackwise/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'stkwise' })).toBeVisible()
+  await expect(page.getByText('Learn the stack.', { exact: true })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Primary navigation' })).toBeVisible()
 
   await page.getByRole('link', { name: 'Learn', exact: true }).click()
   await expect(page).toHaveURL(/\/learn\/$/)
@@ -41,24 +38,53 @@ test('core product navigation is available', async ({ page }) => {
 })
 
 test('pathfinding demo compares algorithms without changing the maze', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
-  const wallCount = await page.locator('.path-cell-wall').count()
+  await expect(page.locator('html')).toHaveClass(/dark/)
+  const playground = page.locator('#playground')
+  const actions = playground.locator('[class*="actions"]')
+  const controlGroups = actions.locator('div[class*="controlGroup"]')
+  const controlGeometry = () => actions.evaluate((row) => {
+    const card = row.closest('article')!.getBoundingClientRect()
+    return [...row.querySelectorAll('select, button')].map((control) => {
+      const box = control.getBoundingClientRect()
+      return { x: Math.round(box.x - card.x), y: Math.round(box.y - card.y), width: Math.round(box.width), height: Math.round(box.height) }
+    })
+  })
+  const wallCount = await playground.getByRole('gridcell', { name: /^Wall cell/ }).count()
 
-  await page.getByLabel('Pathfinding algorithm').selectOption('dfs')
-  await expect(page.getByRole('button', { name: 'Run DFS' })).toBeVisible()
-  await expect(page.locator('.path-cell-wall')).toHaveCount(wallCount)
-  await page.getByRole('button', { name: 'Run DFS' }).click()
-  await expect(page.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
-  await expect(page.getByText(/explored/)).toBeVisible()
-  await expect(page.getByText(/path length/)).toBeVisible()
+  const desktopControlGeometry = await controlGeometry()
+  const desktopControlY = desktopControlGeometry.map((control) => control.y)
+  expect(Math.max(...desktopControlY) - Math.min(...desktopControlY)).toBeLessThanOrEqual(1)
 
-  await page.getByLabel('Pathfinding algorithm').selectOption('a-star')
-  await expect(page.locator('.path-cell-wall')).toHaveCount(wallCount)
-  await page.getByRole('button', { name: /Run A\*/ }).click()
-  await expect(page.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
-  await page.getByRole('button', { name: 'Reset' }).click()
-  await expect(page.getByText('Click a cell to add a wall, choose an algorithm, then run it.')).toBeVisible()
-  await expect(page.getByText(/path length/)).toHaveCount(0)
+  await playground.getByLabel('Pathfinding algorithm').selectOption('dfs')
+  await expect(playground.getByRole('button', { name: 'Run DFS' })).toBeVisible()
+  await expect(playground.getByRole('gridcell', { name: /^Wall cell/ })).toHaveCount(wallCount)
+  await playground.getByRole('button', { name: 'Run DFS' }).click()
+  await expect(playground.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
+  await expect(playground.getByText(/explored/)).toBeVisible()
+  await expect(playground.getByText(/path length/)).toBeVisible()
+  expect(await controlGeometry()).toEqual(desktopControlGeometry)
+
+  await playground.getByLabel('Pathfinding algorithm').selectOption('a-star')
+  await expect(playground.getByRole('gridcell', { name: /^Wall cell/ })).toHaveCount(wallCount)
+  await playground.getByRole('button', { name: /Run A\*/ }).click()
+  await expect(playground.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
+  expect(await controlGeometry()).toEqual(desktopControlGeometry)
+  await playground.getByRole('button', { name: 'Reset' }).click()
+  await expect(playground.getByRole('status')).toBeEmpty()
+  await expect(playground.getByText(/path length/)).toHaveCount(0)
+
+  const rowGap = () => controlGroups.evaluateAll(([primary, secondary]) =>
+    secondary.getBoundingClientRect().top - primary.getBoundingClientRect().top,
+  )
+  for (const width of [768, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect.poll(rowGap).toBe(0)
+  }
+  await page.setViewportSize({ width: 320, height: 844 })
+  await expect.poll(rowGap).toBeGreaterThan(0)
 })
 
 test('lesson search and topic filtering narrow the library to real content', async ({ page }) => {
@@ -125,8 +151,7 @@ test('incorrect answers remain reviewable after quiz completion', async ({ page 
 })
 
 test('the load-balancing learning journey connects topic, lesson, experiment, and practice', async ({ page }) => {
-  await page.goto('./')
-  await page.getByRole('link', { name: /^Systems/ }).click()
+  await page.goto('./learn/topic/systems/')
   await expect(page).toHaveURL(/\/learn\/topic\/systems\/$/)
   await expect(page.getByRole('heading', { name: 'Systems', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Load Balancers and Horizontal Scaling' }).click()
@@ -419,10 +444,11 @@ test('metadata and discovery endpoints preserve the deployment base path', async
 test('reduced motion keeps pathfinding immediate and question focus usable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
-  await page.getByRole('button', { name: 'Run BFS' }).click()
-  await expect(page.getByText(/Found a path through/)).toBeVisible()
-  await page.getByRole('button', { name: 'Run BFS' }).click()
-  await expect(page.getByText(/Found a path through/)).toBeVisible()
+  const playground = page.locator('#playground')
+  await playground.getByRole('button', { name: 'Run BFS' }).click()
+  await expect(playground.getByText(/Found a path through/)).toBeVisible()
+  await playground.getByRole('button', { name: 'Run BFS' }).click()
+  await expect(playground.getByText(/Found a path through/)).toBeVisible()
 
   await page.goto('./practice/load-balancing/')
   await page.getByRole('button', { name: /^B / }).click()

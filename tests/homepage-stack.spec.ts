@@ -1,0 +1,261 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const layerNames = ['stkwise', 'Understand how things work.', 'See the logic in action.', 'Test your understanding.']
+
+const counter = (page: Page, count: number) => page.getByText(`len(stk) = ${count}`, { exact: true })
+const emptyAnnouncement = (page: Page) => page.getByRole('status').filter({ hasText: /^Stack empty$/ })
+const pop = (page: Page) => page.getByRole('button', { name: /^Pop (current|final) layer$/ })
+const push = (page: Page) => page.getByRole('button', { name: 'Push previous layer back' })
+
+async function openStack(page: Page, width = 1280, height = 900) {
+  await page.setViewportSize({ width, height })
+  await page.goto('./')
+  await expect(page.locator('[data-stack-mode]')).toHaveAttribute('data-stack-mode', 'sticky')
+  await expect(counter(page, 4)).toBeVisible()
+}
+
+async function scrollToLayer(page: Page, index: number) {
+  await page.evaluate((layer) => {
+    const range = document.documentElement.scrollHeight - window.innerHeight
+    window.scrollTo(0, range * layer / 4)
+  }, index)
+  await expect(counter(page, 4 - index)).toBeVisible()
+}
+
+for (const [viewport, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844]] as const) {
+  test(`homepage stack follows reversible native scrolling on ${viewport}`, async ({ page }) => {
+    const theme = viewport === 'desktop' ? 'dark' : 'light'
+    await page.addInitScript((preference) => localStorage.setItem('stackwise-theme', preference), theme)
+    await openStack(page, width, height)
+    await expect(page.locator('[data-stack-mode]')).toHaveCSS('color-scheme', theme)
+    await expect(page.locator('[data-on]')).toHaveCount(4)
+    for (const index of [0, 1, 2, 3, 4, 3, 2, 1, 0]) {
+      await scrollToLayer(page, index)
+      await expect(page.locator('[data-on="true"]')).toHaveCount(4 - index)
+      const active = page.getByRole('article')
+      if (index < 4) {
+        await expect(emptyAnnouncement(page)).toHaveCount(0)
+        await expect(active).toHaveCount(1)
+        await expect(active).toHaveAccessibleName(layerNames[index])
+        await expect(active.getByRole('heading', { name: layerNames[index], exact: true })).toBeInViewport()
+        const contained = await active.evaluate((card) => {
+          const outer = card.getBoundingClientRect()
+          return [...card.querySelectorAll('a, button, select, [role="img"]')].every((element) => {
+            const box = element.getBoundingClientRect()
+            return box.left >= outer.left - 1 && box.right <= outer.right + 1 &&
+              box.top >= outer.top - 1 && box.bottom <= outer.bottom + 1
+          })
+        })
+        expect(contained).toBe(true)
+      } else {
+        await expect(active).toHaveCount(0)
+        await expect(page.getByText('[ ]', { exact: true })).toBeInViewport()
+        await expect(emptyAnnouncement(page)).toHaveCSS('clip-path', 'inset(50%)')
+        await expect(pop(page)).toBeDisabled()
+        expect(await page.evaluate(() => Math.abs(document.documentElement.scrollHeight - scrollY - innerHeight))).toBeLessThan(2)
+      }
+      await expect(page.getByRole('navigation', { name: 'Primary navigation' })).toBeInViewport()
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await expect(page.locator('footer')).toHaveCount(0)
+  })
+}
+
+test('short desktop cards share a centerline before and after interaction', async ({ page }) => {
+  await openStack(page, 1920, 768)
+  const card = page.getByRole('article')
+  const centers = () => card.evaluate((element) => {
+    function center(node: Element) {
+      const { top, height } = node.getBoundingClientRect()
+      return top + height / 2
+    }
+    return [element, ...Array.from(element.children).slice(1)].map(center)
+  })
+  async function expectCentered() {
+    const [axis, copy, example] = await centers()
+    expect(Math.abs(copy - axis)).toBeLessThan(1)
+    expect(Math.abs(example - axis)).toBeLessThan(1)
+  }
+
+  for (const index of [0, 1, 2, 3]) {
+    await scrollToLayer(page, index)
+    await expectCentered()
+    if (index === 1) {
+      await page.getByRole('button', { name: 'Advance tree' }).click()
+    } else if (index === 2) {
+      await page.getByRole('button', { name: 'Run BFS' }).click()
+      await expectCentered()
+      const result = page.getByRole('status').filter({ hasText: /Found a path through/ })
+      await expect(result).toBeVisible({ timeout: 10000 })
+      await expect(result).toBeInViewport()
+    } else if (index === 3) {
+      await page.getByRole('button', { name: 'B. 9' }).click()
+      await expect(page.getByRole('status').filter({ hasText: /Not quite/ })).toBeInViewport()
+    }
+    await expectCentered()
+  }
+})
+
+test('keyboard push and pop reach each layer and stop at the ends', async ({ page }) => {
+  await openStack(page)
+  await expect(push(page)).toBeDisabled()
+  await pop(page).focus()
+  for (const count of [3, 2, 1, 0]) {
+    await page.keyboard.press('Enter')
+    await expect(counter(page, count)).toBeVisible()
+    await expect(pop(page)).toBeFocused()
+  }
+  await expect(pop(page)).toBeDisabled()
+  await push(page).focus()
+  for (const count of [1, 2, 3, 4]) {
+    await page.keyboard.press('Space')
+    await expect(counter(page, count)).toBeVisible()
+  }
+  await expect(push(page)).toBeDisabled()
+})
+
+test('homepage examples use real interactions and link to the libraries', async ({ page }) => {
+  await openStack(page, 390, 844)
+  await scrollToLayer(page, 1)
+  const tree = page.getByRole('button', { name: 'Advance tree' })
+  await expect(tree).toHaveCSS('cursor', 'pointer')
+  await expect(tree.locator('[data-tree-node]')).toHaveCount(9)
+  await expect(tree.locator('line')).toHaveCount(8)
+
+  await scrollToLayer(page, 2)
+  const firstCell = page.getByRole('gridcell', { name: 'Open cell, row 1, column 1' })
+  await firstCell.focus()
+  await page.keyboard.press('ArrowRight')
+  const secondCell = page.getByRole('gridcell', { name: 'Open cell, row 1, column 2' })
+  await expect(secondCell).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('gridcell', { name: 'Wall cell, row 1, column 2' })).toBeFocused()
+  await page.getByRole('button', { name: 'New maze' }).click()
+  await expect(secondCell).toBeVisible()
+  await page.getByRole('button', { name: 'Run BFS' }).click()
+  await expect(page.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
+
+  await scrollToLayer(page, 3)
+  await page.getByRole('button', { name: 'B. 9' }).click()
+  await expect(page.getByText(/^Not quite/)).toBeVisible()
+  await page.getByRole('button', { name: 'C. 12' }).click()
+  await expect(page.getByText(/^Correct\./)).toBeVisible()
+
+  const destinations = [
+    [3, 'Open practice', /\/practice\/$/],
+    [2, 'Open the playground', /\/playground\/$/],
+    [1, 'Browse lessons', /\/learn\/$/],
+  ] as const
+  for (const [index, linkName, url] of destinations) {
+    await scrollToLayer(page, index)
+    await page.getByRole('link', { name: linkName, exact: true }).click()
+    await expect(page).toHaveURL(url)
+    await expect(page.locator('[data-stack-mode]')).toHaveCount(0)
+    await page.goBack()
+    await expect(page.locator('[data-stack-mode="sticky"]')).toBeVisible()
+  }
+})
+
+test('dark is the default and theme preference survives a refresh', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await openStack(page)
+  const toggle = page.getByRole('button', { name: 'Toggle color theme' })
+  const shell = page.locator('[data-stack-mode]')
+  await expect(shell).toHaveCSS('color-scheme', 'dark')
+  await toggle.click()
+  await expect(shell).toHaveCSS('color-scheme', 'light')
+  await page.reload()
+  await expect(shell).toHaveCSS('color-scheme', 'light')
+})
+
+test('reduced motion and short viewports expose all four cards in document order', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./')
+  await expect(page.locator('[data-stack-mode="flow"]')).toBeVisible()
+  await expect(pop(page)).toHaveCount(0)
+  await expect(page.getByRole('article')).toHaveCount(4)
+  await page.setViewportSize({ width: 320, height: 600 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(page.locator('[data-stack-mode="flow"]')).toBeVisible()
+  const end = page.getByText('[ ]', { exact: true })
+  await end.scrollIntoViewIfNeeded()
+  await expect(end).toBeInViewport()
+  await expect(emptyAnnouncement(page)).toHaveCount(1)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+
+test('showcase animates the same nodes and edges, then pauses on an inactive card', async ({ page }) => {
+  await openStack(page)
+  await scrollToLayer(page, 1)
+  const nodes = page.locator('#learn [data-tree-node]')
+  const edges = page.getByRole('button', { name: 'Advance tree' }).locator('line')
+  const identity = () => nodes.evaluateAll((items) => items.map((item) => item.getAttribute('data-tree-node')))
+  const pose = () => nodes.evaluateAll((items) => items.map((item) => item.getAttribute('transform')))
+  const connectors = () => edges.evaluateAll((items) => items.map((item) => ['x1', 'y1', 'x2', 'y2'].map((attribute) => item.getAttribute(attribute))))
+  const initialIds = await identity()
+  const initialPose = await pose()
+  const initialConnectors = await connectors()
+
+  await expect.poll(pose, { timeout: 6000 }).not.toEqual(initialPose)
+  await expect.poll(connectors).not.toEqual(initialConnectors)
+  expect(await identity()).toEqual(initialIds)
+
+  await scrollToLayer(page, 2)
+  const paused = await pose()
+  // Sample beyond a rotation's duration to catch an animation still running on the hidden card.
+  await page.waitForTimeout(1200)
+  expect(await pose()).toEqual(paused)
+  await scrollToLayer(page, 1)
+  await expect.poll(pose, { timeout: 6000 }).not.toEqual(paused)
+})
+
+test('the showcase advances discretely when motion is reduced', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./')
+  await expect(page.locator('[data-stack-mode]')).toHaveAttribute('data-stack-mode', 'flow')
+  await expect(page.locator('html')).toHaveClass(/dark/)
+  const root = page.locator('#learn [data-tree-node]').filter({ hasText: /^40$/ })
+  const initial = await root.getAttribute('transform')
+  await page.getByRole('button', { name: 'Advance tree' }).click()
+  await expect(root).not.toHaveAttribute('transform', initial!)
+  const advanced = await root.getAttribute('transform')
+  await page.waitForTimeout(1100)
+  await expect(root).toHaveAttribute('transform', advanced!)
+})
+
+
+test('manual tree input coalesces rapid advances and resumes autoplay after five idle seconds', async ({ page }) => {
+  await page.clock.install()
+  await openStack(page)
+  await scrollToLayer(page, 1)
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 250)))
+  const tree = page.getByRole('button', { name: 'Advance tree' })
+  const nodes = tree.locator('[data-tree-node]')
+  const pose = () => nodes.evaluateAll((items) => items.map((item) => item.getAttribute('transform')))
+  const initial = await pose()
+
+  await tree.press('Enter')
+  await page.clock.runFor(320)
+  expect(await pose()).not.toEqual(initial)
+  await tree.press('Space')
+  await page.clock.runFor(1400)
+  // The second input claims the same rotation rather than stacking another one.
+  await expect(nodes.filter({ hasText: /^60$/ })).toHaveAttribute('transform', / 23\)$/)
+  const manualPose = await pose()
+
+  await page.clock.runFor(3450)
+  expect(await pose()).toEqual(manualPose)
+  await page.clock.runFor(520)
+  const autoplayPose = await pose()
+  expect(autoplayPose).not.toEqual(manualPose)
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await page.clock.runFor(1800)
+  expect(await pose()).toEqual(autoplayPose)
+})
