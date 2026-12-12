@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { binarySearchTreeQuestions } from '@/content/questions/binary-search-trees'
+import { questionsForLesson, binarySearchTreeModule } from '@/lib/modules'
 import { cachingQuestions as questions } from '@/content/questions/caching'
 import { emptyProgress, recordQuestionResult } from '@/lib/progress'
 import { beginIncorrectReview, selectQuizAnswer, startQuizSession, submitQuizAnswer } from '@/lib/quiz-session'
-import { loadQuizDraft, quizDraftKey, saveQuizDraft } from '@/lib/quiz-draft'
+import { loadQuizDraft, quizDraftKey, restoreMatchingSelection, saveQuizDraft } from '@/lib/quiz-draft'
 
 const first = questions[0]
 const second = questions[1]
@@ -39,14 +41,63 @@ describe('quiz drafts', () => {
     })
   })
 
-  it('keeps module and lesson-scope drafts separate while accepting shared results', () => {
+  it('shares matching unanswered selections while keeping modules and distinct questions separate', () => {
     const store = storage()
     const selected = selectQuizAnswer(startQuizSession(questions, emptyProgress()), questions, first.correctOptionId)
     saveQuizDraft('caching', selected, questions, store, 'lesson-019')
-    expect(loadQuizDraft('caching', questions, emptyProgress(), store).selectedOption).toBeNull()
+    expect(loadQuizDraft('caching', questions, emptyProgress(), store).selectedOption).toBe(first.correctOptionId)
+    expect(loadQuizDraft('caching', [second], emptyProgress(), store).selectedOption).toBeNull()
     expect(loadQuizDraft('other', questions, emptyProgress(), store, 'lesson-019').selectedOption).toBeNull()
     const latest = recordQuestionResult(emptyProgress(), first.id, true)
     expect(loadQuizDraft('caching', questions, latest, store, 'lesson-019').questionId).toBe(second.id)
+  })
+
+
+  it('keeps independent BST and AVL selections and resumes only the matching current question', () => {
+    const store = storage()
+    const progress = emptyProgress()
+    const bst = questionsForLesson(binarySearchTreeModule, binarySearchTreeModule.articleId)
+    const avl = questionsForLesson(binarySearchTreeModule, 'avl-trees')
+    const bstSelection = selectQuizAnswer(startQuizSession(bst, progress), bst, bst[0].correctOptionId)
+    const avlSelection = selectQuizAnswer(startQuizSession(avl, progress), avl, avl[0].correctOptionId)
+    const moduleId = binarySearchTreeModule.id
+    saveQuizDraft(moduleId, bstSelection, bst, store, 'lesson-bst')
+    saveQuizDraft(moduleId, avlSelection, avl, store, 'lesson-avl')
+    expect(loadQuizDraft(moduleId, binarySearchTreeQuestions, progress, store).selectedOption).toBe(bstSelection.selectedOption)
+    expect(loadQuizDraft(moduleId, avl, progress, store, 'visualizer-avl')).toEqual(avlSelection)
+
+    const bstComplete = bst.reduce((p, q) => recordQuestionResult(p, q.id, true), progress)
+    const practice = loadQuizDraft(moduleId, binarySearchTreeQuestions, bstComplete, store)
+    expect(practice.questionId).toBe(avl[0].id)
+    expect(practice.selectedOption).toBe(avlSelection.selectedOption)
+    expect(practice.progress).toEqual(bstComplete)
+  })
+
+  it('uses the latest shared option and never treats a submitted answer as a new attempt', () => {
+    const store = storage()
+    const progress = emptyProgress()
+    const initial = startQuizSession(questions, progress)
+    const otherOption = first.options.find(({ id }) => id !== first.correctOptionId)!.id
+    saveQuizDraft('caching', selectQuizAnswer(initial, questions, otherOption), questions, store, 'lesson-019')
+    const newest = selectQuizAnswer(initial, questions, first.correctOptionId)
+    saveQuizDraft('caching', newest, questions, store)
+    expect(loadQuizDraft('caching', questions, progress, store, 'lesson-019').selectedOption).toBe(first.correctOptionId)
+    const submitted = submitQuizAnswer(newest, questions)
+    saveQuizDraft('caching', submitted, questions, store)
+    expect(loadQuizDraft('caching', questions, submitted.progress, store, 'lesson-019')).toMatchObject({
+      questionId: second.id, selectedOption: null,
+    })
+    expect(restoreMatchingSelection('caching', submitted, questions, store)).toBe(submitted)
+  })
+
+  it('does not copy an incorrect-review queue or retry selection into another scope', () => {
+    const store = storage()
+    const progress = questions.reduce((p, q) => recordQuestionResult(p, q.id, false), emptyProgress())
+    const review = beginIncorrectReview(startQuizSession(questions, progress), questions)
+    const selected = selectQuizAnswer(review, questions, first.correctOptionId)
+    saveQuizDraft('caching', selected, questions, store, 'lesson-019')
+    expect(loadQuizDraft('caching', questions, progress, store, 'lesson-019')).toEqual(selected)
+    expect(loadQuizDraft('caching', questions, progress, store)).toEqual(startQuizSession(questions, progress))
   })
 
   it('resumes incorrect review with its remaining queue after a submission', () => {

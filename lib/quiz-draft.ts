@@ -5,10 +5,30 @@ import { advanceQuizSession, startQuizSession, type QuizSession } from '@/lib/qu
 type DraftStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 type Questions = readonly ReviewQuestion[]
 export const quizDraftKey = (moduleId: string, scope = 'bank') => `stackwise:${moduleId}:quiz-draft:${scope}:v1`
+const selectionKey = (moduleId: string, questionId: string) => `stackwise:${moduleId}:quiz-selection:${questionId}:v1`
 
 // Access can throw in restricted browser contexts. Quiz functionality remains available.
 export function browserQuizDraftStorage(): DraftStorage | undefined {
   try { return typeof window === 'undefined' ? undefined : window.sessionStorage } catch { return undefined }
+}
+
+/**
+ * Restore only a matching, unanswered question's selection. Scoped review
+ * queues and their retry selections stay independent from normal attempts.
+ */
+export function restoreMatchingSelection(
+  moduleId: string, session: QuizSession, questions: Questions, storage?: DraftStorage,
+): QuizSession {
+  if (!session.questionId || session.submitted || session.reviewQueue ||
+      isQuestionAttempted(session.progress, session.questionId)) return session
+  try {
+    const option = storage?.getItem(selectionKey(moduleId, session.questionId))
+    const question = questions.find(({ id }) => id === session.questionId)
+    if (option && question?.options.some(({ id }) => id === option)) {
+      return { ...session, selectedOption: option }
+    }
+  } catch { /* Selection transfer is optional. */ }
+  return session
 }
 
 /** Durable results remain exclusively in ModuleProgress. Drafts are only UI state. */
@@ -16,7 +36,7 @@ export function loadQuizDraft(
   moduleId: string, questions: Questions, progress: ModuleProgress,
   storage?: DraftStorage, scope = 'bank',
 ): QuizSession {
-  const fallback = startQuizSession(questions, progress)
+  const fallback = restoreMatchingSelection(moduleId, startQuizSession(questions, progress), questions, storage)
   try {
     const raw = storage?.getItem(quizDraftKey(moduleId, scope))
     if (!raw) return fallback
@@ -30,7 +50,8 @@ export function loadQuizDraft(
         (typeof selectedOption !== 'string' || !question.options.some(({ id }) => id === selectedOption))) return fallback
     if (value.reviewQueue === null) {
       if (question.id !== fallback.questionId) return fallback
-      return { ...fallback, selectedOption }
+      // Prefer the newest matching shared selection over an older scoped draft.
+      return { ...fallback, selectedOption: fallback.selectedOption ?? selectedOption }
     }
 
     // An incorrect-answer review may contain earlier answers that were repaired.
@@ -53,6 +74,15 @@ export function saveQuizDraft(
   try {
     // Submitted answers already live in ModuleProgress. Keep the established
     // reload behavior: resume the next question rather than resubmit feedback.
+    if (session.questionId && !session.reviewQueue) {
+      const key = selectionKey(moduleId, session.questionId)
+      if (session.submitted) {
+        storage?.removeItem(key)
+      } else if (!isQuestionAttempted(session.progress, session.questionId) && session.selectedOption &&
+          questions.find(({ id }) => id === session.questionId)?.options.some(({ id }) => id === session.selectedOption)) {
+        storage?.setItem(key, session.selectedOption)
+      }
+    }
     const next = session.submitted ? advanceQuizSession(session, questions) : session
     const key = quizDraftKey(moduleId, scope)
     if (!next.questionId) {

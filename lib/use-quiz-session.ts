@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { gradeAnswer, type ReviewQuestion } from '@/content/questions/types'
 import { allQuestionsAttempted, emptyProgress, loadModuleProgress, moduleProgressKey, questionProgress, saveModuleProgress } from '@/lib/progress'
 import { advanceQuizSession, beginIncorrectReview, selectQuizAnswer, startQuizSession, submitQuizAnswer, type QuizSession } from '@/lib/quiz-session'
-import { browserQuizDraftStorage, loadQuizDraft, saveQuizDraft } from '@/lib/quiz-draft'
+import { browserQuizDraftStorage, loadQuizDraft, restoreMatchingSelection, saveQuizDraft } from '@/lib/quiz-draft'
 
 /**
  * Shared client controller for full-bank and lesson-specific quiz views.
@@ -30,8 +30,13 @@ export function useQuizSession(moduleId: string, questions: ReviewQuestion[], sc
   const complete = hydrated && allQuestionsAttempted(progress, questions) && !question
 
   function updateSession(next: QuizSession) {
-    setSession(next)
-    saveQuizDraft(moduleId, next, questions, browserQuizDraftStorage(), scope)
+    const storage = browserQuizDraftStorage()
+    // Carry a pending selection only when moving to that exact question.
+    const resolved = next.questionId !== session.questionId
+      ? restoreMatchingSelection(moduleId, next, questions, storage)
+      : next
+    setSession(resolved)
+    saveQuizDraft(moduleId, resolved, questions, storage, scope)
   }
 
   function submitAnswer() {
