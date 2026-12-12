@@ -82,6 +82,18 @@ export const attemptedQuestionCount = (progress: ModuleProgress) => Object.value
 
 export const correctQuestionCount = (progress: ModuleProgress) => Object.values(progress.questionResults).filter((result) => result.attempted && result.correct).length
 
+export function questionProgress(progress: ModuleProgress | undefined, questions: Pick<ReviewQuestion, 'id'>[]) {
+  let attempted = 0
+  let correct = 0
+  for (const { id } of questions) {
+    const result = progress?.questionResults[id]
+    if (!result?.attempted) continue
+    attempted++
+    if (result.correct) correct++
+  }
+  return { attempted, correct }
+}
+
 export const incorrectQuestionIds = (progress: ModuleProgress) => Object.entries(progress.questionResults)
   .filter(([, result]) => result.attempted && !result.correct)
   .map(([id]) => id)

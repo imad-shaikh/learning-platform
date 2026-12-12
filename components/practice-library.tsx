@@ -1,29 +1,91 @@
 'use client'
 
-import { ArrowUpRight } from '@/components/control-icons'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { attemptedQuestionCount, correctQuestionCount, emptyProgress, loadModuleProgress, type ModuleProgress } from '@/lib/progress'
+import { ArrowUpRight, ChevronDown } from '@/components/control-icons'
+import { loadModuleProgress, questionProgress, type ModuleProgress } from '@/lib/progress'
 import type { LearningModule } from '@/lib/modules'
+import { topics, topicLabel } from '@/lib/topics'
+import styles from './practice-library.module.css'
 
 export function PracticeLibrary({ modules }: { modules: LearningModule[] }) {
   const [progressByModule, setProgressByModule] = useState<Record<string, ModuleProgress>>({})
+  const [query, setQuery] = useState('')
 
   useEffect(() => {
-    const nextProgress = Object.fromEntries(modules.map((module) => [module.id, loadModuleProgress(module.id, window.localStorage)]))
-    setProgressByModule(nextProgress)
+    function readProgress() {
+      try {
+        setProgressByModule(Object.fromEntries(modules.map((module) => [module.id, loadModuleProgress(module.id, window.localStorage)])))
+      } catch {}
+    }
+    readProgress()
+    window.addEventListener('pageshow', readProgress)
+    window.addEventListener('storage', readProgress)
+    return () => {
+      window.removeEventListener('pageshow', readProgress)
+      window.removeEventListener('storage', readProgress)
+    }
   }, [modules])
 
+  const rows = modules.map((module) => {
+    const { attempted, correct } = questionProgress(progressByModule[module.id], module.questions)
+    const total = module.questions.length
+    const action = attempted === 0 ? 'Start review' : attempted === total ? 'Review again' : 'Continue review'
+    return { module, total, attempted, correct, action }
+  })
+  const resume = rows.find(({ attempted, total }) => attempted > 0 && attempted < total)
+  const normalized = query.trim().toLowerCase()
+  const filtered = rows.filter(({ module }) => [module.title, ...module.topicSlugs.map(topicLabel)].join(' ').toLowerCase().includes(normalized))
+  const groups = topics.map((topic) => ({
+    topic,
+    rows: filtered.filter(({ module }) => module.topicSlugs[0] === topic.slug),
+  })).filter((group) => group.rows.length > 0)
+
   return (
-    <section className="library-list" aria-labelledby="practice-list-title">
-      <div className="section-heading-row"><h2 id="practice-list-title">Question banks</h2><span className="muted-label">{modules.length} ready to review</span></div>
-      <div className="library-module-list">{modules.map((module) => {
-        const progress = progressByModule[module.id] ?? emptyProgress()
-        const attempted = attemptedQuestionCount(progress)
-        const correct = correctQuestionCount(progress)
-        const actionLabel = attempted === 0 ? 'Start review' : attempted >= module.questions.length ? 'Review again' : 'Continue review'
-        return <article className="library-module" key={module.id}><div className="library-module-copy"><p className="module-topic">{module.topicSlugs[0]}</p><h3>{module.title}</h3><p>{module.questions.length} questions with explanations, linked to the lesson{module.simulationHref ? ' and visualizer' : ''}.</p><p className="module-progress" aria-live="polite">{attempted === 0 ? 'Not started' : `${attempted} of ${module.questions.length} attempted · ${correct} correct`}</p></div><div className="library-module-actions"><Link href={module.practiceHref} className="button button-primary">{actionLabel} <ArrowUpRight /></Link><Link href={`/learn/${module.articleId}`} className="button button-secondary">Read lesson</Link></div></article>
-      })}</div>
-    </section>
+    <div className={styles.library}>
+      <header className={styles.intro}>
+        <h1>Practice</h1>
+        <p>Review a concept, check your understanding, and revisit what you missed.</p>
+      </header>
+      {resume && (
+        <aside className={styles.resume} aria-labelledby="resume-practice">
+          <div><h2 id="resume-practice">Resume {resume.module.title.toLowerCase()}</h2><p>{resume.attempted} of {resume.total} questions attempted</p></div>
+          <Link href={resume.module.practiceHref} className="button button-primary">Resume practice <ArrowUpRight /></Link>
+        </aside>
+      )}
+      <section aria-labelledby="practice-list-title">
+        <h2 id="practice-list-title" className="sr-only">Question banks</h2>
+        <div className={styles.searchRow}>
+          <label className="search-field">
+            <span className="sr-only">Search question banks</span>
+            <input type="search" placeholder="Search all question banks" value={query} onChange={(event) => setQuery(event.target.value)} />
+          </label>
+          <span role="status">{filtered.length} shown</span>
+        </div>
+        {groups.length === 0 && <p className="empty-state">No question banks match that search.</p>}
+        <div className={styles.groups}>
+          {groups.map(({ topic, rows: banks }) => (
+            <details className={styles.group} key={topic.slug} open>
+              <summary><ChevronDown /><span>{topic.label}</span><small>{banks.length} {banks.length === 1 ? 'bank' : 'banks'}</small></summary>
+              <div className={styles.rows}>
+                {banks.map(({ module, attempted, correct, total, action }) => (
+                  <article className={styles.row} key={module.id}>
+                    <div className={styles.copy}>
+                      <h3>{module.title}</h3>
+                      <p>{total} questions <span aria-hidden="true">·</span> <Link href={`/learn/${module.articleId}`}>Read lesson</Link></p>
+                    </div>
+                    <div className={styles.progress}>
+                      <progress aria-label={`${module.title} questions attempted`} value={attempted} max={total} />
+                      <span>{attempted ? `${attempted}/${total} attempted · ${correct} correct` : 'Not started'}</span>
+                    </div>
+                    <Link href={module.practiceHref} className={styles.action}>{action} <ArrowUpRight /></Link>
+                  </article>
+                ))}
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+    </div>
   )
 }

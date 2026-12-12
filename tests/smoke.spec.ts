@@ -11,8 +11,8 @@ test('core product navigation is available', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Learn', exact: true }).click()
   await expect(page).toHaveURL(/\/learn\/$/)
-  await expect(page.getByRole('heading', { name: 'Learn the ideas behind the systems.' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Lessons' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Learn', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'All lessons', exact: true })).toBeVisible()
 
   await page.getByRole('link', { name: 'Playground', exact: true }).click()
   await expect(page).toHaveURL(/\/playground\/$/)
@@ -26,7 +26,7 @@ test('core product navigation is available', async ({ page }) => {
 
   await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Practice', exact: true }).click()
   await expect(page).toHaveURL(/\/practice\/$/)
-  await expect(page.getByRole('heading', { name: 'Practice what you understand.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Practice', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Start review' }).first().click()
   await expect(page).toHaveURL(/\/practice\/load-balancing\/$/)
   await expect(page.getByRole('heading', { name: 'What is the primary responsibility of a load balancer?' })).toBeVisible()
@@ -96,7 +96,8 @@ test('lesson search and topic filtering narrow the library to real content', asy
   await expect(page.getByRole('heading', { name: 'Load Balancers and Horizontal Scaling' })).toHaveCount(0)
 
   await search.fill('')
-  await page.getByLabel('Filter lessons by topic').selectOption('ai-ml')
+  await page.getByRole('navigation', { name: 'Lesson topics' }).getByRole('link', { name: /^AI \/ ML/ }).click()
+  await expect(page).toHaveURL(/\/learn\/topic\/ai-ml\/$/)
   await expect(page.getByText(/shown$/)).toBeVisible()
   await expect(page.getByRole('heading', { name: 'What actually is Artificial Intelligence?' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Caching in System Design: When and Why It Helps' })).toHaveCount(0)
@@ -129,7 +130,7 @@ test('practice resumes, completes, and updates library actions', async ({ page }
   await page.getByRole('button', { name: 'Check answer' }).click()
   await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Practice', exact: true }).click()
   await expect(page.getByRole('article').filter({ hasText: 'Load balancing' }).getByRole('link', { name: 'Continue review' })).toBeVisible()
-  await expect(page.getByText('1 of 7 attempted · 1 correct')).toBeVisible()
+  await expect(page.getByText('1/7 attempted · 1 correct')).toBeVisible()
 })
 
 test('incorrect answers remain reviewable after quiz completion', async ({ page }) => {
@@ -154,7 +155,7 @@ test('the load-balancing learning journey connects topic, lesson, experiment, an
   await page.goto('./learn/topic/systems/')
   await expect(page).toHaveURL(/\/learn\/topic\/systems\/$/)
   await expect(page.getByRole('heading', { name: 'Systems', exact: true })).toBeVisible()
-  await page.getByRole('link', { name: 'Load Balancers and Horizontal Scaling' }).click()
+  await page.locator('.article-card').getByRole('link', { name: 'Load Balancers and Horizontal Scaling', exact: true }).click()
   await expect(page).toHaveURL(/\/learn\/020\/$/)
   await expect(page.getByRole('heading', { name: 'Load Balancers and Horizontal Scaling' })).toBeVisible()
   await page.getByRole('link', { name: 'Experiment', exact: true }).first().click()
@@ -183,8 +184,8 @@ test('the caching learning journey connects article, simulator, and practice', a
 test('the BST module connects topic, article, visualizer, challenge, and practice', async ({ page }) => {
   await page.goto('./learn/topic/data-structures-algorithms/')
   await expect(page.getByRole('heading', { name: 'Data Structures & Algorithms', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs' })).toBeVisible()
-  await page.getByRole('link', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs' }).click()
+  await expect(page.locator('.article-card').getByRole('link', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs', exact: true })).toBeVisible()
+  await page.locator('.article-card').getByRole('link', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs', exact: true }).click()
   await expect(page).toHaveURL(/\/learn\/binary-search-trees\/$/)
   await expect(page.getByRole('heading', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs' })).toBeVisible()
 
@@ -249,7 +250,7 @@ test('the AVL lesson connects to the shared visualizer and extends completed BST
   await page.getByRole('searchbox', { name: 'Search lessons' }).fill('AVL')
   await expect(page.getByRole('heading', { name: 'AVL Trees: How Rotations Keep Search Fast' })).toBeVisible()
   await page.goto('./learn/topic/data-structures-algorithms/')
-  await page.getByRole('link', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs' }).click()
+  await page.locator('.article-card').getByRole('link', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs', exact: true }).click()
   const navigation = page.getByRole('navigation', { name: 'Binary search trees module navigation' })
   await navigation.getByRole('link', { name: 'AVL lesson', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'AVL Trees: How Rotations Keep Search Fast' })).toBeVisible()
@@ -307,7 +308,7 @@ test('visualizer and practice libraries remain usable on mobile', async ({ page 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
   await page.goto('./practice/')
-  await expect(page.getByRole('heading', { name: 'Practice what you understand.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Practice', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Start review' }).first().click()
   await expect(page.getByRole('heading', { name: 'What is the primary responsibility of a load balancer?' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
@@ -366,15 +367,16 @@ test('mobile question-bank navigator preserves focus and switches banks', async 
 test('lesson navigation supports topic browsing, ordering, and long-article contents', async ({ page }) => {
   await page.goto('./learn/020/')
   await expect(page.getByRole('navigation', { name: 'Systems lesson navigation' })).toBeVisible()
-  await page.getByText('Browse Systems lessons').click()
-  await page.locator('.lesson-navigator-list').getByRole('link', { name: /Caching in System Design/ }).click()
+  const explorer = page.getByRole('navigation', { name: 'Lesson topics' })
+  await expect(explorer.getByRole('button', { name: 'Collapse Systems lessons' })).toHaveAttribute('aria-expanded', 'true')
+  await explorer.getByRole('link', { name: /Caching in System Design/ }).click()
   await expect(page).toHaveURL(/\/learn\/019\/$/)
   await expect(page.locator('.lesson-neighbor-next')).toBeVisible()
 
   await page.goto('./learn/009/')
   const toc = page.getByText('On this page')
   await expect(toc).toBeVisible()
-  await toc.click()
+  await expect(page.getByRole('navigation', { name: 'Table of contents' })).toBeVisible()
   const firstHeading = await page.locator('.article-toc a').first().getAttribute('href')
   expect(firstHeading).toMatch(/^#.+/)
   await page.locator('.article-toc a').first().click()
