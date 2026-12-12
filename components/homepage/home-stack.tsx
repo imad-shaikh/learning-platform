@@ -171,9 +171,10 @@ export function HomeStack() {
               <StackQuestion />
             </StackLayer>
             <div className={styles.empty} hidden={sticky && active !== stackSize}>
-              <span aria-hidden="true">[ ]</span><p>Stack empty</p>
+              <span aria-hidden="true">[ ]</span>
             </div>
           </div>
+          <p className="sr-only" role="status">{(!sticky || active === stackSize) && 'Stack empty'}</p>
 
           {sticky && (
             <div className={styles.controls}>

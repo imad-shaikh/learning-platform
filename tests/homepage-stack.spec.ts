@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 const layerNames = ['stkwise', 'Understand how things work.', 'See the logic in action.', 'Test your understanding.']
 
 const counter = (page: Page, count: number) => page.getByText(`len(stk) = ${count}`, { exact: true })
+const emptyAnnouncement = (page: Page) => page.getByRole('status').filter({ hasText: /^Stack empty$/ })
 const pop = (page: Page) => page.getByRole('button', { name: /^Pop (current|final) layer$/ })
 const push = (page: Page) => page.getByRole('button', { name: 'Push previous layer back' })
 
@@ -33,6 +34,7 @@ for (const [viewport, width, height] of [['desktop', 1440, 900], ['mobile', 390,
       await expect(page.locator('[data-on="true"]')).toHaveCount(4 - index)
       const active = page.getByRole('article')
       if (index < 4) {
+        await expect(emptyAnnouncement(page)).toHaveCount(0)
         await expect(active).toHaveCount(1)
         await expect(active).toHaveAccessibleName(layerNames[index])
         await expect(active.getByRole('heading', { name: layerNames[index], exact: true })).toBeInViewport()
@@ -47,7 +49,8 @@ for (const [viewport, width, height] of [['desktop', 1440, 900], ['mobile', 390,
         expect(contained).toBe(true)
       } else {
         await expect(active).toHaveCount(0)
-        await expect(page.getByText('Stack empty', { exact: true })).toBeInViewport()
+        await expect(page.getByText('[ ]', { exact: true })).toBeInViewport()
+        await expect(emptyAnnouncement(page)).toHaveCSS('clip-path', 'inset(50%)')
         await expect(pop(page)).toBeDisabled()
         expect(await page.evaluate(() => Math.abs(document.documentElement.scrollHeight - scrollY - innerHeight))).toBeLessThan(2)
       }
@@ -175,9 +178,10 @@ test('reduced motion and short viewports expose all four cards in document order
   await page.setViewportSize({ width: 320, height: 600 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect(page.locator('[data-stack-mode="flow"]')).toBeVisible()
-  const end = page.getByText('Stack empty', { exact: true })
+  const end = page.getByText('[ ]', { exact: true })
   await end.scrollIntoViewIfNeeded()
   await expect(end).toBeInViewport()
+  await expect(emptyAnnouncement(page)).toHaveCount(1)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
