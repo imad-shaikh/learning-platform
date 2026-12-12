@@ -1,0 +1,60 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { gradeAnswer, type ReviewQuestion } from '@/content/questions/types'
+import { allQuestionsAttempted, emptyProgress, loadModuleProgress, questionProgress, saveModuleProgress } from '@/lib/progress'
+import { advanceQuizSession, beginIncorrectReview, selectQuizAnswer, startQuizSession, submitQuizAnswer, type QuizSession } from '@/lib/quiz-session'
+import { browserQuizDraftStorage, loadQuizDraft, saveQuizDraft } from '@/lib/quiz-draft'
+
+/**
+ * Shared client controller for full-bank and lesson-specific quiz views.
+ * The caller owns layout, accessible focus, navigation and reference presentation.
+ * Keep questions referentially stable for a given module/scope.
+ */
+export function useQuizSession(moduleId: string, questions: ReviewQuestion[], scope = 'bank') {
+  const [session, setSession] = useState(() => startQuizSession(questions, emptyProgress()))
+  const [hydrated, setHydrated] = useState(false)
+
+  useEffect(() => {
+    const stored = loadModuleProgress(moduleId, window.localStorage)
+    setSession(loadQuizDraft(moduleId, questions, stored, browserQuizDraftStorage(), scope))
+    setHydrated(true)
+  }, [moduleId, questions, scope])
+
+  const { progress, questionId, selectedOption, submitted, reviewQueue, reviewPosition } = session
+  const question = questionId ? questions.find((item) => item.id === questionId) : undefined
+  const result = question && selectedOption && submitted ? gradeAnswer(question, selectedOption) : null
+  const { attempted: attemptedCount, correct: correctCount } = questionProgress(progress, questions)
+  const incorrectCount = attemptedCount - correctCount
+  const complete = hydrated && allQuestionsAttempted(progress, questions) && !question
+
+  function updateSession(next: QuizSession) {
+    setSession(next)
+    saveQuizDraft(moduleId, next, questions, browserQuizDraftStorage(), scope)
+  }
+
+  function submitAnswer() {
+    const next = submitQuizAnswer(session, questions, loadModuleProgress(moduleId, window.localStorage))
+    if (next === session) return
+    saveModuleProgress(moduleId, next.progress, window.localStorage)
+    updateSession(next)
+  }
+
+  return {
+    hydrated,
+    question,
+    selectedOption,
+    submitted,
+    result,
+    attemptedCount,
+    correctCount,
+    incorrectCount,
+    complete,
+    questionNumber: reviewQueue ? reviewPosition + 1 : questions.findIndex((item) => item.id === questionId) + 1,
+    lastQuestion: reviewQueue ? reviewPosition === reviewQueue.length - 1 : allQuestionsAttempted(progress, questions),
+    selectAnswer: (optionId: string) => updateSession(selectQuizAnswer(session, questions, optionId)),
+    submitAnswer,
+    nextQuestion: () => updateSession(advanceQuizSession(session, questions)),
+    reviewIncorrect: () => updateSession(beginIncorrectReview(session, questions)),
+  }
+}

@@ -1,4 +1,4 @@
 # Now
 
-- **Current** — V3 canonical reference resolution passed exact CI at `fb1a74f`. Per-tab quiz draft persistence and Practice integration are the next checkpoint; verify exact CI before dependent integration.
-- **Next** — Integrate inline lesson and visualizer checks with shared sessions and progress, and optional contextual reference presentation. Complete V3 workspaces after functionality is verified. Preserve static routes, stable IDs and the trusted-content boundary. Keep off main pending cohesive review.
+- **Current** — V3 draft persistence passed exact CI at `0d303c0`. Extract the shared quiz controller from Practice without changing rendered markup; verify exact remote CI before dependent integration.
+- **Next** — Integrate lesson/visualizer inline checks and optional server-resolved reference presentation. Use explicit lesson subsets and draft scopes; preserve matching selections where appropriate. Inspect actual desktop/mobile layouts in both themes before updating affected screenshot baselines. Complete V3 workspaces and cohesive release review afterward. Keep off main.
