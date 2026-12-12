@@ -1,12 +1,13 @@
-# Stackwise
+# stkwise
 
-Stackwise is an engineering learning platform for students, developers, and technical interview preparation. Learn through articles, experiment with deterministic simulations, and practice with reusable question banks. The homepage offers a compact pathfinding demo. Load Balancing, Caching, and Binary Search Trees are complete learning modules. [Live site](https://imad-shaikh.github.io/learning-platform/)
+stkwise is an engineering learning platform for students, developers, and technical interview preparation. Learn through articles, experiment with deterministic simulations, and practice with reusable question banks. The homepage offers a compact pathfinding demo. Load Balancing, Caching, and Binary Search Trees are complete learning modules. [Live site](https://imad-shaikh.github.io/learning-platform/)
 
 ## Architecture
 
 - Next.js, React, TypeScript, Tailwind CSS, and Markdown/MDX. The application is a static export with browser-local progress.
 - `content/manifest.ts` discovers and validates articles. `lib/content.ts` renders articles and derives metadata. Topic and brand configuration live in `lib/topics.ts` and `lib/brand.ts`.
 - `lib/modules.ts` connects articles, visualizers, and question banks. The registry drives related links and contextual navigation. Simulation engines live under `lib/` and question banks under `content/questions/`.
+- Shared semantic tokens live in `app/globals.css`. The root layout applies dark by default before the first paint and honors saved light/dark preferences across pages. The homepage layers retain their own layout and illustration styles.
 - `components/visualizer-workspace.tsx` provides the shared Playground layout. `components/review-quiz.tsx` and `lib/progress.ts` provide shared review and persistence.
 - GitHub Actions and Pages are independent of the personal website. Pages builds `out/` from `main` for `/learning-platform/`. Canonicals, sitemap, and robots configuration are generated statically.
 
