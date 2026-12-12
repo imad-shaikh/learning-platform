@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getArticle, getArticleSection } from '@/lib/content'
+import { getArticle, getArticleHeadings, getArticleSection } from '@/lib/content'
 import { learningModules, questionsForLesson } from '@/lib/modules'
 import { resolveQuestionReference } from '@/lib/question-references'
 
@@ -10,6 +10,36 @@ describe('lesson section extraction', () => {
     expect(getArticleSection(source, 'details')?.source).toBe('Nested body.')
     expect(getArticleSection(source, 'overview-2')?.source).toBe('Second body.')
     expect(getArticleSection(source, 'missing')).toBeUndefined()
+  })
+  it('ignores heading-like text inside backtick and tilde fences without truncating sections', () => {
+    const source = [
+      '## First', 'Intro.', '````markdown', '## Not a heading', '```',
+      '### Still code', '````', '~~~text', '## Also code', '~~~', '## Second', 'End.',
+    ].join('\n')
+    expect(getArticleHeadings(source).map(({ id }) => id)).toEqual(['first', 'second'])
+    expect(getArticleSection(source, 'first')?.source).toContain('### Still code')
+    expect(getArticleSection(source, 'first')?.source).toContain('## Also code')
+    expect(getArticleSection(source, 'second')?.source).toBe('End.')
+  })
+
+  it('assigns unique IDs even when authored headings resemble generated suffixes', () => {
+    const source = '## Overview\n## Overview-2\n## Overview\n## Overview\n## Overview-2'
+    expect(getArticleHeadings(source).map(({ id }) => id)).toEqual([
+      'overview', 'overview-2', 'overview-3', 'overview-4', 'overview-2-2',
+    ])
+  })
+
+  it('handles CRLF, optional indentation and closing heading markers', () => {
+    const source = '  ## First ##\r\nBody.\r\n### Second\r\nEnd.'
+    expect(getArticleHeadings(source).map(({ id }) => id)).toEqual(['first', 'second'])
+    expect(getArticleSection(source, 'first')?.source).toBe('Body.')
+    expect(getArticleSection(source, 'second')?.source).toBe('End.')
+  })
+
+  it('keeps an unterminated code fence inside the current section', () => {
+    const source = '## First\n```python\n## Code comment'
+    expect(getArticleHeadings(source).map(({ id }) => id)).toEqual(['first'])
+    expect(getArticleSection(source, 'first')?.source).toBe('```python\n## Code comment')
   })
 })
 

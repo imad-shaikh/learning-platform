@@ -130,19 +130,42 @@ export function slugifyHeading(title: string) {
 }
 
 function locateArticleHeadings(source: string) {
-  const usedIds = new Map<string, number>()
+  const counts = new Map<string, number>()
+  const usedIds = new Set<string>()
   const headings: Array<{ heading: ArticleHeading; start: number; end: number }> = []
+  let fence: string | undefined
 
-  for (const match of source.matchAll(/^(#{2,3})\s+(.+?)\s*#?\s*$/gm)) {
-    const level = match[1].length as 2 | 3
-    const title = match[2].replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim()
+  // The lesson authoring convention uses top-level ATX h2/h3 headings.
+  // Ignore fenced examples rather than treating their code as article structure.
+  for (const match of source.matchAll(/^[^\r\n]*/gm)) {
+    const line = match[0]
+    const marker = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/)
+    if (fence) {
+      if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length && /^[ \t]*$/.test(marker[2])) fence = undefined
+      continue
+    }
+    if (marker) {
+      fence = marker[1]
+      continue
+    }
+
+    const heading = line.match(/^ {0,3}(#{2,3})[ \t]+(.+?)[ \t]*$/)
+    if (!heading) continue
+    const level = heading[1].length as 2 | 3
+    const title = heading[2].replace(/[ \t]+#+[ \t]*$/, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim()
     const baseId = slugifyHeading(title)
-    const count = usedIds.get(baseId) ?? 0
-    usedIds.set(baseId, count + 1)
+    let count = counts.get(baseId) ?? 0
+    let id = count === 0 ? baseId : `${baseId}-${count + 1}`
+    while (usedIds.has(id)) {
+      count++
+      id = `${baseId}-${count + 1}`
+    }
+    counts.set(baseId, count + 1)
+    usedIds.add(id)
     headings.push({
-      heading: { level, title, id: count === 0 ? baseId : `${baseId}-${count + 1}` },
+      heading: { level, title, id },
       start: match.index!,
-      end: match.index! + match[0].length,
+      end: match.index! + line.length,
     })
   }
 
