@@ -34,9 +34,11 @@ export function StackQuestion() {
         ))}
       </div>
       <p className={styles.feedback} role="status">
-        {result
-          ? result.correct ? `Correct. ${result.explanation}` : 'Not quite. The most recent item is at the top of the stack. Try again.'
-          : null}
+        {result && (
+          <span key={result.correct ? 'correct' : 'incorrect'} className={styles.feedbackMessage}>
+            {result.correct ? `Correct. ${result.explanation}` : 'Not quite. The most recent item is at the top of the stack. Try again.'}
+          </span>
+        )}
       </p>
     </div>
   )

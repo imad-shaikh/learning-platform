@@ -1,4 +1,4 @@
 # Now
 
-- **Current** — The four-layer stkwise homepage and its example refinements are implemented on `codex/stkwise-homepage-v2`.
+- **Current** — Homepage motion and interaction polish is on `codex/stkwise-homepage-polish`, based on production `59cc2a0`.
 - **Next** — Review the branch preview and approve any production release separately.

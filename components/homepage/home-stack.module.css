@@ -21,6 +21,9 @@
   --stack-card-bottom: #3b4147;
   --stack-depth-off: #2e3338;
   --stack-header: 64px;
+  --stack-press: 90ms ease-out;
+  --stack-feedback: 145ms ease-out;
+  --stack-move: 220ms cubic-bezier(.22, .74, .26, 1);
   --stack-mono: SFMono-Regular, Consolas, "Liberation Mono", ui-monospace, monospace;
   background: var(--stack-bg);
   color: var(--stack-ink);
@@ -116,8 +119,27 @@
 
 .deck { width: 100%; max-width: 1280px; margin: 0 auto; padding: 28px 30px 48px; }
 .stage { position: relative; }
-.deckHead { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px; }
+.deckHead { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px; }
+
+/* Let the outgoing card pass behind the readout without obscuring the count. */
+.deckHead::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: -32px -5px;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  background: var(--stack-bg);
+  pointer-events: none;
+}
+
 .state { color: var(--stack-muted); font: 12px/14px var(--stack-mono); letter-spacing: .025em; }
+.digit { display: inline-grid; position: relative; vertical-align: baseline; }
+.digitWindow { display: none; position: absolute; inset: 0; overflow: hidden; }
+.digitReel { display: grid; grid-auto-rows: 1lh; transform: translateY(calc(var(--digit) * -1lh)); }
+.digitReel span::before { content: attr(data-digit); }
+
 .depthReadout { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .depth { display: flex; gap: 5px; }
 
@@ -227,8 +249,40 @@
   .treeShowcase:hover .treeNodes { fill: #34504b; }
 }
 
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .digitValue { color: transparent; }
+  .digitWindow { display: block; }
+  .digitReel { transition: transform var(--stack-move); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .treeShowcase .treeNodes { transition: fill 150ms ease; }
+  .depth span { transition: background-color var(--stack-feedback), border-color var(--stack-feedback); }
+
+  :is(.action, .controlGroup button, .choices button, .themeToggle) {
+    transition: background-color var(--stack-feedback), border-color var(--stack-feedback),
+      color var(--stack-feedback), translate var(--stack-press);
+  }
+
+  :is(.action, .controlGroup button, .choices button, .themeToggle):active:not(:disabled, [aria-disabled='true']) {
+    translate: 0 1px;
+  }
+
+  .treeShowcase .treeNodes { transition: fill var(--stack-feedback); }
+  .feedbackMessage { animation: feedback-enter var(--stack-feedback) both; }
+  .themeToggle svg { animation: theme-icon-enter var(--stack-feedback) both; }
+  .shell[data-stack-mode='sticky'] .empty:not([hidden]) > span { animation: brackets-enter var(--stack-move) both; }
+}
+
+@keyframes feedback-enter {
+  from { opacity: .68; }
+}
+
+@keyframes theme-icon-enter {
+  from { opacity: .65; rotate: -8deg; }
+}
+
+@keyframes brackets-enter {
+  from { opacity: .55; translate: 0 4px; }
 }
 
 .question { margin-bottom: 14px; font-size: 20px; font-weight: 700; }
@@ -357,6 +411,8 @@
 }
 
 @media (max-width: 360px) {
+  /* Longer peek labels wrap here. Reserve both lines through the empty state. */
+  .deckHead { min-block-size: 24px; }
   .navigation { gap: 9px; font-size: 11px; }
   .brand { font-size: 18px; }
   .brand svg { width: 19px; }
