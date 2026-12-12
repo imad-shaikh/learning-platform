@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { gradeAnswer } from '@/content/questions/types'
 import { allQuestionsAttempted, emptyProgress, loadModuleProgress, questionProgress, saveModuleProgress } from '@/lib/progress'
 import { advanceQuizSession, beginIncorrectReview, selectQuizAnswer, startQuizSession, submitQuizAnswer } from '@/lib/quiz-session'
+import { browserQuizDraftStorage, loadQuizDraft, saveQuizDraft } from '@/lib/quiz-draft'
 import type { LearningModule } from '@/lib/modules'
 
 interface ReviewQuizProps {
@@ -22,7 +23,7 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
 
   useEffect(() => {
     const stored = loadModuleProgress(module.id, window.localStorage)
-    setSession(startQuizSession(questions, stored))
+    setSession(loadQuizDraft(module.id, questions, stored, browserQuizDraftStorage()))
     setHydrated(true)
   }, [module.id, questions])
 
@@ -39,15 +40,20 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
   const incorrectCount = attemptedCount - correctCount
   const complete = hydrated && allQuestionsAttempted(progress, questions) && !question
 
+  const updateSession = (next: typeof session) => {
+    setSession(next)
+    saveQuizDraft(module.id, next, questions, browserQuizDraftStorage())
+  }
+
   const submitAnswer = () => {
     const next = submitQuizAnswer(session, questions, loadModuleProgress(module.id, window.localStorage))
     if (next === session) return
-    setSession(next)
     saveModuleProgress(module.id, next.progress, window.localStorage)
+    updateSession(next)
   }
 
-  const nextQuestion = () => setSession((current) => advanceQuizSession(current, questions))
-  const reviewIncorrect = () => setSession((current) => beginIncorrectReview(current, questions))
+  const nextQuestion = () => updateSession(advanceQuizSession(session, questions))
+  const reviewIncorrect = () => updateSession(beginIncorrectReview(session, questions))
 
   if (!hydrated) {
     return <section className="practice-main module-practice" aria-labelledby="practice-title"><p className="muted-note">Loading your review…</p></section>
@@ -83,7 +89,7 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
       <h2 id="practice-title" ref={headingRef} tabIndex={-1}>{question.prompt}</h2>
       <p className="practice-prompt">{supportingCopy}</p>
       <div className="answer-list">
-        {question.options.map((option) => <button key={option.id} type="button" className={`answer-option ${selectedOption === option.id ? 'answer-option-selected' : ''} ${submitted && option.id === question.correctOptionId ? 'answer-option-correct' : ''}`} onClick={() => setSession((current) => selectQuizAnswer(current, questions, option.id))} disabled={submitted}><span className="answer-letter">{option.id.toUpperCase()}</span>{option.label}</button>)}
+        {question.options.map((option) => <button key={option.id} type="button" className={`answer-option ${selectedOption === option.id ? 'answer-option-selected' : ''} ${submitted && option.id === question.correctOptionId ? 'answer-option-correct' : ''}`} onClick={() => updateSession(selectQuizAnswer(session, questions, option.id))} disabled={submitted}><span className="answer-letter">{option.id.toUpperCase()}</span>{option.label}</button>)}
       </div>
       {result ? <div className={`answer-feedback ${result.correct ? 'answer-feedback-correct' : 'answer-feedback-incorrect'}`} role="status"><strong>{result.correct ? 'Correct.' : 'Not quite.'}</strong><span>{result.explanation}</span></div> : null}
       <div className="practice-actions"><button type="button" className="button button-primary" onClick={submitAnswer} disabled={!selectedOption || submitted}>Check answer</button>{submitted ? <button type="button" className="button button-secondary" onClick={nextQuestion}>{(reviewQueue && reviewPosition === reviewQueue.length - 1) || (!reviewQueue && allQuestionsAttempted(progress, questions)) ? 'See results' : 'Next question'}</button> : null}<Link href={`/learn/${lessonId}`} className="button button-secondary">Read the lesson</Link>{simulationHref ? <Link href={simulationHref} className="text-link">Open simulation <ArrowUpRight /></Link> : null}</div>

@@ -1,4 +1,4 @@
 # Now
 
-- **Current** — V3 shared quiz-session checkpoint `9947058` passed remote CI on retry after a runner package-source failure. Reference resolver and lesson-specific question subsets are the next bounded checkpoint. Verify exact remote CI before dependent integration.
-- **Next** — Preserve in-flight quiz state across surfaces, integrate inline checks and optional contextual reference presentation, then complete V3 Playground and Practice workspaces. Keep existing routes, stable IDs, storage compatibility, and trusted-content boundary. Keep off main until cohesive release review.
+- **Current** — V3 canonical reference resolution passed exact CI at `fb1a74f`. Per-tab quiz draft persistence and Practice integration are the next checkpoint; verify exact CI before dependent integration.
+- **Next** — Integrate inline lesson and visualizer checks with shared sessions and progress, and optional contextual reference presentation. Complete V3 workspaces after functionality is verified. Preserve static routes, stable IDs and the trusted-content boundary. Keep off main pending cohesive review.
