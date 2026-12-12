@@ -85,6 +85,11 @@ export function LoadBalancingPlayground() {
     setSettings((current) => ({ ...current, [key]: value }))
   }
 
+  const resetSimulation = () => {
+    setRunning(false)
+    setSimulation(createSimulation(config))
+  }
+
   const markChallengeComplete = () => {
     setChallengeComplete(true)
     const current = loadProgress(browserProgressStorage())
@@ -114,7 +119,7 @@ export function LoadBalancingPlayground() {
             <div className={stageStyles.actions} role="group" aria-label="Playback">
               <button type="button" className="button button-primary" onClick={() => setRunning((current) => !current)}>{running ? 'Pause' : 'Play'}</button>
               <button type="button" className="button button-secondary" onClick={() => setSimulation((current) => stepSimulation(current, SIMULATION_STEP_MS))} disabled={running}>Step 100 ms</button>
-              <button type="button" className="button button-quiet" onClick={() => setSimulation(createSimulation(config))}>Reset</button>
+              <button type="button" className="button button-quiet" onClick={resetSimulation}>Reset</button>
             </div>
           </div>
           <details className={styles.advanced}>
@@ -173,6 +178,7 @@ export function LoadBalancingPlayground() {
         <summary>{loadBalancingChallenge.title}{challengeComplete ? ' · Complete' : ''}</summary>
         <p>{loadBalancingChallenge.prompt}</p>
         <ul>{loadBalancingChallenge.requirements.map((requirement) => <li key={requirement}>{requirement}</li>)}</ul>
+        <p>{loadBalancingChallenge.successSignal}</p>
         <button type="button" className="button button-secondary" onClick={markChallengeComplete}>{challengeComplete ? 'Challenge marked complete' : 'Mark challenge complete'}</button>
       </details>
     </VisualizerWorkspace>

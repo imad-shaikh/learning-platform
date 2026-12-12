@@ -95,11 +95,22 @@ function planTreeOperation(state: TreeState, operation: BstOperation, value?: nu
 function formatTraversal(operation: BstOperation, values?: number[]) {
   return values?.length ? `${operationLabels[operation]}: ${values.join(' → ')}` : null
 }
+function parseTreeValue(raw: string) {
+  const text = raw.trim()
+  if (!/^[+-]?[0-9]+$/.test(text)) return undefined
+  const value = Number(text)
+  return Number.isSafeInteger(value) ? value : undefined
+}
+
 function parseValues(raw: string) {
   const values = raw.split(',').map((part) => part.trim()).filter(Boolean)
   if (values.length > MAX_BST_NODES) return { error: `Use at most ${MAX_BST_NODES} values.` }
-  const parsed = values.map(Number)
-  if (parsed.some((value) => !Number.isInteger(value))) return { error: 'Use whole numbers separated by commas.' }
+  const parsed: number[] = []
+  for (const text of values) {
+    const value = parseTreeValue(text)
+    if (value === undefined) return { error: 'Use whole numbers within the safe integer range, separated by commas.' }
+    parsed.push(value)
+  }
   if (new Set(parsed).size !== parsed.length) return { error: 'Values must be unique; duplicate inputs are not loaded.' }
   return { values: parsed }
 }
@@ -193,9 +204,9 @@ export function BinarySearchTreePlayground() {
 
   const runOperation = () => {
     setValidationError(null)
-    const value = needsValue(operation) && valueInput.trim() ? Number(valueInput.trim()) : undefined
-    if (needsValue(operation) && !Number.isInteger(value)) {
-      setValidationError('Enter a whole number before running this operation.')
+    const value = needsValue(operation) ? parseTreeValue(valueInput) : undefined
+    if (needsValue(operation) && value === undefined) {
+      setValidationError('Enter a whole number within the safe integer range.')
       return
     }
     const nextPlan = planTreeOperation(state, operation, value)
@@ -238,14 +249,16 @@ export function BinarySearchTreePlayground() {
     const plan = planTreeOperation(state, 'insert', value)
     const inserted = plan.final.tree
     if (inserted.nodeCount === tree.nodeCount) return
-    const message = `${value} belongs ${direction} of ${parentValue}.`
+    const rotated = plan.steps.some(({ kind }) => kind === 'rotate')
+    const placement = `${value} starts ${direction} of ${parentValue}.`
+    const message = rotated ? `${placement} Rotations restore AVL balance.` : placement
     // The answer buttons are removed on success. Keep keyboard focus in the challenge.
     const nextAction = inserted.nodeCount < MAX_BST_NODES ? newChallengeButton : resetChallengeButton
     nextAction.current?.focus()
     setState(plan.final)
     if (treeType === 'avl') setPlayback({ plan, index: 0, playing: true })
     setChallenge({ value, feedback: { correct: true, message: `Correct. ${message}` } })
-    setOperationSummary(`Inserted ${value} ${direction} of ${parentValue}.`)
+    setOperationSummary(message)
     finishChallenge()
   }
 

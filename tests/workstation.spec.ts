@@ -109,6 +109,26 @@ test('load balancing exposes relative weights and reports keyboard-driven simula
   await expect(step).toBeEnabled()
 })
 
+test('load balancing shows exact arrivals and reset stops a running simulation', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('./playground/load-balancing/')
+  const simulation = workspace(page)
+  const panel = inspector(page)
+  const step = button(simulation, 'Step 100 ms')
+
+  for (let tick = 0; tick < 5; tick += 1) await step.click()
+  await expect(panel.getByText('0.5s', { exact: true })).toBeVisible()
+  await expect(simulation.getByText('6 generated', { exact: true })).toBeVisible()
+
+  await button(simulation, 'Play').click()
+  await expect(button(simulation, 'Pause')).toBeVisible()
+  await button(simulation, 'Reset').click()
+  await expect(button(simulation, 'Play')).toBeVisible()
+  await page.clock.runFor(1000)
+  await expect(panel.getByText('0.0s', { exact: true })).toBeVisible()
+  await expect(simulation.getByText('0 generated', { exact: true })).toBeVisible()
+})
+
 test('stepping a BST insert changes the active pseudocode line in the inspector', async ({ page }) => {
   await page.clock.install()
   await page.goto('./playground/binary-search-trees/')

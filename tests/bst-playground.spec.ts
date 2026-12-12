@@ -70,6 +70,44 @@ test('BST playback retains the completed traversal output and operation feedback
   await expect(inspector.getByText('Found 70.', { exact: true })).toHaveCount(0)
 })
 
+test('BST and AVL reject unsafe or rounded inputs without changing the tree', async ({ page }) => {
+  await page.goto('./playground/binary-search-trees/')
+  const mode = page.getByRole('combobox', { name: 'Tree type' })
+  const input = page.getByRole('textbox', { name: 'Value', exact: true })
+  const tree = page.getByRole('region', { name: 'Tree canvas' })
+
+  for (const type of ['bst', 'avl']) {
+    await mode.selectOption(type)
+    await input.fill('9007199254740993')
+    await page.getByRole('button', { name: 'Run insert' }).click()
+    await expect(page.getByText('Enter a whole number within the safe integer range.')).toBeVisible()
+    await expect(tree.locator('.bst-node')).toHaveCount(7)
+
+    const custom = page.getByRole('textbox', { name: 'Custom values' })
+    await custom.fill('1')
+    await page.getByRole('button', { name: 'Load values' }).click()
+    const operation = page.getByRole('combobox', { name: 'Operation', exact: true })
+    await operation.selectOption('delete')
+    await input.fill('1.00000000000000001')
+    await page.getByRole('button', { name: 'Run delete' }).click()
+    await expect(page.getByText('Enter a whole number within the safe integer range.')).toBeVisible()
+    await expect(tree.locator('.bst-node')).toHaveCount(1)
+    await operation.selectOption('insert')
+    await page.getByRole('combobox', { name: 'Preset' }).selectOption('balanced')
+  }
+})
+
+test('AVL challenge distinguishes an incorrect slot and the pre-rotation slot on success', async ({ page }) => {
+  await page.goto('./playground/binary-search-trees/?tree=avl')
+  await page.getByRole('textbox', { name: 'Custom values' }).fill('10, 30')
+  await page.getByRole('button', { name: 'Load values' }).click()
+  await page.getByRole('tab', { name: 'Challenge' }).click()
+  await page.getByRole('button', { name: 'Place 11 left of 10' }).press('Enter')
+  await expect(page.getByRole('status')).toContainText('Not quite. Compare 11 with 30')
+  await page.getByRole('button', { name: 'Place 11 left of 30' }).press('Enter')
+  await expect(page.getByRole('status')).toContainText('Correct. 11 starts left of 30. Rotations restore AVL balance.')
+})
+
 test('BST switching operations cancels a pending edit', async ({ page }) => {
   await page.goto('./playground/binary-search-trees/')
   await page.getByLabel('Speed').selectOption('1100')

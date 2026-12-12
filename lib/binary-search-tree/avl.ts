@@ -107,7 +107,7 @@ function rebuild(tree: AvlTree, path: Ancestor[], subtree: AvlNode | null, steps
 
 export function insertAvl(tree: AvlTree, value: number): AvlResult {
   const steps: AvlStep[] = []
-  if (!Number.isInteger(value)) return { tree, steps, result: 'invalid-value' }
+  if (!Number.isSafeInteger(value)) return { tree, steps, result: 'invalid-value' }
   const { node, path } = locate(tree, value, steps)
   if (node) return { tree, steps, result: 'duplicate' }
 
@@ -119,7 +119,7 @@ export function insertAvl(tree: AvlTree, value: number): AvlResult {
 
 export function deleteAvl(tree: AvlTree, value: number): AvlResult {
   const steps: AvlStep[] = []
-  if (!Number.isInteger(value)) return { tree, steps, result: 'invalid-value' }
+  if (!Number.isSafeInteger(value)) return { tree, steps, result: 'invalid-value' }
   const { node, path } = locate(tree, value, steps)
   if (!node) return { tree, steps, result: 'not-found' }
 
