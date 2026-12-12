@@ -72,6 +72,11 @@
 .actions button.primary:hover:not(:disabled, [aria-disabled='true']) { background: var(--stack-accent-hover); }
 .actions :is(button, select):is(:disabled, [aria-disabled='true']) { opacity: .55; cursor: default; }
 
+@media (min-width: 761px) {
+  .demo { position: relative; }
+  .output { position: absolute; inset: 100% 0 auto; }
+}
+
 @media (max-width: 760px) {
   .grid { max-width: 340px; padding: 9px; gap: 3px; }
   .cell { font-size: 10px; }

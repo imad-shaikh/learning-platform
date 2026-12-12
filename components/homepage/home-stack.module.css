@@ -315,6 +315,13 @@
 .layer[inert] { pointer-events: none; }
 .shell[data-stack-mode='sticky'] .empty { position: absolute; inset: 0; }
 
+@media (min-width: 761px) {
+  .shell[data-stack-mode='sticky'] .layer { grid-template-rows: minmax(0, 1fr); }
+
+  /* Keep the question and its choices centered while feedback comes and goes. */
+  .feedback { position: absolute; inset: 100% 0 auto; }
+}
+
 @media (max-width: 760px) {
   .shell { --stack-header: 56px; }
   .header { gap: 10px; padding-inline: 16px; }

@@ -126,7 +126,7 @@ export function PathfindingHeroDemo() {
   }
 
   return (
-    <section aria-labelledby="pathfinding-demo-title">
+    <section className={styles.demo} aria-labelledby="pathfinding-demo-title">
       <h3 id="pathfinding-demo-title" className={styles.visuallyHidden}>Find a route</h3>
       <div ref={gridRef} className={styles.grid} role="grid" aria-label="Editable pathfinding grid" aria-rowcount={grid.rows} aria-colcount={grid.cols}>
         {Array.from({ length: grid.rows }, (_, row) => (

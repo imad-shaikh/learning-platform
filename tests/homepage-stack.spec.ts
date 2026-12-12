@@ -47,7 +47,7 @@ for (const [viewport, width, height] of [['desktop', 1440, 900], ['mobile', 390,
         expect(contained).toBe(true)
       } else {
         await expect(active).toHaveCount(0)
-        await expect(page.getByText('Stack empty.', { exact: true })).toBeInViewport()
+        await expect(page.getByText('Stack empty', { exact: true })).toBeInViewport()
         await expect(pop(page)).toBeDisabled()
         expect(await page.evaluate(() => Math.abs(document.documentElement.scrollHeight - scrollY - innerHeight))).toBeLessThan(2)
       }
@@ -57,6 +57,41 @@ for (const [viewport, width, height] of [['desktop', 1440, 900], ['mobile', 390,
     await expect(page.locator('footer')).toHaveCount(0)
   })
 }
+
+test('short desktop cards share a centerline before and after interaction', async ({ page }) => {
+  await openStack(page, 1920, 768)
+  const card = page.getByRole('article')
+  const centers = () => card.evaluate((element) => {
+    function center(node: Element) {
+      const { top, height } = node.getBoundingClientRect()
+      return top + height / 2
+    }
+    return [element, ...Array.from(element.children).slice(1)].map(center)
+  })
+  async function expectCentered() {
+    const [axis, copy, example] = await centers()
+    expect(Math.abs(copy - axis)).toBeLessThan(1)
+    expect(Math.abs(example - axis)).toBeLessThan(1)
+  }
+
+  for (const index of [0, 1, 2, 3]) {
+    await scrollToLayer(page, index)
+    await expectCentered()
+    if (index === 1) {
+      await page.getByRole('button', { name: 'Advance tree' }).click()
+    } else if (index === 2) {
+      await page.getByRole('button', { name: 'Run BFS' }).click()
+      await expectCentered()
+      const result = page.getByRole('status').filter({ hasText: /Found a path through/ })
+      await expect(result).toBeVisible({ timeout: 10000 })
+      await expect(result).toBeInViewport()
+    } else if (index === 3) {
+      await page.getByRole('button', { name: 'B. 9' }).click()
+      await expect(page.getByRole('status').filter({ hasText: /Not quite/ })).toBeInViewport()
+    }
+    await expectCentered()
+  }
+})
 
 test('keyboard push and pop reach each layer and stop at the ends', async ({ page }) => {
   await openStack(page)
@@ -140,7 +175,7 @@ test('reduced motion and short viewports expose all four cards in document order
   await page.setViewportSize({ width: 320, height: 600 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect(page.locator('[data-stack-mode="flow"]')).toBeVisible()
-  const end = page.getByText('Stack empty.', { exact: true })
+  const end = page.getByText('Stack empty', { exact: true })
   await end.scrollIntoViewIfNeeded()
   await expect(end).toBeInViewport()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)

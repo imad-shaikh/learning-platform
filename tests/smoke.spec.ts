@@ -38,8 +38,10 @@ test('core product navigation is available', async ({ page }) => {
 })
 
 test('pathfinding demo compares algorithms without changing the maze', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
+  await expect(page.locator('html')).toHaveClass(/dark/)
   const playground = page.locator('#playground')
   const actions = playground.locator('[class*="actions"]')
   const controlGroups = actions.locator('div[class*="controlGroup"]')
@@ -52,7 +54,6 @@ test('pathfinding demo compares algorithms without changing the maze', async ({ 
   })
   const wallCount = await playground.getByRole('gridcell', { name: /^Wall cell/ }).count()
 
-  await page.setViewportSize({ width: 1024, height: 900 })
   const desktopControlGeometry = await controlGeometry()
   const desktopControlY = desktopControlGeometry.map((control) => control.y)
   expect(Math.max(...desktopControlY) - Math.min(...desktopControlY)).toBeLessThanOrEqual(1)
