@@ -1,17 +1,21 @@
 'use client'
 
+import { PracticeReference, type PracticeReferences } from '@/components/practice-reference'
+import { QuizAnswers } from '@/components/quiz-answers'
 import { ArrowUpRight } from '@/components/control-icons'
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { useQuizSession } from '@/lib/use-quiz-session'
 import type { LearningModule } from '@/lib/modules'
+import styles from './review-quiz.module.css'
 
 interface ReviewQuizProps {
   module: LearningModule
   supportingCopy: string
+  references: PracticeReferences
 }
 
-export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
+export function ReviewQuiz({ module, supportingCopy, references }: ReviewQuizProps) {
   const questions = module.questions
   const {
     hydrated, question, selectedOption, submitted, result, attemptedCount,
@@ -35,7 +39,7 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
         <h2 id="practice-title" ref={headingRef} tabIndex={-1}>You finished this question bank.</h2>
         <p className="practice-prompt">You answered {attemptedCount} of {questions.length} questions, with {correctCount} correct and {incorrectCount} to revisit.</p>
         <div className="review-summary" aria-label="Review result"><strong>{correctCount} correct</strong><span>{incorrectCount} incorrect</span></div>
-        <div className="practice-actions">
+        <div className={`practice-actions ${styles.actions}`}>
           {incorrectCount > 0 ? <button type="button" className="button button-primary" onClick={reviewIncorrect}>Review incorrect answers</button> : null}
           <Link href={`/learn/${module.articleId}`} className="button button-secondary">Read the lesson</Link>
           {module.simulationHref ? <Link href={module.simulationHref} className="text-link">Open simulation <ArrowUpRight /></Link> : null}
@@ -51,6 +55,8 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
   const companionQuestion = companion && question.lessonId === companion.articleId
   const lessonId = companionQuestion ? companion.articleId : module.articleId
   const simulationHref = companionQuestion ? companion.simulationHref : module.simulationHref
+  const reference = references.questions[question.id]
+  const section = reference && references.sections[reference.section]
 
   return (
     <section className="practice-main module-practice" aria-labelledby="practice-title">
@@ -60,26 +66,8 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
       </div>
       <h2 id="practice-title" ref={headingRef} tabIndex={-1}>{question.prompt}</h2>
       <p className="practice-prompt">{supportingCopy}</p>
-      <div className="answer-list">
-        {question.options.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            className={`answer-option ${selectedOption === option.id ? 'answer-option-selected' : ''} ${submitted && option.id === question.correctOptionId ? 'answer-option-correct' : ''}`}
-            onClick={() => selectAnswer(option.id)}
-            disabled={submitted}
-          >
-            <span className="answer-letter">{option.id.toUpperCase()}</span>{option.label}
-          </button>
-        ))}
-      </div>
-      {result ? (
-        <div className={`answer-feedback ${result.correct ? 'answer-feedback-correct' : 'answer-feedback-incorrect'}`} role="status">
-          <strong>{result.correct ? 'Correct.' : 'Not quite.'}</strong>
-          <span>{result.explanation}</span>
-        </div>
-      ) : null}
-      <div className="practice-actions">
+      <QuizAnswers question={question} selectedOption={selectedOption} submitted={submitted} result={result} selectAnswer={selectAnswer} />
+      <div className={`practice-actions ${styles.actions}`}>
         <button type="button" className="button button-primary" onClick={submitAnswer} disabled={!selectedOption || submitted}>
           Check answer
         </button>
@@ -93,6 +81,7 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
       </div>
       {progressUnsaved && <p className="muted-note" role="status">Browser storage is unavailable. Progress may be lost on refresh.</p>}
       <p className="muted-note" aria-live="polite">{attemptedCount} of {questions.length} questions attempted · {correctCount} correct · {incorrectCount} incorrect.</p>
+      {section && <PracticeReference key={question.id} section={section} note={reference.note} />}
     </section>
   )
 }

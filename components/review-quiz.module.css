@@ -1,0 +1,7 @@
+.actions { flex-wrap: wrap; }
+.actions > :is(button, a) { flex: 0 0 auto; }
+
+@media (max-width: 720px) {
+  .actions { gap: 8px 12px; }
+  .actions > a { min-height: 40px; }
+}
