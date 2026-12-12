@@ -1,5 +1,6 @@
 'use client'
 
+import { browserProgressStorage } from '@/lib/progress-storage'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, ChevronDown } from '@/components/control-icons'
@@ -15,7 +16,7 @@ export function PracticeLibrary({ modules }: { modules: LearningModule[] }) {
   useEffect(() => {
     function readProgress() {
       try {
-        setProgressByModule(Object.fromEntries(modules.map((module) => [module.id, loadModuleProgress(module.id, window.localStorage)])))
+        setProgressByModule(Object.fromEntries(modules.map((module) => [module.id, loadModuleProgress(module.id, browserProgressStorage())])))
       } catch {}
     }
     readProgress()

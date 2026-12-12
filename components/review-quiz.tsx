@@ -15,7 +15,7 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
   const questions = module.questions
   const {
     hydrated, question, selectedOption, submitted, result, attemptedCount,
-    correctCount, incorrectCount, complete, questionNumber, lastQuestion,
+    correctCount, incorrectCount, complete, questionNumber, lastQuestion, progressUnsaved,
     selectAnswer, submitAnswer, nextQuestion, reviewIncorrect,
   } = useQuizSession(module.id, questions)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -40,7 +40,7 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
           <Link href={`/learn/${module.articleId}`} className="button button-secondary">Read the lesson</Link>
           {module.simulationHref ? <Link href={module.simulationHref} className="text-link">Open simulation <ArrowUpRight /></Link> : null}
         </div>
-        <p className="muted-note" aria-live="polite">Progress stays in this browser.</p>
+        <p className="muted-note" aria-live="polite">{progressUnsaved ? 'Browser storage is unavailable. Progress may be lost on refresh.' : 'Progress stays in this browser.'}</p>
       </section>
     )
   }
@@ -91,6 +91,7 @@ export function ReviewQuiz({ module, supportingCopy }: ReviewQuizProps) {
         <Link href={`/learn/${lessonId}`} className="button button-secondary">Read the lesson</Link>
         {simulationHref ? <Link href={simulationHref} className="text-link">Open simulation <ArrowUpRight /></Link> : null}
       </div>
+      {progressUnsaved && <p className="muted-note" role="status">Browser storage is unavailable. Progress may be lost on refresh.</p>}
       <p className="muted-note" aria-live="polite">{attemptedCount} of {questions.length} questions attempted · {correctCount} correct · {incorrectCount} incorrect.</p>
     </section>
   )

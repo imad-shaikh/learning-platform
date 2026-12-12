@@ -1,5 +1,6 @@
 'use client'
 
+import { browserProgressStorage } from '@/lib/progress-storage'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BstTreeDiagram } from '@/components/bst-tree-diagram'
 import { VisualizerWorkspace } from '@/components/visualizer-workspace'
@@ -136,7 +137,7 @@ export function BinarySearchTreePlayground() {
   const resetChallengeButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    setChallengeComplete(loadModuleProgress(binarySearchTreeModule.id, window.localStorage).challengeComplete)
+    setChallengeComplete(loadModuleProgress(binarySearchTreeModule.id, browserProgressStorage()).challengeComplete)
     setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     if (new URLSearchParams(window.location.search).get('tree') === 'avl') {
       setState({ type: 'avl', tree: createAvl(presets.balanced.values) })
@@ -157,8 +158,8 @@ export function BinarySearchTreePlayground() {
 
   const finishChallenge = () => {
     setChallengeComplete(true)
-    const current = loadModuleProgress(binarySearchTreeModule.id, window.localStorage)
-    saveModuleProgress(binarySearchTreeModule.id, { ...current, challengeComplete: true }, window.localStorage)
+    const current = loadModuleProgress(binarySearchTreeModule.id, browserProgressStorage())
+    saveModuleProgress(binarySearchTreeModule.id, { ...current, challengeComplete: true }, browserProgressStorage())
   }
 
   const advanceStep = useCallback(({ plan, index, playing }: Playback) => {

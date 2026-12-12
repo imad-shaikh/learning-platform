@@ -1,8 +1,9 @@
 'use client'
 
+import { browserProgressStorage } from '@/lib/progress-storage'
 import { useEffect, useState } from 'react'
 import { gradeAnswer, type ReviewQuestion } from '@/content/questions/types'
-import { allQuestionsAttempted, emptyProgress, loadModuleProgress, questionProgress, saveModuleProgress } from '@/lib/progress'
+import { allQuestionsAttempted, emptyProgress, loadModuleProgress, moduleProgressKey, questionProgress, saveModuleProgress } from '@/lib/progress'
 import { advanceQuizSession, beginIncorrectReview, selectQuizAnswer, startQuizSession, submitQuizAnswer, type QuizSession } from '@/lib/quiz-session'
 import { browserQuizDraftStorage, loadQuizDraft, saveQuizDraft } from '@/lib/quiz-draft'
 
@@ -16,7 +17,7 @@ export function useQuizSession(moduleId: string, questions: ReviewQuestion[], sc
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
-    const stored = loadModuleProgress(moduleId, window.localStorage)
+    const stored = loadModuleProgress(moduleId, browserProgressStorage())
     setSession(loadQuizDraft(moduleId, questions, stored, browserQuizDraftStorage(), scope))
     setHydrated(true)
   }, [moduleId, questions, scope])
@@ -34,9 +35,9 @@ export function useQuizSession(moduleId: string, questions: ReviewQuestion[], sc
   }
 
   function submitAnswer() {
-    const next = submitQuizAnswer(session, questions, loadModuleProgress(moduleId, window.localStorage))
+    const next = submitQuizAnswer(session, questions, loadModuleProgress(moduleId, browserProgressStorage()))
     if (next === session) return
-    saveModuleProgress(moduleId, next.progress, window.localStorage)
+    saveModuleProgress(moduleId, next.progress, browserProgressStorage())
     updateSession(next)
   }
 
@@ -50,6 +51,7 @@ export function useQuizSession(moduleId: string, questions: ReviewQuestion[], sc
     correctCount,
     incorrectCount,
     complete,
+    progressUnsaved: hydrated && Boolean(browserProgressStorage()?.hasUnsaved(moduleProgressKey(moduleId))),
     questionNumber: reviewQueue ? reviewPosition + 1 : questions.findIndex((item) => item.id === questionId) + 1,
     lastQuestion: reviewQueue ? reviewPosition === reviewQueue.length - 1 : allQuestionsAttempted(progress, questions),
     selectAnswer: (optionId: string) => updateSession(selectQuizAnswer(session, questions, optionId)),

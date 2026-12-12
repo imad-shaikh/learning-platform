@@ -1,5 +1,6 @@
 'use client'
 
+import { browserProgressStorage } from '@/lib/progress-storage'
 import { useEffect, useMemo, useState } from 'react'
 import { VisualizerWorkspace } from '@/components/visualizer-workspace'
 import { loadBalancingChallenge } from '@/content/challenges/load-balancing'
@@ -73,7 +74,7 @@ export function LoadBalancingPlayground() {
   }, [running])
 
   useEffect(() => {
-    const stored = loadProgress(window.localStorage)
+    const stored = loadProgress(browserProgressStorage())
     setChallengeComplete(stored.challengeComplete)
   }, [])
 
@@ -83,8 +84,8 @@ export function LoadBalancingPlayground() {
 
   const markChallengeComplete = () => {
     setChallengeComplete(true)
-    const current = loadProgress(window.localStorage)
-    saveProgress({ ...current, challengeComplete: true }, window.localStorage)
+    const current = loadProgress(browserProgressStorage())
+    saveProgress({ ...current, challengeComplete: true }, browserProgressStorage())
   }
 
   return (
