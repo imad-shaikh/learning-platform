@@ -70,6 +70,16 @@ describe('quiz drafts', () => {
       store.setItem(key, invalid)
       expect(loadQuizDraft('caching', questions, emptyProgress(), store)).toEqual(fallback)
     }
+    for (const invalid of [
+      '[]',
+      '42',
+      JSON.stringify({ questionId: first.id, selectedOption: 1, reviewQueue: null }),
+      JSON.stringify({ questionId: first.id, selectedOption: null, reviewQueue: [first.id, 1], reviewPosition: 0 }),
+      JSON.stringify({ questionId: first.id, selectedOption: null, reviewQueue: [first.id], reviewPosition: '0' }),
+    ]) {
+      store.setItem(key, invalid)
+      expect(loadQuizDraft('caching', questions, emptyProgress(), store)).toEqual(fallback)
+    }
     const blocked = { getItem: () => { throw new Error('blocked') }, setItem: () => { throw new Error('blocked') }, removeItem: () => { throw new Error('blocked') } }
     expect(loadQuizDraft('caching', questions, emptyProgress(), blocked)).toEqual(fallback)
     expect(() => saveQuizDraft('caching', fallback, questions, blocked)).not.toThrow()

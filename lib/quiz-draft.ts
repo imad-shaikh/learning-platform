@@ -20,11 +20,14 @@ export function loadQuizDraft(
   try {
     const raw = storage?.getItem(quizDraftKey(moduleId, scope))
     if (!raw) return fallback
-    const value = JSON.parse(raw)
+    const parsed: unknown = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return fallback
+    const value = parsed as Record<string, unknown>
     const question = questions.find(({ id }) => id === value.questionId)
     if (!question) return fallback
     const selectedOption = value.selectedOption
-    if (selectedOption !== null && !question.options.some(({ id }) => id === selectedOption)) return fallback
+    if (selectedOption !== null &&
+        (typeof selectedOption !== 'string' || !question.options.some(({ id }) => id === selectedOption))) return fallback
     if (value.reviewQueue === null) {
       if (question.id !== fallback.questionId) return fallback
       return { ...fallback, selectedOption }
@@ -37,7 +40,7 @@ export function loadQuizDraft(
     if (!Array.isArray(queue) || typeof position !== 'number' || !Number.isInteger(position) ||
         position < 0 || position >= queue.length || queue[position] !== question.id ||
         new Set(queue).size !== queue.length ||
-        !queue.every((id) => typeof id === 'string' && questions.some((q) => q.id === id) && isQuestionAttempted(progress, id)) ||
+        !queue.every((id): id is string => typeof id === 'string' && questions.some((q) => q.id === id) && isQuestionAttempted(progress, id)) ||
         progress.questionResults[question.id]?.correct !== false) return fallback
     return { ...fallback, questionId: question.id, selectedOption, reviewQueue: queue, reviewPosition: position }
   } catch { return fallback }
