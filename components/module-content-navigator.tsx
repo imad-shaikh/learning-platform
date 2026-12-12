@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { topics } from '@/lib/topics'
 import { loadModuleProgress, questionProgress, type ModuleProgress } from '@/lib/progress'
+import { browserProgressStorage } from '@/lib/progress-storage'
 import type { LearningModule } from '@/lib/modules'
 import practiceStyles from './practice-library.module.css'
 
@@ -44,19 +45,26 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
   const mobileDrawerRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    setCollapsed(window.localStorage.getItem(preferenceKey(kind)) === 'true')
+    try {
+      setCollapsed(window.localStorage.getItem(preferenceKey(kind)) === 'true')
+    } catch {
+      // Navigation preferences are optional when browser storage is blocked.
+      setCollapsed(false)
+    }
     setPreferenceLoaded(true)
     if (kind !== 'practice') return
 
     const nextProgress = Object.fromEntries(
-      availableModules.map((module) => [module.id, loadModuleProgress(module.id, window.localStorage)]),
+      availableModules.map((module) => [module.id, loadModuleProgress(module.id, browserProgressStorage())]),
     )
     setProgressByModule(nextProgress)
   }, [availableModules, kind])
 
   useEffect(() => {
     if (!preferenceLoaded) return
-    window.localStorage.setItem(preferenceKey(kind), String(collapsed))
+    try {
+      window.localStorage.setItem(preferenceKey(kind), String(collapsed))
+    } catch { /* Keep the current in-memory preference. */ }
   }, [collapsed, kind, preferenceLoaded])
 
   useEffect(() => {

@@ -8,6 +8,8 @@ test('practice remains usable with blocked durable browser storage', async ({ pa
     })
   })
   await page.goto('./practice/caching/')
+  await page.getByRole('button', { name: 'Collapse practice navigator' }).click()
+  await page.getByRole('button', { name: 'Expand practice navigator' }).click()
   await page.getByRole('button', { name: /^A / }).click()
   await page.getByRole('button', { name: 'Check answer' }).click()
   await expect(page.getByText('Browser storage is unavailable. Progress may be lost on refresh.')).toBeVisible()
