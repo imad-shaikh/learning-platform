@@ -2,9 +2,11 @@ import { ArrowUpRight } from '@/components/control-icons'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { LearnLibrary } from '@/components/learn-library'
+import styles from '@/components/learn-layout.module.css'
 import { ArticleCard } from '@/components/article-card'
 import { SiteHeader } from '@/components/site-header'
-import { getArticle, getArticles } from '@/lib/content'
+import { getArticle, getArticleCards } from '@/lib/content'
 import { getModulesForTopic } from '@/lib/modules'
 import { getTopic, topics } from '@/lib/topics'
 import { sitePath } from '@/lib/site'
@@ -29,17 +31,15 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
   const topic = getTopic(slug)
   if (!topic) notFound()
 
-  const articles = getArticles({ topic: topic.slug })
+  const articles = getArticleCards()
   const startingArticle = getArticle(topic.startingArticleId)
   const modules = getModulesForTopic(topic.slug)
-  const remainingArticles = articles.filter((article) => article.id !== topic.startingArticleId)
 
   return (
-    <div className="page-shell">
+    <div className={`page-shell ${styles.shell}`}>
       <SiteHeader active="Learn" />
       <main>
-        <section className="page-intro page-intro-topic">
-          <p className="topic-dot">Topic</p>
+        <section className={styles.intro}>
           <h1>{topic.label}</h1>
           <p className="page-intro-copy">{topic.introduction}</p>
           <ul className="concept-list" aria-label={`${topic.label} concepts`}>
@@ -47,6 +47,7 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
           </ul>
         </section>
 
+        <LearnLibrary articles={articles} topic={topic} featuredId={startingArticle?.id}>
         {startingArticle ? <section className="topic-starting" aria-labelledby="topic-starting-heading">
           <div className="section-heading-row">
             <div><h2 id="topic-starting-heading">Start here</h2><p className="section-supporting-copy">A useful first lesson for this subject.</p></div>
@@ -64,13 +65,7 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
           </div>
         </section> : null}
 
-        {remainingArticles.length > 0 ? <section className="article-section" aria-labelledby="topic-lessons-heading">
-          <div className="section-heading-row">
-            <h2 id="topic-lessons-heading">More lessons</h2>
-            <span className="muted-label">{remainingArticles.length} lessons</span>
-          </div>
-          <div className="article-grid">{remainingArticles.map((article) => <ArticleCard key={article.id} article={article} />)}</div>
-        </section> : null}
+        </LearnLibrary>
       </main>
     </div>
   )

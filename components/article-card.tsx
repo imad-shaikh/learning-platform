@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { assetPath } from '@/lib/asset-path'
 import type { ArticleMeta } from '@/lib/content'
+import { topicLabel } from '@/lib/topics'
+import { ArrowUpRight } from '@/components/control-icons'
 
 export function ArticleCard({ article, featured = false }: { article: ArticleMeta; featured?: boolean }) {
   return (
@@ -19,9 +21,9 @@ export function ArticleCard({ article, featured = false }: { article: ArticleMet
           <div className="article-meta">
             <span>{article.dateLabel}</span>
             <span aria-hidden="true">·</span>
-            <span>{article.topics[0] ?? 'Foundations'}</span>
+            <span>{article.topics[0] ? topicLabel(article.topics[0]) : 'Foundations'}</span>
           </div>
-          <h3>{article.title}</h3>
+          <h3>{article.title} <ArrowUpRight /></h3>
           <p>{article.description}</p>
         </div>
       </Link>

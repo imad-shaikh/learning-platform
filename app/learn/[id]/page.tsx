@@ -3,10 +3,13 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { MdxContent } from '@/components/mdx-content'
-import { ArticleToc, LessonNavigator } from '@/components/lesson-navigator'
+import { ArticleToc } from '@/components/article-toc'
+import { LessonNeighbors } from '@/components/lesson-navigator'
+import { TopicExplorer } from '@/components/topic-explorer'
+import styles from '@/components/learn-layout.module.css'
 import { ModuleContextNav } from '@/components/module-context-nav'
 import { SiteHeader } from '@/components/site-header'
-import { getArticle, getArticleHeadings, getArticleIds, getTopicArticles } from '@/lib/content'
+import { getArticle, getArticleHeadings, getArticleIds, getArticleCards, getTopicArticles } from '@/lib/content'
 import { getModuleByArticleId } from '@/lib/modules'
 import { getTopic } from '@/lib/topics'
 import { sitePath } from '@/lib/site'
@@ -31,27 +34,35 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
   const article = getArticle(id)
   if (!article) notFound()
   const module = getModuleByArticleId(article.id)
-  const articleTopics = article.topics.map((slug) => getTopic(slug)).filter((item): item is NonNullable<typeof item> => Boolean(item))
-  const topic = articleTopics[0]
-  const topicArticles = topic ? getTopicArticles(topic.slug) : [article]
+  const topic = article.topics[0] ? getTopic(article.topics[0]) : undefined
   const headings = getArticleHeadings(article.source)
+  const links = getArticleCards().map(({ id, title, topics }) => ({ id, title, topics }))
+  const currentLesson = { id: article.id, title: article.title, topics: article.topics }
 
   return (
-    <div className="page-shell">
+    <div className={`page-shell ${styles.shell}`}>
       <SiteHeader active="Learn" />
-      <main>
-        <article className="article-page">
-          <div className="article-breadcrumbs"><Link href="/learn">Learn</Link><span aria-hidden="true">/</span><span>{article.topics[0] ?? 'Foundations'}</span></div>
-          {topic ? <LessonNavigator article={article} topic={topic} topicArticles={topicArticles} articleTopics={articleTopics} /> : null}
+      <main className={`${styles.workspace} ${styles.reading}`}>
+        <TopicExplorer lessons={links} currentLesson={currentLesson} />
+        <article className={styles.editorial}>
+          <div className="article-breadcrumbs">
+            <Link href="/learn">Learn</Link>
+            {topic ? <><span aria-hidden="true">/</span><Link href={`/learn/topic/${topic.slug}`}>{topic.label}</Link></> : null}
+          </div>
           <header className="article-header">
             <h1>{article.title}</h1>
             <p className="article-lede">{article.description}</p>
             <div className="article-meta article-meta-large"><span>{article.dateLabel}</span><span aria-hidden="true">·</span><span>{article.tags.slice(0, 3).join(' · ')}</span></div>
           </header>
-          {article.heroImage ? <img className="article-hero-image" src={assetPath(article.heroImage)} alt={`${article.title} illustration`} /> : null}
-          {module ? <section className="module-bridge" aria-label={`${module.title} learning module`}><h2>{module.title}</h2><p>{module.description}</p><ModuleContextNav module={module} current="Learn" lessonId={article.id} /></section> : null}
-          <ArticleToc headings={headings} />
-          <MdxContent source={article.source} />
+          {module && <ModuleContextNav module={module} current="Learn" lessonId={article.id} />}
+          <div className={`${styles.readingGrid} ${headings.length >= 4 ? styles.hasContents : ''}`}>
+            <ArticleToc headings={headings} />
+            <div className={styles.readingBody}>
+              {article.heroImage && <img className="article-hero-image" src={assetPath(article.heroImage)} alt={`${article.title} illustration`} />}
+              <MdxContent source={article.source} />
+              {topic && <LessonNeighbors article={article} topic={topic} topicArticles={getTopicArticles(topic.slug)} />}
+            </div>
+          </div>
         </article>
       </main>
     </div>

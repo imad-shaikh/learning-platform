@@ -1,6 +1,6 @@
 import { articleIds, articleSources, type ArticleId, type AssetProvenance } from '@/content/manifest'
 import { getArticleIllustration } from '@/lib/article-illustrations'
-import { topicsForTags, type TopicSlug } from '@/lib/topics'
+import { topics, topicsForTags, type TopicSlug } from '@/lib/topics'
 
 export type ArticleMeta = {
   id: ArticleId
@@ -64,6 +64,7 @@ function readArticle(source: (typeof articleSources)[number]): Article {
   const description = asString(source.data.description)
   const pubDate = asString(source.data.pubDate)
   const tags = asStringArray(source.data.tags)
+  const startingTopics = topics.filter((topic) => topic.startingArticleId === source.id).map((topic) => topic.slug)
 
   return {
     id: source.id,
@@ -76,7 +77,7 @@ function readArticle(source: (typeof articleSources)[number]): Article {
     heroImage: asString(source.data.heroImage) || getArticleIllustration(source.slug),
     badge: asString(source.data.badge) || undefined,
     tags,
-    topics: topicsForTags(tags),
+    topics: [...new Set([...topicsForTags(tags), ...startingTopics])],
     sources: asStringArray(source.data.sources),
     assetProvenance: asAssetProvenance(source.data.assetProvenance),
     source: source.content,
@@ -102,6 +103,10 @@ export function getArticles(options?: { topic?: TopicSlug; limit?: number }) {
     : allArticles
 
   return options?.limit ? filtered.slice(0, options.limit) : filtered
+}
+
+export function getArticleCards(): ArticleMeta[] {
+  return allArticles.map(({ source, ...preview }) => preview)
 }
 
 export function getTopicArticles(topic: TopicSlug) {

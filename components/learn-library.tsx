@@ -1,30 +1,81 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { ArticleCard } from '@/components/article-card'
+import { TopicExplorer, rememberLearnBrowse } from '@/components/topic-explorer'
 import type { ArticleMeta } from '@/lib/content'
 import type { Topic } from '@/lib/topics'
+import { topicLabel } from '@/lib/topics'
+import styles from './learn-layout.module.css'
 
-export function LearnLibrary({ articles, topics }: { articles: ArticleMeta[]; topics: readonly Topic[] }) {
+function SearchLocation({ restore }: { restore: (query: string) => void }) {
+  const query = useSearchParams().get('q') ?? ''
+  useEffect(() => restore(query), [query, restore])
+  return null
+}
+
+export function LearnLibrary({
+  articles, topic, featuredId, children,
+}: {
+  articles: ArticleMeta[]
+  topic?: Topic
+  featuredId?: string
+  children?: ReactNode
+}) {
   const [query, setQuery] = useState('')
-  const [topic, setTopic] = useState('all')
-  const filtered = useMemo(() => {
-    const normalized = query.trim().toLowerCase()
-    return articles.filter((article) => {
-      const matchesTopic = topic === 'all' || article.topics.includes(topic as ArticleMeta['topics'][number])
-      const haystack = `${article.title} ${article.description} ${article.tags.join(' ')}`.toLowerCase()
-      return matchesTopic && (!normalized || haystack.includes(normalized))
-    })
-  }, [articles, query, topic])
+  const topicSlug = topic?.slug
+
+  const restoreQuery = useCallback((value: string) => {
+    setQuery(value)
+    rememberLearnBrowse(topicSlug, value)
+  }, [topicSlug])
+
+  function updateSearch(value: string) {
+    setQuery(value)
+    const url = new URL(window.location.href)
+    if (value) url.searchParams.set('q', value)
+    else url.searchParams.delete('q')
+    window.history.replaceState(null, '', url)
+    rememberLearnBrowse(topicSlug, value)
+  }
+
+  const normalized = query.trim().toLowerCase()
+  const filtered = articles.filter((article) => {
+    if (!normalized) return !topicSlug || (article.topics.includes(topicSlug) && article.id !== featuredId)
+    return [article.title, article.description, ...article.tags, ...article.topics.map(topicLabel)]
+      .join(' ').toLowerCase().includes(normalized)
+  })
+
+  const shown = filtered.length + (!normalized && featuredId ? 1 : 0)
+  const onlyFeatured = Boolean(!normalized && featuredId && filtered.length === 0)
 
   return (
-    <section className="library-results" aria-labelledby="all-lessons-heading">
-      <div className="library-toolbar">
-        <label className="search-field"><span className="sr-only">Search lessons</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search lessons" type="search" /></label>
-        <label className="topic-select"><span className="sr-only">Filter lessons by topic</span><select value={topic} onChange={(event) => setTopic(event.target.value)}><option value="all">All topics</option>{topics.map((item) => <option key={item.slug} value={item.slug}>{item.label}</option>)}</select></label>
+    <div className={styles.workspace}>
+      <Suspense><SearchLocation restore={restoreQuery} /></Suspense>
+      <TopicExplorer lessons={articles} selectedTopic={topicSlug} />
+      <div className={styles.library}>
+        <section aria-labelledby="all-lessons-heading">
+          <div className={styles.searchRow}>
+            <label className="search-field">
+              <span className="sr-only">Search lessons</span>
+              <input value={query} onChange={(event) => updateSearch(event.target.value)} placeholder="Search all lessons" type="search" />
+            </label>
+            <span className={styles.resultCount} role="status">{shown} shown</span>
+          </div>
+          {!normalized && children}
+          <h2 className={onlyFeatured ? 'sr-only' : styles.editorialHeading} id="all-lessons-heading">
+            {normalized ? 'Search results' : topic ? (onlyFeatured ? 'Lessons' : 'More lessons') : 'All lessons'}
+          </h2>
+          {filtered.length > 0 ? (
+            <div className={`article-grid ${styles.tiles}`}>
+              {filtered.map((article) => <ArticleCard key={article.id} article={article} />)}
+            </div>
+          ) : !onlyFeatured ? (
+            <p className="empty-state">No lessons match that search.</p>
+          ) : null}
+        </section>
       </div>
-      <div className="section-heading-row library-heading"><h2 id="all-lessons-heading">Lessons</h2><span className="muted-label">{filtered.length} shown</span></div>
-      {filtered.length > 0 ? <div className="article-grid">{filtered.map((article) => <ArticleCard key={article.id} article={article} />)}</div> : <div className="empty-state"><h3>No lessons match that search.</h3><p>Try another phrase or choose a different topic.</p></div>}
-    </section>
+    </div>
   )
 }
