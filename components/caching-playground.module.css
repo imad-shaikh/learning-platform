@@ -1,0 +1,9 @@
+.capacity { flex: 1 1 150px; max-width: 240px; }
+.capacity span { display: flex; justify-content: space-between; gap: 8px; }
+.requests { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.request { display: inline-flex; align-items: center; gap: 8px; font: 12px var(--font-ui); }
+.request svg { color: var(--primary); }
+.entries { margin: 0; padding: 0; list-style: none; }
+.entries li { display: grid; gap: 2px; padding: 6px 0; overflow-wrap: anywhere; font-size: 12px; }
+.entries li + li { border-top: 1px solid var(--border); }
+.entries span { color: var(--muted-foreground); }

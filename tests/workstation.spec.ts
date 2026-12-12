@@ -1,0 +1,126 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+const workstationRoutes = [
+  './playground/caching/',
+  './playground/load-balancing/',
+  './playground/binary-search-trees/',
+] as const
+
+const workspace = (page: Page) => page.getByRole('region', { name: 'Simulation workspace', exact: true })
+const inspector = (page: Page) => page.getByRole('region', { name: 'Execution inspector', exact: true })
+const button = (parent: Locator, name: string) => parent.getByRole('button', { name, exact: true })
+const cacheCapacity = (parent: Locator) => parent.getByRole('slider', { name: /^Cache capacity\b/ })
+const cacheRequests = (parent: Locator) => parent.getByRole('group', { name: 'Request an item', exact: true })
+
+async function bounds(locator: Locator) {
+  await expect(locator).toBeVisible()
+  const box = await locator.boundingBox()
+  if (!box) throw new Error(`Could not measure ${locator}`)
+  return box
+}
+
+test('Phase 1 workstations keep controls with the canvas and reflow the inspector under the sticky header', async ({ page }) => {
+  const tolerance = 1
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+
+    for (const route of workstationRoutes) {
+      await test.step(`${route} at ${width}px`, async () => {
+        await page.goto(route)
+        const simulation = workspace(page)
+        const canvases = {
+          './playground/caching/': simulation.locator('[aria-label="Client cache database topology"]'),
+          './playground/load-balancing/': simulation.locator('[aria-label="Live load balancer topology"]'),
+          './playground/binary-search-trees/': simulation.getByRole('region', { name: 'Tree canvas', exact: true }),
+        }
+        const controls = {
+          './playground/caching/': [cacheCapacity(simulation), cacheRequests(simulation)],
+          './playground/load-balancing/': [button(simulation, 'Step 100 ms'), button(simulation, 'Play')],
+          './playground/binary-search-trees/': [button(simulation, 'Run insert'), button(simulation, 'Step')],
+        }
+
+        const area = await bounds(simulation)
+        const canvas = await bounds(canvases[route])
+        const panel = await bounds(inspector(page))
+
+        for (const control of controls[route]) {
+          const box = await bounds(control)
+          expect(box.x).toBeGreaterThanOrEqual(area.x - tolerance)
+          expect(box.x + box.width).toBeLessThanOrEqual(area.x + area.width + tolerance)
+          expect(box.y).toBeGreaterThanOrEqual(area.y - tolerance)
+          expect(box.y + box.height).toBeLessThanOrEqual(area.y + area.height + tolerance)
+        }
+
+        if (width === 1440) {
+          const horizontalGap = Math.max(panel.x - (canvas.x + canvas.width), canvas.x - (panel.x + panel.width))
+          const verticalOverlap = Math.min(canvas.y + canvas.height, panel.y + panel.height) - Math.max(canvas.y, panel.y)
+          expect(horizontalGap).toBeGreaterThanOrEqual(-tolerance)
+          expect(verticalOverlap).toBeGreaterThan(0)
+        } else {
+          expect(panel.y).toBeGreaterThanOrEqual(canvas.y + canvas.height - tolerance)
+        }
+
+        const header = page.locator('[data-learning-header]')
+        await expect(header.getByRole('link', { name: 'Experiment', exact: true })).toHaveAttribute('aria-current', 'page')
+        const headerTop = (await bounds(header)).y
+        await page.evaluate(() => window.scrollTo({ top: 200, behavior: 'instant' }))
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+        await expect.poll(async () => Math.abs((await bounds(header)).y - headerTop)).toBeLessThanOrEqual(tolerance)
+      })
+    }
+  }
+})
+
+test('cache requests report the database miss and subsequent cache hit in the inspector', async ({ page }) => {
+  await page.goto('./playground/caching/')
+  const request = button(cacheRequests(workspace(page)), 'product:7')
+  const panel = inspector(page)
+
+  await request.click()
+  await expect(panel.getByText('product:7 was a cache miss', { exact: true })).toBeVisible()
+  await expect(panel).toContainText('80 ms from the database')
+
+  await request.click()
+  await expect(panel.getByText('product:7 was a cache hit', { exact: true })).toBeVisible()
+  await expect(panel).toContainText('5 ms from the cache')
+})
+
+test('load balancing exposes relative weights and reports keyboard-driven simulation progress in the inspector', async ({ page }) => {
+  await page.goto('./playground/load-balancing/')
+  const simulation = workspace(page)
+  const panel = inspector(page)
+  const weights = page.getByText('Relative weights', { exact: true })
+  await expect(weights).toBeHidden()
+  await page.getByText('Advanced settings', { exact: true }).click()
+  await expect(weights).toBeVisible()
+
+  const step = button(simulation, 'Step 100 ms')
+  const play = button(simulation, 'Play')
+  const pause = button(simulation, 'Pause')
+  await expect(panel.getByText('0.0s', { exact: true })).toBeVisible()
+  await step.press('Enter')
+  await expect(panel.getByText('0.1s', { exact: true })).toBeVisible()
+
+  await play.press('Space')
+  await expect(step).toBeDisabled()
+  await expect(panel.getByText(/^(?:0\.[2-9]|[1-9]\d*\.\d)s$/)).toBeVisible()
+  await pause.press('Enter')
+  await expect(play).toBeVisible()
+  await expect(step).toBeEnabled()
+})
+
+test('stepping a BST insert changes the active pseudocode line in the inspector', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('./playground/binary-search-trees/')
+  const simulation = workspace(page)
+  await simulation.getByRole('textbox', { name: 'Value', exact: true }).fill('35')
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 250)))
+
+  await button(simulation, 'Run insert').press('Enter')
+  await button(simulation, 'Pause operation').press('Enter')
+
+  const activeLine = inspector(page).locator('[aria-current="step"]')
+  await expect(activeLine).toHaveText('If smaller, move left.')
+  await button(simulation, 'Step').press('Enter')
+  await expect(activeLine).toHaveText('If larger, move right.')
+})

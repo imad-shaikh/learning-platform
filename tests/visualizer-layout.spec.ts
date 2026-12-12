@@ -161,6 +161,7 @@ for (const width of widths) {
       await expectWorkspaceBounds(page)
 
       await page.goto('./playground/load-balancing/')
+      await page.getByText('Advanced settings', { exact: true }).click()
       await page.getByText('Relative weights', { exact: true }).click()
       await page.getByRole('button', { name: 'Play', exact: true }).click()
       await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible()

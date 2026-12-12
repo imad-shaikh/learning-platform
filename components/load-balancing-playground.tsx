@@ -2,6 +2,9 @@
 
 import { browserProgressStorage } from '@/lib/progress-storage'
 import { useEffect, useMemo, useState } from 'react'
+import { SimulationFlow, SimulationMetrics, SimulationStage } from '@/components/simulation-stage'
+import stageStyles from './simulation-stage.module.css'
+import styles from './load-balancing-playground.module.css'
 import { VisualizerWorkspace } from '@/components/visualizer-workspace'
 import { loadBalancingChallenge } from '@/content/challenges/load-balancing'
 import { loadBalancingModule } from '@/lib/modules'
@@ -88,46 +91,90 @@ export function LoadBalancingPlayground() {
     saveProgress({ ...current, challengeComplete: true }, browserProgressStorage())
   }
 
+  const { metrics, servers, timeMs } = simulation
+  const strategyName = {
+    'round-robin': 'Round robin',
+    'weighted-round-robin': 'Weighted round robin',
+    'least-connections': 'Least connections',
+  }[settings.routingStrategy]
+
   return (
     <VisualizerWorkspace title="Load Balancing Simulator" module={loadBalancingModule}>
-      <div className="simulation-controls" role="group" aria-label="Simulation configuration">
-        <label>Routing strategy<select value={settings.routingStrategy} onChange={(event) => updateSetting('routingStrategy', event.target.value as RoutingStrategy)}><option value="round-robin">Round robin</option><option value="weighted-round-robin">Weighted round robin</option><option value="least-connections">Least connections</option></select></label>
-        <label>Arrival rate <output>{settings.arrivalRatePerSecond} req/s</output><input type="range" min="1" max="40" value={settings.arrivalRatePerSecond} onChange={(event) => updateSetting('arrivalRatePerSecond', Number(event.target.value))} /></label>
-        <label>Service time <output>{settings.serviceTimeMs} ms</output><input type="range" min="100" max="1000" step="50" value={settings.serviceTimeMs} onChange={(event) => updateSetting('serviceTimeMs', Number(event.target.value))} /></label>
-        <label>Servers <output>{settings.serverCount}</output><input type="range" min="1" max="4" value={settings.serverCount} onChange={(event) => updateSetting('serverCount', Number(event.target.value))} /></label>
-        <label>Active slots/server <output>{settings.maxConcurrency}</output><input type="range" min="1" max="5" value={settings.maxConcurrency} onChange={(event) => updateSetting('maxConcurrency', Number(event.target.value))} /></label>
-        <label>Queue slots/server <output>{settings.queueCapacity}</output><input type="range" min="0" max="12" value={settings.queueCapacity} onChange={(event) => updateSetting('queueCapacity', Number(event.target.value))} /></label>
-        <label>Simulated failure<select value={settings.failureServerId} onChange={(event) => updateSetting('failureServerId', event.target.value)}><option value="">No failure</option>{Array.from({ length: settings.serverCount }, (_, index) => <option key={index} value={`service-${index + 1}`}>Service {String(index + 1).padStart(2, '0')} at 1s</option>)}</select></label>
-      </div>
+      <SimulationStage
+        toolbar={<>
+          <div className={stageStyles.actions}>
+            <label className={`simulation-controls ${stageStyles.field} ${styles.primary}`}>
+              Routing strategy
+              <select value={settings.routingStrategy} onChange={(event) => updateSetting('routingStrategy', event.target.value as RoutingStrategy)}>
+                <option value="round-robin">Round robin</option>
+                <option value="weighted-round-robin">Weighted round robin</option>
+                <option value="least-connections">Least connections</option>
+              </select>
+            </label>
+            <div className={stageStyles.actions} role="group" aria-label="Playback">
+              <button type="button" className="button button-primary" onClick={() => setRunning((current) => !current)}>{running ? 'Pause' : 'Play'}</button>
+              <button type="button" className="button button-secondary" onClick={() => setSimulation((current) => stepSimulation(current, SIMULATION_STEP_MS))} disabled={running}>Step 100 ms</button>
+              <button type="button" className="button button-quiet" onClick={() => setSimulation(createSimulation(config))}>Reset</button>
+            </div>
+          </div>
+          <details className={styles.advanced}>
+            <summary>Advanced settings</summary>
+            <div className={`simulation-controls ${styles.settings}`} role="group" aria-label="Simulation configuration">
+              <label className={stageStyles.field}>Arrival rate <output>{settings.arrivalRatePerSecond} req/s</output><input type="range" min="1" max="40" value={settings.arrivalRatePerSecond} onChange={(event) => updateSetting('arrivalRatePerSecond', Number(event.target.value))} /></label>
+              <label className={stageStyles.field}>Service time <output>{settings.serviceTimeMs} ms</output><input type="range" min="100" max="1000" step="50" value={settings.serviceTimeMs} onChange={(event) => updateSetting('serviceTimeMs', Number(event.target.value))} /></label>
+              <label className={stageStyles.field}>Servers <output>{settings.serverCount}</output><input type="range" min="1" max="4" value={settings.serverCount} onChange={(event) => updateSetting('serverCount', Number(event.target.value))} /></label>
+              <label className={stageStyles.field}>Active slots/server <output>{settings.maxConcurrency}</output><input type="range" min="1" max="5" value={settings.maxConcurrency} onChange={(event) => updateSetting('maxConcurrency', Number(event.target.value))} /></label>
+              <label className={stageStyles.field}>Queue slots/server <output>{settings.queueCapacity}</output><input type="range" min="0" max="12" value={settings.queueCapacity} onChange={(event) => updateSetting('queueCapacity', Number(event.target.value))} /></label>
+              <label className={stageStyles.field}>Simulated failure<select value={settings.failureServerId} onChange={(event) => updateSetting('failureServerId', event.target.value)}><option value="">No failure</option>{config.servers.map(({ id }, index) => <option key={id} value={id}>Service {String(index + 1).padStart(2, '0')} at 1s</option>)}</select></label>
+            </div>
+            <details className={styles.weights}>
+              <summary>Relative weights</summary>
+              <div className={`server-weight-controls ${styles.settings}`}>
+                {config.servers.map(({ id }, index) => (
+                  <label className={stageStyles.field} key={id}>{id.replace('service-', 'Service ')}<input type="number" min="1" max="5" value={settings.weights[index] ?? 1} onChange={(event) => setSettings((current) => ({ ...current, weights: current.weights.map((weight, weightIndex) => weightIndex === index ? Number(event.target.value) : weight) }))} /></label>
+                ))}
+              </div>
+            </details>
+          </details>
+        </>}
+        inspector={<>
+          <p>One step advances the model by 100 ms.</p>
+          <SimulationMetrics label="Simulation metrics" values={[
+            ['Simulated time', `${(timeMs / 1000).toFixed(1)}s`],
+            ['Throughput', `${metrics.throughputPerSecond.toFixed(1)} req/s`],
+            ['Average latency', `${metrics.averageLatencyMs.toFixed(0)} ms`],
+            ['Average utilization', percent(metrics.averageUtilization)],
+            ['Completed', metrics.completed],
+            ['Dropped', metrics.dropped],
+          ]} />
+        </>}
+      >
+        <SimulationFlow label="Live load balancer topology" nodes={[
+          { title: 'Client traffic', detail: `${metrics.generated} generated`, className: 'topology-node-client' },
+          { title: strategyName, detail: 'router', active: true },
+          { title: `${metrics.inFlight} active`, detail: `${metrics.queued} queued` },
+        ]} />
+        <ul className={styles.servers} aria-label="Backend services">
+          {servers.map((server) => {
+            const utilization = percent(metrics.utilizationByServer[server.config.id] ?? 0)
+            return (
+              <li key={server.config.id} className={styles.server} data-failed={server.status === 'failed' || undefined}>
+                <div><strong>{server.config.id.replace('service-', 'Service ')}</strong><small className={styles.health}>{server.status}</small></div>
+                <small>{server.active.length} active · {server.queue.length} queued</small>
+                <div aria-hidden="true" className={styles.utilization}><span style={{ width: utilization }} /></div>
+                <small>{utilization} utilized</small>
+              </li>
+            )
+          })}
+        </ul>
+      </SimulationStage>
 
-      <details className="visualizer-advanced">
-        <summary>Relative weights</summary>
-        <div className="server-weight-controls">
-        {config.servers.map((server, index) => <label key={server.id}>{server.id.replace('service-', 'Service ')}<input type="number" min="1" max="5" value={settings.weights[index] ?? 1} onChange={(event) => setSettings((current) => ({ ...current, weights: current.weights.map((weight, weightIndex) => weightIndex === index ? Number(event.target.value) : weight) }))} /></label>)}
-        </div>
-      </details>
-
-      <div className="topology topology-live" aria-label="Live load balancer topology">
-        <div className="topology-group"><div className="topology-node topology-node-client"><strong>Client traffic</strong><small>{simulation.metrics.generated} generated</small></div><span className="topology-arrow" aria-hidden="true">→</span><div className="topology-node topology-node-balancer"><strong>{settings.routingStrategy.replaceAll('-', ' ')}</strong><small>router</small></div><span className="topology-arrow" aria-hidden="true">→</span><div className="topology-node topology-node-service"><strong>{simulation.metrics.inFlight} active</strong><small>{simulation.metrics.queued} queued</small></div></div>
-        <div className="server-status-grid">{simulation.servers.map((server) => <div key={server.config.id} className={`server-status ${server.status === 'failed' ? 'server-status-failed' : ''}`}><div><strong>{server.config.id.replace('service-', 'Service ')}</strong><span className="server-health">{server.status}</span></div><span>{server.active.length} active · {server.queue.length} queued</span><div className="utilization-bar"><span style={{ width: percent(simulation.metrics.utilizationByServer[server.config.id] ?? 0) }} /></div><small>{percent(simulation.metrics.utilizationByServer[server.config.id] ?? 0)} utilized</small></div>)}</div>
-        <p className="visualizer-canvas-note">Simulated time advances by 100 ms per step.</p>
-      </div>
-
-      <div className="app-control-row simulation-actions"><button type="button" className="button button-primary" onClick={() => setRunning((current) => !current)}>{running ? 'Pause' : 'Play'}</button><button type="button" className="button button-secondary" onClick={() => setSimulation(createSimulation(config))}>Reset</button><button type="button" className="button button-secondary" onClick={() => setSimulation((current) => stepSimulation(current, SIMULATION_STEP_MS))} disabled={running}>Step 100 ms</button></div>
-      <div className="metric-grid" aria-label="Simulation metrics">
-        <div><span>Simulated time</span><strong>{(simulation.timeMs / 1000).toFixed(1)}s</strong></div>
-        <div><span>Throughput</span><strong>{simulation.metrics.throughputPerSecond.toFixed(1)} req/s</strong></div>
-        <div><span>Average latency</span><strong>{simulation.metrics.averageLatencyMs.toFixed(0)} ms</strong></div>
-        <div><span>Dropped</span><strong>{simulation.metrics.dropped}</strong></div>
-      </div>
-      <p className="simulation-note">Generated {simulation.metrics.generated} · Completed {simulation.metrics.completed} · In flight {simulation.metrics.inFlight} · Queued {simulation.metrics.queued} · Dropped {simulation.metrics.dropped} · Average utilization {percent(simulation.metrics.averageUtilization)}</p>
-
-      <section className="challenge-card" aria-labelledby="challenge-title">
-        <h3 id="challenge-title">{loadBalancingChallenge.title}</h3>
+      <details className={styles.challenge}>
+        <summary>{loadBalancingChallenge.title}{challengeComplete ? ' · Complete' : ''}</summary>
         <p>{loadBalancingChallenge.prompt}</p>
         <ul>{loadBalancingChallenge.requirements.map((requirement) => <li key={requirement}>{requirement}</li>)}</ul>
         <button type="button" className="button button-secondary" onClick={markChallengeComplete}>{challengeComplete ? 'Challenge marked complete' : 'Mark challenge complete'}</button>
-      </section>
+      </details>
     </VisualizerWorkspace>
   )
 }

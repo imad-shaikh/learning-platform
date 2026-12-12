@@ -55,19 +55,19 @@ test('BST playback retains the completed traversal output and operation feedback
   await page.goto('./playground/binary-search-trees/')
   const operation = page.getByRole('combobox', { name: 'Operation', exact: true })
   const step = page.getByRole('button', { name: 'Step', exact: true })
-  const canvas = page.getByRole('region', { name: 'Tree visualization' })
+  const inspector = page.getByRole('region', { name: 'Execution inspector' })
   await operation.selectOption('inorder')
   await page.getByRole('button', { name: 'Run inorder traversal' }).click()
   await expect(step).toBeDisabled()
-  await expect(canvas.getByText('Inorder traversal: 20 → 30 → 40 → 50 → 60 → 70 → 80', { exact: true })).toBeVisible()
+  await expect(inspector.getByText('Inorder traversal: 20 → 30 → 40 → 50 → 60 → 70 → 80', { exact: true })).toBeVisible()
 
   await operation.selectOption('search')
   await page.getByRole('textbox', { name: 'Value', exact: true }).fill('70')
   await page.getByRole('button', { name: 'Run search' }).click()
   await expect(step).toBeDisabled()
-  await expect(canvas.getByText('Found 70.', { exact: true })).toBeVisible()
+  await expect(inspector.getByText('Found 70.', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Reset', exact: true }).click()
-  await expect(canvas.getByText('Found 70.', { exact: true })).toHaveCount(0)
+  await expect(inspector.getByText('Found 70.', { exact: true })).toHaveCount(0)
 })
 
 test('BST switching operations cancels a pending edit', async ({ page }) => {

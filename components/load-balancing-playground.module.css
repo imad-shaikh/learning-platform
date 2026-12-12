@@ -1,0 +1,22 @@
+.primary { flex: 0 1 180px; }
+.advanced { margin-top: 10px; }
+.advanced summary { padding: 5px 0; color: var(--foreground); font-size: 12px; cursor: pointer; }
+.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px 14px; margin-block: 8px; align-items: end; }
+.weights { padding-top: 6px; border-top: 1px solid var(--border); }
+.weights input { max-width: 100px; }
+.servers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(136px, 100%), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.server { display: grid; gap: 5px; padding: 9px; border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--surface); font-size: 12px; }
+.server[data-failed] { border-color: var(--primary); }
+.server div:first-child { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 8px; }
+.server small { color: var(--muted-foreground); }
+.health { color: var(--success); }
+.server[data-failed] .health { color: var(--primary); }
+.utilization { height: 4px; background: var(--muted); }
+.utilization > span { display: block; height: 100%; background: var(--primary); }
+.challenge { margin-top: 24px; padding-block: 14px; border-top: 1px solid var(--border); font-size: 14px; }
+.challenge summary { cursor: pointer; font-weight: 650; }
+.challenge p { margin: 12px 0; color: var(--muted-foreground); }
+.challenge ul { margin: 0 0 14px; padding-inline-start: 20px; }
+
+/* Keep nested disclosures out of the closed toolbar in WebKit. */
+.advanced:not([open]) > :not(summary), .weights:not([open]) > :not(summary) { display: none; }
