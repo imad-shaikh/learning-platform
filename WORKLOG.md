@@ -4,8 +4,8 @@ Future work only. These proposals and deferred ideas require separate approval b
 
 ## Workflow and release quality
 
-- Evaluate the content-creation skill on the next approved educational deliverable, separately from platform engineering. Revise it when real use exposes gaps.
-- Audit transferred articles for technical accuracy, primary citations, and asset provenance and licenses before broader publication.
+- Follow [content quality and authoring workflow](docs/content-quality.md): existing-material audit, verified examples, independent learner feedback, and low-context pilot before new content expansion.
+- Pilot the task router in AGENTS.md; measure actual usage, files read, review iterations and correctness. Improve scoped instructions only when real work exposes a gap.
 - Extend existing preservation, accessibility, and browser coverage as content grows. Consider content snapshots, URL-mapping checks, and lightweight Lighthouse thresholds. Investigate measured unused JavaScript (about 28–29 KiB) and variable Learn/Practice load performance before changing client code.
 - Extract reusable load-balancing behavior when a second simulation or embedded lesson demonstrates a need.
 - Revisit article measure and simulator container nesting only where they impair usability. Preserve meaningful topology controls.
@@ -19,13 +19,17 @@ Future work only. These proposals and deferred ideas require separate approval b
 - Topic-based learning and improved search. Add structured tracks and paths with prerequisites, ordering, bookmarks, local progress, and reuse of lessons, visualizers, and question banks across tracks.
 - Adaptive practice based on incorrect answers and knowledge gaps, plus spaced repetition and personalized review schedules.
 - Shareable simulation configurations, downloadable study guides, privacy-friendly analytics, and community contributions.
-- Expand DSA as a major content area. Cover OOP encapsulation, abstraction, inheritance, polymorphism, composition, SOLID, and design patterns. Consider tracks in DSA, OOP, system design, architecture, AI/ML, networking, cybersecurity, cloud, and software engineering.
+- After the content quality gates, use the existing curriculum roadmap in the project records: prioritize DSA and mathematics (linear algebra, probability, statistics, game theory), separate Machine Learning from Applied AI, and defer substantial security/cloud/embedded expansion. Do not reconstruct the lesson catalog here.
 
 ### Visualizers and challenges
 
 - Build the full pathfinding visualizer using the existing engine. Consider BFS, DFS, Dijkstra’s, A*, greedy best-first, bidirectional BFS, weighted terrain, grid sizing, draggable endpoints, playback speed, pause/resume/step, side-by-side comparisons, code highlighting, complexity explanations, and challenges.
 - Add visualizers for arrays, linked lists, stacks, queues, heaps, trees, graphs, hash maps, tries, sorting, union-find, recursion, backtracking, and dynamic programming. Support custom inputs, deterministic step-by-step execution, code and pseudocode, and complexity explanations.
 - Explore Visualize, Experiment, and Challenge modes. Add manual sorting, heap construction, tree operations, linked-list manipulation, graph traversal, and engineering challenges. Validate actions, offer educational feedback, and consider operation or efficiency counts. Provide keyboard and click equivalents for drag-and-drop.
+
+### Educational games and multiplayer
+
+- Educational browser games and eventual online multiplayer are long-term product goals, not current implementation tasks. See [games roadmap](docs/games-roadmap.md) for pilot candidates, architecture boundaries, reference-project findings and staged infrastructure options. No new libraries, navigation section, account system or paid service until explicitly approved.
 
 ### AI assistance, accounts, and infrastructure
 
