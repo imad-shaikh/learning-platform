@@ -47,7 +47,7 @@ Start with 30 at the root and 10 as its left child. Inserting 20 puts it to the 
 
 ![Inserting 20 under 10 creates a left-right bend. A left rotation at 10 lifts 20 inside the left subtree. A right rotation at 30 lifts 20 to the root, with 10 and 30 as its children.](/article-illustrations/avl-double-rotation.svg)
 
-Fix the lowest unbalanced ancestor first. After insertion, that single or double rotation restores the subtree to its pre-insertion height, so a higher ancestor needs no further rotation. The visualizer shows a double rotation as two steps so you can inspect what each one changes.
+Fix the lowest unbalanced ancestor first. After insertion, that single or double rotation restores the subtree to its pre-insertion height, so a higher ancestor needs no further rotation. The visualizer shows a double rotation as two steps so you can inspect what each one changes. After the first rotation in this example, 30 is still left-heavy by 2. The second rotation finishes the repair.
 
 ## Deletion: a balanced child can still cause a rotation
 

@@ -54,7 +54,7 @@ export const loadBalancingQuestions: ReviewQuestion[] = [
   {
     id: 'load-balancing-least-connections',
     reference: { sectionId: 'what-a-load-balancer-does', note: "Least connections selects a healthy target based on the current number of active connections. The simulation models active requests as that load signal." },
-    prompt: 'What signal does least connections use to choose a target?',
+    prompt: 'In this simulator, what signal represents active connections?',
     options: [
       { id: 'a', label: 'The number of active requests on each eligible target.' },
       { id: 'b', label: 'The age of the deployment.' },
@@ -65,19 +65,19 @@ export const loadBalancingQuestions: ReviewQuestion[] = [
   },
   {
     id: 'load-balancing-queues',
-    reference: { sectionId: 'keep-services-stateless', note: "A bounded queue limits outstanding work. Once eligible servers and their queues are full, an overload policy must reject, shed, or otherwise control new work rather than allow the backlog to grow indefinitely." },
-    prompt: 'What happens when all healthy servers reach their active and queue capacity?',
+    reference: { sectionId: 'what-a-load-balancer-does', note: "A bounded queue limits outstanding work. Once eligible servers and their queues are full, an overload policy must reject, shed, or otherwise control new work rather than allow the backlog to grow indefinitely." },
+    prompt: 'In this simulator, what happens when all healthy servers and queues are full?',
     options: [
       { id: 'a', label: 'The system should accept unlimited work.' },
       { id: 'b', label: 'Requests must wait somewhere forever.' },
-      { id: 'c', label: 'New requests should be rejected or dropped according to policy.' },
+      { id: 'c', label: 'The simulator drops new requests.' },
     ],
     correctOptionId: 'c',
     explanation: 'Bounded queues make overload visible. Dropping or rejecting excess work protects the system from unbounded memory and latency growth.',
   },
   {
     id: 'load-balancing-failure-recovery',
-    reference: { sectionId: 'what-a-load-balancer-does', note: "Health checks determine routing eligibility, not whether unfinished work completed. The simulation requeues unfinished work when a server fails. Real services need explicit failure handling, retry limits, and idempotency where retries could repeat side effects." },
+    reference: { sectionId: 'what-a-load-balancer-does', note: "Health checks determine routing eligibility, not whether unfinished work completed. The simulation tries to route unfinished work again and drops it if no target can admit it. Real services need explicit failure handling, retry limits, and idempotency where retries could repeat side effects." },
     prompt: 'What should happen when a target fails while it has unfinished work?',
     options: [
       { id: 'a', label: 'Keep routing new work to it until it recovers.' },
@@ -85,7 +85,7 @@ export const loadBalancingQuestions: ReviewQuestion[] = [
       { id: 'c', label: 'Assume every unfinished request completed successfully.' },
     ],
     correctOptionId: 'b',
-    explanation: 'Health-aware routing removes failed targets. A real system needs an explicit retry or failure policy; this module requeues unfinished simulation work.',
+    explanation: 'Health-aware routing removes failed targets. A real system needs an explicit retry or failure policy. This model tries to route unfinished work again and drops it if no eligible target can admit it.',
   },
 ]
 

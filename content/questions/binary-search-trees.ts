@@ -4,7 +4,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   {
     id: 'bst-ordering-invariant',
     reference: { sectionId: 'the-ordering-property' },
-    prompt: 'A node contains 40. Which placement preserves the BST ordering invariant?',
+    prompt: 'The root contains 40. Which placement preserves the BST ordering invariant?',
     options: [
       { id: 'A', label: '52 in the left subtree' },
       { id: 'B', label: '28 in the left subtree' },
@@ -30,7 +30,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   {
     id: 'bst-leaf-delete',
     reference: { sectionId: 'deletion-has-three-cases' },
-    prompt: 'What structural change is needed to delete a leaf node from a BST?',
+    prompt: 'What structural change is needed to delete a non-root leaf node from a BST?',
     options: [
       { id: 'A', label: 'Replace it with the root' },
       { id: 'B', label: 'Remove the parent as well' },
@@ -64,7 +64,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
       { id: 'D', label: 'The largest value in an unrelated tree' },
     ],
     correctOptionId: 'B',
-    explanation: 'The inorder successor is the smallest value in the right subtree. Copying it into the deleted node’s position preserves the left-less/right-greater relationship.',
+    explanation: 'The inorder successor is the smallest value in the right subtree. Copying it into the deleted node’s position and unlinking the original restores strict order. Reattach the successor’s right child if it has one.',
   },
   {
     id: 'bst-inorder-sorted',
@@ -108,7 +108,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   {
     id: 'bst-balanced-complexity',
     reference: { sectionId: 'balanced-and-skewed-shapes' },
-    prompt: 'A roughly balanced BST has n nodes. What is the typical search complexity?',
+    prompt: 'A balanced BST has n nodes. What is the tight worst-case search bound?',
     options: [
       { id: 'A', label: 'O(1)' },
       { id: 'B', label: 'O(log n)' },
@@ -116,12 +116,12 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
       { id: 'D', label: 'O(n²)' },
     ],
     correctOptionId: 'B',
-    explanation: 'A balanced tree keeps its height proportional to log n, so each comparison discards roughly half of the remaining search space.',
+    explanation: 'A balanced tree keeps its height proportional to log n, so even the longest search path has logarithmic length. The subtrees can have different numbers of keys.',
   },
   {
     id: 'bst-skewed-complexity',
     reference: { sectionId: 'balanced-and-skewed-shapes' },
-    prompt: 'Inserting already sorted values into an unbalanced BST can produce what worst-case search complexity?',
+    prompt: 'After sorted insertion skews a plain BST, what is its tight worst-case search bound?',
     options: [
       { id: 'A', label: 'O(1)' },
       { id: 'B', label: 'O(log n)' },
@@ -134,7 +134,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   {
     id: 'bst-duplicate-policy',
     reference: { sectionId: 'the-ordering-property' },
-    prompt: 'This visualizer receives the value 40 twice. What should happen under its duplicate policy?',
+    prompt: 'Inserting 40 twice into a BST with room to grow should have what result under this module’s duplicate policy?',
     options: [
       { id: 'A', label: 'Add a second 40 on the right' },
       { id: 'B', label: 'Add a second 40 on the left' },
@@ -270,7 +270,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
     id: 'avl-delete-heavy-child-zero',
     reference: { sectionId: 'deletion-a-balanced-child-can-still-cause-a-rotation' },
     lessonId: 'avl-trees',
-    prompt: 'Build an AVL tree by inserting [4, 2, 5, 1, 3], then delete 5. At the first unbalanced node, the heavy left child has balance factor 0. What rebalancing occurs and what is the resulting root?',
+    prompt: 'Build an AVL tree by inserting [4, 2, 5, 1, 3], then delete 5. At the first unbalanced node, the heavy left child has balance factor 0. Under the simulator’s balancing rules, what repair does it choose and what is the resulting root?',
     options: [
       { id: 'A', label: 'LR double rotation; root 3' },
       { id: 'B', label: 'No rotation; root 4' },
@@ -296,7 +296,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'avl-rotation-preserves-order',
-    reference: { sectionId: 'predict-the-rotation' },
+    reference: { sectionId: 'insertion-trace-a-double-rotation' },
     lessonId: 'avl-trees',
     prompt: 'After inserting [30, 10, 20], an LR rotation produces root 20 with children 10 and 30. What is the inorder sequence before and after the rotation?',
     options: [
@@ -326,7 +326,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
     id: 'avl-height-and-duplicates',
     reference: { sectionId: 'read-the-balance-factor', note: "The AVL visualizer retains the ordinary BST module’s unique-key policy: inserting an equal key leaves the tree unchanged." },
     lessonId: 'avl-trees',
-    prompt: 'Under this engine’s conventions, what is the height of a leaf with no children, and what happens if its value is inserted again?',
+    prompt: 'Under this engine’s conventions, what is the height of a leaf with no children, and what happens if its value is inserted again while there is space?',
     options: [
       { id: 'A', label: 'Height 0; add a duplicate node to the right' },
       { id: 'B', label: 'Height 1; ignore the duplicate' },
