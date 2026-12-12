@@ -7,6 +7,11 @@ description: Create, extend, or verify a Stackwise Practice question bank. Use f
 
 Follow [AGENTS.md](../../../AGENTS.md) and the [question-bank contribution workflow](../../../README.md#contributing-learning-material).
 
+## Quality gate and compact scope
+
+- Follow [the quality gate](../../../docs/content-quality.md). Audit existing keys, distractors, explanations and references before expansion. Read only the related lesson, schema, nearest bank and targeted tests.
+- Use the task card's objectives, conventions and verified example. Independently derive every answer; check ambiguity, actual reference anchors, and whether a learner can reason from the lesson. A lower-cost author may draft routine items; require separate verification and escalate uncertainty. No quantity quota.
+
 ## Start with the learning objective
 
 - Read the related lesson and `content/questions/types.ts`. Inspect the closest bank, such as `content/questions/binary-search-trees.ts` for traces or `content/questions/caching.ts` for operational outcomes.

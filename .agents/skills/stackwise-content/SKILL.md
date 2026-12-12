@@ -7,6 +7,12 @@ description: Coordinate a complete Stackwise Learn → Experiment → Practice m
 
 Follow [AGENTS.md](../../../AGENTS.md) and the [module contribution workflow](../../../README.md#contributing-learning-material). Use the corresponding specialist directly for an individual deliverable.
 
+## Scope and quality gate
+
+- Read [Content quality and authoring workflow](../../../docs/content-quality.md) before authoring. Expansion is paused until the existing material audit, learner feedback and pilot are reviewed. The roadmap is not authorization to publish.
+- Accept a compact task card (objective, prerequisites, stable IDs, example/expected result, sources, scope, tests). Load only the relevant specialist and nearest exemplar. Use a lower-cost available model at Low/Medium for routine scoped drafting; escalate uncertain reasoning and require independent correctness review. Do not delegate small tasks unnecessarily.
+- Prefer one existing lesson revision for the first pilot. Only add a new lesson after approval; not every lesson needs a complete module.
+
 ## Coordinate the approved scope
 
 - Establish shared, observable learning objectives and one or two reproducible examples. Agree on terminology and assumptions across the lesson, engine, and questions.
