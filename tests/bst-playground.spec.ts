@@ -43,7 +43,7 @@ test('BST challenges pick a missing value on entry and after the tree changes', 
   await expect(page.getByRole('button', { name: /^Place / })).toHaveCount(0)
   await page.getByRole('button', { name: 'Reset tree' }).click()
   await page.getByRole('button', { name: 'Place 65 right of 60' }).press('Enter')
-  await expect(page.getByRole('status')).toContainText('Correct.')
+  await expect(page.getByRole('region', { name: 'Execution inspector' }).getByRole('status')).toContainText('Correct.')
   await expect(newValue).toBeFocused()
   await expect(page.getByRole('button', { name: /^Place / })).toHaveCount(0)
   await newValue.click()
@@ -103,9 +103,9 @@ test('AVL challenge distinguishes an incorrect slot and the pre-rotation slot on
   await page.getByRole('button', { name: 'Load values' }).click()
   await page.getByRole('tab', { name: 'Challenge' }).click()
   await page.getByRole('button', { name: 'Place 11 left of 10' }).press('Enter')
-  await expect(page.getByRole('status')).toContainText('Not quite. Compare 11 with 30')
+  await expect(page.getByRole('region', { name: 'Execution inspector' }).getByRole('status')).toContainText('Not quite. Compare 11 with 30')
   await page.getByRole('button', { name: 'Place 11 left of 30' }).press('Enter')
-  await expect(page.getByRole('status')).toContainText('Correct. 11 starts left of 30. Rotations restore AVL balance.')
+  await expect(page.getByRole('region', { name: 'Execution inspector' }).getByRole('status')).toContainText('Correct. 11 starts left of 30. Rotations restore AVL balance.')
 })
 
 test('BST switching operations cancels a pending edit', async ({ page }) => {

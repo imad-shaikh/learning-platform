@@ -186,7 +186,7 @@ test('BST fits when resized, keeps animation and challenge usable, and confines 
   await expectWorkspaceBounds(page)
   await page.getByRole('tab', { name: 'Challenge' }).click()
   await page.getByRole('button', { name: 'Place 65 right of 60' }).press('Enter')
-  await expect(page.getByRole('status')).toContainText('Correct.')
+  await expect(page.getByRole('region', { name: 'Execution inspector' }).getByRole('status')).toContainText('Correct.')
   await expectFittedTree(page, 8)
   await expectWorkspaceBounds(page)
 

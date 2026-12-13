@@ -40,6 +40,7 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
   const [preferenceLoaded, setPreferenceLoaded] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [progressByModule, setProgressByModule] = useState<Record<string, ModuleProgress>>({})
+  const mobileWasOpen = useRef(false)
   const mobileTriggerRef = useRef<HTMLButtonElement>(null)
   const mobileSearchRef = useRef<HTMLInputElement>(null)
   const mobileDrawerRef = useRef<HTMLElement>(null)
@@ -76,10 +77,12 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
 
   useEffect(() => {
     if (mobileOpen) {
+      mobileWasOpen.current = true
       mobileSearchRef.current?.focus()
-      return
+    } else if (mobileWasOpen.current) {
+      mobileWasOpen.current = false
+      mobileTriggerRef.current?.focus()
     }
-    mobileTriggerRef.current?.focus()
   }, [mobileOpen])
 
   useEffect(() => {

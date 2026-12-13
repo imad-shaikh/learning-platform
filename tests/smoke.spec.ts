@@ -34,7 +34,7 @@ test('core product navigation is available', async ({ page }) => {
   await page.getByRole('button', { name: 'Check answer' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Correct.' })).toContainText('Correct.')
   await page.reload()
-  await expect(page.getByText('1 of 7 questions attempted · 1 correct · 0 incorrect.')).toBeVisible()
+  await expect(page.getByRole('img', { name: '1 of 7 questions attempted · 1 correct · 0 incorrect.' })).toBeVisible()
 })
 
 test('pathfinding demo compares algorithms without changing the maze', async ({ page }) => {
@@ -153,7 +153,7 @@ test('incorrect answers remain reviewable after quiz completion', async ({ page 
   await expect(page.getByText('5 correct', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Review incorrect answers' }).click()
   await expect(page.getByText('Review 1 of 1', { exact: true })).toBeVisible()
-  await expect(page.getByRole('progressbar', { name: 'Question bank progress' })).toHaveAttribute('value', '6')
+  await expect(page.getByRole('img', { name: /^6 of 6 questions attempted · 5 correct · 1 incorrect/ })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'What happens on a cache hit?' })).toBeVisible()
   await page.getByRole('button', { name: /^A / }).click()
   await page.getByRole('button', { name: 'Check answer' }).click()
@@ -214,7 +214,7 @@ test('the BST module connects topic, article, visualizer, challenge, and practic
 
   await page.getByRole('tab', { name: 'Challenge' }).click()
   await page.getByRole('button', { name: 'Place 65 right of 60' }).click()
-  await expect(page.getByRole('status')).toContainText('Correct.')
+  await expect(page.getByRole('region', { name: 'Execution inspector' }).getByRole('status')).toContainText('Correct.')
 
   await page.getByRole('navigation', { name: 'Binary search trees module navigation' }).getByRole('link', { name: 'Practice', exact: true }).click()
   await expect(page).toHaveURL(/\/practice\/binary-search-trees\/$/)
@@ -222,7 +222,7 @@ test('the BST module connects topic, article, visualizer, challenge, and practic
   await page.getByRole('button', { name: 'Check answer' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Correct.' })).toContainText('Correct.')
   await page.reload()
-  await expect(page.getByText(`1 of ${binarySearchTreeQuestions.length} questions attempted · 1 correct · 0 incorrect.`)).toBeVisible()
+  await expect(page.getByRole('img', { name: `1 of ${binarySearchTreeQuestions.length} questions attempted · 1 correct · 0 incorrect.` })).toBeVisible()
 })
 
 test('BST practice resumes at the new operations after the original bank was completed', async ({ page }) => {
@@ -241,7 +241,7 @@ test('BST practice resumes at the new operations after the original bank was com
 
   await page.reload()
   await expect(page.getByRole('heading', { name: /which values are the minimum and maximum/i })).toBeVisible()
-  await expect(page.getByText(`${newQuestionIndex + 1} of ${binarySearchTreeQuestions.length} questions attempted · ${newQuestionIndex} correct · 1 incorrect.`)).toBeVisible()
+  await expect(page.getByRole('img', { name: `${newQuestionIndex + 1} of ${binarySearchTreeQuestions.length} questions attempted · ${newQuestionIndex} correct · 1 incorrect.` })).toBeVisible()
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('stackwise:binary-search-trees-progress') ?? '{}').challengeComplete)).toBe(true)
 })
 
@@ -402,7 +402,7 @@ test('practice navigator switches banks without losing saved progress', async ({
   await expect(page).toHaveURL(/\/practice\/load-balancing\/$/)
   await page.getByRole('link', { name: /^Caching/ }).click()
   await expect(page).toHaveURL(/\/practice\/caching\/$/)
-  await expect(page.getByText('1 of 6 questions attempted · 1 correct · 0 incorrect.')).toBeVisible()
+  await expect(page.getByRole('img', { name: '1 of 6 questions attempted · 1 correct · 0 incorrect.' })).toBeVisible()
 })
 
 test('lesson images fit the reading column and app copy stays readable', async ({ page }) => {
@@ -415,7 +415,7 @@ test('lesson images fit the reading column and app copy stays readable', async (
   expect(imageBounds!.x + imageBounds!.width).toBeLessThanOrEqual(articleBounds!.x + articleBounds!.width + 1)
 
   await page.goto('./practice/load-balancing/')
-  const choice = page.locator('.module-practice .answer-option').first()
+  const choice = page.locator('[data-assessment] button[aria-pressed]').first()
   const answerSize = await choice.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))
   const titleSize = await page.getByRole('heading', { level: 1 }).evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))
   expect(answerSize).toBeGreaterThanOrEqual(14)

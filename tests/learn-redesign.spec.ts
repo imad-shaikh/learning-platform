@@ -85,7 +85,7 @@ test('compact lesson progress keeps correctness and existing practice state', as
   await expect(quiz.getByRole('img', { name: /1 of 6 questions attempted · 0 correct · 1 incorrect/ })).toBeVisible()
   await quiz.getByRole('link', { name: 'Continue in Practice' }).click()
   await expect(page).toHaveURL(/\/practice\/caching\/$/)
-  await expect(page.getByText('1 of 6 questions attempted · 0 correct · 1 incorrect.')).toBeVisible()
+  await expect(page.getByRole('img', { name: '1 of 6 questions attempted · 0 correct · 1 incorrect.' })).toBeVisible()
 })
 
 for (const theme of ['light', 'dark'] as const) {

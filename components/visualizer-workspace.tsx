@@ -21,7 +21,9 @@ export function VisualizerWorkspace({ title, module, lessonId = module.articleId
               <h1 id="visualizer-title">{title}</h1>
             </header>
             {children}
-            <InlineQuiz module={module} lessonId={lessonId} surface="visualizer" />
+            <div className="visualizer-assessment">
+              <InlineQuiz module={module} lessonId={lessonId} surface="visualizer" />
+            </div>
           </section>
         </div>
       </main>

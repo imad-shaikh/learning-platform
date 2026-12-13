@@ -1,0 +1,11 @@
+.page { width: min(1380px, calc(100% - 48px)); }
+.layout { display: grid; grid-template-columns: max-content minmax(0, 1fr); min-height: 70vh; }
+.column { min-width: 0; max-width: 872px; padding: 30px clamp(26px, 5vw, 76px) 72px; }
+.title { margin: 0 0 22px; font-size: 18px; font-weight: 650; }
+
+@media (max-width: 720px) {
+  .page { width: min(560px, calc(100% - 32px)); }
+  .layout { display: block; }
+  .column { padding: 22px 0 56px; }
+  .title { margin-bottom: 18px; }
+}

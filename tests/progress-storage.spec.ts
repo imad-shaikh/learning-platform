@@ -16,5 +16,5 @@ test('practice remains usable with blocked durable browser storage', async ({ pa
   await page.getByRole('button', { name: 'Next question' }).click()
   await page.getByRole('button', { name: /^B / }).click()
   await page.getByRole('button', { name: 'Check answer' }).click()
-  await expect(page.getByText('2 of 6 questions attempted · 2 correct · 0 incorrect.')).toBeVisible()
+  await expect(page.getByRole('img', { name: '2 of 6 questions attempted · 2 correct · 0 incorrect.' })).toBeVisible()
 })

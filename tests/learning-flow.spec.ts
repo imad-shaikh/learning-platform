@@ -10,7 +10,6 @@ test('Learn and Playground share matching quiz selections and expose their pract
   await expect(learnQuiz.getByRole('heading', { name: cachingQuestions[0].prompt })).toBeVisible()
   const choice = learnQuiz.getByRole('button', { name: /^A The value is served from the cache/ })
   await choice.click()
-  await expect(choice).toHaveClass(/answer-option-selected/)
   await expect(choice).toHaveAttribute('aria-pressed', 'true')
   await expect(learnQuiz.getByRole('button', { name: 'Check answer' })).toBeEnabled()
   await expect(learnQuiz.getByRole('link', { name: 'Continue in Practice' })).toHaveAttribute('href', /\/practice\/caching\/$/)
@@ -37,7 +36,7 @@ test('Learn and Playground share matching quiz selections and expose their pract
   await expect(page.locator('[data-learning-header]')).toContainText('1 / 6 reviewed')
   await page.goto('./practice/caching/')
   await expect(page.getByRole('heading', { name: cachingQuestions[1].prompt })).toBeVisible()
-  await expect(page.getByText('1 of 6 questions attempted · 1 correct · 0 incorrect.')).toBeVisible()
+  await expect(page.getByRole('img', { name: '1 of 6 questions attempted · 1 correct · 0 incorrect.' })).toBeVisible()
 })
 
 test('Practice references open and close without losing an unanswered draft or feedback', async ({ page }) => {
@@ -61,7 +60,7 @@ test('Practice references open and close without losing an unanswered draft or f
   await summary.click()
   await expect(page.getByRole('status')).toContainText('Correct.')
   await expect(question).toBeVisible()
-  const actionsFit = await page.locator('.module-practice .practice-actions').evaluate((row) => {
+  const actionsFit = await page.locator('[data-assessment]').getByRole('button', { name: 'Next question' }).locator('..').evaluate((row) => {
     const bounds = row.getBoundingClientRect()
     return [...row.children].every((child) => {
       const control = child.getBoundingClientRect()
@@ -107,7 +106,7 @@ test('AVL uses only its registered lesson questions and switching tree type pres
   await expect(page.getByRole('region', { name: 'Check your understanding' }).getByRole('button', { name: /^A LL; 10 becomes the root/ })).toHaveAttribute('aria-pressed', 'true')
   await avlQuiz.getByRole('link', { name: 'Continue in Practice' }).click()
   await expect(page.getByRole('heading', { name: binarySearchTreeQuestions[0].prompt })).toBeVisible()
-  await expect(page.locator('.module-practice button[aria-pressed="true"]')).toHaveCount(0)
+  await expect(page.locator('[data-assessment] button[aria-pressed="true"]')).toHaveCount(0)
   await page.goBack()
   await page.getByRole('combobox', { name: 'Tree type' }).selectOption('avl')
   await expect(avlChoice).toHaveAttribute('aria-pressed', 'true')
@@ -124,13 +123,13 @@ test('canonical reference headings stay unique and incorrect progress survives h
   const headingIds = await page.locator('[id]').evaluateAll((nodes) => nodes.map((node) => node.id))
   expect(new Set(headingIds).size).toBe(headingIds.length)
   await page.goBack()
-  await expect(page.getByText('1 of 6 questions attempted · 0 correct · 1 incorrect.')).toBeVisible()
+  await expect(page.getByRole('img', { name: '1 of 6 questions attempted · 0 correct · 1 incorrect.' })).toBeVisible()
   await page.goForward()
   await expect(page).toHaveURL(canonicalCachingSection)
   await page.goBack()
   await page.reload()
   await expect(page.getByRole('heading', { name: cachingQuestions[1].prompt })).toBeVisible()
-  await expect(page.getByText('1 of 6 questions attempted · 0 correct · 1 incorrect.')).toBeVisible()
+  await expect(page.getByRole('img', { name: '1 of 6 questions attempted · 0 correct · 1 incorrect.' })).toBeVisible()
 })
 
 test('inline checks can review incorrect answers and update the shared result', async ({ page }) => {

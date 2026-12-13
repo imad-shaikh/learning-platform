@@ -1,27 +1,37 @@
 'use client'
 
+import Link from 'next/link'
+import { Assessment } from '@/components/assessment'
 import { ModuleContentNavigator } from '@/components/module-content-navigator'
 import { LearningHeader } from '@/components/module-context-nav'
-import type { PracticeReferences } from '@/components/practice-reference'
-import { ReviewQuiz } from '@/components/review-quiz'
+import { PracticeReference, type PracticeReferences } from '@/components/practice-reference'
 import { learningModules, type LearningModule } from '@/lib/modules'
 import { useQuizSession } from '@/lib/use-quiz-session'
-import styles from './review-quiz.module.css'
+import styles from './practice-workspace.module.css'
 
 export function PracticeWorkspace({ module, references }: {
   module: LearningModule
   references: PracticeReferences
 }) {
   const session = useQuizSession(module.id, module.questions)
+  const question = session.question
+  const reference = question && references.questions[question.id]
+  const section = reference && references.sections[reference.section]
   return (
     <div className="page-shell">
-      <LearningHeader module={module} current="Practice" lessonId={session.question?.lessonId} />
+      <LearningHeader module={module} current="Practice" lessonId={question?.lessonId} />
       <main className={styles.page}>
         <div className={styles.layout}>
           <ModuleContentNavigator modules={learningModules} currentModuleId={module.id} kind="practice" />
           <div className={styles.column}>
             <h1 className={styles.title}>{module.title} review</h1>
-            <ReviewQuiz module={module} references={references} session={session} />
+            <Assessment questions={module.questions} session={session} promptId="practice-title"
+              completionHeading="You finished this question bank." focusOnEntry
+              links={session.complete ? <>
+                <Link href={`/learn/${module.articleId}`} className="button button-secondary">Read the lesson</Link>
+                {module.simulationHref && <Link href={module.simulationHref} className="text-link">Open simulation</Link>}
+              </> : undefined}
+              reference={question && section && <PracticeReference key={question.id} section={section} note={reference?.note} />} />
           </div>
         </div>
       </main>
