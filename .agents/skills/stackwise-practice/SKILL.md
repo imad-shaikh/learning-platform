@@ -23,13 +23,13 @@ Follow [AGENTS.md](../../../AGENTS.md) and the [question-bank contribution workf
 ## Keep the bank compatible
 
 - Preserve existing question IDs, option IDs, and grading unless the authorized change requires a correction. Append new items with unique stable IDs. Use `lessonId` when a bank already links a companion lesson in `lib/modules.ts`.
-- Reuse grading and review in `components/review-quiz.tsx` and the storage schema in `lib/progress.ts`. Keep one bank and its existing module ID when extending material associated with that module.
+- Reuse `components/assessment.tsx`, `lib/use-quiz-session.ts`, and the storage schema in `lib/progress.ts`. Keep one bank and its existing module ID when extending material associated with that module.
 - Verify that saved answers and challenge progress survive expansion. Learners who completed the earlier bank should resume at the first unanswered new question. Check unfinished and completed attempts rather than clearing storage to get a passing test.
 
 ## Verify the learner's path
 
 - Review each answer and explanation against its inputs. Use `tests/questions.test.ts` for grading checks and `tests/progress.test.ts` for persisted state behavior.
 - In the browser, check correct and incorrect feedback, completion, a refresh, and any link to the relevant lesson or experiment. The BST and AVL flows in `tests/smoke.spec.ts` show how to seed prior progress.
-- Verify responsive reading and keyboard focus when the quiz surface changes. Check that the shipped static export exposes the intended bank and links.
+- Verify responsive reading and keyboard focus when the quiz surface changes. Check the static export and every consumer of a changed shared assessment: Learn, Playground, and Practice.
 
 Report the question IDs added or changed, how answers were checked, and what was verified for returning learners.

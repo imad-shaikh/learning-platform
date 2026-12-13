@@ -5,9 +5,6 @@ Future work only. These proposals and deferred ideas require separate approval b
 ## Workflow and release quality
 
 - Implement the approved caching reference pilot and fail-closed publication policy in one bounded candidate. Only explicitly approved lessons belong on the public website. Keep 24 legacy lessons and related assets/tests in source, not the public curriculum. See [publication policy](docs/content-quality.md#public-publication-policy--approved-lessons-only) and [pilot](docs/caching-reference-pilot.md).
-- Investigate public WebKit lesson search failure: [run 49067739927](https://github.com/imad-shaikh/learning-platform/actions/runs/49067739927/job/150934157998), expected `1 shown` after filling caching, received no matching element. 367 tests passed, one failed. Check trace and readiness/state synchronization; do not assume same hydration cause or weaken assertions. Reproduce and fix before release.
-
-- Pilot the [research-backed instructional format](docs/content-quality.md#instructional-design-pilot) on one existing lesson (caching proposed) using first-use feedback. Design independent assessment before writing; rebuild weak prose rather than preserving blog structure. Use meaningful animated scenes and a connected system scenario where helpful, with static equivalents, guided prediction and transfer. Classify the remaining catalog before approving replacements.
 - Follow [content quality and authoring workflow](docs/content-quality.md): existing-material audit, verified examples, independent learner feedback, and low-context pilot before new content expansion.
 - Pilot the task router in AGENTS.md; measure actual usage, files read, review iterations and correctness. Improve scoped instructions only when real work exposes a gap.
 - Extend existing preservation, accessibility, and browser coverage as content grows. Consider content snapshots, URL-mapping checks, and lightweight Lighthouse thresholds. Investigate measured unused JavaScript (about 28–29 KiB) and variable Learn/Practice load performance before changing client code.
@@ -15,6 +12,13 @@ Future work only. These proposals and deferred ideas require separate approval b
 - Revisit article measure and simulator container nesting only where they impair usability. Preserve meaningful topology controls.
 - Evaluate descriptive public article URLs with legacy redirects, consistent canonicals, and progress compatibility. Consider a matching local runner for Linux visual baselines if rendering differences remain costly.
 - Complete trademark, domain, and social-handle checks before adopting Stackwise as the final brand.
+
+## Bounded architecture audit
+
+- **P1 · Publication pilot prerequisite.** Route parameters and metadata, sitemap, Learn search, and curriculum currently read the full catalog through `app/learn/[id]/page.tsx`, `app/sitemap.ts`, and `lib/content.ts`. Derive the public surfaces from one fail-closed approved catalog and retain the independent authoring manifest.
+- **P2 · Playground sizing.** `components/visualizer-workspace.tsx` and `app/globals.css` combine generic navigator grids and visualizer-specific width rules. Consolidate width ownership in the workspace when changing its layout. Keep the simulation-stage container breakpoint independent.
+- **P3 · Shared paths and test fixtures.** Unify topic destination construction across `lesson-navigator`, `module-context-nav`, and `learn-library` while preserving selected versus primary topic semantics. Reuse `lib/theme.ts`'s theme key in browser setup so a future key change cannot silently test default dark mode. Keep explicitly testing OS and legacy preference behavior.
+- Preserve existing reuse boundaries. Fixed lesson frames, commit-on-completion tree operations, continuous load balancing, and request-driven caching have different clocks and state ownership. The homepage gold and theme-dependent primary token also serve different contrast roles.
 
 ## Deferred product ideas
 

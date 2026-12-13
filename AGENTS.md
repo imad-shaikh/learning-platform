@@ -36,6 +36,7 @@ Record subsystem-specific invariants, non-obvious pitfalls and regression tests 
 - Preserve existing content, dates, assets, routes, stable IDs, saved progress, and the static `/learning-platform/` base path. Reuse the content manifest, module registry, shared quiz and progress model, and centralized brand configuration.
 - Prioritize active learning. Keep simulation logic and question data independent of rendering, link only available experiences, and render only trusted repository-owned MDX.
 - Keep UI restrained and content-first. Reuse existing components and design tokens. Keep homepage demos compact and place detailed controls in Playground. Use one shared visualizer navigator with configuration in the workspace.
+- For shared interface changes, identify and verify every consumer. Lesson authors compose verified components.
 - Verify educational accuracy and attribution. Use clear metadata, accessible interactions, responsive light/dark layouts, meaningful feedback, and working related links.
 
 ## Verification and Git
