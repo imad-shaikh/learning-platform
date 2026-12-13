@@ -130,17 +130,43 @@ test('load balancing shows exact arrivals and reset stops a running simulation',
 })
 
 test('stepping a BST insert changes the active pseudocode line in the inspector', async ({ page }) => {
-  await page.clock.install()
-  await page.goto('./playground/binary-search-trees/')
+  const start = new Date('2026-01-01T12:00:00Z')
+  await page.clock.install({ time: start })
+  await page.clock.pauseAt(new Date(start.getTime() + 60_000))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+
+  // The public WebKit run filled the server-rendered input before React could receive the edit.
+  const scripts = Promise.withResolvers<void>()
+  await page.route(/\/_next\/static\/chunks\/[^?]+\.js(?:\?|$)/, async (route) => {
+    await scripts.promise
+    await route.continue()
+  })
+  await page.goto('./playground/binary-search-trees/', { waitUntil: 'commit' })
   const simulation = workspace(page)
-  await simulation.getByRole('textbox', { name: 'Value', exact: true }).fill('35')
-  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 250)))
+  const value = simulation.getByRole('textbox', { name: 'Value', exact: true })
+  const run = button(simulation, 'Run insert')
+  try {
+    await expect(value).toBeDisabled()
+    await expect(run).toBeDisabled()
+  } finally {
+    scripts.resolve()
+  }
 
-  await button(simulation, 'Run insert').press('Enter')
-  await button(simulation, 'Pause operation').press('Enter')
+  await expect(value).toBeEditable()
+  await value.fill('35')
+  await run.press('Enter')
 
-  const activeLine = inspector(page).locator('[aria-current="step"]')
+  const panel = inspector(page)
+  const activeLine = panel.locator('[aria-current="step"]')
   await expect(activeLine).toHaveText('If smaller, move left.')
+  await expect(panel.getByText('35 is less than 50; move left.', { exact: true })).toBeVisible()
+
+  await button(simulation, 'Pause operation').press('Enter')
+  await expect(button(simulation, 'Play operation')).toBeEnabled()
+  await page.clock.runFor(1400)
+  await expect(activeLine).toHaveText('If smaller, move left.')
+
   await button(simulation, 'Step').press('Enter')
   await expect(activeLine).toHaveText('If larger, move right.')
+  await expect(panel.getByText('35 is greater than 30; move right.', { exact: true })).toBeVisible()
 })

@@ -130,7 +130,8 @@ export function BinarySearchTreePlayground() {
   const [validationError, setValidationError] = useState<string | null>(null)
   const [configurationError, setConfigurationError] = useState<string | null>(null)
   const [operationSummary, setOperationSummary] = useState(initialFeedback)
-  const [reducedMotion, setReducedMotion] = useState(false)
+  // Keep native controls disabled until the initial browser preferences and tree mode are applied.
+  const [reducedMotion, setReducedMotion] = useState<boolean | null>(null)
   const newChallengeButton = useRef<HTMLButtonElement>(null)
   const resetChallengeButton = useRef<HTMLButtonElement>(null)
 
@@ -268,7 +269,7 @@ export function BinarySearchTreePlayground() {
   return (
     <VisualizerWorkspace title="Binary search trees" module={binarySearchTreeModule} lessonId={lessonId}>
       <SimulationStage
-        toolbar={<>
+        toolbar={<fieldset className="bst-toolbar" aria-label="Tree controls" disabled={reducedMotion === null}>
           <div className="bst-config" role="group" aria-label="Tree configuration">
             <label className="bst-field"><span>Tree type</span><select value={treeType} aria-describedby="bst-switch-note" onChange={(event) => {
               const nextType = event.target.value as TreeState['type']
@@ -329,7 +330,7 @@ export function BinarySearchTreePlayground() {
               onReset={() => resetToSeed(seed)}
             />
           )}
-        </>}
+        </fieldset>}
         inspector={<>
           {mode === 'explore' || (treeType === 'avl' && challenge.feedback?.correct) ? (
             <p className="bst-tree-status" aria-live="polite">{terminalTraversal ?? currentStep?.message ?? operationSummary}</p>
