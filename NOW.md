@@ -1,4 +1,4 @@
 # Now
 
-- **Current candidate** — Shared assessment and Learn search readiness on `codex/shared-assessment`. Review rendered Learn, Playground, and Practice together. Production remains at `8772763`.
-- **Next approved scope, after review** — Implement the [caching reference pilot](docs/caching-reference-pilot.md) and [approved-only publication policy](docs/content-quality.md#public-publication-policy--approved-lessons-only) together. Keep curriculum expansion paused.
+- **Current work** — Publication and scalable content on `codex/publication-catalog`. Build one approved-only export, integrate the caching reference lesson, and verify that unrelated content stays out of workspace payloads.
+- **Gate** — Keep the publication candidate on the development branch. Verify the export and payloads with isolated synthetic fixtures, then review the caching pilot before release.
