@@ -7,6 +7,7 @@ test.describe('visual regression baselines', () => {
     { name: 'homepage', route: './' },
     { name: 'learn-library', route: './learn/' },
     { name: 'article', route: './learn/020/' },
+    { name: 'avl-lesson', route: './learn/avl-trees/' },
     { name: 'playground-library', route: './playground/' },
     { name: 'load-balancing-visualizer', route: './playground/load-balancing/' },
     { name: 'caching-visualizer', route: './playground/caching/' },
@@ -53,7 +54,7 @@ test.describe('visual regression baselines', () => {
           })))
           await page.evaluate(() => window.scrollTo(0, 0))
           await expect(page.locator('h1')).toBeVisible()
-          if (fixture.name === 'article' || fixture.name.endsWith('-visualizer') || fixture.name === 'quiz') {
+          if (fixture.name === 'article' || fixture.name === 'avl-lesson' || fixture.name.endsWith('-visualizer') || fixture.name === 'quiz') {
             await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible()
           }
           await expect(page).toHaveScreenshot(`${fixture.name}-${viewport.name}-${theme}.png`, {

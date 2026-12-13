@@ -72,13 +72,11 @@ function readArticle(source: (typeof articleSources)[number]): Article {
 
 const allArticles = articleSources.map(readArticle).sort((a, b) => Date.parse(b.pubDate) - Date.parse(a.pubDate))
 
-function compareTopicArticles(a: ArticleMeta, b: ArticleMeta) {
-  if (a.learningOrder !== undefined && b.learningOrder !== undefined && a.learningOrder !== b.learningOrder) {
-    return a.learningOrder - b.learningOrder
+function compareTopicArticles(a: ArticleMeta, b: ArticleMeta, startingId: string | undefined) {
+  if (a.learningOrder !== b.learningOrder) {
+    return (a.learningOrder ?? Infinity) - (b.learningOrder ?? Infinity)
   }
-  if (a.learningOrder !== undefined) return -1
-  if (b.learningOrder !== undefined) return 1
-
+  if ((a.id === startingId) !== (b.id === startingId)) return a.id === startingId ? -1 : 1
   const dateDifference = Date.parse(b.pubDate) - Date.parse(a.pubDate)
   return dateDifference || a.id.localeCompare(b.id, 'en')
 }
@@ -96,7 +94,12 @@ export function getArticleCards(): ArticleMeta[] {
 }
 
 export function getTopicArticles(topic: TopicSlug) {
-  return allArticles.filter((article) => article.topics.includes(topic)).sort(compareTopicArticles)
+  const startingId = topics.find(({ slug }) => slug === topic)?.startingArticleId
+  return allArticles.filter((article) => article.topics.includes(topic)).sort((a, b) => compareTopicArticles(a, b, startingId))
+}
+
+export function getCurriculum() {
+  return topics.map(({ slug }) => ({ slug, lessonIds: getTopicArticles(slug).map(({ id }) => id) }))
 }
 
 export type ArticleHeading = {
@@ -160,6 +163,13 @@ function locateArticleHeadings(source: string) {
 
 export function getArticleHeadings(source: string): ArticleHeading[] {
   return locateArticleHeadings(source).map(({ heading }) => heading)
+}
+
+/** Keep a trailing Sources section available under its original anchor. */
+export function splitArticleReferences(source: string) {
+  const last = locateArticleHeadings(source).at(-1)
+  if (last?.heading.id !== 'sources' || last.heading.level !== 2) return { body: source }
+  return { body: source.slice(0, last.start).trimEnd(), references: source.slice(last.end).trim() }
 }
 
 /** Return the direct body of a heading, excluding the next heading and its contents. */

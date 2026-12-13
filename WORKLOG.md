@@ -4,6 +4,7 @@ Future work only. These proposals and deferred ideas require separate approval b
 
 ## Workflow and release quality
 
+- Pilot the instructional format on one existing lesson using first-use feedback. Review the learning objective, worked example, static contextual excerpts for interactive sections, and aligned practice before revising existing material.
 - Follow [content quality and authoring workflow](docs/content-quality.md): existing-material audit, verified examples, independent learner feedback, and low-context pilot before new content expansion.
 - Pilot the task router in AGENTS.md; measure actual usage, files read, review iterations and correctness. Improve scoped instructions only when real work exposes a gap.
 - Extend existing preservation, accessibility, and browser coverage as content grows. Consider content snapshots, URL-mapping checks, and lightweight Lighthouse thresholds. Investigate measured unused JavaScript (about 28–29 KiB) and variable Learn/Practice load performance before changing client code.

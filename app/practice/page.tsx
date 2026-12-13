@@ -14,7 +14,7 @@ export default function PracticePage() {
   return (
     <div className="page-shell">
       <SiteHeader active="Practice" sectionHome />
-      <main><PracticeLibrary modules={learningModules} /></main>
+      <main className="learning-library"><PracticeLibrary modules={learningModules} /></main>
     </div>
   )
 }

@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { articleIds, articleSources } from '@/content/manifest'
-import { getArticle, getArticleBySlug, getArticleHeadings, getArticles, getTopicArticles } from '@/lib/content'
+import { getArticle, getArticleBySlug, getArticleHeadings, getArticles, getCurriculum, getTopicArticles, splitArticleReferences } from '@/lib/content'
 
 describe('content manifest', () => {
   it('discovers every descriptive article file without a manual inventory', () => {
@@ -35,6 +35,22 @@ describe('content manifest', () => {
       { level: 3, title: 'Details', id: 'details' },
       { level: 2, title: 'Overview', id: 'overview-2' },
     ])
+  })
+
+  it('shares curriculum order with the catalog and starts by the configured lesson', () => {
+    const systems = getTopicArticles('systems').map(({ id }) => id)
+    expect(systems[0]).toBe('020')
+    expect(getCurriculum().find(({ slug }) => slug === 'systems')?.lessonIds).toEqual(systems)
+  })
+
+  it('folds trailing citations without changing the preceding lesson anchors', () => {
+    const article = getArticle('avl-trees')!
+    const { body, references } = splitArticleReferences(article.source)
+    const original = getArticleHeadings(article.source)
+    expect(getArticleHeadings(body)).toEqual(original.slice(0, -1))
+    expect(references).toContain('MIT 6.006')
+    const inlineSection = '## Sources\nKeep these in the body.\n## Outro'
+    expect(splitArticleReferences(inlineSection)).toEqual({ body: inlineSection })
   })
 
   it('derives topic membership from article tags', () => {

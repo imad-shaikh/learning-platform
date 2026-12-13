@@ -165,7 +165,7 @@ test('the load-balancing learning journey connects topic, lesson, experiment, an
   await page.goto('./learn/topic/systems/')
   await expect(page).toHaveURL(/\/learn\/topic\/systems\/$/)
   await expect(page.getByRole('heading', { name: 'Systems', exact: true })).toBeVisible()
-  await page.locator('.article-card').getByRole('link', { name: 'Load Balancers and Horizontal Scaling', exact: true }).click()
+  await page.locator('.lesson-row').getByRole('link', { name: 'Load Balancers and Horizontal Scaling', exact: true }).click()
   await expect(page).toHaveURL(/\/learn\/020\/$/)
   await expect(page.getByRole('heading', { name: 'Load Balancers and Horizontal Scaling' })).toBeVisible()
   await page.getByRole('link', { name: 'Experiment', exact: true }).first().click()
@@ -194,8 +194,8 @@ test('the caching learning journey connects article, simulator, and practice', a
 test('the BST module connects topic, article, visualizer, challenge, and practice', async ({ page }) => {
   await page.goto('./learn/topic/data-structures-algorithms/')
   await expect(page.getByRole('heading', { name: 'Data Structures & Algorithms', exact: true })).toBeVisible()
-  await expect(page.locator('.article-card').getByRole('link', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs', exact: true })).toBeVisible()
-  await page.locator('.article-card').getByRole('link', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs', exact: true }).click()
+  await expect(page.locator('.lesson-row').getByRole('link', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs', exact: true })).toBeVisible()
+  await page.locator('.lesson-row').getByRole('link', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs', exact: true }).click()
   await expect(page).toHaveURL(/\/learn\/binary-search-trees\/$/)
   await expect(page.getByRole('heading', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs' })).toBeVisible()
 
@@ -260,10 +260,10 @@ test('the AVL lesson connects to the shared visualizer and extends completed BST
   await page.getByRole('searchbox', { name: 'Search lessons' }).fill('AVL')
   await expect(page.getByRole('heading', { name: 'AVL Trees: How Rotations Keep Search Fast' })).toBeVisible()
   await page.goto('./learn/topic/data-structures-algorithms/')
-  await page.locator('.article-card').getByRole('link', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs', exact: true }).click()
+  await page.locator('.lesson-row').getByRole('link', { name: 'Binary Search Trees: Ordering, Operations, and Tradeoffs', exact: true }).click()
   const navigation = page.getByRole('navigation', { name: 'Binary search trees module navigation' })
   await page.getByRole('link', { name: 'AVL lesson', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'AVL Trees: How Rotations Keep Search Fast' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'AVL Trees', exact: true })).toBeVisible()
   await expect(navigation.getByRole('link', { name: 'Learn', exact: true })).toHaveAttribute('aria-current', 'page')
   await expect(page.getByRole('link', { name: 'BST lesson', exact: true })).toBeVisible()
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /\/learning-platform\/learn\/avl-trees\/$/)
@@ -377,15 +377,13 @@ test('mobile question-bank navigator preserves focus and switches banks', async 
 test('lesson navigation supports topic browsing, ordering, and long-article contents', async ({ page }) => {
   await page.goto('./learn/020/')
   await expect(page.getByRole('navigation', { name: 'Systems lesson navigation' })).toBeVisible()
-  const explorer = page.getByRole('navigation', { name: 'Lesson topics' })
-  await expect(explorer.getByRole('button', { name: 'Collapse Systems lessons' })).toHaveAttribute('aria-expanded', 'true')
+  const explorer = page.getByRole('navigation', { name: 'Topic lessons' })
+  await expect(explorer.getByRole('link', { name: 'Load Balancers and Horizontal Scaling' })).toHaveAttribute('aria-current', 'page')
   await explorer.getByRole('link', { name: /Caching in System Design/ }).click()
   await expect(page).toHaveURL(/\/learn\/019\/$/)
-  await expect(page.locator('.lesson-neighbor-next')).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Systems lesson navigation' }).getByRole('link').last()).toBeVisible()
 
   await page.goto('./learn/009/')
-  const toc = page.getByText('On this page')
-  await expect(toc).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Table of contents' })).toBeVisible()
   const firstHeading = await page.locator('.article-toc a').first().getAttribute('href')
   expect(firstHeading).toMatch(/^#.+/)
@@ -393,7 +391,7 @@ test('lesson navigation supports topic browsing, ordering, and long-article cont
   await expect(page.locator(firstHeading!)).toBeInViewport()
 
   await page.goto('./learn/001/')
-  await expect(page.getByText('On this page')).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Table of contents' })).toHaveCount(0)
 })
 
 test('practice navigator switches banks without losing saved progress', async ({ page }) => {
@@ -407,13 +405,14 @@ test('practice navigator switches banks without losing saved progress', async ({
   await expect(page.getByText('1 of 6 questions attempted · 1 correct · 0 incorrect.')).toBeVisible()
 })
 
-test('article media stays inside its card and app copy stays readable', async ({ page }) => {
+test('lesson images fit the reading column and app copy stays readable', async ({ page }) => {
   await page.goto('./learn/')
-  for (const card of await page.locator('.article-card').all()) {
-    const bounds = await card.locator('.article-card-image').boundingBox()
-    const image = await card.locator('.article-card-image img').boundingBox()
-    if (bounds && image) expect(image.y + image.height).toBeLessThanOrEqual(bounds.y + bounds.height + 1)
-  }
+  await expect(page.locator('.lesson-row img')).toHaveCount(0)
+  await page.goto('./learn/019/')
+  const articleBounds = await page.locator('article').boundingBox()
+  const imageBounds = await page.locator('article .lesson-image').boundingBox()
+  expect(imageBounds).not.toBeNull()
+  expect(imageBounds!.x + imageBounds!.width).toBeLessThanOrEqual(articleBounds!.x + articleBounds!.width + 1)
 
   await page.goto('./practice/load-balancing/')
   const choice = page.locator('.module-practice .answer-option').first()
@@ -509,7 +508,7 @@ test('every preserved article renders with working images', async ({ page }) => 
     const response = await page.goto(`./learn/${id}/`)
     expect(response?.status()).toBe(200)
     await expect(page.locator('article h1')).toBeVisible()
-    await expect(page.locator('.prose-content')).not.toBeEmpty()
+    await expect(page.locator('article > .prose-content')).not.toBeEmpty()
     await page.locator('img').evaluateAll(async (images) => {
       await Promise.all(images.map((element) => (element as HTMLImageElement).decode()))
     })

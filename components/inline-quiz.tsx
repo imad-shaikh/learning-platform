@@ -11,25 +11,28 @@ type Props = {
   module: LearningModule
   lessonId: LearningModule['articleId']
   surface: 'lesson' | 'visualizer'
+  anchorId?: string
 }
 
 export function InlineQuiz(props: Props) {
-  const { module, lessonId, surface } = props
+  const { module, lessonId, surface, anchorId } = props
   const questions = useMemo(() => questionsForLesson(module, lessonId), [module, lessonId])
   if (!questions.length) return null
   const scope = `${surface}:${lessonId}`
-  return <InlineQuizCard key={`${module.id}:${scope}`} module={module} questions={questions} scope={scope} />
+  return <InlineQuizCard key={`${module.id}:${scope}`} module={module} questions={questions} scope={scope} compact={surface === 'lesson'} anchorId={anchorId} />
 }
 
-function InlineQuizCard({ module, questions, scope }: {
+function InlineQuizCard({ module, questions, scope, compact, anchorId }: {
   module: LearningModule
   questions: LearningModule['questions']
   scope: string
+  compact: boolean
+  anchorId?: string
 }) {
   const id = useId()
   const session = useQuizSession(module.id, questions, scope)
   const { hydrated, question, selectedOption, submitted, lastQuestion, progressUnsaved,
-    questionNumber, attemptedCount, correctCount, incorrectCount, complete, result, selectAnswer } = session
+    questionNumber, attemptedCount, correctCount, incorrectCount, complete, result, selectAnswer, questionResults, reviewQuestionCount } = session
   const questionHeading = useRef<HTMLHeadingElement>(null)
   const nextAction = useRef<HTMLButtonElement>(null)
   const focusOnAdvance = useRef(false)
@@ -50,16 +53,31 @@ function InlineQuizCard({ module, questions, scope }: {
     move()
   }
 
+  const progressText = `${attemptedCount} of ${questions.length} questions attempted · ${correctCount} correct · ${incorrectCount} incorrect.`
+
   return (
-    <section className={styles.check} aria-labelledby={id}>
-      <h2 id={id}>Check your understanding</h2>
+    <section id={anchorId} tabIndex={anchorId ? -1 : undefined} className={`${styles.check} ${compact ? styles.compact : ''}`} aria-labelledby={id}>
+      <div className={styles.heading}>
+        <h2 id={id}>Check your understanding</h2>
+        {compact && hydrated && <span className={styles.counter}>
+          <span aria-hidden="true">{complete ? questions.length : questionNumber} / {reviewQuestionCount ?? questions.length}</span>
+          <span className="sr-only">{complete ? 'Check complete' : `Question ${questionNumber} of ${reviewQuestionCount ?? questions.length}`}</span>
+        </span>}
+      </div>
       {!hydrated ? <p className="muted-note">Loading your check…</p> : (
         <>
+          {compact && <div className={styles.segments} role="img" aria-label={progressText}>
+            {questions.map(({ id }) => {
+              const answer = questionResults[id]
+              const tone = answer?.attempted ? (answer.correct ? 'correct' : 'incorrect') : undefined
+              return <span key={id} data-tone={tone} data-current={id === question?.id || undefined} aria-hidden="true" />
+            })}
+          </div>}
           {question && (
             <>
-              <p className={styles.position}>Question {questionNumber} of {questions.length}</p>
+              {!compact && <p className={styles.position}>Question {questionNumber} of {questions.length}</p>}
               <h3 ref={questionHeading} tabIndex={-1}>{question.prompt}</h3>
-              <QuizAnswers question={question} selectedOption={selectedOption} submitted={submitted} result={result} selectAnswer={selectAnswer} />
+              <QuizAnswers question={question} selectedOption={selectedOption} submitted={submitted} result={result} selectAnswer={selectAnswer} outcomeMarks={compact} />
             </>
           )}
           {complete && <h3 ref={questionHeading} tabIndex={-1}>Check complete</h3>}
@@ -80,9 +98,7 @@ function InlineQuizCard({ module, questions, scope }: {
             )}
             <Link href={module.practiceHref} className="text-link">Continue in Practice</Link>
           </div>
-          <p className={styles.progress} aria-live="polite">
-            {attemptedCount} of {questions.length} questions attempted · {correctCount} correct · {incorrectCount} incorrect.
-          </p>
+          {!compact && <p className={styles.progress} aria-live="polite">{progressText}</p>}
           {progressUnsaved && <p className="muted-note" role="status">Browser storage is unavailable. Progress may be lost on refresh.</p>}
         </>
       )}

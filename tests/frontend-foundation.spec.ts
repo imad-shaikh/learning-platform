@@ -47,21 +47,21 @@ test('shared header keeps the theme and identifies the current section', async (
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
 
-test('a lesson tile has one native link that works from its image and keyboard', async ({ page }) => {
+test('a curriculum row has one native link that works from its description and keyboard', async ({ page }) => {
   await page.goto('./learn/')
   const lesson = { name: 'Caching in System Design: When and Why It Helps', exact: true }
-  const card = page.locator('article.article-card').filter({ has: page.getByRole('link', lesson) })
+  const card = page.locator('article.lesson-row').filter({ has: page.getByRole('link', lesson) })
   const link = card.getByRole('link', lesson)
   await expect(card.getByRole('link')).toHaveCount(1)
   const href = await link.getAttribute('href')
   expect(href).toMatch(/\/learn\/\d+\/$/)
-  await card.getByRole('img').click()
+  await card.locator('p').click()
   await expect(page).toHaveURL(new URL(href!, page.url()).href)
   await page.goBack()
   await page.keyboard.press('Tab')
   await link.focus()
   await expect(link).toBeFocused()
-  await expect(card).toHaveCSS('outline-style', 'solid')
+  await expect(link).toHaveCSS('outline-style', 'solid')
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(new URL(href!, page.url()).href)
 })
