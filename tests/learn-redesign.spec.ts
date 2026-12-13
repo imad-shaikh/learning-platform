@@ -119,6 +119,49 @@ for (const theme of ['light', 'dark'] as const) {
   })
 }
 
+test('a short desktop viewport can reach the last link in its sticky topic rail', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 320 })
+  await page.goto('./learn/019/')
+  await page.evaluate(() => window.scrollTo(0, 490))
+  const topic = page.getByRole('navigation', { name: 'Topic lessons' })
+  const last = topic.locator('ol a').last()
+  await expect(last).toBeVisible()
+  const bounds = await last.evaluate((link) => {
+    const rail = link.closest('aside')!
+    rail.scrollTop = rail.scrollHeight
+    return { bottom: link.getBoundingClientRect().bottom, height: window.innerHeight }
+  })
+  expect(bounds.bottom).toBeLessThanOrEqual(bounds.height)
+})
+
+test('compact progress has an outlined current segment and readable pending segments in both themes', async ({ page }) => {
+  await page.goto('./learn/019/#check-your-understanding')
+  const quiz = page.getByRole('region', { name: 'Check your understanding' })
+  await quiz.getByRole('button', { name: /^A / }).click()
+  await quiz.getByRole('button', { name: 'Check answer' }).click()
+  const progress = quiz.getByRole('img', { name: /1 of 6 questions attempted · 1 correct/ })
+  // The result and the current position are independent while feedback is open.
+  const current = progress.locator('[data-tone="correct"][data-current="true"]')
+  await expect(current).toHaveCount(1)
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((value) => { document.documentElement.dataset.theme = value }, theme)
+    await expect(current).toHaveCSS('outline-style', 'solid')
+    const contrast = await progress.locator('span:not([data-tone]):not([data-current])').first().evaluate((segment) => {
+      const luminance = (rgb: string) => {
+        const [r, g, b] = rgb.match(/\d+/g)!.slice(0, 3).map((value) => {
+          const channel = Number(value) / 255
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+        })
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      const segmentLuminance = luminance(getComputedStyle(segment).backgroundColor)
+      const pageLuminance = luminance(getComputedStyle(document.body).backgroundColor)
+      return (Math.max(segmentLuminance, pageLuminance) + 0.05) / (Math.min(segmentLuminance, pageLuminance) + 0.05)
+    })
+    expect(contrast).toBeGreaterThanOrEqual(3)
+  }
+})
+
 test('canonical attribution disclosure and former experiment anchor remain usable', async ({ page }) => {
   await page.goto(avl + '#sources')
   const references = page.locator('details#sources')

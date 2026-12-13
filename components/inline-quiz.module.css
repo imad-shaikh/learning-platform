@@ -24,11 +24,12 @@
 .compact .heading h2 { margin: 0; font-size: clamp(20px, 2vw, 22px); }
 .counter { color: var(--muted-foreground); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .segments { display: flex; gap: 4px; margin: 12px 0 20px; }
-.segments span { flex: 1; height: 5px; border-radius: 2px; background: var(--border); }
+.segments span { flex: 1; height: 5px; border-radius: 2px; background: var(--control-border); }
 .segments span[data-tone='correct'] { background: var(--success); }
 .segments span[data-tone='incorrect'] { background: var(--lesson-incorrect); }
 :global(html[data-theme='dark']) .compact { --lesson-incorrect: #efa39c; }
-.segments span[data-tone='current'] { background: var(--primary); }
+.segments span[data-current] { outline: 1px solid var(--primary); outline-offset: 1px; }
+.segments span[data-current]:not([data-tone]) { background: var(--primary); }
 
 .compact :global(.answer-option) { min-height: 48px; padding: 9px 13px; }
 .compact :global(.answer-letter) { position: relative; flex-basis: 18px; width: 18px; height: 18px; border-color: var(--control-border); font-size: 0; }

@@ -141,7 +141,7 @@
 .topicRail {
   grid-area: topic;
   border-right: 1px solid var(--border);
-  min-height: 270px;
+  min-height: clamp(0px, 100dvh - var(--learn-sticky-top) - 20px, 270px);
   padding: 0 17px 10px 0;
 }
 .railBack { display: inline-block; margin-bottom: 23px; color: var(--muted-foreground); }

@@ -69,8 +69,8 @@ function InlineQuizCard({ module, questions, scope, compact, anchorId }: {
           {compact && <div className={styles.segments} role="img" aria-label={progressText}>
             {questions.map(({ id }) => {
               const answer = questionResults[id]
-              const tone = answer?.attempted ? (answer.correct ? 'correct' : 'incorrect') : id === question?.id ? 'current' : undefined
-              return <span key={id} data-tone={tone} aria-hidden="true" />
+              const tone = answer?.attempted ? (answer.correct ? 'correct' : 'incorrect') : undefined
+              return <span key={id} data-tone={tone} data-current={id === question?.id || undefined} aria-hidden="true" />
             })}
           </div>}
           {question && (
