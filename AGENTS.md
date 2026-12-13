@@ -6,6 +6,14 @@
 - Use [README.md](README.md) for setup and contribution instructions, [WORKLOG.md](WORKLOG.md) for future work, [COMPLETED.md](COMPLETED.md) for milestone evidence, and [docs/decisions.md](docs/decisions.md) for durable rationale. Update the owning file and remove displaced or stale text.
 - Prefer existing, reusable skills before authoring new ones. Use Frontend App Builder and project-scoped Impeccable for substantial UI work. Prefer native Build Web Apps and GitHub capabilities when useful. Avoid global installs, entire skill collections, and custom roles for routine work.
 
+## Usage efficiency and scope
+
+- Medium reasoning is the default for development and review. Recommend the least expensive capable model for routine content, mechanical edits, simple components, and straightforward fixes. Reserve High reasoning for genuinely difficult architecture, subtle correctness or concurrency problems, security-sensitive changes, or debugging that lower effort cannot resolve. Explain the concrete reason for escalation; return to Medium afterward.
+- Do not independently expand approved scope. Record unrelated findings briefly in the owning backlog instead of implementing them. Avoid speculative abstractions, extra features, and unnecessary review cycles.
+- Reuse context and prior verified findings. Read only changed or task-relevant files; do not repeatedly scan unchanged code or reload the same docs. Keep prompts, outputs and documentation concise; update the canonical instruction rather than creating overlapping handoffs or records.
+- Use deterministic tools for mechanical work. Prefer direct execution for small or tightly coupled tasks; delegate only when independent work materially improves quality or reduces total effort.
+- Efficiency is a constraint alongside quality, not a reason to weaken correctness, accessibility, security, scalability, educational accuracy, or release standards. Record actual usage when available; do not invent savings.
+
 ## Task router — read only what the change needs
 
 Start with the task and NOW.md for active scope. The table is a reading budget, not a requirement to load all rows. Open the corresponding skill and only the source/tests it points to; cross boundaries when evidence requires it. Historical logs and future plans are not routine context.
@@ -26,7 +34,7 @@ Record subsystem-specific invariants, non-obvious pitfalls and regression tests 
 ## Delegation
 
 - The primary agent owns planning, architecture, integration, correctness, and final verification. At the start of substantial work, assess whether independent work or review would help. Handle small or tightly coupled tasks directly.
-- Use native Codex subagents. Prefer the project’s Luna/Medium default for file discovery, code exploration, log analysis, test triage, and independent repetitive edits. Use deterministic scripts for mechanical work and stronger models for complex implementation or correctness-sensitive independent review.
+- Subagents are optional, not the default. Use them for genuinely independent, bounded work with a clear benefit; avoid handoffs for routine tasks. Choose a cheaper capable model and Medium or lower effort for straightforward work, escalating only when justified by the task.
 - Assign each subagent a bounded task, only relevant context, and clear file boundaries. Ask for concise findings with file references. Avoid nested delegation, overlapping edits, duplicated exploration, redundant reviews, and repeated checks on unchanged work. Keep prompts, reports, and tool output concise.
 
 ## Engineering boundaries
@@ -41,7 +49,7 @@ Record subsystem-specific invariants, non-obvious pitfalls and regression tests 
 
 ## Verification and Git
 
-- Use targeted checks during development and comprehensive type, unit, static-export, browser, accessibility, and relevant visual checks before release. Use the commands in [README.md](README.md). Never trade correctness, security, accessibility, or test coverage for lower usage.
+- Run targeted local checks for affected behavior using [README.md](README.md) commands. Let CI handle routine comprehensive verification; do not duplicate successful full suites on unchanged code. Run additional local cross-browser, accessibility, visual, performance or security checks when the change's risk or CI coverage warrants them. Preserve all comprehensive release gates and verify their results for the exact candidate; never trade correctness, security, accessibility, scalability, or test coverage for lower usage.
 - Investigate CI failures using logs, traces, or screenshots before retrying. Reproduce CI-specific issues locally in a matching environment when practical. For visualizer changes, inspect rendered operation states and measure canvas and control bounds at narrow and wide sizes. Inspect visual differences before updating only affected baselines.
 - Review diffs for sensitive data and run `git diff --check` before committing. Prefer small, frequent, meaningful commits. Separate logical improvements, fixes, tests, and features where practical. Push verified development work regularly, grouping closely related commits when that avoids duplicate CI. Avoid artificial commits and milestone-sized pushes.
 - Standing permission covers routine Git operations. Create branches, commit, push to development branches, open PRs, merge verified changes, and release stable milestones autonomously within approved scope.
