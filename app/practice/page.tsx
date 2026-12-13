@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { SiteHeader } from '@/components/site-header'
 import { PracticeLibrary } from '@/components/practice-library'
-import { learningModules } from '@/lib/modules'
+import { learningModules, summarizeModule } from '@/lib/modules'
 import { sitePath } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ export default function PracticePage() {
   return (
     <div className="page-shell">
       <SiteHeader active="Practice" sectionHome />
-      <main className="learning-library"><PracticeLibrary modules={learningModules} /></main>
+      <main className="learning-library"><PracticeLibrary modules={learningModules.map(summarizeModule)} /></main>
     </div>
   )
 }

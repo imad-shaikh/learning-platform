@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { SiteHeader } from '@/components/site-header'
 import { ModuleReviewCount } from '@/components/module-review-count'
-import type { LearningModule } from '@/lib/modules'
+import type { LearningModuleSummary } from '@/lib/modules'
 import { getTopic } from '@/lib/topics'
 import styles from './module-context-nav.module.css'
 
@@ -14,7 +14,7 @@ const modeIcons = {
 type ModuleSurface = keyof typeof modeIcons
 
 type Props = {
-  module: LearningModule
+  module: LearningModuleSummary
   current: ModuleSurface
   lessonId?: string
   topicLink?: ReactNode
@@ -61,7 +61,7 @@ function ModuleContextNav({ module, current, lessonId = module.articleId, topicL
             {onCompanion ? 'BST lesson' : companion.label}
           </Link>
         )}
-        <ModuleReviewCount moduleId={module.id} questions={module.questions} />
+        <ModuleReviewCount moduleId={module.id} questionIds={module.questionIds} />
       </div>
     </div>
   )

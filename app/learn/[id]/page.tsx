@@ -9,7 +9,7 @@ import styles from '@/components/learn-layout.module.css'
 import { LearningHeader } from '@/components/module-context-nav'
 import { SiteHeader } from '@/components/site-header'
 import { getArticle, getArticleHeadings, getArticleIds, getTopicArticles, splitArticleReferences } from '@/lib/content'
-import { getModuleByArticleId } from '@/lib/modules'
+import { getModuleByArticleId, questionsForLesson, summarizeModule } from '@/lib/modules'
 import { getTopic } from '@/lib/topics'
 import { sitePath } from '@/lib/site'
 
@@ -38,7 +38,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
   const module = getModuleByArticleId(id)
   const { body, references } = splitArticleReferences(article.source)
   const headings = getArticleHeadings(body)
-  if (module) headings.push(checkHeading)
+  const questions = module ? questionsForLesson(module, id) : []
+  if (questions.length) headings.push(checkHeading)
   const topics = article.topics.map((slug) => ({
     slug,
     label: getTopic(slug)?.label ?? slug,
@@ -49,7 +50,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
   return (
     <div className={`page-shell ${styles.shell}`}>
       <LessonTopicContext key={id} id={id} topics={topics}>
-        {module ? <LearningHeader module={module} current="Learn" lessonId={id} topicLink={<LessonTopicBreadcrumb />} /> : <SiteHeader active="Learn" />}
+        {module ? <LearningHeader module={summarizeModule(module)} current="Learn" lessonId={id} topicLink={<LessonTopicBreadcrumb />} /> : <SiteHeader active="Learn" />}
         <main className={styles.reading}>
           <LessonRails headings={headings} />
           <article className={styles.editorial}>
@@ -64,7 +65,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
             </div>}
             {!isAvl && article.heroImage && <img className={`lesson-image ${styles.lessonImage}`} src={assetPath(article.heroImage)} alt={`${article.title} illustration`} />}
             <MdxContent source={body} examples={isAvl ? { AvlRotationExample } : undefined} />
-            {module && <InlineQuiz module={module} lessonId={id} surface="lesson" anchorId={checkHeading.id} />}
+            {module && <InlineQuiz moduleId={module.id} practiceHref={module.practiceHref} questions={questions} lessonId={id} surface="lesson" anchorId={checkHeading.id} />}
             {references && <details id="sources" className={styles.references}>
               <summary>References and attribution</summary>
               <MdxContent source={references} />

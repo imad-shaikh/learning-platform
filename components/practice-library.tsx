@@ -5,11 +5,11 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, ChevronDown } from '@/components/control-icons'
 import { loadModuleProgress, questionProgress, type ModuleProgress } from '@/lib/progress'
-import type { LearningModule } from '@/lib/modules'
+import type { LearningModuleSummary } from '@/lib/modules'
 import { topics, topicLabel } from '@/lib/topics'
 import styles from './practice-library.module.css'
 
-export function PracticeLibrary({ modules }: { modules: LearningModule[] }) {
+export function PracticeLibrary({ modules }: { modules: LearningModuleSummary[] }) {
   const [progressByModule, setProgressByModule] = useState<Record<string, ModuleProgress>>({})
   const [query, setQuery] = useState('')
 
@@ -29,8 +29,8 @@ export function PracticeLibrary({ modules }: { modules: LearningModule[] }) {
   }, [modules])
 
   const rows = modules.map((module) => {
-    const { attempted, correct } = questionProgress(progressByModule[module.id], module.questions)
-    const total = module.questions.length
+    const { attempted, correct } = questionProgress(progressByModule[module.id], module.questionIds)
+    const total = module.questionIds.length
     const action = attempted === 0 ? 'Start review' : attempted === total ? 'Review again' : 'Continue review'
     return { module, total, attempted, correct, action }
   })

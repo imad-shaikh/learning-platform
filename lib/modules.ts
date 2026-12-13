@@ -19,6 +19,27 @@ export interface LearningModule {
   questions: ReviewQuestion[]
 }
 
+export type LearningModuleSummary = Omit<LearningModule, 'questions'> & { questionIds: string[] }
+
+export type VisualizerData = {
+  module: LearningModuleSummary
+  navigatorModules: LearningModuleSummary[]
+  questionsByLesson: Record<ArticleId, ReviewQuestion[]>
+}
+
+export function summarizeModule({ questions, ...module }: LearningModule): LearningModuleSummary {
+  return { ...module, questionIds: questions.map(({ id }) => id) }
+}
+
+export function visualizerData(module: LearningModule, navigatorModules: LearningModuleSummary[]): VisualizerData {
+  const lessonIds = [module.articleId, module.companionLesson?.articleId].filter((id): id is string => Boolean(id))
+  return {
+    module: summarizeModule(module),
+    navigatorModules,
+    questionsByLesson: Object.fromEntries(lessonIds.map((id) => [id, questionsForLesson(module, id)])),
+  }
+}
+
 export const learningModules: LearningModule[] = [
   {
     id: 'load-balancing',

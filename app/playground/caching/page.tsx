@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { CachingPlayground } from '@/components/caching-playground'
+import { cachingModule, learningModules, summarizeModule, visualizerData } from '@/lib/modules'
 import { sitePath } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
 }
 
 export default function CachingPlaygroundPage() {
-  return <CachingPlayground />
+  return <CachingPlayground {...visualizerData(cachingModule, learningModules.map(summarizeModule))} />
 }

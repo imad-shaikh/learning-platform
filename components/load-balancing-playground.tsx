@@ -7,7 +7,7 @@ import stageStyles from './simulation-stage.module.css'
 import styles from './load-balancing-playground.module.css'
 import { VisualizerWorkspace } from '@/components/visualizer-workspace'
 import { loadBalancingChallenge } from '@/content/challenges/load-balancing'
-import { loadBalancingModule } from '@/lib/modules'
+import type { VisualizerData } from '@/lib/modules'
 import {
   createSimulation,
   stepSimulation,
@@ -56,7 +56,7 @@ const toConfig = (settings: Settings): SimulationConfig => ({
 
 const percent = (value: number) => `${Math.round(value * 100)}%`
 
-export function LoadBalancingPlayground() {
+export function LoadBalancingPlayground(data: VisualizerData) {
   const [settings, setSettings] = useState(initialSettings)
   const config = useMemo(() => toConfig(settings), [settings])
   const [simulation, setSimulation] = useState<SimulationState>(() => createSimulation(config))
@@ -104,7 +104,7 @@ export function LoadBalancingPlayground() {
   }[settings.routingStrategy]
 
   return (
-    <VisualizerWorkspace title="Load Balancing Simulator" module={loadBalancingModule}>
+    <VisualizerWorkspace title="Load Balancing Simulator" {...data}>
       <SimulationStage
         toolbar={<>
           <div className={stageStyles.actions}>

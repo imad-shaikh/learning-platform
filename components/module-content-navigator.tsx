@@ -6,30 +6,30 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { topics } from '@/lib/topics'
 import { loadModuleProgress, questionProgress, type ModuleProgress } from '@/lib/progress'
 import { browserProgressStorage, subscribeBrowserProgress } from '@/lib/progress-storage'
-import type { LearningModule } from '@/lib/modules'
+import type { LearningModuleSummary } from '@/lib/modules'
 import practiceStyles from './practice-library.module.css'
 
 type NavigatorKind = 'visualizer' | 'practice'
 
 type ModuleContentNavigatorProps = {
-  modules: LearningModule[]
+  modules: LearningModuleSummary[]
   currentModuleId: string
   kind: NavigatorKind
 }
 
 const preferenceKey = (kind: NavigatorKind) => `stackwise:${kind}-navigator-collapsed`
 
-function hrefFor(module: LearningModule, kind: NavigatorKind) {
+function hrefFor(module: LearningModuleSummary, kind: NavigatorKind) {
   return kind === 'visualizer' ? module.simulationHref : module.practiceHref
 }
 
-function itemDescription(module: LearningModule, kind: NavigatorKind, progress?: ModuleProgress) {
+function itemDescription(module: LearningModuleSummary, kind: NavigatorKind, progress?: ModuleProgress) {
   if (kind === 'visualizer') return module.description
 
-  const { attempted, correct } = questionProgress(progress, module.questions)
-  if (attempted === 0) return `${module.questions.length} questions · Start`
-  if (attempted >= module.questions.length) return `${attempted} of ${module.questions.length} · ${correct} correct · Review`
-  return `${attempted} of ${module.questions.length} · ${correct} correct · Continue`
+  const { attempted, correct } = questionProgress(progress, module.questionIds)
+  if (attempted === 0) return `${module.questionIds.length} questions · Start`
+  if (attempted >= module.questionIds.length) return `${attempted} of ${module.questionIds.length} · ${correct} correct · Review`
+  return `${attempted} of ${module.questionIds.length} · ${correct} correct · Continue`
 }
 
 export function ModuleContentNavigator({ modules, currentModuleId, kind }: ModuleContentNavigatorProps) {

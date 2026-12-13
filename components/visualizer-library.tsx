@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ArrowUpRight } from '@/components/control-icons'
-import type { LearningModule } from '@/lib/modules'
+import type { LearningModuleSummary } from '@/lib/modules'
 import { getTopic } from '@/lib/topics'
 import styles from './visualizer-library.module.css'
 
@@ -50,7 +50,7 @@ const diagrams: Partial<Record<string, ReactNode>> = {
   ),
 }
 
-export function VisualizerLibrary({ modules }: { modules: LearningModule[] }) {
+export function VisualizerLibrary({ modules }: { modules: LearningModuleSummary[] }) {
   const visualizers = modules.flatMap((module) => module.simulationHref ? [{ ...module, simulationHref: module.simulationHref }] : [])
 
   return (

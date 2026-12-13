@@ -6,13 +6,13 @@ import { SimulationFlow, SimulationMetrics, SimulationStage } from '@/components
 import stageStyles from './simulation-stage.module.css'
 import styles from './caching-playground.module.css'
 import { VisualizerWorkspace } from '@/components/visualizer-workspace'
-import { cachingModule } from '@/lib/modules'
+import type { VisualizerData } from '@/lib/modules'
 import { createCache, requestCache, resetCache, type CacheState } from '@/lib/caching/cache'
 
 const items = ['user:42', 'product:7', 'feed:home', 'settings', 'course:020']
 const initialCapacity = 3
 
-export function CachingPlayground() {
+export function CachingPlayground(data: VisualizerData) {
   const [capacity, setCapacity] = useState(initialCapacity)
   const config = useMemo(() => ({ capacity, cacheLatencyMs: 5, databaseLatencyMs: 80, items }), [capacity])
   const [cache, setCache] = useState<CacheState>(() => createCache(config))
@@ -24,7 +24,7 @@ export function CachingPlayground() {
   const outcome = cache.lastAccess
 
   return (
-    <VisualizerWorkspace title="Caching Simulator" module={cachingModule}>
+    <VisualizerWorkspace title="Caching Simulator" {...data}>
       <SimulationStage
         toolbar={<>
           <div className={stageStyles.actions}>
