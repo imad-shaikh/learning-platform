@@ -6,7 +6,7 @@ Reviewed source at 5d71a2ece8feebc9ee22e56619a7635589e8d7ec. The shared assessme
 
 - Caching: lib/caching/cache.ts uses array find/filter/spread/slice per access (O(capacity)); the UI limits capacity to 5. Keep the transparent implementation unless measured requirements change.
 - BST/AVL: UI caps trees at 31 nodes. BST records cloned snapshots; AVL keeps cached heights and structurally shares unchanged subtrees. Rendering memoizes tree layout. Preserve deterministic playback and pedagogical frames; do not optimize away observable steps.
-- Homepage pathfinding: 7x10 grid. lib/pathfinding/grid.ts uses array shift for BFS, wall array includes, and sort/shift for A*. components/pathfinding-hero-demo.tsx schedules a timer per visited/path cell and rerenders the small grid. Adequate bounded workload by inspection, not proven by benchmark. For a full-sized visualizer, consider queue head indexing, wall set, priority queue with stable tie-break, batched playback; profile first.
+- Homepage pathfinding: 7x10 grid. lib/pathfinding/grid.ts uses array shift for BFS, wall array includes, and sort/shift for A*. components/pathfinding-hero-demo.tsx schedules a timer per visited/path cell and rerenders the small grid. Adequate bounded workload by inspection, not proven by benchmark. User decision (2026-12-13): keep the existing 70-cell scale; no giant BFS/pathfinding visualizer or algorithm/data-structure optimization project is needed. Supersede prior backlog proposals for a full-sized visualizer. Revisit only if an approved teaching use case or measured defect justifies it. Preserve the existing compact demo and keyboard/reduced-motion behavior.
 - Load balancing: lib/load-balancing/simulation.ts stepSimulation clones all completed and dropped requests and calculateMetrics reduces completed history each tick. The UI supports up to 40 arrivals/s, four servers, five active slots and twelve queue slots per server, with continuous 100ms simulated steps. At a fixed arrival rate the history grows linearly, per-tick historical work grows linearly, and cumulative historical work over a long run can grow quadratically. Highest-priority simulation performance investigation. Inspect history consumers and public engine API before changes; prefer incremental counts/latency aggregates and a bounded recent-event buffer only where exact history is unnecessary; preserve deterministic metrics, reset/retry/drop semantics and any explicit full-history test or replay contract. Do not silently truncate a relied-upon event log.
 - LessonAnimation starts paused, advances via one timeout, cleans up on effect changes/unmount. Homepage tree showcase already uses IntersectionObserver, document visibility and reduced-motion controls. Extend appropriate visibility/cleanup behavior to long-running or offscreen animations when justified. Pausing a hidden tab must not alter simulated time semantics silently.
 - No evidence yet that workers, Canvas, WebGL, a new framework or server-side computation are necessary.
@@ -19,6 +19,21 @@ See content-quality.md and caching-reference-pilot.md for research and approval.
 
 Research anchor: Dunlosky et al. (2013), https://doi.org/10.1177/1529100612453266 — practice testing and distributed practice high utility; self-explanation and elaborative interrogation moderate utility, evidence more limited. Design prompts to elicit thought/retrieval, not merely highlight text. Existing research/teaching notes remain authoritative; use direct sources as needed.
 
+## Approved instructional sequence
+
+User endorsed this flexible learning sequence on 2026-12-13. Make it the default authoring guideline, not a fixed page template or required number of sections:
+
+1. Motivation: establish why the concept matters.
+2. Intuition: build a mental model using a concise example or useful visual.
+3. Explanation: introduce the governing rule, assumptions, or invariant.
+4. Consider: ask the learner to predict or explain before revealing the outcome.
+5. Worked example: show the reasoning and intermediate steps.
+6. Experiment: let the learner vary inputs or explore consequences when useful.
+7. Independent exercise: apply the concept to an unfamiliar input with less guidance.
+8. Retrieval: reinforce the concept, provide corrective feedback, and revisit later when practical.
+
+Design the independent transfer task and solve it before drafting (backward design). Check prerequisites where necessary. Use optional hints, accessible static equivalents, misconception-specific feedback and spaced review where appropriate; omit interactions that do not improve instruction. A small mathematical example may combine several stages; a definition does not need a simulator. Do not create a separate renderer for each stage. The endorsed sequence is not approval of every proposed component design or unreviewed lesson. Carry this into docs/content-quality.md and the existing lesson skill when integrating the branch; link rather than duplicate detailed rationale.
+
 ## Proposed minimal reusable authoring vocabulary
 
 The user proposes yellow textbook-style "Consider..." callouts spread naturally through lessons. Recommend one shared Callout/Consider primitive, rendered via the existing MDX component mapping with centrally defined styles, not handwritten per-lesson CSS. Start with static, server-rendered semantic callout and native optional answer/hint disclosure; no client JS for simple text/reveal. Illustrative syntax only (validate actual schema/allowlist): <Consider>Why does a cache hit not guarantee fresh data?<Reveal>Data can change at the source after the cached copy was created.</Reveal></Consider>. A plain prompt can omit Reveal. Use subdued yellow tint/left rule, explicit label, optional icon, accessible light/dark contrast and keyboard behavior. Preserve readable flow; no mandatory box quota, no color-only meanings, no unnecessary alert roles.
@@ -29,6 +44,10 @@ Example Consider: Capacity 2, requests A,B,A, then C. Which key is evicted, and 
 
 Cheap coding models should author declarative lesson content and approved component invocations, not custom JS/CSS, shared behavior or new UI primitives. Review executable MDX as code, constrain recognized components and props, preserve canonical anchors and approval policy, validate render and references. Document accepted syntax with one working exemplar in the existing lesson skill after implementation. Avoid creating a general DSL or large component library before the reference pilot establishes actual needs.
 
+## Checkpoint — publication milestone interrupted
+
+Remote main remains 5d71a2ece8feebc9ee22e56619a7635589e8d7ec; CI 49166806607 and Pages 49166806608 including verify-public-site passed. Codex reported locally implementing approved-only Caching export, neutral noindex retired simulator routes, three-browser caching exercises, and removal of excess catalog prefetch; the repeated synthetic scale measurement was interrupted by usage limits. No matching development branch was visible on remote at this check. Treat these as developer-reported local results, not independent verification. Resume the existing worktree, preserve uncommitted work, finish identical baseline/candidate measurements, integrate outstanding docs and push an exact review candidate; do not rebuild or deploy from an incomplete report.
+
 ## Bounded next priorities
 
 1. Finish active publication/data architecture milestone and verify release.
@@ -37,4 +56,4 @@ Cheap coding models should author declarative lesson content and approved compon
 4. Verify one low-cost coding-model lesson authoring task, and qualitative first-use/novel transfer feedback when available. No requirement to rewrite all legacy lessons or implement spaced review before multiplayer.
 5. Move to separately reviewed multiplayer design as planned in the consolidation roadmap. Defer broad content growth and speculative teaching components.
 
-No implementation, visual approval, measured performance result, or multiplayer authorization is implied by this record.
+The learning sequence and compact pathfinding scope are user decisions. No new implementation, exact callout visual approval, measured performance result, or multiplayer authorization is implied by this record.
