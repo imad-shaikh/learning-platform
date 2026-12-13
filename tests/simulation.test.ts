@@ -18,6 +18,23 @@ describe('load-balancing simulation', () => {
     expect(state.servers.map((server) => server.active[0]?.id)).toEqual([0, 1, 2])
   })
 
+  it('keeps the configured round robin order when full servers are skipped', () => {
+    const settings = config()
+    const round = stepSimulation(createSimulation({
+      ...settings,
+      servers: settings.servers.map((server) => ({ ...server, queueCapacity: 0 })),
+    }), 100)
+    expect(round.servers.map(({ active }) => active[0]?.id)).toEqual([0, 1, 2])
+  })
+
+  it('counts all arrivals at a fractional boundary and honors the requested duration', () => {
+    expect(runSimulation(config({ arrivalRatePerSecond: 12 }), 500).metrics.generated).toBe(6)
+    expect(runSimulation(config({ arrivalRatePerSecond: 1 }), 1000).metrics.generated).toBe(1)
+    const partial = runSimulation(config({ arrivalRatePerSecond: 4 }), 250)
+    expect(partial.timeMs).toBe(250)
+    expect(partial.metrics.generated).toBe(1)
+  })
+
   it('routes weighted round robin traffic according to relative weights', () => {
     const state = stepSimulation(createSimulation(config({
       arrivalRatePerSecond: 3,
@@ -52,6 +69,13 @@ describe('load-balancing simulation', () => {
     expect(state.metrics.generated).toBe(2)
     expect(state.metrics.inFlight).toBe(1)
     expect(state.metrics.dropped).toBe(1)
+  })
+
+  it('does not admit queued work to a server with no active slots', () => {
+    const state = stepSimulation(createSimulation(config({
+      servers: [{ id: 'a', weight: 1, serviceTimeMs: 1000, maxConcurrency: 0, queueCapacity: 5 }],
+    })), 100)
+    expect(state.metrics).toMatchObject({ generated: 3, dropped: 3, queued: 0, averageUtilization: 0 })
   })
 
   it('removes a failed server, requeues its work, and accepts recovery', () => {

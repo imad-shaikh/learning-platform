@@ -1,12 +1,12 @@
 .shell {
-  --stack-bg: #131517;
-  --stack-ink: #f4f0e7;
-  --stack-muted: #b4b9bd;
+  --stack-bg: var(--background);
+  --stack-ink: var(--foreground);
+  --stack-muted: var(--muted-foreground);
   --stack-description: #c1c5c7;
   --stack-accent: #ffca63;
   --stack-accent-text: var(--stack-accent);
   --stack-accent-hover: #ffde94;
-  --stack-highlight: #8ad8cb;
+  --stack-highlight: var(--focus-ring);
   --stack-button-ink: #171717;
   --stack-header-rule: #303339;
   --stack-nav: #d2d3d5;
@@ -21,8 +21,8 @@
   --stack-card-bottom: #3b4147;
   --stack-depth-off: #2e3338;
   --stack-header: 64px;
-  --stack-press: 90ms ease-out;
-  --stack-feedback: 145ms ease-out;
+  --stack-press: var(--press-transition);
+  --stack-feedback: var(--control-transition);
   --stack-move: 220ms cubic-bezier(.22, .74, .26, 1);
   --stack-mono: SFMono-Regular, Consolas, "Liberation Mono", ui-monospace, monospace;
   background: var(--stack-bg);
@@ -34,13 +34,10 @@
   overflow-x: clip;
 }
 
-.shell:has(.themeToggle[data-theme='light']) {
-  --stack-bg: #f6f3ed;
-  --stack-ink: #242526;
+:global(html[data-theme='light']) .shell {
   --stack-muted: #53585d;
   --stack-description: #454b50;
-  --stack-accent-text: #815300;
-  --stack-highlight: #23695e;
+  --stack-accent-text: var(--primary);
   --stack-header-rule: #dad5cb;
   --stack-nav: #454b50;
   --stack-frame: #a5a8a8;
@@ -99,7 +96,7 @@
   letter-spacing: -1.8px;
 }
 
-.brand svg { width: 30px; height: 28px; }
+.brand svg { width: 30px; height: 28px; color: var(--stack-accent); --mark-fill: var(--stack-bg); }
 
 .navigation { display: flex; align-items: center; gap: 26px; color: var(--stack-nav); font-size: 14px; }
 .navigation a:hover, .themeToggle:hover { color: var(--stack-accent-text); }
@@ -241,7 +238,7 @@
 .treeEdges { stroke: #b0c7c1; }
 .treeNodes { fill: #293f3c; stroke: #8ad8cb; }
 .treeLabels { fill: #f5f4ef; font-family: var(--stack-mono); }
-.shell:has(.themeToggle[data-theme='light']) .treeEdges { stroke: #547d72; }
+:global(html[data-theme='light']) .shell .treeEdges { stroke: #547d72; }
 
 .treeShowcase { display: block; border-radius: 3px; cursor: pointer; }
 

@@ -1,0 +1,79 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+
+.tile:has(.open:hover, .open:focus-visible) { border-color: var(--primary); }
+
+.open {
+  display: block;
+  flex: 1;
+  border-radius: inherit;
+}
+
+.preview {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.9;
+  border-bottom: 1px solid var(--border);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: radial-gradient(var(--border) .85px, transparent .85px) center / 18px 18px var(--background);
+}
+
+.preview svg {
+  width: 90%;
+  max-width: 480px;
+  height: auto;
+  fill: none;
+  stroke: var(--control-border);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.preview :is(rect, circle) { fill: var(--surface); }
+.preview .flow { stroke: var(--focus-ring); stroke-width: 2; }
+.preview .accentBox { stroke: var(--primary); }
+
+.preview text {
+  fill: var(--foreground);
+  stroke: none;
+  font: 17px/1 SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.preview .accentText { fill: var(--primary); }
+.preview .mutedText { fill: var(--muted-foreground); }
+
+.description { padding: 16px 20px 6px; }
+.description p { margin-bottom: 0; color: var(--muted-foreground); font-size: 14px; }
+.description .topic { font-size: 12px; }
+
+.description h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0;
+  font-size: 21px;
+}
+
+.description h3 svg { color: var(--primary); }
+
+.lesson { align-self: start; margin: 4px 20px 16px; }
+.lesson:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 720px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}

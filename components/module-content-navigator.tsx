@@ -1,10 +1,13 @@
 'use client'
 
+import { ChevronDown } from '@/components/control-icons'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { topics } from '@/lib/topics'
-import { attemptedQuestionCount, correctQuestionCount, emptyProgress, loadModuleProgress, type ModuleProgress } from '@/lib/progress'
+import { loadModuleProgress, questionProgress, type ModuleProgress } from '@/lib/progress'
+import { browserProgressStorage, subscribeBrowserProgress } from '@/lib/progress-storage'
 import type { LearningModule } from '@/lib/modules'
+import practiceStyles from './practice-library.module.css'
 
 type NavigatorKind = 'visualizer' | 'practice'
 
@@ -23,8 +26,7 @@ function hrefFor(module: LearningModule, kind: NavigatorKind) {
 function itemDescription(module: LearningModule, kind: NavigatorKind, progress?: ModuleProgress) {
   if (kind === 'visualizer') return module.description
 
-  const attempted = progress ? attemptedQuestionCount(progress) : 0
-  const correct = progress ? correctQuestionCount(progress) : 0
+  const { attempted, correct } = questionProgress(progress, module.questions)
   if (attempted === 0) return `${module.questions.length} questions · Start`
   if (attempted >= module.questions.length) return `${attempted} of ${module.questions.length} · ${correct} correct · Review`
   return `${attempted} of ${module.questions.length} · ${correct} correct · Continue`
@@ -43,19 +45,33 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
   const mobileDrawerRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    setCollapsed(window.localStorage.getItem(preferenceKey(kind)) === 'true')
+    try {
+      setCollapsed(window.localStorage.getItem(preferenceKey(kind)) === 'true')
+    } catch {
+      // Navigation preferences are optional when browser storage is blocked.
+      setCollapsed(false)
+    }
     setPreferenceLoaded(true)
+  }, [kind])
+
+  useEffect(() => {
     if (kind !== 'practice') return
 
-    const nextProgress = Object.fromEntries(
-      availableModules.map((module) => [module.id, loadModuleProgress(module.id, window.localStorage)]),
-    )
-    setProgressByModule(nextProgress)
+    function readProgress() {
+      setProgressByModule(Object.fromEntries(
+        availableModules.map((module) => [module.id, loadModuleProgress(module.id, browserProgressStorage())]),
+      ))
+    }
+
+    readProgress()
+    return subscribeBrowserProgress(readProgress)
   }, [availableModules, kind])
 
   useEffect(() => {
     if (!preferenceLoaded) return
-    window.localStorage.setItem(preferenceKey(kind), String(collapsed))
+    try {
+      window.localStorage.setItem(preferenceKey(kind), String(collapsed))
+    } catch { /* Keep the current in-memory preference. */ }
   }, [collapsed, kind, preferenceLoaded])
 
   useEffect(() => {
@@ -74,7 +90,7 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
 
       const drawer = mobileDrawerRef.current
       if (!drawer) return
-      const focusable = Array.from(drawer.querySelectorAll<HTMLElement>('button, input, a[href]')).filter((element) => !element.hasAttribute('disabled'))
+      const focusable = Array.from(drawer.querySelectorAll<HTMLElement>('button, input, summary, a[href]')).filter((element) => !element.hasAttribute('disabled') && element.getClientRects().length > 0)
       const first = focusable[0]
       const last = focusable[focusable.length - 1]
       if (!first || !last) return
@@ -108,35 +124,45 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
 
   const renderItems = (mobile = false) => (
     <div className="content-navigator-groups">
-      {groups.map((group) => (
-        <section className="content-navigator-group" key={group.slug} aria-labelledby={`${kind}-${group.slug}-heading`}>
-          <h3 id={`${kind}-${group.slug}-heading`}>{group.label}</h3>
+      {groups.map((group) => {
+        const items = (
           <div className="content-navigator-items">
             {group.modules.map((module) => {
               const active = module.id === currentModule?.id
               return (
-                <Link
-                  key={`${group.slug}-${module.id}`}
-                  href={hrefFor(module, kind)!}
+                <Link key={module.id} href={hrefFor(module, kind)!}
                   className={active ? 'content-navigator-item content-navigator-item-active' : 'content-navigator-item'}
-                  aria-current={active ? 'page' : undefined}
-                  onClick={mobile ? () => setMobileOpen(false) : undefined}
-                >
+                  aria-current={active ? 'page' : undefined} onClick={mobile ? () => setMobileOpen(false) : undefined}>
                   <span>{module.title}</span>
-                  {kind === 'practice' ? <small>{itemDescription(module, kind, progressByModule[module.id])}</small> : null}
+                  {kind === 'practice' && <small>{itemDescription(module, kind, progressByModule[module.id])}</small>}
                 </Link>
               )
             })}
           </div>
-        </section>
-      ))}
+        )
+        if (kind === 'practice') {
+          const expanded = Boolean(query.trim()) || group.modules.some((module) => module.id === currentModuleId)
+          return (
+            <details className={practiceStyles.navigatorGroup} key={group.slug} open={expanded}>
+              <summary><ChevronDown /><span>{group.label}</span><small>{group.modules.length}</small></summary>
+              {items}
+            </details>
+          )
+        }
+        return (
+          <section className="content-navigator-group" key={group.slug} aria-labelledby={`${kind}-${group.slug}-heading`}>
+            <h3 id={`${kind}-${group.slug}-heading`}>{group.label}</h3>
+            {items}
+          </section>
+        )
+      })}
       {groups.length === 0 ? <p className="content-navigator-empty">No matching {kind === 'visualizer' ? 'visualizers' : 'question banks'}.</p> : null}
     </div>
   )
 
   return (
     <>
-      <aside className={collapsed ? 'content-navigator content-navigator-collapsed' : 'content-navigator'} aria-label={kind === 'visualizer' ? 'Visualizer navigator' : 'Question-bank navigator'}>
+      <aside className={`${collapsed ? 'content-navigator content-navigator-collapsed' : 'content-navigator'} ${kind === 'practice' ? practiceStyles.navigator : ''}`} aria-label={kind === 'visualizer' ? 'Visualizer navigator' : 'Question-bank navigator'}>
         {collapsed ? (
           <button type="button" className="content-navigator-expand" onClick={() => setCollapsed(false)} aria-label={`Expand ${kind} navigator`} aria-expanded={false}>
             <span aria-hidden="true">›</span>
@@ -159,7 +185,7 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
       <div className="content-navigator-mobile">
         <button ref={mobileTriggerRef} type="button" className="content-navigator-mobile-trigger" onClick={() => setMobileOpen(true)} aria-expanded={mobileOpen} aria-haspopup="dialog">
           {kind === 'visualizer' ? <strong>Switch visualizer</strong> : <span><span className="eyebrow">Question bank</span><strong>{currentModule?.title ?? 'Choose one'}</strong></span>}
-          <span aria-hidden="true">⌄</span>
+          <ChevronDown />
         </button>
         {mobileOpen ? (
           <div className="content-navigator-drawer-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setMobileOpen(false) }}>

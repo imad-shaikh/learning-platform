@@ -6,6 +6,23 @@
 - Use [README.md](README.md) for setup and contribution instructions, [WORKLOG.md](WORKLOG.md) for future work, [COMPLETED.md](COMPLETED.md) for milestone evidence, and [docs/decisions.md](docs/decisions.md) for durable rationale. Update the owning file and remove displaced or stale text.
 - Prefer existing, reusable skills before authoring new ones. Use Frontend App Builder and project-scoped Impeccable for substantial UI work. Prefer native Build Web Apps and GitHub capabilities when useful. Avoid global installs, entire skill collections, and custom roles for routine work.
 
+## Task router — read only what the change needs
+
+Start with the task and NOW.md for active scope. The table is a reading budget, not a requirement to load all rows. Open the corresponding skill and only the source/tests it points to; cross boundaries when evidence requires it. Historical logs and future plans are not routine context.
+
+| Task | Read first (in addition to global rules) |
+| --- | --- |
+| Audit/revise/add a lesson | [Lesson skill](.agents/skills/stackwise-lesson/SKILL.md); [content quality gate](docs/content-quality.md); closest verified lesson and manifest |
+| Question bank or quiz content | [Practice skill](.agents/skills/stackwise-practice/SKILL.md); quality gate; related lesson, question schema and nearest bank |
+| Algorithm or engine correctness | [Engine skill](.agents/skills/stackwise-engine/SKILL.md); specific engine and matching unit tests |
+| Simulator UI or playback | [Visualizer skill](.agents/skills/stackwise-visualizer/SKILL.md); relevant workspace, engine contract and browser tests |
+| Complete learning module | [Content skill](.agents/skills/stackwise-content/SKILL.md); only needed specialist skills; module registry |
+| Shared UI or navigation | Relevant components/styles, existing design decisions and matching visual/browser tests; approved prototype for substantial redesign |
+| Setup, CI, deployment | [README](README.md), relevant workflow/config and exact candidate evidence |
+| Architecture or future planning | [decisions](docs/decisions.md), relevant [backlog](WORKLOG.md); [games roadmap](docs/games-roadmap.md) only for future games/networking |
+
+Record subsystem-specific invariants, non-obvious pitfalls and regression tests near their owning skill or code; extract a separate scoped document only when the existing one becomes unwieldy. Link rather than duplicate. Routine authoring uses the compact task card and low-context workflow in the quality gate; independent technical verification remains required. No game or backend implementation is authorized by the future roadmap.
+
 ## Delegation
 
 - The primary agent owns planning, architecture, integration, correctness, and final verification. At the start of substantial work, assess whether independent work or review would help. Handle small or tightly coupled tasks directly.

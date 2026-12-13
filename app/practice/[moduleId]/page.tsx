@@ -25,5 +25,5 @@ export default async function PracticeModuleRoute({ params }: { params: Promise<
   const module = getModuleById(moduleId)
   if (!module) notFound()
 
-  return <PracticeModulePage module={module} introCopy={`Review ${module.title.toLowerCase()} concepts.`} supportingCopy="Choose the explanation that best captures the tradeoff." />
+  return <PracticeModulePage module={module} />
 }

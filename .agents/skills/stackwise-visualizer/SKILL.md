@@ -7,6 +7,11 @@ description: Build or refine a Stackwise Playground or embedded visualizer. Use 
 
 Follow [AGENTS.md](../../../AGENTS.md). Start with the existing engine contract and shared workspace.
 
+## Audit first
+
+- Follow [the existing-example audit matrix](../../../docs/content-quality.md). Test existing rendered operations and educational examples before adding new visualizers. Compare the display, inspector and challenge outcomes with independently verified engine results; observe learner confusion during the usability pilot.
+- Load only the relevant workspace, engine contract and tests. Keep the approved shared header and existing capabilities. Escalate complex interactions; do not generate extra visualizers merely to match a lesson count.
+
 ## Reuse the closest surface
 
 - Use `components/visualizer-workspace.tsx` for the shared header, navigator, and layout. Inspect `components/binary-search-tree-playground.tsx` and `components/bst-tree-diagram.tsx` for stable-node playback and challenge focus.

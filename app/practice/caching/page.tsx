@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 }
 
 export default function CachingPracticePage() {
-  return <PracticeModulePage module={cachingModule} introCopy="Retrieve cache hits, misses, capacity, and eviction tradeoffs." supportingCopy="Choose the explanation that best captures the tradeoff." />
+  return <PracticeModulePage module={cachingModule} />
 }

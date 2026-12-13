@@ -7,6 +7,11 @@ description: Design, implement, or test deterministic Stackwise algorithms and s
 
 Follow [AGENTS.md](../../../AGENTS.md). Work at the TypeScript engine boundary and use the closest existing implementation before adding new logic.
 
+## Audit first
+
+- Follow [the existing-example audit matrix](../../../docs/content-quality.md). Before adding engines, establish input, independently expected result, actual output, and reproducible test evidence for existing examples and edge cases. Passing existing tests does not establish full correctness.
+- Load the relevant engine contract, closest test and exact task only. Use deterministic checks for repetitive cases; escalate nontrivial invariants and algorithm design to stronger reasoning.
+
 ## Compare implementations
 
 - `lib/binary-search-tree/tree.ts` plans BST operations and validates insertion challenges. `lib/binary-search-tree/avl.ts` preserves node identities across rotations and separates finished state from intermediate frames.

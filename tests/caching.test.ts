@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createCache, requestCache } from '@/lib/caching/cache'
+import { createCache, requestCache, resetCache } from '@/lib/caching/cache'
 
 const cache = (capacity = 2) => createCache({ capacity, cacheLatencyMs: 5, databaseLatencyMs: 80, items: ['a', 'b', 'c'] })
 
@@ -30,6 +30,16 @@ describe('caching engine', () => {
 
     expect(state.entries).toEqual([])
     expect(state.metrics.misses).toBe(1)
+  })
+
+  it('reports exact request latency and clears history without changing capacity', () => {
+    const state = ['a', 'b', 'a', 'c', 'b'].reduce(requestCache, cache())
+    expect(state.entries.map(({ key }) => key)).toEqual(['b', 'c'])
+    expect(state.metrics).toMatchObject({
+      requests: 5, hits: 1, misses: 4, evictions: 2, hitRate: 0.2,
+      totalLatencyMs: 325, averageLatencyMs: 65,
+    })
+    expect(resetCache(state)).toEqual(cache())
   })
 
   it('is deterministic for the same request sequence', () => {

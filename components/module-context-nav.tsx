@@ -1,38 +1,66 @@
 import Link from 'next/link'
+import { SiteHeader } from '@/components/site-header'
+import { ModuleReviewCount } from '@/components/module-review-count'
 import type { LearningModule } from '@/lib/modules'
+import { getTopic } from '@/lib/topics'
+import styles from './module-context-nav.module.css'
 
-type ModuleSurface = 'Learn' | 'Experiment' | 'Practice'
+const modeIcons = {
+  Learn: 'M3 4h5l2 2 2-2h5v12h-5l-2 2-2-2H3zM10 6v12',
+  Experiment: 'm6 3 11 7-11 7z',
+  Practice: 'M4 4h12v12H4zM7 10l2 2 4-5',
+}
+type ModuleSurface = keyof typeof modeIcons
 
-type ModuleContextNavProps = {
+type Props = {
   module: LearningModule
   current: ModuleSurface
   lessonId?: string
 }
 
-export function ModuleContextNav({ module, current, lessonId = module.articleId }: ModuleContextNavProps) {
-  const companion = module.companionLesson
-  const onCompanion = current === 'Learn' && companion?.articleId === lessonId
-  const links = [
-    { label: onCompanion ? 'BST lesson' : 'Learn', href: `/learn/${module.articleId}`, active: current === 'Learn' && !onCompanion },
-    { label: 'Experiment', href: onCompanion ? companion.simulationHref : module.simulationHref, active: current === 'Experiment' },
-    { label: 'Practice', href: module.practiceHref, active: current === 'Practice' },
-    ...(companion ? [{ label: companion.label, href: `/learn/${companion.articleId}`, active: onCompanion }] : []),
-  ]
+export function LearningHeader(props: Props) {
+  const { current } = props
   return (
-    <nav className="module-context-nav" aria-label={`${module.title} module navigation`}>
-      <span className="module-context-label">This module</span>
-      <div className="module-context-links">
-        {links.map((link) => link.href && (
-          <Link
-            key={link.label}
-            href={link.href}
-            className={link.active ? 'module-context-link module-context-link-active' : 'module-context-link'}
-            aria-current={link.active ? 'page' : undefined}
-          >
-            {link.label}
+    <div className={styles.chrome} data-learning-header>
+      <SiteHeader active={current === 'Experiment' ? 'Playground' : current} />
+      <ModuleContextNav {...props} />
+    </div>
+  )
+}
+
+function ModuleContextNav({ module, current, lessonId = module.articleId }: Props) {
+  const companion = module.companionLesson
+  const onCompanion = companion?.articleId === lessonId
+  const title = onCompanion ? companion.title : module.title
+  const topic = getTopic(module.topicSlugs[0])
+  const links = {
+    Learn: `/learn/${lessonId}`,
+    Experiment: onCompanion ? companion.simulationHref : module.simulationHref,
+    Practice: module.practiceHref,
+  }
+
+  return (
+    <div className={styles.concept}>
+      <div className={styles.name}>
+        {topic && <span className={styles.topic} aria-hidden="true">{topic.label} /</span>}
+        <span className={styles.title} data-concept-title title={title}>{title}</span>
+      </div>
+      <nav className={styles.modes} aria-label={`${module.title} module navigation`}>
+        {(Object.keys(modeIcons) as ModuleSurface[]).map((mode) => links[mode] && (
+          <Link key={mode} href={links[mode]} aria-current={mode === current ? 'page' : undefined}>
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d={modeIcons[mode]} /></svg>
+            {mode}
           </Link>
         ))}
+      </nav>
+      <div className={styles.details}>
+        {companion && (
+          <Link className={styles.companion} href={`/learn/${onCompanion ? module.articleId : companion.articleId}`}>
+            {onCompanion ? 'BST lesson' : companion.label}
+          </Link>
+        )}
+        <ModuleReviewCount moduleId={module.id} questions={module.questions} />
       </div>
-    </nav>
+    </div>
   )
 }

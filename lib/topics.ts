@@ -79,3 +79,7 @@ export function topicsForTags(tags: string[]): TopicSlug[] {
     .filter((topic) => topicRules[topic.slug].some((rule) => tags.includes(rule)))
     .map((topic) => topic.slug)
 }
+
+export function topicLabel(slug: TopicSlug) {
+  return getTopic(slug)?.label ?? slug
+}

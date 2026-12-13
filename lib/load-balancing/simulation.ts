@@ -80,15 +80,17 @@ const cloneServer = (server: ServerState): ServerState => ({
 const totalConnections = (server: ServerState) => server.active.length
 
 const hasCapacity = (server: ServerState) =>
-  server.active.length < server.config.maxConcurrency || server.queue.length < server.config.queueCapacity
+  server.config.maxConcurrency > 0 &&
+  (server.active.length < server.config.maxConcurrency || server.queue.length < server.config.queueCapacity)
 
-const eligibleServers = (servers: ServerState[]) =>
-  servers.filter((server) => server.status === 'healthy' && hasCapacity(server))
+const isEligible = (server: ServerState) => server.status === 'healthy' && hasCapacity(server)
 
 const chooseRoundRobin = (servers: ServerState[], cursor: number) => {
-  if (servers.length === 0) return { server: null, cursor }
-  const index = cursor % servers.length
-  return { server: servers[index], cursor: (index + 1) % servers.length }
+  for (let offset = 0; offset < servers.length; offset += 1) {
+    const index = (cursor + offset) % servers.length
+    if (isEligible(servers[index])) return { server: servers[index], cursor: (index + 1) % servers.length }
+  }
+  return { server: null, cursor }
 }
 
 const chooseWeightedRoundRobin = (
@@ -115,8 +117,13 @@ const chooseWeightedRoundRobin = (
   return { server: selected, current: nextCurrent }
 }
 
-const chooseServer = (state: SimulationState) => {
-  const candidates = eligibleServers(state.servers)
+const chooseServer = (state: Omit<SimulationState, 'metrics'>) => {
+  if (state.config.routingStrategy === 'round-robin') {
+    const result = chooseRoundRobin(state.servers, state.roundRobinCursor)
+    return { server: result.server, state: { ...state, roundRobinCursor: result.cursor } }
+  }
+
+  const candidates = state.servers.filter(isEligible)
 
   if (state.config.routingStrategy === 'least-connections') {
     const server = candidates.reduce<ServerState | null>((best, candidate) => {
@@ -126,13 +133,8 @@ const chooseServer = (state: SimulationState) => {
     return { server, state }
   }
 
-  if (state.config.routingStrategy === 'weighted-round-robin') {
-    const result = chooseWeightedRoundRobin(candidates, state.weightedCurrent)
-    return { server: result.server, state: { ...state, weightedCurrent: result.current } }
-  }
-
-  const result = chooseRoundRobin(candidates, state.roundRobinCursor)
-  return { server: result.server, state: { ...state, roundRobinCursor: result.cursor } }
+  const result = chooseWeightedRoundRobin(candidates, state.weightedCurrent)
+  return { server: result.server, state: { ...state, weightedCurrent: result.current } }
 }
 
 const startOrQueue = (server: ServerState, request: Request, timeMs: number) => {
@@ -241,10 +243,11 @@ export const stepSimulation = (previous: SimulationState, elapsedMs: number): Si
     }
   }
 
-  const arrivalRate = previous.config.arrivalRatePerSecond
-  state.arrivalRemainder = previous.arrivalRemainder + (Math.max(0, arrivalRate) * durationMs) / 1000
-  const arrivals = Math.floor(state.arrivalRemainder)
-  state.arrivalRemainder -= arrivals
+  const rate = previous.config.arrivalRatePerSecond
+  const arrivalsToDate = Number.isFinite(rate) ? (Math.max(0, rate) * timeMs) / 1000 : 0
+  const wholeArrivals = Math.floor(arrivalsToDate)
+  state.arrivalRemainder = arrivalsToDate - wholeArrivals
+  const arrivals = wholeArrivals - previous.nextRequestId
 
   for (let index = 0; index < arrivals; index += 1) {
     state.pending.push({ id: state.nextRequestId, createdAtMs: timeMs, startedAtMs: null, completedAtMs: null, serverId: null, remainingMs: 0 })
@@ -254,7 +257,7 @@ export const stepSimulation = (previous: SimulationState, elapsedMs: number): Si
   const pending = state.pending
   state.pending = []
   for (const request of pending) {
-    const chosen = chooseServer({ ...state, metrics: calculateMetrics(state) })
+    const chosen = chooseServer(state)
     Object.assign(state, chosen.state)
     if (!chosen.server || !startOrQueue(chosen.server, request, timeMs)) {
       state.dropped.push({ ...request })
@@ -266,7 +269,10 @@ export const stepSimulation = (previous: SimulationState, elapsedMs: number): Si
 
 export const runSimulation = (config: SimulationConfig, durationMs: number, stepMs = 100) => {
   let state = createSimulation(config)
-  const steps = Math.ceil(Math.max(0, durationMs) / Math.max(1, stepMs))
-  for (let index = 0; index < steps; index += 1) state = stepSimulation(state, stepMs)
+  const duration = clampPositiveInteger(durationMs, 0)
+  const step = Math.max(1, clampPositiveInteger(stepMs, 100))
+  while (state.timeMs < duration) {
+    state = stepSimulation(state, Math.min(step, duration - state.timeMs))
+  }
   return state
 }

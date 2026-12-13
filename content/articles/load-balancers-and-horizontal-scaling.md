@@ -10,7 +10,11 @@ One server eventually reaches a limit: CPU, memory, connections, or the risk of 
 
 ## What a Load Balancer Does
 
-It accepts traffic, checks whether targets are healthy, and routes requests using rules or algorithms such as round robin. It can also terminate TLS, centralize routing, and remove unhealthy instances before users encounter them.
+It accepts traffic and routes requests to eligible targets. Health checks help remove unhealthy targets from future routing. Detection takes time, and requests already in flight need an explicit retry or failure policy.
+
+For three healthy targets A, B, and C with free slots, round robin sends the first four requests to A, B, C, and A. It walks the same order while skipping any full or unavailable target. Weighted round robin gives higher-weight targets a greater share. With weights 2 and 1, the first target receives roughly two of every three requests when both stay eligible. Least connections picks the eligible target with the fewest active connections. The Playground uses active requests as its proxy. See [NGINX's load-balancing guide](https://nginx.org/en/docs/http/load_balancing.html) for these strategies in a real server.
+
+In the simulator, one healthy server with one active slot and one queue slot can admit two simultaneous requests. The first starts, the second queues, and a third is dropped. If a server fails, the model tries to route its unfinished work again. It drops work that no eligible server can admit. Health and completions are processed at 100 ms tick boundaries, so timing is approximate.
 
 ## Keep Services Stateless
 

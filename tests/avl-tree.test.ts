@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { avlBalanceFactor, createAvl, deleteAvl, emptyAvl, insertAvl } from '@/lib/binary-search-tree/avl'
 import { createBst } from '@/lib/binary-search-tree/tree'
 
+it('keeps the previous AVL tree when a key is outside the safe integer range', () => {
+  const tree = createAvl([10, 20, 30])
+  expect(insertAvl(tree, Number.MAX_SAFE_INTEGER + 1)).toEqual({ tree, steps: [], result: 'invalid-value' })
+})
+
 describe('AVL tree engine', () => {
   it.each([
     { values: [30, 20, 10], rotationCase: 'LL', directions: ['right'], roots: [20] },

@@ -1,0 +1,29 @@
+'use client'
+
+import Link from 'next/link'
+import type { ReactNode } from 'react'
+import styles from './practice-reference.module.css'
+
+export type PracticeReferences = {
+  questions: Record<string, { section: string; note?: string }>
+  sections: Record<string, { title: string; href: string; excerpt: ReactNode }>
+}
+
+export function PracticeReference({
+  section, note,
+}: {
+  section: PracticeReferences['sections'][string]
+  note?: string
+}) {
+  return (
+    <details className={styles.reference}>
+      <summary>Lesson reference</summary>
+      <div className={styles.content}>
+        <h3>{section.title}</h3>
+        {section.excerpt}
+        {note && <p className={styles.note}>{note}</p>}
+        <Link href={section.href} className="text-link">Read this section in Learn</Link>
+      </div>
+    </details>
+  )
+}

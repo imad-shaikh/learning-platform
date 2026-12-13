@@ -1,0 +1,17 @@
+.reference {
+  min-width: 0;
+  margin-top: 20px;
+  border-block: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.reference summary { padding: 11px 0; cursor: pointer; font-size: 14px; font-weight: 650; }
+.reference summary:hover { color: var(--primary); }
+.content { padding: 6px 0 16px; }
+.content h3 { margin-bottom: 12px; font: 600 21px/1.25 var(--font-editorial); }
+.content :global(.prose-content) { max-width: 65ch; margin: 0; font: 14px/1.62 var(--font-ui); }
+.content :global(.prose-paragraph) { margin-bottom: 12px; }
+.content :global(.prose-image) { display: block; max-height: 280px; object-fit: contain; }
+.content pre, .content table { max-width: 100%; }
+.content pre { overflow-x: auto; }
+.note { max-width: 65ch; margin: 12px 0; color: var(--muted-foreground); font-size: 13px; }
+.content > a { display: inline-flex; align-items: center; min-height: 40px; white-space: normal; }

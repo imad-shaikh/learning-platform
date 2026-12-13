@@ -9,7 +9,7 @@ heroImage: "/article-illustrations/binary-search-tree.svg"
 sources:
   - "https://algs4.cs.princeton.edu/32bst/"
   - "https://algs4.cs.princeton.edu/32bst/LevelOrder.java.html"
-  - "https://opendatastructures.org/ods-python/6_Binary_Search_Trees.html"
+  - "https://opendatastructures.org/ods-python/6_2_BinarySearchTree_Unbala.html"
   - "https://www.cse.iitb.ac.in/~akg/courses/2025-ds/lec-06-bst.pdf#page=24"
 assetProvenance:
   source: "Original Stackwise illustration"
@@ -19,7 +19,7 @@ assetProvenance:
 
 A binary search tree (BST) stores values in a shape that makes each comparison useful. For every node, values in the left subtree are smaller and values in the right subtree are larger. That ordering is an invariant: every operation must preserve it.
 
-The structure is simple enough to draw, but its performance depends on its shape. A balanced tree can make a large search feel like a sequence of halving decisions. A tree built from already sorted input can collapse into a chain and lose that advantage.
+The structure is simple enough to draw, but its performance depends on its shape. A balanced tree keeps even its longest search path short. A tree built from already sorted input can collapse into a chain and lose that advantage.
 
 ## The ordering property
 
@@ -27,7 +27,7 @@ Consider a tree with 50 at the root, 30 on the left, and 70 on the right. A sear
 
 The rule applies to whole subtrees, not only immediate children. Every value below 30 must be less than 50, and every value below 70 must be greater than 50. This is why a local-looking insertion decision preserves a global invariant.
 
-This module uses a unique-value policy: inserting a value already present in the tree leaves the tree unchanged. Other BST implementations may consistently place duplicates on one side or store a count, but the policy must be explicit.
+This module uses a unique-value policy: inserting a value already present in the tree leaves the tree unchanged. The Playground checks capacity before insertion and requires unique keys when loading a list. Other BST implementations may consistently place duplicates on one side or store a count, but the policy must be explicit.
 
 ## Insertion and search
 
@@ -46,7 +46,7 @@ An empty tree is a valid starting state: its first inserted value becomes the ro
 
 Deleting a leaf is the smallest case: remove the parent’s link to it. If the node has one child, connect that child to the deleted node’s parent. Both changes preserve the values on each side of the parent.
 
-The two-child case needs more care. Replace the deleted value with its inorder successor—the smallest value in its right subtree—then remove that successor from its original position. The successor has no left child, so its own deletion is reduced to the leaf or one-child case.
+The two-child case needs more care. Replace the deleted value with its inorder successor—the smallest value in its right subtree—then remove that successor from its original position. The animation shows the copy before the unlink. The repeated key is temporary, and strict ordering returns when the unlink is complete. The successor has no left child, so its own deletion is reduced to the leaf or one-child case.
 
 Deleting the root follows the same rules. The root reference changes when the root has zero or one child; with two children, the root keeps its node position while its value is replaced by the successor’s value.
 
@@ -78,7 +78,7 @@ Use this tree for the examples below. The extra 45 is the right child of 40:
 
 Starting with `[50]`, removing 50 and adding its children gives `[30, 70]`. Removing 30 and adding 20 then 40 gives `[70, 20, 40]`. Continuing in the same way visits `50, 30, 70, 20, 40, 60, 80, 45`. An empty tree produces an empty traversal.
 
-The traversal visits each of the n nodes once, so it takes O(n) time. The queue can contain nodes from two adjacent levels, so it uses O(w) auxiliary space, where w is the maximum width of any level. Collecting all output values takes O(n) additional space. The visualizer processes one level at a time in the same order and records snapshots to show the visits.
+The traversal visits each of the n nodes once, so it takes O(n) time. The queue can contain nodes from two adjacent levels, so it uses O(w) auxiliary space, where w is the maximum width of any level. Collecting all output values takes O(n) additional space. The visualizer processes one level at a time in the same order and records snapshots to show the visits. Copying the full tree for each visit adds quadratic time and storage to that recording. The traversal itself still takes linear time.
 
 ## Minimum and maximum
 
@@ -108,5 +108,5 @@ In the [BST visualizer](../../playground/binary-search-trees/), load `50, 30, 70
 
 - [Algorithms, 4th Edition: Binary Search Trees](https://algs4.cs.princeton.edu/32bst/) — Robert Sedgewick and Kevin Wayne, Princeton.
 - [Algorithms, 4th Edition: LevelOrder implementation](https://algs4.cs.princeton.edu/32bst/LevelOrder.java.html) — queue-based level-order traversal.
-- [Open Data Structures: Binary Search Trees](https://opendatastructures.org/ods-python/6_Binary_Search_Trees.html) — Pat Morin.
+- [Open Data Structures: Binary Search Trees](https://opendatastructures.org/ods-python/6_2_BinarySearchTree_Unbala.html) — Pat Morin.
 - [IIT Bombay: Binary Search Trees lecture](https://www.cse.iitb.ac.in/~akg/courses/2025-ds/lec-06-bst.pdf#page=24) — subtree and ancestor cases for successor lookup.

@@ -7,6 +7,12 @@ description: Research, write, or revise a Stackwise Learn article in Markdown or
 
 Follow [AGENTS.md](../../../AGENTS.md) and the [article contribution workflow](../../../README.md#contributing-learning-material). A lesson can stand on its own.
 
+## Instructional contract
+
+- Follow [the quality gate](../../../docs/content-quality.md). Audit/revise existing material first. Read only the requested task, schema and nearest relevant exemplar; avoid loading the entire roadmap.
+- Teach an observable skill, not a blog post. Use prerequisites, a clear rule/model, worked inputs/steps/expected results, limitations or common mistakes, and a meaningful check where appropriate. Keep the form flexible across math, algorithms and systems. Do not add visible dates, filler or fixed word quotas.
+- Routine writing can use a lower-cost model at Low/Medium effort with a compact task card; escalate uncertain claims. Independently verify code/traces and sources before publication. Never invent citations or examples.
+
 ## Research the lesson
 
 - Read the closest existing lesson before drafting. `content/articles/binary-search-trees.md` introduces the invariant. `content/articles/avl-trees.md` builds on it with reproducible rotation examples and original diagrams.

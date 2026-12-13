@@ -33,6 +33,14 @@ describe('binary search tree engine', () => {
     expect(planBstOperation(tree, 'search', 60)).toEqual(planBstOperation(tree, 'search', 60))
   })
 
+  it('rejects keys that would be rounded by JavaScript number representation', () => {
+    const tree = createBst([2])
+    const unsafe = Number.MAX_SAFE_INTEGER + 1
+    expect(insertBst(tree, unsafe).tree).toBe(tree)
+    expect(searchBst(tree, unsafe).steps).toHaveLength(0)
+    expect(planBstOperation(tree, 'delete', unsafe).finalTree).toBe(tree)
+  })
+
   it('handles leaf, one-child, two-child, and root deletion', () => {
     const base = createBst([50, 30, 70, 20, 40, 60, 80, 65])
     const leaf = planBstOperation(base, 'delete', 20).finalTree
@@ -154,7 +162,7 @@ describe('binary search tree engine', () => {
     expect(first).toBe(1)
     expect(chooseInsertionChallengeValue(tree, first)).toBe(2)
     expect(chooseInsertionChallengeValue(insertBst(tree, first!).tree)).toBe(2)
-    expect(chooseInsertionChallengeValue(createBst([Number.MAX_VALUE, 65, 35]))).toBe(0)
+    expect(chooseInsertionChallengeValue(createBst([Number.MAX_SAFE_INTEGER, 65, 35]))).toBe(0)
     expect(chooseInsertionChallengeValue(createBst(Array.from({ length: MAX_BST_NODES }, (_, index) => index)))).toBeNull()
     expect(chooseInsertionChallengeValue(emptyBst())).toBeNull()
   })

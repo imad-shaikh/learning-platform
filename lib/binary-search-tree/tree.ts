@@ -79,10 +79,9 @@ function step(tree: BstTree, details: Omit<BstStep, 'tree'>): BstStep {
 }
 
 export function insertBst(tree: BstTree, value: number): { tree: BstTree; steps: BstStep[]; result: BstOperationPlan['result'] } {
+  if (!Number.isSafeInteger(value)) return { tree, steps: [], result: 'not-found' }
   const next = cloneBst(tree)
   const steps: BstStep[] = []
-
-  if (!Number.isInteger(value)) return { tree, steps, result: 'not-found' }
   if (next.nodeCount >= MAX_BST_NODES) {
     steps.push(step(next, { kind: 'not-found', nodeId: null, value, message: `The tree limit is ${MAX_BST_NODES} nodes.`, pseudocodeLine: 1 }))
     return { tree, steps, result: 'limit' }
@@ -122,6 +121,7 @@ export function insertBst(tree: BstTree, value: number): { tree: BstTree; steps:
 }
 
 export function searchBst(tree: BstTree, value: number): { steps: BstStep[]; result: 'found' | 'not-found'; nodeId?: string } {
+  if (!Number.isSafeInteger(value)) return { steps: [], result: 'not-found' }
   const steps: BstStep[] = []
   let current = tree.root
 
@@ -149,6 +149,7 @@ export function searchBst(tree: BstTree, value: number): { steps: BstStep[]; res
 }
 
 export function deleteBst(tree: BstTree, value: number): { tree: BstTree; steps: BstStep[]; result: 'deleted' | 'not-found' } {
+  if (!Number.isSafeInteger(value)) return { tree, steps: [], result: 'not-found' }
   const next = cloneBst(tree)
   const steps: BstStep[] = []
   let parent: BstNode | null = null
@@ -272,7 +273,7 @@ function planExtreme(tree: BstTree, operation: ExtremaOperation): BstOperationPl
 function planNeighbor(tree: BstTree, operation: NeighborOperation, value?: number): BstOperationPlan {
   const steps: BstStep[] = []
   const plan = { operation, value, steps, finalTree: tree }
-  if (value === undefined || !Number.isInteger(value)) {
+  if (value === undefined || !Number.isSafeInteger(value)) {
     steps.push(step(tree, { kind: 'not-found', nodeId: null, message: 'Enter a whole number to look up.', pseudocodeLine: 1 }))
     return { ...plan, result: 'not-found' }
   }
@@ -369,7 +370,7 @@ export function findInsertionTarget(tree: BstTree, value: number): BstInsertionT
 export function chooseInsertionChallengeValue(tree: BstTree, previous?: number | null): number | null {
   if (!tree.root || tree.nodeCount >= MAX_BST_NODES) return null
 
-  const available = (value: number) => value !== previous && !findInsertionTarget(tree, value).duplicate
+  const available = (value: number) => Number.isSafeInteger(value) && value !== previous && !findInsertionTarget(tree, value).duplicate
   const preferred = tree.root.value === 50 ? 65 : tree.root.value + 1
   for (const value of [preferred, 65, 35]) {
     if (available(value)) return value
