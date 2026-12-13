@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { createContext, useContext, useEffect, useId, useState, type ReactNode } from 'react'
 import { ArticleToc } from '@/components/article-toc'
+import { ChevronDown } from '@/components/control-icons'
 import { learnBrowseHref, readLearnBrowse } from '@/components/topic-explorer'
 import type { ArticleHeading, ArticleMeta } from '@/lib/content'
 import type { Topic } from '@/lib/topics'
@@ -58,7 +59,7 @@ export function LessonRails({ headings }: { headings: ArticleHeading[] }) {
     <>
       <div className={styles.mobileControls}>
         {topic && <button type="button" aria-controls={topicPanel} aria-expanded={open === 'topic'} onClick={() => toggle('topic')}><span aria-hidden="true">≡</span> Topic lessons</button>}
-        {headings.length > 0 && <button type="button" aria-controls={contentsPanel} aria-expanded={open === 'contents'} onClick={() => toggle('contents')}>On this page <span aria-hidden="true">⌄</span></button>}
+        {headings.length > 0 && <button type="button" aria-controls={contentsPanel} aria-expanded={open === 'contents'} onClick={() => toggle('contents')}>On this page <ChevronDown /></button>}
       </div>
       {topic && <aside id={topicPanel} className={styles.topicRail} data-expanded={open === 'topic'}>
         <nav aria-label="Topic lessons">
