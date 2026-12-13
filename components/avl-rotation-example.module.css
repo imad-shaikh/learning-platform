@@ -1,0 +1,49 @@
+.tree {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 125px;
+  max-height: 220px;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--muted-foreground);
+  stroke-width: 2;
+  opacity: .75;
+  transition: d 380ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.node {
+  transition: transform 380ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.node circle {
+  fill: var(--surface-strong);
+  stroke: var(--control-border);
+  stroke-width: 1.5;
+}
+
+.node text {
+  fill: var(--foreground);
+  font-size: 16px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.node[data-promoted='true'] circle {
+  fill: var(--surface-accent);
+  stroke: var(--success);
+}
+
+.node[data-promoted='true'] text {
+  fill: var(--success);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge,
+  .node {
+    transition: none;
+  }
+}

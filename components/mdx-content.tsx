@@ -1,7 +1,7 @@
 import { assetPath } from '@/lib/asset-path'
 import { getArticleHeadings, slugifyHeading } from '@/lib/content'
 import { sitePath } from '@/lib/site'
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import remarkGfm from 'remark-gfm'
 
@@ -11,10 +11,11 @@ function headingText(children: ReactNode): string {
   return ''
 }
 
-export function MdxContent({ source, anchorPrefix = '', referenceArticleId }: {
+export function MdxContent({ source, anchorPrefix = '', referenceArticleId, examples }: {
   source: string
   anchorPrefix?: string
   referenceArticleId?: string
+  examples?: Record<string, ComponentType>
 }) {
   const headings = getArticleHeadings(source)
   let headingIndex = 0
@@ -29,8 +30,9 @@ export function MdxContent({ source, anchorPrefix = '', referenceArticleId }: {
     return `${pathname}${search}${hash}`
   }
   const components = {
-    h2: (props: ComponentProps<'h2'>) => <h2 className="prose-heading" {...props} id={nextHeadingId(props)} />,
-    h3: (props: ComponentProps<'h3'>) => <h3 className="prose-subheading" {...props} id={nextHeadingId(props)} />,
+    ...examples,
+    h2: (props: ComponentProps<'h2'>) => <h2 tabIndex={-1} className="prose-heading" {...props} id={nextHeadingId(props)} />,
+    h3: (props: ComponentProps<'h3'>) => <h3 tabIndex={-1} className="prose-subheading" {...props} id={nextHeadingId(props)} />,
     p: (props: ComponentProps<'p'>) => <p className="prose-paragraph" {...props} />,
     ul: (props: ComponentProps<'ul'>) => <ul className="prose-list" {...props} />,
     ol: (props: ComponentProps<'ol'>) => <ol className="prose-list prose-list-ordered" {...props} />,

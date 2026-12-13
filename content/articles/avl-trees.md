@@ -15,7 +15,13 @@ assetProvenance:
   attribution: "Stackwise"
 ---
 
-Insert `10, 20, 30` into an [ordinary binary search tree](../binary-search-trees/) and you get a chain leaning right. The order is valid, but searching for 30 visits every node. An AVL tree follows the same comparison rules, then rotates the tree so 20 becomes the root. Both trees contain the same keys. Their shapes determine how many comparisons a search needs.
+## Why balance matters
+
+Insert `10, 20, 30` into an [ordinary binary search tree](../binary-search-trees/) and you get a chain leaning right. Searching for 30 visits all three nodes. An AVL tree follows the same ordering rule and rotates when the tree becomes too unbalanced.
+
+Which node should become the root so both subtrees have the same height? Predict it, then step through the rotation.
+
+<AvlRotationExample />
 
 ## Read the balance factor
 
@@ -39,7 +45,9 @@ Walk upward from the edit. At an unbalanced node, identify its heavy side, then 
 | LR | Left, child leans right | Rotate left at its left child, then right at the node | `30, 10, 20` |
 | RL | Right, child leans left | Rotate right at its right child, then left at the node | `10, 30, 20` |
 
-The hero diagram shows a right rotation at 40. Node 20 moves up. Its former right child, 30, becomes the left child of 40. That middle subtree changes parent, but its keys still lie between 20 and 40. The inorder sequence stays `10, 20, 30, 40`.
+This diagram shows a right rotation at 40. Node 20 moves up. Its former right child, 30, becomes the left child of 40. That middle subtree changes parent, but its keys still lie between 20 and 40. The inorder sequence stays `10, 20, 30, 40`.
+
+![Node 20 moves up after a right rotation at 40. Node 30 moves from the right of 20 to the left of 40.](/article-illustrations/avl-right-rotation.svg)
 
 ## Insertion: trace a double rotation
 
@@ -53,7 +61,7 @@ Fix the lowest unbalanced ancestor first. After insertion, that single or double
 
 First delete as you would in a BST. Unlink a leaf or reconnect its only child. For a node with two children, move its inorder successor into place and reconnect any child at the successor’s old position. Then update heights starting at the removed link and work back up.
 
-Try `40, 20, 50, 10, 30`, then delete 50. Node 40 has balance +2 because its right subtree is now empty. Its left child, 20, has balance 0. A single right rotation repairs it, as in the hero diagram. An even child on the heavy side takes the single-rotation case here.
+Try `40, 20, 50, 10, 30`, then delete 50. Node 40 has balance +2 because its right subtree is now empty. Its left child, 20, has balance 0. A single right rotation repairs it, as in the earlier right-rotation diagram. An even child on the heavy side takes the single-rotation case here.
 
 Deletion can shrink a subtree that has just been repaired, so keep checking its ancestors. For a two-level example, load `4, 6, 5, 8, 2, 10, 12, 7, 3, 1, 9, 11` and delete 4. The engine first rotates right at 3 to lift 2. The shorter left subtree then makes 5 too right-heavy, so a left rotation at 5 lifts 8 to the root.
 
@@ -63,7 +71,7 @@ Search, insert, and delete follow paths whose length depends on the tree’s hei
 
 AVL nodes in Stackwise cache their height so checking a balance factor takes constant time. That metadata and the work of rebalancing are the cost of the guarantee. If a plain BST stays shallow and worst-case latency matters less, the plain tree is simpler. Either way, visiting all keys takes `O(n)` time. The visualizer also records frames for teaching. The complexity bounds describe the tree operations themselves.
 
-## Try it in Stackwise
+<span id="try-it-in-stackwise" />
 
 Open the [shared visualizer in AVL mode](../../playground/binary-search-trees/?tree=avl), pick a rotation preset, and predict which node moves up before pressing **Run insert**. Pause and step through any double rotation. Switch to **Standard BST** and run the same insertion again. Switching modes reloads the starting values, so you can compare the same sequence.
 

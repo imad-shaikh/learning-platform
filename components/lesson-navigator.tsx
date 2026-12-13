@@ -1,22 +1,98 @@
+'use client'
+
 import Link from 'next/link'
-import type { ArticleMeta } from '@/lib/content'
+import { createContext, useContext, useEffect, useId, useState, type ReactNode } from 'react'
+import { ArticleToc } from '@/components/article-toc'
+import { learnBrowseHref, readLearnBrowse } from '@/components/topic-explorer'
+import type { ArticleHeading, ArticleMeta } from '@/lib/content'
 import type { Topic } from '@/lib/topics'
+import styles from './learn-layout.module.css'
 
-export function LessonNeighbors({ article, topic, topicArticles }: {
-  article: ArticleMeta
-  topic: Topic
-  topicArticles: ArticleMeta[]
-}) {
-  const index = topicArticles.findIndex((item) => item.id === article.id)
-  if (index < 0) return null
-  const previous = topicArticles[index - 1]
-  const next = topicArticles[index + 1]
-  if (!previous && !next) return null
+export type LessonTopic = {
+  slug: Topic['slug']
+  label: string
+  lessons: Pick<ArticleMeta, 'id' | 'title'>[]
+}
 
+const emptyBrowse = { topic: undefined, query: '' }
+const LessonContext = createContext<{ id: string; topic?: LessonTopic; index: number; browseHref?: string }>({ id: '', index: -1 })
+
+export function LessonTopicContext({ id, topics, children }: { id: string; topics: LessonTopic[]; children: ReactNode }) {
+  const [browse, setBrowse] = useState<ReturnType<typeof readLearnBrowse>>(emptyBrowse)
+  useEffect(() => setBrowse(readLearnBrowse()), [id])
+  const topic = topics.find(({ slug }) => slug === browse.topic) ?? topics[0]
+  const index = topic?.lessons.findIndex((lesson) => lesson.id === id) ?? -1
   return (
-    <nav className="lesson-neighbor-links" aria-label={`${topic.label} lesson navigation`}>
-      {previous ? <Link href={`/learn/${previous.id}`} className="lesson-neighbor"><small>Previous</small><span>{previous.title}</span></Link> : <span />}
-      {next && <Link href={`/learn/${next.id}`} className="lesson-neighbor lesson-neighbor-next"><small>Next</small><span>{next.title}</span></Link>}
+    <LessonContext.Provider value={{ id, topic, index, browseHref: browse.query.trim() ? learnBrowseHref(browse.topic, browse.query) : undefined }}>
+      {children}
+    </LessonContext.Provider>
+  )
+}
+
+const number = (value: number) => String(value).padStart(2, '0')
+
+export function LessonTopicBreadcrumb() {
+  const { topic } = useContext(LessonContext)
+  return topic ? <Link href={learnBrowseHref(topic.slug)}>{topic.label}</Link> : null
+}
+
+export function LessonPosition({ linkedHeader }: { linkedHeader: boolean }) {
+  const { topic, index } = useContext(LessonContext)
+  return (
+    <>
+      {topic && !linkedHeader && <nav className={styles.breadcrumb} aria-label="Lesson breadcrumb">
+        <Link href="/learn">Learn</Link><span aria-hidden="true">/</span><Link href={learnBrowseHref(topic.slug)}>{topic.label}</Link>
+      </nav>}
+      {topic && index >= 0 && <p className={styles.lessonPosition}>Lesson {number(index + 1)} / {number(topic.lessons.length)}</p>}
+    </>
+  )
+}
+
+export function LessonRails({ headings }: { headings: ArticleHeading[] }) {
+  const { id, topic, browseHref } = useContext(LessonContext)
+  const topicPanel = useId()
+  const contentsPanel = useId()
+  const [open, setOpen] = useState<'topic' | 'contents' | null>(null)
+  const toggle = (panel: 'topic' | 'contents') => setOpen((current) => current === panel ? null : panel)
+  return (
+    <>
+      <div className={styles.mobileControls}>
+        {topic && <button type="button" aria-controls={topicPanel} aria-expanded={open === 'topic'} onClick={() => toggle('topic')}><span aria-hidden="true">≡</span> Topic lessons</button>}
+        {headings.length > 0 && <button type="button" aria-controls={contentsPanel} aria-expanded={open === 'contents'} onClick={() => toggle('contents')}>On this page <span aria-hidden="true">⌄</span></button>}
+      </div>
+      {topic && <aside id={topicPanel} className={styles.topicRail} data-expanded={open === 'topic'}>
+        <nav aria-label="Topic lessons">
+          <Link className={styles.railBack} href={browseHref ?? '/learn'}>{browseHref ? '← Back to search results' : '← All topics'}</Link>
+          <Link className={styles.railTopic} href={learnBrowseHref(topic.slug)}>{topic.label}</Link>
+          <p className={styles.railCount}>{topic.lessons.length} {topic.lessons.length === 1 ? 'lesson' : 'lessons'}</p>
+          <ol className={styles.railLessons}>
+            {topic.lessons.map((lesson, position) => <li key={lesson.id}>
+              <Link href={`/learn/${lesson.id}`} aria-label={lesson.title} aria-current={lesson.id === id ? 'page' : undefined}>
+                <span aria-hidden="true">{number(position + 1)}</span>{lesson.title.split(': ')[0]}
+              </Link>
+            </li>)}
+          </ol>
+        </nav>
+      </aside>}
+      <ArticleToc headings={headings} panelId={contentsPanel} open={open === 'contents'} close={() => setOpen(null)} />
+    </>
+  )
+}
+
+export function LessonNeighbors() {
+  const { topic, index } = useContext(LessonContext)
+  if (!topic || index < 0) return null
+  const previous = topic.lessons[index - 1]
+  const next = topic.lessons[index + 1]
+  const overview = learnBrowseHref(topic.slug)
+  return (
+    <nav className={styles.neighbors} aria-label={`${topic.label} lesson navigation`}>
+      {previous || next ? <Link href={previous ? `/learn/${previous.id}` : overview}>
+        <small>{previous ? '← Previous lesson' : '← Back'}</small><span>{previous?.title ?? 'Topic overview'}</span>
+      </Link> : <span />}
+      <Link href={next ? `/learn/${next.id}` : overview}>
+        <small>{next ? 'Next lesson →' : 'End of topic →'}</small><span>{next?.title ?? 'Topic overview'}</span>
+      </Link>
     </nav>
   )
 }

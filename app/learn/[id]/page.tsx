@@ -1,19 +1,19 @@
 import { assetPath } from '@/lib/asset-path'
-import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { AvlRotationExample } from '@/components/avl-rotation-example'
 import { InlineQuiz } from '@/components/inline-quiz'
 import { MdxContent } from '@/components/mdx-content'
-import { ArticleToc } from '@/components/article-toc'
-import { LessonNeighbors } from '@/components/lesson-navigator'
-import { TopicExplorer } from '@/components/topic-explorer'
+import { LessonNeighbors, LessonPosition, LessonRails, LessonTopicBreadcrumb, LessonTopicContext } from '@/components/lesson-navigator'
 import styles from '@/components/learn-layout.module.css'
 import { LearningHeader } from '@/components/module-context-nav'
 import { SiteHeader } from '@/components/site-header'
-import { getArticle, getArticleHeadings, getArticleIds, getArticleCards, getTopicArticles } from '@/lib/content'
+import { getArticle, getArticleHeadings, getArticleIds, getTopicArticles, splitArticleReferences } from '@/lib/content'
 import { getModuleByArticleId } from '@/lib/modules'
 import { getTopic } from '@/lib/topics'
 import { sitePath } from '@/lib/site'
+
+const checkHeading = { id: 'check-your-understanding', title: 'Check your understanding', level: 2 } as const
 
 export function generateStaticParams() {
   return getArticleIds().map((id) => ({ id }))
@@ -27,10 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: article.title,
     description: article.description,
     alternates: { canonical: sitePath(`/learn/${article.id}/`) },
-    openGraph: {
-      type: 'article',
-      publishedTime: new Date(article.pubDate).toISOString(),
-    },
+    openGraph: { type: 'article', publishedTime: new Date(article.pubDate).toISOString() },
   }
 }
 
@@ -38,40 +35,45 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
   const { id } = await params
   const article = getArticle(id)
   if (!article) notFound()
-  const module = getModuleByArticleId(article.id)
-  const topic = article.topics[0] ? getTopic(article.topics[0]) : undefined
-  const headings = getArticleHeadings(article.source)
-  const links = getArticleCards().map(({ id, title, topics }) => ({ id, title, topics }))
-  const currentLesson = { id: article.id, title: article.title, topics: article.topics }
+  const module = getModuleByArticleId(id)
+  const { body, references } = splitArticleReferences(article.source)
+  const headings = getArticleHeadings(body)
+  if (module) headings.push(checkHeading)
+  const topics = article.topics.map((slug) => ({
+    slug,
+    label: getTopic(slug)?.label ?? slug,
+    lessons: getTopicArticles(slug).map(({ id, title }) => ({ id, title })),
+  }))
+  const isAvl = id === 'avl-trees'
 
   return (
     <div className={`page-shell ${styles.shell}`}>
-      {module ? <LearningHeader module={module} current="Learn" lessonId={article.id} /> : <SiteHeader active="Learn" />}
-      <main className={`${styles.workspace} ${styles.reading}`}>
-        <TopicExplorer lessons={links} currentLesson={currentLesson} />
-        <article className={styles.editorial}>
-          <div className="article-breadcrumbs">
-            <Link href="/learn">Learn</Link>
-            {topic ? <><span aria-hidden="true">/</span><Link href={`/learn/topic/${topic.slug}`}>{topic.label}</Link></> : null}
-          </div>
-          <header className="article-header">
-            <h1>{article.title}</h1>
-            <p className="article-lede">{article.description}</p>
-            {article.tags.length > 0 && (
-              <div className="article-meta article-meta-large"><span>{article.tags.slice(0, 3).join(' · ')}</span></div>
-            )}
-          </header>
-          <div className={`${styles.readingGrid} ${headings.length >= 4 ? styles.hasContents : ''}`}>
-            <ArticleToc headings={headings} />
-            <div className={styles.readingBody}>
-              {article.heroImage && <img className="article-hero-image" src={assetPath(article.heroImage)} alt={`${article.title} illustration`} />}
-              <MdxContent source={article.source} />
-              {module && <InlineQuiz module={module} lessonId={article.id} surface="lesson" />}
-              {topic && <LessonNeighbors article={article} topic={topic} topicArticles={getTopicArticles(topic.slug)} />}
-            </div>
-          </div>
-        </article>
-      </main>
+      <LessonTopicContext key={id} id={id} topics={topics}>
+        {module ? <LearningHeader module={module} current="Learn" lessonId={id} topicLink={<LessonTopicBreadcrumb />} /> : <SiteHeader active="Learn" />}
+        <main className={styles.reading}>
+          <LessonRails headings={headings} />
+          <article className={styles.editorial}>
+            <header className={styles.lessonHeader}>
+              <LessonPosition linkedHeader={Boolean(module)} />
+              <h1>{isAvl ? 'AVL Trees' : article.title}</h1>
+              <p className={styles.lede}>{isAvl ? 'Keep a binary search tree balanced with rotations.' : article.description}</p>
+            </header>
+            {isAvl && <div className={styles.objective}>
+              <strong>Learning goal</strong>
+              <p>Calculate balance factors, predict a rotation and explain why it preserves ordering.</p>
+            </div>}
+            {!isAvl && article.heroImage && <img className={`lesson-image ${styles.lessonImage}`} src={assetPath(article.heroImage)} alt={`${article.title} illustration`} />}
+            <MdxContent source={body} examples={isAvl ? { AvlRotationExample } : undefined} />
+            {module && <InlineQuiz module={module} lessonId={id} surface="lesson" anchorId={checkHeading.id} />}
+            {references && <details id="sources" className={styles.references}>
+              <summary>References and attribution</summary>
+              <MdxContent source={references} />
+              {article.assetProvenance && <p>Illustrations: {article.assetProvenance.attribution ?? article.assetProvenance.source} · {article.assetProvenance.license}</p>}
+            </details>}
+            <LessonNeighbors />
+          </article>
+        </main>
+      </LessonTopicContext>
     </div>
   )
 }

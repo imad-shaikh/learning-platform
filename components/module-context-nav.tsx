@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 import { SiteHeader } from '@/components/site-header'
 import { ModuleReviewCount } from '@/components/module-review-count'
 import type { LearningModule } from '@/lib/modules'
@@ -16,6 +17,7 @@ type Props = {
   module: LearningModule
   current: ModuleSurface
   lessonId?: string
+  topicLink?: ReactNode
 }
 
 export function LearningHeader(props: Props) {
@@ -28,7 +30,7 @@ export function LearningHeader(props: Props) {
   )
 }
 
-function ModuleContextNav({ module, current, lessonId = module.articleId }: Props) {
+function ModuleContextNav({ module, current, lessonId = module.articleId, topicLink }: Props) {
   const companion = module.companionLesson
   const onCompanion = companion?.articleId === lessonId
   const title = onCompanion ? companion.title : module.title
@@ -42,7 +44,7 @@ function ModuleContextNav({ module, current, lessonId = module.articleId }: Prop
   return (
     <div className={styles.concept}>
       <div className={styles.name}>
-        {topic && <span className={styles.topic} aria-hidden="true">{topic.label} /</span>}
+        {topic && <span className={styles.topic}>{topicLink ?? <Link href={`/learn/topic/${topic.slug}`}>{topic.label}</Link>}<span aria-hidden="true"> /</span></span>}
         <span className={styles.title} data-concept-title title={title}>{title}</span>
       </div>
       <nav className={styles.modes} aria-label={`${module.title} module navigation`}>

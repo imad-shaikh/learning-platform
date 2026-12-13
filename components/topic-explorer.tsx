@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useId, useState } from 'react'
-import type { ArticleMeta } from '@/lib/content'
+import type { ArticleMeta, getCurriculum } from '@/lib/content'
 import { getTopic, topics, type TopicSlug } from '@/lib/topics'
 import styles from './learn-layout.module.css'
 
@@ -22,7 +22,7 @@ export function rememberLearnBrowse(topic: TopicSlug | undefined, query: string)
   } catch {}
 }
 
-function readBrowse() {
+export function readLearnBrowse() {
   try {
     const state = JSON.parse(sessionStorage.getItem(browseKey) ?? 'null')
     return {
@@ -52,30 +52,22 @@ function ExplorerIcon({ type }: { type: 'folder' | 'file' | 'chevron' }) {
 }
 
 export function TopicExplorer({
-  lessons, selectedTopic, currentLesson,
+  lessons, curriculum, selectedTopic,
 }: {
   lessons: LessonLink[]
+  curriculum: ReturnType<typeof getCurriculum>
   selectedTopic?: TopicSlug
-  currentLesson?: LessonLink
 }) {
   const id = useId()
   const [open, setOpen] = useState<TopicSlug[]>(defaultFolders)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [browse, setBrowse] = useState<{ topic?: TopicSlug; query: string }>({ query: '' })
-  const topic = currentLesson
-    ? currentLesson.topics.find((slug) => slug === browse.topic) ?? currentLesson.topics[0]
-    : selectedTopic
+  const topic = selectedTopic
 
   useEffect(() => {
-    const saved = readBrowse()
-    const currentTopic = currentLesson
-      ? currentLesson.topics.find((slug) => slug === saved.topic) ?? currentLesson.topics[0]
-      : selectedTopic
-    setBrowse(saved)
     setMobileOpen(false)
     const folders = readFolders()
-    setOpen(currentTopic && !folders.includes(currentTopic) ? [...folders, currentTopic] : folders)
-  }, [currentLesson, selectedTopic])
+    setOpen(topic && !folders.includes(topic) ? [...folders, topic] : folders)
+  }, [topic])
 
   function toggleFolder(slug: TopicSlug) {
     const next = open.includes(slug) ? open.filter((item) => item !== slug) : [...open, slug]
@@ -83,7 +75,8 @@ export function TopicExplorer({
     try { sessionStorage.setItem(folderKey, JSON.stringify(next)) } catch {}
   }
 
-  const currentOverview = !topic && !currentLesson
+  const currentOverview = !topic
+  const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]))
 
   return (
     <aside className={styles.explorer}>
@@ -93,13 +86,15 @@ export function TopicExplorer({
       <div className={styles.explorerPanel} id={id} data-mobile-open={mobileOpen}>
         <nav aria-label="Lesson topics">
           <p className={styles.explorerTitle}>Topics</p>
-          {currentLesson && browse.query.trim() ? <Link className={styles.backToResults} href={learnBrowseHref(browse.topic, browse.query)}>Back to search results</Link> : null}
           <Link href="/learn" className={styles.allLessons} aria-current={currentOverview ? 'page' : undefined}>
             <ExplorerIcon type="folder" /><span>All lessons</span><small>{lessons.length}</small>
           </Link>
           <ul className={styles.folders}>
             {topics.map(({ slug, label }) => {
-              const items = lessons.filter((lesson) => lesson.topics.includes(slug))
+              const items = (curriculum.find((folder) => folder.slug === slug)?.lessonIds ?? []).flatMap((id) => {
+                const lesson = byId.get(id)
+                return lesson ? [lesson] : []
+              })
               const expanded = open.includes(slug)
               const folderId = `${id}-${slug}`
               return (
@@ -108,16 +103,16 @@ export function TopicExplorer({
                     <button type="button" aria-label={`${expanded ? 'Collapse' : 'Expand'} ${label} lessons`} aria-expanded={expanded} aria-controls={folderId} onClick={() => toggleFolder(slug)} disabled={!items.length}>
                       <ExplorerIcon type="chevron" />
                     </button>
-                    <Link href={learnBrowseHref(slug)} aria-current={topic === slug ? (currentLesson ? 'location' : 'page') : undefined}>
+                    <Link href={learnBrowseHref(slug)} aria-current={topic === slug ? 'page' : undefined}>
                       <ExplorerIcon type="folder" /><span>{label}</span><small>{items.length}</small>
                     </Link>
                   </div>
                   <ul id={folderId} className={styles.files} hidden={!expanded}>
                     {expanded && items.map((item) => (
                       <li key={item.id}>
-                        <Link href={`/learn/${item.id}`} aria-current={currentLesson?.id === item.id && topic === slug ? 'page' : undefined}
+                        <Link href={`/learn/${item.id}`}
                           onNavigate={() => {
-                            const { query } = readBrowse()
+                            const { query } = readLearnBrowse()
                             rememberLearnBrowse(slug, query)
                           }}>
                           <ExplorerIcon type="file" />{item.title}

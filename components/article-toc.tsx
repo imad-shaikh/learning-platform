@@ -1,33 +1,69 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import type { ArticleHeading } from '@/lib/content'
 import styles from './learn-layout.module.css'
 
-export function ArticleToc({ headings }: { headings: ArticleHeading[] }) {
-  const disclosure = useRef<HTMLDetailsElement>(null)
+export function ArticleToc({ headings, panelId, open, close }: {
+  headings: ArticleHeading[]
+  panelId: string
+  open: boolean
+  close: () => void
+}) {
+  const [active, setActive] = useState(headings[0]?.id)
+
   useEffect(() => {
-    if (!disclosure.current) return
-    const details = disclosure.current
-    const desktop = window.matchMedia('(min-width: 1051px)')
-    function matchViewport() { details.open = desktop.matches }
-    matchViewport()
-    desktop.addEventListener('change', matchViewport)
-    return () => desktop.removeEventListener('change', matchViewport)
-  }, [headings.length])
+    const sections = headings.flatMap(({ id }) => {
+      const element = document.getElementById(id)
+      return element ? [element] : []
+    })
+    if (!sections.length) return
+    const chrome = document.querySelector('[data-learning-header]')
+    let frame = 0
 
-  if (headings.length < 4) return null
+    function update() {
+      frame = 0
+      const line = (chrome?.getBoundingClientRect().bottom ?? 0) + 38
+      let current = sections[0].id
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top > line) break
+        current = section.id
+      }
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) {
+        const target = sections.find(({ id }) => `#${id}` === window.location.hash)
+        current = target && target.getBoundingClientRect().top >= line - 38 ? target.id : sections.at(-1)!.id
+      }
+      setActive(current)
+    }
 
+    function scheduleUpdate() {
+      if (!frame) frame = window.requestAnimationFrame(update)
+    }
+
+    const observer = new ResizeObserver(scheduleUpdate)
+    observer.observe(document.documentElement)
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate)
+    window.addEventListener('hashchange', scheduleUpdate)
+    scheduleUpdate()
+    return () => {
+      observer.disconnect()
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+      window.removeEventListener('hashchange', scheduleUpdate)
+    }
+  }, [headings])
+
+  if (!headings.length) return null
   return (
-    <details className={`article-toc ${styles.contents}`} ref={disclosure}>
-      <summary>On this page</summary>
+    <aside id={panelId} className={`article-toc ${styles.contents}`} data-expanded={open}>
+      <p className={styles.contentsTitle}>On this page</p>
       <nav aria-label="Table of contents">
-        <ol>
-          {headings.map(({ id, title, level }) => (
-            <li key={id} className={level === 3 ? 'article-toc-subheading' : undefined}><a href={`#${id}`}>{title}</a></li>
-          ))}
-        </ol>
+        {headings.map(({ id, title, level }) => (
+          <a key={id} data-level={level} href={`#${id}`} aria-current={id === active ? 'location' : undefined} onClick={close}>{title}</a>
+        ))}
       </nav>
-    </details>
+    </aside>
   )
 }

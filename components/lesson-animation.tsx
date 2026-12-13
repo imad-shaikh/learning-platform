@@ -1,0 +1,99 @@
+'use client'
+
+import { useEffect, useId, useState, type ReactNode } from 'react'
+import styles from './lesson-animation.module.css'
+
+const playbackDelay = 1000
+
+function useStepPlayback(stepCount: number) {
+  const last = stepCount - 1
+  const [playback, setPlayback] = useState({ index: 0, playing: false })
+  const { index, playing } = playback
+
+  useEffect(() => {
+    if (!playing) return
+
+    const timer = window.setTimeout(() => {
+      setPlayback((current) => {
+        if (current !== playback) return current
+        const next = index + 1
+        return { index: next, playing: next < last }
+      })
+    }, playbackDelay)
+
+    return () => window.clearTimeout(timer)
+  }, [index, last, playback, playing])
+
+  function step(offset: -1 | 1) {
+    setPlayback((current) => {
+      const next = current.index + offset
+      return next < 0 || next > last ? current : { index: next, playing: false }
+    })
+  }
+
+  function toggle() {
+    if (last === 0) return
+    setPlayback((current) => ({
+      index: current.index === last ? 0 : current.index,
+      playing: !current.playing,
+    }))
+  }
+
+  return {
+    index,
+    step,
+    toggle,
+    reset: () => setPlayback({ index: 0, playing: false }),
+    playLabel: playing ? 'Pause' : index === last ? 'Replay' : 'Play',
+  }
+}
+
+type LessonFrame = { id: string; label: string; caption: string }
+
+export function LessonAnimation<Frame extends LessonFrame>({ title, frames, draw, testId }: {
+  title: string
+  frames: readonly [Frame, ...Frame[]]
+  draw: (frame: Frame) => ReactNode
+  testId: string
+}) {
+  const { index, step, toggle, reset, playLabel } = useStepPlayback(frames.length)
+  const frame = frames[index]
+  const id = useId()
+  return (
+    <figure
+      className={styles.figure}
+      data-testid={testId}
+      data-frame={frame.id}
+      data-step={index + 1}
+      aria-labelledby={`${id}-heading`}
+    >
+      <figcaption className={styles.header}>
+        <strong id={`${id}-heading`}>{title}</strong>
+        <small aria-hidden="true">{index + 1} / {frames.length}</small>
+      </figcaption>
+
+      {draw(frame)}
+
+      <p className={styles.caption} role="status" aria-live="polite" aria-atomic="true">
+        <span className={styles.srOnly}>Step {index + 1} of {frames.length}. </span>
+        <strong>{frame.label}.</strong> {frame.caption}
+      </p>
+
+      <div className={styles.controls} role="group" aria-label="Example playback">
+        <button type="button" aria-label="Previous step" aria-disabled={index === 0} onClick={() => step(-1)}>
+          <span aria-hidden="true">←</span>
+        </button>
+        <button type="button" className={styles.play} onClick={toggle} disabled={frames.length < 2}>{playLabel}</button>
+        <button type="button" aria-label="Next step" aria-disabled={index === frames.length - 1} onClick={() => step(1)}>
+          Next <span aria-hidden="true">→</span>
+        </button>
+        <div className={styles.track} aria-hidden="true">
+          {frames.map(({ id: frameId }, position) => (
+            <span key={frameId} data-reached={position <= index} />
+          ))}
+        </div>
+        <button type="button" onClick={reset}>Reset</button>
+      </div>
+    </figure>
+  )
+}

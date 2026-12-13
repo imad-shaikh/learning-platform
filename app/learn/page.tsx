@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { LearnLibrary } from '@/components/learn-library'
 import { SiteHeader } from '@/components/site-header'
-import { getArticleCards } from '@/lib/content'
+import { getArticleCards, getCurriculum } from '@/lib/content'
 import styles from '@/components/learn-layout.module.css'
 import { sitePath } from '@/lib/site'
 
@@ -18,11 +18,7 @@ export default function LearnPage() {
     <div className={`page-shell ${styles.shell}`}>
       <SiteHeader active="Learn" sectionHome />
       <main>
-        <section className={styles.intro}>
-          <h1>Learn</h1>
-          <p className="page-intro-copy">Explore computer science concepts at your own pace.</p>
-        </section>
-        <LearnLibrary articles={articles} />
+        <LearnLibrary articles={articles} curriculum={getCurriculum()} />
       </main>
     </div>
   )

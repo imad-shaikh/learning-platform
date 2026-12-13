@@ -53,6 +53,7 @@ export function useQuizSession(moduleId: string, questions: ReviewQuestion[], sc
     submitted,
     result,
     attemptedCount,
+    questionResults: progress.questionResults,
     correctCount,
     incorrectCount,
     complete,
