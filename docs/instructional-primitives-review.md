@@ -44,6 +44,72 @@ Example Consider: Capacity 2, requests A,B,A, then C. Which key is evicted, and 
 
 Cheap coding models should author declarative lesson content and approved component invocations, not custom JS/CSS, shared behavior or new UI primitives. Review executable MDX as code, constrain recognized components and props, preserve canonical anchors and approval policy, validate render and references. Document accepted syntax with one working exemplar in the existing lesson skill after implementation. Avoid creating a general DSL or large component library before the reference pilot establishes actual needs.
 
+## Authoring contract — proposed for the caching pilot
+
+Keep the author-facing vocabulary small. These names and examples are a proposed contract, not existing MDX exports; confirm against the integrated caching candidate before implementing. Use ordinary Markdown for most prose, headings, lists, tables and code.
+
+| Author-facing building block | Ownership / status | Use |
+| --- | --- | --- |
+| Markdown prose | Existing MdxContent | Motivation, intuition, explanation, assumptions, definitions, worked reasoning |
+| Consider | Add shared server-rendered callout | Prediction or self-explanation before the answer |
+| KeyIdea | Same callout primitive; add only if used | Concise governing rule |
+| Misconception | Same callout primitive; add only if used | Correct a specific likely misunderstanding |
+| WorkedExample | Plain Markdown first; shared callout variant if needed | Inputs, reasoning, intermediate steps, result |
+| Reveal | Add native details/summary wrapper | Optional hint or explanation, hidden until requested |
+| Lesson animation / experiment | Existing LessonAnimation and engine-backed Playground; approved named adapters | Purposeful steps, captions, reset, parameter changes |
+| Your turn / graded assessment | Existing shared Assessment, session and grading | Independent application; extend numeric and ordered answers for caching only |
+
+### Minimal MDX example
+
+```mdx
+## Eviction
+
+LRU removes the item that has gone the longest without an access.
+
+<Consider>
+
+An empty cache has capacity two. After requests A, B, A, which key
+will be evicted when C is requested? Explain why.
+
+<Reveal label="Hint">
+
+Think about the most recent access, not the original insertion.
+
+</Reveal>
+
+<Reveal label="Explanation">
+
+B is evicted. The final order is C, A (most recent first).
+
+</Reveal>
+
+</Consider>
+
+<KeyIdea>
+
+LRU tracks recency of access, not insertion order.
+
+</KeyIdea>
+
+## Your turn
+
+Starting empty with capacity two, trace X, Y, Z, Y, X.
+Find the final order (most recent first), hit rate, number of
+evictions and average latency using a 5 ms hit and 80 ms miss.
+
+```
+
+The Your turn exercise is illustrative prose; its graded inputs should come from the approved question/exercise data and existing Assessment integration, not a new per-lesson React form. Independently checked expected results: X,Y; 20%; two evictions; 65 ms. Keep worked and independent examples distinct.
+
+### Implementation boundaries
+
+- One internal Callout component with a small fixed semantic variant set and common styles; author-friendly names are thin aliases, not independent implementations. Consider is first; implement other aliases only for demonstrated instructional needs. A native Reveal accepts children and an optional short label, defaults to closed, and never records a graded attempt. Use normal semantic headings for larger worked examples.
+- Register allowed names centrally through MdxContent. Simple callouts and disclosure are server-rendered with no new client JavaScript. No raw style/class props, arbitrary executable expressions, custom event handlers or author-supplied rendering callbacks. The existing trusted-MDX boundary remains; validation must actually enforce accepted syntax, not assume a component map is a sandbox.
+- Interactive examples receive an approved named adapter with serializable validated inputs; no generic animation DSL or direct arbitrary engine execution from lesson text. Preserve independent simulator logic, deterministic frames, reduced motion, keyboard controls, and readable static equivalents. Reuse existing Assessment rather than create a second grading/session/persistence path.
+- Shared visual tokens: subdued yellow Consider, explicit textual label, readable contrast in both themes, normal prose typography and spacing, responsive wrapping. No mandatory icons, quantity quotas or color-only meaning. The exact appearance needs rendered review.
+- Cheap-model task card: lesson ID, objective/prerequisites, approved sources, independently solved transfer example, closest reference lesson, permitted syntax, allowed files and targeted checks. Content-only changes may touch the assigned draft, corresponding question data and original assets; shared component changes, dependencies, publication approvals and unrelated files are out of scope. If a required capability is absent, report it rather than inventing a workaround.
+- Acceptance: build one faithful caching lesson using these boundaries; verify valid/invalid syntax, static export, both themes, keyboard disclosure, mobile wrapping, no added hydration for static callouts, question grading/progress compatibility and draft exclusion. Use targeted local tests and routine comprehensive CI. Add the short verified syntax/example to the existing lesson skill after implementation; do not copy this entire design note into the skill.
+
 ## Checkpoint — publication milestone interrupted
 
 Remote main remains 5d71a2ece8feebc9ee22e56619a7635589e8d7ec; CI 49166806607 and Pages 49166806608 including verify-public-site passed. Codex reported locally implementing approved-only Caching export, neutral noindex retired simulator routes, three-browser caching exercises, and removal of excess catalog prefetch; the repeated synthetic scale measurement was interrupted by usage limits. No matching development branch was visible on remote at this check. Treat these as developer-reported local results, not independent verification. Resume the existing worktree, preserve uncommitted work, finish identical baseline/candidate measurements, integrate outstanding docs and push an exact review candidate; do not rebuild or deploy from an incomplete report.
