@@ -1,6 +1,6 @@
 ---
 name: stackwise-lesson
-description: Research, write, or revise a Stackwise Learn article in Markdown or MDX. Use for technical explanations, worked examples, diagrams, source attribution, and article metadata.
+description: Research, design, write, or revise a Stackwise Learn lesson in Markdown or MDX. Use for technical explanations, worked examples, diagrams, source attribution, and article metadata.
 ---
 
 # Stackwise lesson
@@ -9,8 +9,8 @@ Follow [AGENTS.md](../../../AGENTS.md) and the [article contribution workflow](.
 
 ## Instructional contract
 
-- Follow [the quality gate](../../../docs/content-quality.md). Audit/revise existing material first. Read only the requested task, schema and nearest relevant exemplar; avoid loading the entire roadmap.
-- Teach an observable skill, not a blog post. Use prerequisites, a clear rule/model, worked inputs/steps/expected results, limitations or common mistakes, and a meaningful check where appropriate. Keep the form flexible across math, algorithms and systems. Do not add visible dates, filler or fixed word quotas.
+- Follow [the quality gate](../../../docs/content-quality.md). Audit existing material first; weak legacy prose may be rewritten from scratch. Read only the requested task, schema and nearest relevant exemplar; avoid loading the entire roadmap.
+- Apply [backward design](../../../docs/content-quality.md#instructional-design-pilot): outcome and independently solved transfer task first, then intuition, rule, worked example, guided prediction with fading support, and retrieval/feedback. Keep the form flexible across subjects. Use concise curriculum titles; no visible dates, filler or fixed word quotas.
 - Routine writing can use a lower-cost model at Low/Medium effort with a compact task card; escalate uncertain claims. Independently verify code/traces and sources before publication. Never invent citations or examples.
 
 ## Research the lesson
@@ -24,8 +24,8 @@ Follow [AGENTS.md](../../../AGENTS.md) and the [article contribution workflow](.
 
 - Start with a concrete problem, introduce the governing rule, and walk through a small example. Show when a tradeoff changes or the model stops applying.
 - Keep snippets and sample inputs small enough to reproduce. Run code or trace it by hand. Label simplifications in an educational model and distinguish their costs from those of the underlying algorithm.
-- Prefer original diagrams that show a relationship, transition, or invariant. Give instructional images useful alternative text and inspect legibility at narrow widths.
-- Cite claims near the discussion or in a short source list. Before adapting any figure or text, check its source-specific license. Preserve required credit, license notices, and a description of changes in the appropriate metadata or asset. Link to the source if reuse rights are unclear.
+- Prefer original purposeful scenes or diagrams. Reuse LessonAnimation and verified engine frames for meaningful transitions; learner-controlled playback, reduced motion and static explanation are required. Reuse a connected scenario across related systems lessons when useful. No mandatory animation/narration. Check mobile legibility.
+- Cite claims near the discussion or in the references disclosure. Before adapting any figure or text, check its source-specific license. Preserve required credit, license notices, and a description of changes in the appropriate metadata or asset. Link to the source if reuse rights are unclear.
 
 ## Integrate and verify
 
