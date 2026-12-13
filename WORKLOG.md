@@ -4,6 +4,9 @@ Future work only. These proposals and deferred ideas require separate approval b
 
 ## Workflow and release quality
 
+- Implement the approved caching reference pilot and fail-closed publication policy in one bounded candidate. Only explicitly approved lessons belong on the public website. Keep 24 legacy lessons and related assets/tests in source, not the public curriculum. See [publication policy](docs/content-quality.md#public-publication-policy--approved-lessons-only) and [pilot](docs/caching-reference-pilot.md).
+- Investigate public WebKit lesson search failure: [run 49067739927](https://github.com/imad-shaikh/learning-platform/actions/runs/49067739927/job/150934157998), expected `1 shown` after filling caching, received no matching element. 367 tests passed, one failed. Check trace and readiness/state synchronization; do not assume same hydration cause or weaken assertions. Reproduce and fix before release.
+
 - Pilot the [research-backed instructional format](docs/content-quality.md#instructional-design-pilot) on one existing lesson (caching proposed) using first-use feedback. Design independent assessment before writing; rebuild weak prose rather than preserving blog structure. Use meaningful animated scenes and a connected system scenario where helpful, with static equivalents, guided prediction and transfer. Classify the remaining catalog before approving replacements.
 - Follow [content quality and authoring workflow](docs/content-quality.md): existing-material audit, verified examples, independent learner feedback, and low-context pilot before new content expansion.
 - Pilot the task router in AGENTS.md; measure actual usage, files read, review iterations and correctness. Improve scoped instructions only when real work exposes a gap.

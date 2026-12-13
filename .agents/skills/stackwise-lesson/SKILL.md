@@ -9,7 +9,7 @@ Follow [AGENTS.md](../../../AGENTS.md) and the [article contribution workflow](.
 
 ## Instructional contract
 
-- Follow [the quality gate](../../../docs/content-quality.md). Audit existing material first; weak legacy prose may be rewritten from scratch. Read only the requested task, schema and nearest relevant exemplar; avoid loading the entire roadmap.
+- Never publish an unapproved lesson or substantive unreviewed revision. Use the approved-only publication registry and test public export exclusion; preserve draft files and IDs. Follow [the quality gate](../../../docs/content-quality.md). Audit existing material first; weak legacy prose may be rewritten from scratch. Read only the requested task, schema and nearest relevant exemplar; avoid loading the entire roadmap.
 - Apply [backward design](../../../docs/content-quality.md#instructional-design-pilot): outcome and independently solved transfer task first, then intuition, rule, worked example, guided prediction with fading support, and retrieval/feedback. Keep the form flexible across subjects. Use concise curriculum titles; no visible dates, filler or fixed word quotas.
 - Routine writing can use a lower-cost model at Low/Medium effort with a compact task card; escalate uncertain claims. Independently verify code/traces and sources before publication. Never invent citations or examples.
 

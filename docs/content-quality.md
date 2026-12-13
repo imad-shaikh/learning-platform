@@ -2,6 +2,14 @@
 
 **Decision (2026-12-12):** Pause new educational content expansion after V3. The curriculum is a backlog, not a publishing quota. First audit the existing material, validate its examples and simulations, obtain independent learner feedback, and pilot a low-context authoring workflow. No content or infrastructure change is implied by this record.
 
+## Public publication policy — approved lessons only
+
+User decision: the real website should contain only lessons explicitly approved by the user. The caching reference prototype is the first approved instructional design (lesson 019); implementation and release checks remain outstanding. All other 24 legacy lessons are unapproved under this new policy, regardless of earlier technical or visual approvals. Keep their source, engines, banks, IDs and history for review. Do not infer approval from a passing test, an approved layout, or a previous deployment.
+
+Implement a small, fail-closed publication registry with explicit approved lesson identity and content revision/evidence. Separate approval to implement a prototype from approval of material that materially differs from it. The production build must derive public catalog, search, topic counts/order, breadcrumbs, recommendations, sitemap and lesson exports from the approved set. Do not emit unapproved prose in public pages, static data or client payloads, including contextual reference excerpts. Prefer a neutral unavailable page or a deliberate redirect for legacy URLs rather than rendering old lessons; preserve stable IDs and saved progress without clearing storage. No deletion or history rewrite. The public GitHub repository is not private; this is a website publication gate, not a confidentiality mechanism.
+
+For the first approved-only release, ship the verified caching reference implementation and keep unfinished linked learning modules out of public discovery until their instructional material is approved. Existing standalone simulations may be retained only where they do not expose unapproved lesson content or dead links; keep their code and independent tests regardless. Reconcile the public export, homepage, Playground and Practice links, empty topic states and cross-surface progress. Local development/test fixtures may expose drafts separately; do not publish draft routes or payloads. Test that a newly added unapproved lesson is absent by default, that old direct links cannot reveal its text, and that approval does not break route or progress compatibility. Do not use a client-only visibility filter.
+
 ## Gates before expansion
 
 1. Finish and visually approve the V3 workspaces. Preserve the shared header, static hosting, existing content IDs and progress. Use a stable review candidate for testing; no unfinished redesign on main.
