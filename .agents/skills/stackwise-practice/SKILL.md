@@ -15,7 +15,7 @@ Follow [AGENTS.md](../../../AGENTS.md) and the [question-bank contribution workf
 ## Start with the learning objective
 
 - Read the related lesson and `content/questions/types.ts`. Inspect the closest bank, such as `content/questions/binary-search-trees.ts` for traces or `content/questions/caching.ts` for operational outcomes.
-- Match difficulty to the taught concepts. Start with a short interpretation or trace, then vary the cases with predictions, misconceptions, or tradeoffs. Use [Scibly's assessment-design guidance](https://github.com/twe-nextgen/skills/blob/main/skills/assessment-design/SKILL.md) to test application as well as recall.
+- Design evidence for the learning objective before drafting explanations. Start with a short interpretation or trace, then vary cases with predictions, misconceptions, or tradeoffs. Include an independent unfamiliar transfer task; distinguish recall and application from speed-oriented future trivia. Do not equate attempted questions with mastery. Use [Scibly's assessment-design guidance](https://github.com/twe-nextgen/skills/blob/main/skills/assessment-design/SKILL.md) to test application as well as recall.
 - Make questions self-contained. State assumptions, provide one defensible answer, and make distractors reflect plausible mistakes. Explain why the answer follows and address the important misconception.
 - Use the lesson's notation and units in worked traces. State conventions that could change the answer, such as the sign of a balance factor.
 - Write original prompts and explanations. Verify every key using the lesson, a credible primary reference, or a reproducible engine case. Check attribution and any reuse terms before adapting external wording or assets.

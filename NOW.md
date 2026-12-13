@@ -1,5 +1,5 @@
 # Now
 
-- **Current** — `codex/stkwise-learn-redesign` includes production main at `b632b0b`. The Learn review candidate has the BST initialization fix and the focused topic-rail and lesson-progress accessibility fixes.
-- **Release gate** — Verify CI for the exact candidate and obtain release approval. After merging, verify GitHub Pages and the deployed cross-browser checks. [Prior WebKit failure](https://github.com/imad-shaikh/learning-platform/actions/runs/49058498236/job/150904466671) reproduced as an edit made before hydration.
-- **Next after review** — Run the first-use session and pilot the instructional format on one existing lesson before changing the curriculum. See [WORKLOG.md](WORKLOG.md).
+- **Current production** — Learn redesign merged at `8772763`; main CI passed and Pages deployed. Public verification [run 49067739927](https://github.com/imad-shaikh/learning-platform/actions/runs/49067739927) failed one WebKit lesson-search check (367 passed). Investigate actual cause.
+- **Approved next scope** — User approved the caching reference prototype and requires only explicitly approved lessons on the public website. Implement the [pilot](docs/caching-reference-pilot.md) and [publication policy](docs/content-quality.md#public-publication-policy--approved-lessons-only) together, retaining unapproved material in source and preserving IDs/progress. Do not publish old caching as if it were the approved revision.
+- **Gate** — Verify exact candidate CI and deployed public checks, review fidelity to approved prototype, keep curriculum expansion paused. Friend feedback deferred by user; collect when available. See [WORKLOG.md](WORKLOG.md).
