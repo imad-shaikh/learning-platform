@@ -53,7 +53,7 @@ test('Practice references open and close without losing an unanswered draft or f
   await summary.press('Enter')
   await expect(disclosure).toHaveAttribute('open', '')
   await expect(page.getByRole('link', { name: 'Read this section in Learn' })).toHaveAttribute('href', canonicalCachingSection)
-  await expect(page.getByText(/With cache-aside, an application checks the cache first/)).toBeVisible()
+  await expect(disclosure).toContainText('With cache-aside, the app checks the cache first.')
   await summary.click()
   await expect(correctChoice).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Check answer' }).click()

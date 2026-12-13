@@ -29,7 +29,7 @@ test('lesson rails use the same curriculum order as continuation and link the sh
   await expect(singleLesson.getByRole('link', { name: /Topic overview/ })).toHaveAttribute('href', /\/learn\/topic\/security\/$/)
 })
 
-test('the contents tracks scrolling and preserves real anchor history on short lessons', async ({ page }) => {
+test('the caching contents tracks scrolling and preserves real anchor history', async ({ page }) => {
   await page.goto('./learn/019/')
   const toc = page.getByRole('navigation', { name: 'Table of contents' })
   const link = (name: string) => toc.getByRole('link', { name })
@@ -43,6 +43,15 @@ test('the contents tracks scrolling and preserves real anchor history on short l
   await expect(page).toHaveURL(/\/learn\/019\/$/)
   await page.goForward()
   await expect(page).toHaveURL(/#a-common-pattern$/)
+})
+
+test('a short lesson still provides a working table of contents', async ({ page }) => {
+  await page.goto('./learn/014/')
+  const contents = page.getByRole('navigation', { name: 'Table of contents' })
+  await expect(contents.getByRole('link')).toHaveCount(2)
+  await contents.getByRole('link', { name: 'REST as a Convention' }).click()
+  await expect(page).toHaveURL(/#rest-as-a-convention$/)
+  await expect(page.locator('#rest-as-a-convention')).toBeInViewport()
 })
 
 test('AVL rotation supports keyboard steps, reset, and on-demand playback with reduced motion', async ({ page }) => {
