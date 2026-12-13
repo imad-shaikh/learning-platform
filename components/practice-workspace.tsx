@@ -31,8 +31,8 @@ export function PracticeWorkspace({ module, navigatorModules, questions, referen
             <Assessment questions={questions} session={session} promptId="practice-title"
               completionHeading="You finished this question bank." focusOnEntry
               links={session.complete ? <>
-                <Link href={`/learn/${module.articleId}`} className="button button-secondary">Read the lesson</Link>
-                {module.simulationHref && <Link href={module.simulationHref} className="text-link">Open simulation</Link>}
+                <Link prefetch={false} href={`/learn/${module.articleId}`} className="button button-secondary">Read the lesson</Link>
+                {module.simulationHref && <Link prefetch={false} href={module.simulationHref} className="text-link">Open simulation</Link>}
               </> : undefined}
               reference={question && section && <PracticeReference key={question.id} section={section} note={reference?.note} />} />
           </div>

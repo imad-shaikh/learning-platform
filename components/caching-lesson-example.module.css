@@ -94,5 +94,8 @@
 
 @media (max-width: 420px) {
   .table { font-size: 12px; }
-  .table th, .table td { padding-inline: 3px; overflow-wrap: normal; word-break: normal; }
+  :global(.prose-content) .exercise .table :is(th, td) {
+    padding-inline: 3px;
+    overflow-wrap: normal;
+  }
 }

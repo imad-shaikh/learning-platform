@@ -86,7 +86,7 @@ export function TopicExplorer({
       <div className={styles.explorerPanel} id={id} data-mobile-open={mobileOpen}>
         <nav aria-label="Lesson topics">
           <p className={styles.explorerTitle}>Topics</p>
-          <Link href="/learn" className={styles.allLessons} aria-current={currentOverview ? 'page' : undefined}>
+          <Link href="/learn" prefetch={false} className={styles.allLessons} aria-current={currentOverview ? 'page' : undefined}>
             <ExplorerIcon type="folder" /><span>All lessons</span><small>{lessons.length}</small>
           </Link>
           <ul className={styles.folders}>

@@ -29,5 +29,5 @@ function InlineAssessment({ moduleId, practiceHref, questions, scope, anchorId }
 }) {
   const session = useQuizSession(moduleId, questions, scope)
   return <Assessment questions={questions} session={session} anchorId={anchorId} className={styles.inline}
-    links={<Link href={practiceHref} className="text-link">Continue in Practice</Link>} />
+    links={<Link prefetch={false} href={practiceHref} className="text-link">Continue in Practice</Link>} />
 }

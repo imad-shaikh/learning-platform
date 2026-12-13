@@ -35,7 +35,7 @@ const number = (value: number) => String(value).padStart(2, '0')
 
 export function LessonTopicBreadcrumb() {
   const { topic } = useContext(LessonContext)
-  return topic ? <Link href={learnBrowseHref(topic.slug)}>{topic.label}</Link> : null
+  return topic ? <Link prefetch={false} href={learnBrowseHref(topic.slug)}>{topic.label}</Link> : null
 }
 
 export function LessonPosition({ linkedHeader }: { linkedHeader: boolean }) {
@@ -43,7 +43,7 @@ export function LessonPosition({ linkedHeader }: { linkedHeader: boolean }) {
   return (
     <>
       {topic && !linkedHeader && <nav className={styles.breadcrumb} aria-label="Lesson breadcrumb">
-        <Link href="/learn">Learn</Link><span aria-hidden="true">/</span><Link href={learnBrowseHref(topic.slug)}>{topic.label}</Link>
+        <Link prefetch={false} href="/learn">Learn</Link><span aria-hidden="true">/</span><Link prefetch={false} href={learnBrowseHref(topic.slug)}>{topic.label}</Link>
       </nav>}
       {topic && index >= 0 && <p className={styles.lessonPosition}>Lesson {number(index + 1)} / {number(topic.lessons.length)}</p>}
     </>
@@ -64,12 +64,12 @@ export function LessonRails({ headings }: { headings: ArticleHeading[] }) {
       </div>
       {topic && <aside id={topicPanel} className={styles.topicRail} data-expanded={open === 'topic'}>
         <nav aria-label="Topic lessons">
-          <Link className={styles.railBack} href={browseHref ?? '/learn'}>{browseHref ? '← Back to search results' : '← All topics'}</Link>
-          <Link className={styles.railTopic} href={learnBrowseHref(topic.slug)}>{topic.label}</Link>
+          <Link prefetch={false} className={styles.railBack} href={browseHref ?? '/learn'}>{browseHref ? '← Back to search results' : '← All topics'}</Link>
+          <Link prefetch={false} className={styles.railTopic} href={learnBrowseHref(topic.slug)}>{topic.label}</Link>
           <p className={styles.railCount}>{topic.lessons.length} {topic.lessons.length === 1 ? 'lesson' : 'lessons'}</p>
           <ol className={styles.railLessons}>
             {topic.lessons.map((lesson, position) => <li key={lesson.id}>
-              <Link href={`/learn/${lesson.id}`} prefetch={false} aria-label={lesson.title} aria-current={lesson.id === id ? 'page' : undefined}>
+              <Link prefetch={false} href={`/learn/${lesson.id}`} aria-label={lesson.title} aria-current={lesson.id === id ? 'page' : undefined}>
                 <span aria-hidden="true">{number(position + 1)}</span>{lesson.title.split(': ')[0]}
               </Link>
             </li>)}
@@ -89,10 +89,10 @@ export function LessonNeighbors() {
   const overview = learnBrowseHref(topic.slug)
   return (
     <nav className={styles.neighbors} aria-label={`${topic.label} lesson navigation`}>
-      {previous || next ? <Link href={previous ? `/learn/${previous.id}` : overview}>
+      {previous || next ? <Link prefetch={false} href={previous ? `/learn/${previous.id}` : overview}>
         <small>{previous ? '← Previous lesson' : '← Back'}</small><span>{previous?.title ?? 'Topic overview'}</span>
       </Link> : <span />}
-      <Link href={next ? `/learn/${next.id}` : overview}>
+      <Link prefetch={false} href={next ? `/learn/${next.id}` : overview}>
         <small>{next ? 'Next lesson →' : 'End of topic →'}</small><span>{next?.title ?? 'Topic overview'}</span>
       </Link>
     </nav>

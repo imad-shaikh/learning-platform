@@ -7,7 +7,7 @@ import { ThemeToggle } from '@/components/theme-toggle'
 export function SiteHeader({ active, sectionHome }: { active: BrandSection; sectionHome?: boolean }) {
   return (
     <header className="site-header">
-      <Link href="/" className="brand-lockup" aria-label={`${brand.name} home`}>
+      <Link prefetch={false} href="/" className="brand-lockup" aria-label={`${brand.name} home`}>
         <StackMark />
         {brand.name}
       </Link>
