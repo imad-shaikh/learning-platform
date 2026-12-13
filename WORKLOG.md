@@ -2,6 +2,16 @@
 
 Future work only. These proposals and deferred ideas require separate approval before implementation.
 
+## Product priority — consolidation, then multiplayer
+
+User direction (2026-12-13): build stkwise as a substantive engineering portfolio project, not primarily a large article catalog. Finish a bounded consolidation pass, establish a low-risk authoring path, then prioritize a real online multiplayer feature. Do not delay the multiplayer design until all legacy drafts are rebuilt or every planned track is populated. Keep unapproved content out of production.
+
+Consolidation exit criteria: one shared assessment presentation/controller; consistent shared layout/navigation/control primitives where behavior truly overlaps; a fail-closed publication registry; the approved caching reference implemented and verified; a repeatable content-only task card with schema/example/targeted checks; resolved public browser regressions and verified release; prioritized audit findings with nonblocking cleanup deferred. No target of zero duplicated lines or arbitrary code-size metrics. Preserve intentional surface differences and avoid speculative frameworks. Codex is currently assigned the bounded assessment consolidation and maintainability audit; other changes require their own integration review.
+
+After this gate: run a small low-cost, provider-neutral authoring pilot on an approved draft; independently verify its accuracy and get user approval before publication. Content drafting may then proceed in parallel with multiplayer engineering. Prioritize private two-player trivia as the first online vertical slice, with a separately reviewed architecture, threat model and operating budget. See [games roadmap](docs/games-roadmap.md). No backend provider, paid service, or deployment is approved by this direction alone.
+
+Collect reproducible engineering evidence for eventual resume/LinkedIn use: architecture decisions, deterministic test fixtures, two independent browser sessions, failure/reconnect behavior, load-test configuration and results (latency percentiles, concurrency, error rates), deployment and real usage when available. Do not claim scale, users, performance, or learning impact that has not been measured. The student AI subscription is an authoring tool, not a runtime dependency; keep the platform provider-neutral.
+
 ## Workflow and release quality
 
 - Implement the approved caching reference pilot and fail-closed publication policy in one bounded candidate. Only explicitly approved lessons belong on the public website. Keep 24 legacy lessons and related assets/tests in source, not the public curriculum. See [publication policy](docs/content-quality.md#public-publication-policy--approved-lessons-only) and [pilot](docs/caching-reference-pilot.md).
@@ -33,7 +43,7 @@ Future work only. These proposals and deferred ideas require separate approval b
 
 ### Educational games and multiplayer
 
-- Educational browser games and eventual online multiplayer are long-term product goals, not current implementation tasks. First-priority game: friend-vs-friend trivia with topic selection, 10 questions per player, 60 seconds and negative scoring for wrong answers. See [games roadmap](docs/games-roadmap.md) for pilot candidates, architecture boundaries, reference-project findings and staged infrastructure options. No new libraries, navigation section, account system or paid service until explicitly approved.
+- Online multiplayer is the next major engineering product milestone after the bounded consolidation and publication/authoring gates; not the current implementation task. First-priority game: friend-vs-friend trivia with topic selection, 10 questions per player, 60 seconds and negative scoring for wrong answers. See [games roadmap](docs/games-roadmap.md) for pilot candidates, architecture boundaries, reference-project findings and staged infrastructure options. No new libraries, navigation section, account system or paid service until explicitly approved.
 
 ### AI assistance, accounts, and infrastructure
 
