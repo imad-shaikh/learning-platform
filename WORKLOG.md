@@ -4,6 +4,7 @@ Future work only. These proposals and deferred ideas require separate approval b
 
 ## Workflow and release quality
 
+- Use the approved Learn layout for the later instructional-material pass. Pilot one existing lesson with learner feedback before revising the catalog or expanding the curriculum.
 - Follow [content quality and authoring workflow](docs/content-quality.md): existing-material audit, verified examples, independent learner feedback, and low-context pilot before new content expansion.
 - Pilot the task router in AGENTS.md; measure actual usage, files read, review iterations and correctness. Improve scoped instructions only when real work exposes a gap.
 - Extend existing preservation, accessibility, and browser coverage as content grows. Consider content snapshots, URL-mapping checks, and lightweight Lighthouse thresholds. Investigate measured unused JavaScript (about 28–29 KiB) and variable Learn/Practice load performance before changing client code.

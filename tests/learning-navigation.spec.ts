@@ -48,8 +48,8 @@ async function expectCachingHeader(page: Page, active: Mode) {
 }
 
 async function setNavigatorExpanded(page: Page, mode: Mode, width: number, expanded: boolean) {
-  if (mode === 'Learn' && width <= 800) {
-    const toggle = page.getByRole('button', { name: 'Browse topics', exact: true })
+  if (mode === 'Learn' && width <= 700) {
+    const toggle = page.getByRole('button', { name: 'Topic lessons', exact: true })
     if (await toggle.getAttribute('aria-expanded') !== String(expanded)) await toggle.click()
     await expect(toggle).toHaveAttribute('aria-expanded', String(expanded))
   } else if (mode !== 'Learn' && width <= 720) {
@@ -60,8 +60,10 @@ async function setNavigatorExpanded(page: Page, mode: Mode, width: number, expan
     await expect(trigger).toHaveAttribute('aria-expanded', String(expanded))
     if (expanded) await expect(drawer).toBeVisible()
     else await expect(drawer).toBeHidden()
+  } else if (mode === 'Learn') {
+    await expect(page.getByRole('navigation', { name: 'Topic lessons' })).toBeVisible()
   } else {
-    const target = { Learn: 'Systems lessons', Experiment: 'visualizer navigator', Practice: 'practice navigator' }[mode]
+    const target = { Experiment: 'visualizer navigator', Practice: 'practice navigator' }[mode]
     const state = page.getByRole('button', { name: `${expanded ? 'Collapse' : 'Expand'} ${target}`, exact: true })
     const opposite = page.getByRole('button', { name: `${expanded ? 'Expand' : 'Collapse'} ${target}`, exact: true })
     await expect(state.or(opposite)).toBeVisible()
@@ -227,7 +229,7 @@ test.describe('Mobile anchor clearance', () => {
 
   test('BST table of contents scrolls its target clear of the header', async ({ page }) => {
     await page.goto('.' + bstLesson)
-    await page.getByText('On this page', { exact: true }).click()
+    await page.getByRole('button', { name: 'On this page', exact: true }).click()
     const section = page.getByRole('navigation', { name: 'Table of contents' })
       .getByRole('link', { name: 'Balanced and skewed shapes', exact: true })
     await section.click()
@@ -328,7 +330,7 @@ test('Caching publication date is machine-readable and absent from the lesson an
   await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute('content', /^2026-10-20(?:T|$)/)
 
   await page.goto('./learn/')
-  const card = page.locator('.article-card').filter({
+  const card = page.locator('.lesson-row').filter({
     has: page.getByRole('link', { name: 'Caching in System Design: When and Why It Helps', exact: true }),
   })
   await expect(card).toBeVisible()
