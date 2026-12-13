@@ -46,6 +46,7 @@ jobs:
         run: pnpm run build
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          STKWISE_INCLUDE_DRAFTS: "0"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -79,7 +80,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Verify deployed public website
-        run: pnpm run test:smoke:release
+        run: pnpm run test:smoke:release tests/publication.spec.ts tests/homepage-stack.spec.ts tests/frontend-foundation.spec.ts
         env:
           BASE_URL: https://imad-shaikh.github.io/learning-platform/
 

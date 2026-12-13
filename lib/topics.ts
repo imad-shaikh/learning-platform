@@ -83,3 +83,5 @@ export function topicsForTags(tags: string[]): TopicSlug[] {
 export function topicLabel(slug: TopicSlug) {
   return getTopic(slug)?.label ?? slug
 }
+
+export const learnTopicHref = (slug: TopicSlug) => `/learn/topic/${slug}`

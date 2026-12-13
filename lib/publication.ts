@@ -1,0 +1,48 @@
+import { articleSources } from '@/content/manifest'
+import { approvedLessons, type LessonApproval } from '@/content/publication'
+import { getArticles, getCurriculum, getTopicArticles, type ArticleCard } from '@/lib/content'
+import { learningModules, summarizeModule } from '@/lib/modules'
+import type { TopicSlug } from '@/lib/topics'
+
+export function approvedArticleIds(
+  sources: readonly { id: string; revision: string }[],
+  approvals: Readonly<Record<string, LessonApproval>>,
+) {
+  return new Set(sources.filter(({ id, revision }) => {
+    const approval = Object.hasOwn(approvals, id) ? approvals[id] : undefined
+    return approval?.revision === revision && Boolean(approval.evidence.trim())
+  }).map(({ id }) => id))
+}
+
+// This build-only switch is used by the internal regression export. Pages builds with it off.
+const approvedIds = process.env.STKWISE_INCLUDE_DRAFTS === '1'
+  ? new Set(articleSources.map(({ id }) => id))
+  : approvedArticleIds(articleSources, approvedLessons)
+
+const lessons = getArticles().filter(({ id }) => approvedIds.has(id))
+const lessonById = new Map(lessons.map((lesson) => [lesson.id, lesson]))
+const curriculum = getCurriculum(lessons).filter(({ lessonIds }) => lessonIds.length > 0)
+const publicModules = learningModules.filter(({ articleId }) => approvedIds.has(articleId)).map((module) => ({
+  ...module,
+  companionLesson: module.companionLesson && approvedIds.has(module.companionLesson.articleId) ? module.companionLesson : undefined,
+  questions: module.questions.filter(({ lessonId }) => approvedIds.has(lessonId ?? module.articleId)),
+}))
+const moduleById = new Map(publicModules.map((module) => [module.id, module]))
+const moduleByLesson = new Map(publicModules.flatMap((module) => [
+  [module.articleId, module] as const,
+  ...(module.companionLesson ? [[module.companionLesson.articleId, module] as const] : []),
+]))
+
+export const publicCatalog = {
+  lessonIds: [...approvedIds],
+  lesson: (id: string) => lessonById.get(id),
+  cards: lessons.map(({ id, title, description, tags, topics }): ArticleCard => ({ id, title, description, tags, topics })),
+  curriculum,
+  topicSlugs: curriculum.map(({ slug }) => slug),
+  topicLessons: (slug: TopicSlug) => getTopicArticles(slug, lessons),
+  modules: publicModules,
+  module: (id: string) => moduleById.get(id),
+  moduleForLesson: (id: string) => moduleByLesson.get(id),
+  navigators: publicModules.filter(({ questions }) => questions.length > 0).map(summarizeModule),
+  visualizers: publicModules.filter(({ simulationHref }) => simulationHref).map(({ questions, ...module }) => module),
+}

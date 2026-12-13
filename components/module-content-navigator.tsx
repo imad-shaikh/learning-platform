@@ -6,25 +6,23 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { topics } from '@/lib/topics'
 import { loadModuleProgress, questionProgress, type ModuleProgress } from '@/lib/progress'
 import { browserProgressStorage, subscribeBrowserProgress } from '@/lib/progress-storage'
-import type { LearningModuleSummary } from '@/lib/modules'
+import type { LearningModuleLink, LearningModuleSummary } from '@/lib/modules'
 import practiceStyles from './practice-library.module.css'
 
 type NavigatorKind = 'visualizer' | 'practice'
 
 type ModuleContentNavigatorProps = {
-  modules: LearningModuleSummary[]
   currentModuleId: string
-  kind: NavigatorKind
-}
+} & ({ kind: 'visualizer'; modules: LearningModuleLink[] } | { kind: 'practice'; modules: LearningModuleSummary[] })
 
 const preferenceKey = (kind: NavigatorKind) => `stackwise:${kind}-navigator-collapsed`
 
-function hrefFor(module: LearningModuleSummary, kind: NavigatorKind) {
+function hrefFor(module: LearningModuleLink, kind: NavigatorKind) {
   return kind === 'visualizer' ? module.simulationHref : module.practiceHref
 }
 
-function itemDescription(module: LearningModuleSummary, kind: NavigatorKind, progress?: ModuleProgress) {
-  if (kind === 'visualizer') return module.description
+function itemDescription(module: LearningModuleLink | LearningModuleSummary, progress?: ModuleProgress) {
+  if (!('questionIds' in module)) return module.description
 
   const { attempted, correct } = questionProgress(progress, module.questionIds)
   if (attempted === 0) return `${module.questionIds.length} questions · Start`
@@ -133,11 +131,11 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
             {group.modules.map((module) => {
               const active = module.id === currentModule?.id
               return (
-                <Link key={module.id} href={hrefFor(module, kind)!}
+                <Link key={module.id} href={hrefFor(module, kind)!} prefetch={false}
                   className={active ? 'content-navigator-item content-navigator-item-active' : 'content-navigator-item'}
                   aria-current={active ? 'page' : undefined} onClick={mobile ? () => setMobileOpen(false) : undefined}>
                   <span>{module.title}</span>
-                  {kind === 'practice' && <small>{itemDescription(module, kind, progressByModule[module.id])}</small>}
+                  {kind === 'practice' && <small>{itemDescription(module, progressByModule[module.id])}</small>}
                 </Link>
               )
             })}

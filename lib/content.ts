@@ -1,4 +1,4 @@
-import { articleIds, articleSources, type ArticleId, type AssetProvenance } from '@/content/manifest'
+import { articleSources, type ArticleId, type AssetProvenance } from '@/content/manifest'
 import { getArticleIllustration } from '@/lib/article-illustrations'
 import { topics, topicsForTags, type TopicSlug } from '@/lib/topics'
 
@@ -16,6 +16,8 @@ export type ArticleMeta = {
   sources?: string[]
   assetProvenance?: AssetProvenance
 }
+
+export type ArticleCard = Pick<ArticleMeta, 'id' | 'title' | 'description' | 'tags' | 'topics'>
 
 export type Article = ArticleMeta & {
   source: string
@@ -89,17 +91,13 @@ export function getArticles(options?: { topic?: TopicSlug; limit?: number }) {
   return options?.limit ? filtered.slice(0, options.limit) : filtered
 }
 
-export function getArticleCards(): ArticleMeta[] {
-  return allArticles.map(({ source, ...preview }) => preview)
-}
-
-export function getTopicArticles(topic: TopicSlug) {
+export function getTopicArticles(topic: TopicSlug, articles: readonly Article[] = allArticles) {
   const startingId = topics.find(({ slug }) => slug === topic)?.startingArticleId
-  return allArticles.filter((article) => article.topics.includes(topic)).sort((a, b) => compareTopicArticles(a, b, startingId))
+  return articles.filter((article) => article.topics.includes(topic)).sort((a, b) => compareTopicArticles(a, b, startingId))
 }
 
-export function getCurriculum() {
-  return topics.map(({ slug }) => ({ slug, lessonIds: getTopicArticles(slug).map(({ id }) => id) }))
+export function getCurriculum(articles: readonly Article[] = allArticles) {
+  return topics.map(({ slug }) => ({ slug, lessonIds: getTopicArticles(slug, articles).map(({ id }) => id) }))
 }
 
 export type ArticleHeading = {
@@ -190,12 +188,4 @@ export function getArticle(id: string) {
 
 export function getArticleBySlug(slug: string) {
   return allArticles.find((article) => article.slug === slug)
-}
-
-export function getArticleIds() {
-  return [...articleIds]
-}
-
-export function getArticleCount() {
-  return allArticles.length
 }

@@ -1,14 +1,21 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { CachingPlayground } from '@/components/caching-playground'
-import { cachingModule, learningModules, summarizeModule, visualizerData } from '@/lib/modules'
+import { visualizerData } from '@/lib/modules'
+import { publicCatalog } from '@/lib/publication'
 import { sitePath } from '@/lib/site'
 
-export const metadata: Metadata = {
-  title: 'Caching simulation',
-  description: 'Experiment with cache hits, misses, capacity, and LRU eviction in a deterministic cache model.',
-  alternates: { canonical: sitePath('/playground/caching/') },
+const module = publicCatalog.module('caching')
+
+export function generateMetadata(): Metadata {
+  return module ? {
+    title: 'Caching simulation',
+    description: 'Experiment with cache hits, misses, capacity, and LRU eviction in a deterministic cache model.',
+    alternates: { canonical: sitePath('/playground/caching/') },
+  } : {}
 }
 
 export default function CachingPlaygroundPage() {
-  return <CachingPlayground {...visualizerData(cachingModule, learningModules.map(summarizeModule))} />
+  if (!module?.simulationHref) notFound()
+  return <CachingPlayground {...visualizerData(module, publicCatalog.visualizers)} />
 }

@@ -51,7 +51,7 @@ export function PracticeLibrary({ modules }: { modules: LearningModuleSummary[] 
       {resume && (
         <aside className={styles.resume} aria-labelledby="resume-practice">
           <div><h2 id="resume-practice">Resume {resume.module.title.toLowerCase()}</h2><p>{resume.attempted} of {resume.total} questions attempted</p></div>
-          <Link href={resume.module.practiceHref} className="button button-primary">Resume practice <ArrowUpRight /></Link>
+          <Link prefetch={false} href={resume.module.practiceHref} className="button button-primary">Resume practice <ArrowUpRight /></Link>
         </aside>
       )}
       <section aria-labelledby="practice-list-title">
@@ -73,13 +73,13 @@ export function PracticeLibrary({ modules }: { modules: LearningModuleSummary[] 
                   <article className={styles.row} key={module.id}>
                     <div className={styles.copy}>
                       <h3>{module.title}</h3>
-                      <p>{total} questions <span aria-hidden="true">·</span> <Link href={`/learn/${module.articleId}`}>Read lesson</Link></p>
+                      <p>{total} questions <span aria-hidden="true">·</span> <Link prefetch={false} href={`/learn/${module.articleId}`}>Read lesson</Link></p>
                     </div>
                     <div className={styles.progress}>
                       <progress aria-label={`${module.title} questions attempted`} value={attempted} max={total} />
                       <span>{attempted ? `${attempted}/${total} attempted · ${correct} correct` : 'Not started'}</span>
                     </div>
-                    <Link href={module.practiceHref} className={styles.action}>{action} <ArrowUpRight /></Link>
+                    <Link prefetch={false} href={module.practiceHref} className={styles.action}>{action} <ArrowUpRight /></Link>
                   </article>
                 ))}
               </div>

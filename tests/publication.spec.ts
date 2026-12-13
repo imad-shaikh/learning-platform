@@ -1,0 +1,108 @@
+import { expect, test } from '@playwright/test'
+
+test.describe('approved publication @publication', () => {
+  test('shows only reviewed material across discovery, search, and the sitemap', async ({ page, request }) => {
+    await page.goto('./learn/')
+    await expect(page.getByRole('status')).toHaveText('1 shown')
+    await expect(page.getByRole('navigation', { name: 'Topic overviews' }).getByRole('link')).toHaveCount(1)
+    await page.getByRole('navigation', { name: 'Topic overviews' }).getByRole('link', { name: /Systems/ }).click()
+    await expect(page).toHaveURL(/\/learn\/topic\/systems\/$/)
+    await expect(page.getByRole('status')).toHaveText('1 shown')
+
+    const search = page.getByRole('searchbox', { name: 'Search lessons' })
+    await search.fill('load balancing')
+    await expect(page.getByRole('status')).toHaveText('0 shown')
+    await search.fill('caching')
+    await expect(page.getByRole('status')).toHaveText('1 shown')
+    await page.getByRole('region', { name: 'Search results' }).getByRole('link', { name: /Caching in System Design/ }).click()
+    await expect(page).toHaveURL(/\/learn\/019\/$/)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/learning-platform\/learn\/019\/$/)
+
+    const xml = await (await request.get('./sitemap.xml')).text()
+    expect(xml.match(/\/learn\/(?!topic\/)[^/]*\/<\/loc>/g)).toEqual(['/learn/019/</loc>'])
+    expect(xml).toContain('/learn/topic/systems/</loc>')
+    expect(xml).not.toMatch(/\/learn\/topic\/(?!systems\/)|\/(?:practice|playground)\/(?:binary-search-trees|load-balancing)\//)
+  })
+
+  test('withdraws old routes and keeps the approved cache learning journey connected', async ({ page, request }) => {
+    for (const route of ['learn/020/', 'learn/avl-trees/', 'practice/binary-search-trees/', 'learn/020/index.txt']) {
+      const response = await request.get('./' + route)
+      expect(response.status(), route).toBe(404)
+    }
+    // Older simulator URLs still resolve to a neutral static fallback on Pages.
+    await page.goto('./playground/load-balancing/')
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    await expect(page.getByRole('heading', { name: 'Load Balancing Simulator' })).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Simulation workspace' })).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Check your understanding' })).toHaveCount(0)
+
+    await page.goto('./playground/')
+    await expect(page.getByRole('link', { name: /Open visualizer:/ })).toHaveCount(1)
+    await page.getByRole('link', { name: 'Open visualizer: Caching' }).click()
+    await expect(page.getByRole('heading', { name: 'Caching Simulator' })).toBeVisible()
+    await page.getByRole('navigation', { name: 'Caching module navigation' }).getByRole('link', { name: 'Practice' }).click()
+
+    const choice = page.getByRole('button', { name: /^A The value is served from the cache/ })
+    await choice.click()
+    await page.getByRole('button', { name: 'Check answer' }).click()
+    await expect(page.getByRole('status')).toContainText('Correct.')
+    await page.getByText('Lesson reference', { exact: true }).click()
+    await page.getByRole('link', { name: 'Read this section in Learn' }).click()
+    await expect(page).toHaveURL(/\/learn\/019\/#a-common-pattern$/)
+    await page.goBack()
+    await expect(page.getByRole('img', { name: /^1 of 6 questions attempted · 1 correct/ })).toBeVisible()
+
+    await page.goto('./practice/')
+    await expect(page.getByRole('status')).toHaveText('1 shown')
+    await expect(page.getByRole('heading', { name: 'Resume caching' })).toBeVisible()
+  })
+
+  test('lets learners predict and verify the caching reference by tracing the real engine', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('./learn/019/')
+
+    const read = page.getByTestId('caching-read-path')
+    await expect(read.getByRole('status')).toContainText('Bypass the cache')
+    await read.getByRole('button', { name: 'Next step' }).click()
+    await expect(read.getByRole('status')).toContainText('First cached lookup')
+    await read.getByRole('button', { name: 'Next step' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(read.getByRole('status')).toContainText('Repeat lookup')
+    await expect(read.getByText('0 database reads this request', { exact: false })).toBeVisible()
+
+    const trace = page.getByTestId('caching-lru-trace')
+    for (const key of ['A', 'B', 'A']) await trace.getByRole('button', { name: `Request ${key}` }).click()
+    await expect(trace.getByRole('button', { name: 'Request C' })).toBeDisabled()
+    await trace.getByRole('button', { name: 'B', exact: true }).click()
+    await trace.getByRole('button', { name: 'Request C' }).click()
+    await expect(trace.getByRole('status')).toContainText('C misses and evicts B')
+    await expect(trace.getByText('61.25 ms', { exact: false })).toBeVisible()
+
+    const comparison = page.getByTestId('caching-capacity-comparison')
+    await expect(comparison.getByRole('table')).toHaveCount(0)
+    await comparison.getByRole('button', { name: 'Hit', exact: true }).click()
+    await expect(comparison.getByRole('cell', { name: '65 ms' })).toBeVisible()
+    await expect(comparison.getByRole('cell', { name: '50 ms' })).toBeVisible()
+    const freshness = page.getByTestId('caching-freshness')
+    await freshness.getByRole('button', { name: '$25' }).click()
+    await expect(freshness.getByRole('status')).toContainText('cached $20 copy')
+
+    const transfer = page.getByTestId('caching-independent-task')
+    const order = transfer.getByLabel('Final order (MRU first)')
+    await order.fill('Y, X')
+    await transfer.getByLabel('Hit rate (%)').fill('20')
+    await transfer.getByLabel('Evictions').fill('2')
+    await transfer.getByLabel('Mean latency (ms)').fill('65')
+    await transfer.getByRole('button', { name: 'Check answers' }).click()
+    await expect(order).toHaveAttribute('aria-invalid', 'true')
+    await expect(transfer.getByText('Correct.', { exact: true })).toHaveCount(3)
+    await order.fill('X, Y')
+    await transfer.getByRole('button', { name: 'Check answers' }).click()
+    await expect(transfer.getByText('Correct.', { exact: true })).toHaveCount(4)
+    await expect(transfer.getByRole('table')).toBeHidden()
+    await transfer.getByText('Show worked solution').click()
+    await expect(transfer.getByRole('table')).toBeVisible()
+    await expect(page.locator('html')).toHaveJSProperty('scrollWidth', 320)
+  })
+})

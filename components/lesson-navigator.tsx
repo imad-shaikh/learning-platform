@@ -6,7 +6,7 @@ import { ArticleToc } from '@/components/article-toc'
 import { ChevronDown } from '@/components/control-icons'
 import { learnBrowseHref, readLearnBrowse } from '@/components/topic-explorer'
 import type { ArticleHeading, ArticleMeta } from '@/lib/content'
-import type { Topic } from '@/lib/topics'
+import type { Topic, TopicSlug } from '@/lib/topics'
 import styles from './learn-layout.module.css'
 
 export type LessonTopic = {
@@ -18,13 +18,14 @@ export type LessonTopic = {
 const emptyBrowse = { topic: undefined, query: '' }
 const LessonContext = createContext<{ id: string; topic?: LessonTopic; index: number; browseHref?: string }>({ id: '', index: -1 })
 
-export function LessonTopicContext({ id, topics, children }: { id: string; topics: LessonTopic[]; children: ReactNode }) {
+export function LessonTopicContext({ id, topics, availableTopics, children }: { id: string; topics: LessonTopic[]; availableTopics: readonly TopicSlug[]; children: ReactNode }) {
   const [browse, setBrowse] = useState<ReturnType<typeof readLearnBrowse>>(emptyBrowse)
   useEffect(() => setBrowse(readLearnBrowse()), [id])
   const topic = topics.find(({ slug }) => slug === browse.topic) ?? topics[0]
+  const browseTopic = browse.topic && availableTopics.includes(browse.topic) ? browse.topic : undefined
   const index = topic?.lessons.findIndex((lesson) => lesson.id === id) ?? -1
   return (
-    <LessonContext.Provider value={{ id, topic, index, browseHref: browse.query.trim() ? learnBrowseHref(browse.topic, browse.query) : undefined }}>
+    <LessonContext.Provider value={{ id, topic, index, browseHref: browse.query.trim() ? learnBrowseHref(browseTopic, browse.query) : undefined }}>
       {children}
     </LessonContext.Provider>
   )
@@ -68,7 +69,7 @@ export function LessonRails({ headings }: { headings: ArticleHeading[] }) {
           <p className={styles.railCount}>{topic.lessons.length} {topic.lessons.length === 1 ? 'lesson' : 'lessons'}</p>
           <ol className={styles.railLessons}>
             {topic.lessons.map((lesson, position) => <li key={lesson.id}>
-              <Link href={`/learn/${lesson.id}`} aria-label={lesson.title} aria-current={lesson.id === id ? 'page' : undefined}>
+              <Link href={`/learn/${lesson.id}`} prefetch={false} aria-label={lesson.title} aria-current={lesson.id === id ? 'page' : undefined}>
                 <span aria-hidden="true">{number(position + 1)}</span>{lesson.title.split(': ')[0]}
               </Link>
             </li>)}
