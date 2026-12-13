@@ -9,8 +9,11 @@ import { getTopic, topicLabel, type Topic } from '@/lib/topics'
 import styles from './learn-layout.module.css'
 
 function SearchLocation({ restore }: { restore: (query: string) => void }) {
-  const query = useSearchParams().get('q') ?? ''
-  useEffect(() => restore(query), [query, restore])
+  const searchParams = useSearchParams()
+  useEffect(() => {
+    // Read the live URL so a pending router update cannot restore an older edit.
+    restore(new URLSearchParams(window.location.search).get('q') ?? '')
+  }, [searchParams, restore])
   return null
 }
 
@@ -34,7 +37,7 @@ export function LearnLibrary({ articles, curriculum, topic, children }: {
   topic?: Topic
   children?: ReactNode
 }) {
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState<string | null>(null)
   const topicSlug = topic?.slug
   const restoreQuery = useCallback((value: string) => {
     setQuery(value)
@@ -49,7 +52,7 @@ export function LearnLibrary({ articles, curriculum, topic, children }: {
     window.history.replaceState(null, '', url)
   }
 
-  const normalized = query.trim().toLowerCase()
+  const normalized = query?.trim().toLowerCase()
   const matches = normalized ? articles.filter((article) =>
     [article.title, article.description, ...article.tags, ...article.topics.map(topicLabel)].join(' ').toLowerCase().includes(normalized)
   ) : []
@@ -76,7 +79,13 @@ export function LearnLibrary({ articles, curriculum, topic, children }: {
         <div className={styles.searchRow}>
           <label className="search-field">
             <span className="sr-only">Search lessons</span>
-            <input value={query} onChange={(event) => updateSearch(event.target.value)} placeholder="Search all lessons" type="search" />
+            <input
+              value={query ?? ''}
+              readOnly={query === null}
+              onChange={(event) => updateSearch(event.target.value)}
+              placeholder="Search all lessons"
+              type="search"
+            />
           </label>
           <span className={styles.resultCount} role="status">{(normalized ? matches.length : topic ? catalog[0]?.count ?? 0 : articles.length)} shown</span>
         </div>
