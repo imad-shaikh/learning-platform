@@ -31,7 +31,6 @@ function StackLayer({ index, inactive, children }: { index: number; inactive: bo
       aria-hidden={inactive || undefined}
       inert={inactive}
     >
-      <span className={styles.layerMark} aria-hidden="true">0{stackSize - index} / {id.toUpperCase()}</span>
       {children}
     </article>
   )
@@ -190,7 +189,6 @@ export function HomeStack() {
 
           {sticky && (
             <div className={styles.controls}>
-              <p className={styles.scrollHint} aria-hidden="true"><b>↓</b> Pop · ↑ Push</p>
               <div className={styles.controlGroup}>
                 <button ref={pushButton} type="button" className={styles.secondary} aria-label="Push previous layer back" aria-disabled={active === 0} onClick={() => move(-1)}>
                   stk.push() ↑

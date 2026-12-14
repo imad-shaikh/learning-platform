@@ -106,7 +106,7 @@ test('short desktop cards share a centerline before and after interaction', asyn
       const { top, height } = node.getBoundingClientRect()
       return top + height / 2
     }
-    return [element, ...Array.from(element.children).slice(1)].map(center)
+    return [element, ...Array.from(element.children)].map(center)
   })
   async function expectCentered() {
     const [axis, copy, example] = await centers()
