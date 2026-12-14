@@ -164,6 +164,8 @@
 .railLessons a:hover, .railLessons a[aria-current] { background: var(--surface); color: var(--foreground); }
 .railLessons a[aria-current] { border-left-color: var(--primary); font-weight: 650; }
 .railLessons a[aria-current] span, .railTopic:hover, .railBack:hover { color: var(--primary); }
+.railFormula { display: flex; align-items: center; gap: 8px; margin-top: 18px; padding: 9px 0; border-top: 1px solid var(--border); color: var(--success); }
+.railFormula:hover { text-decoration: underline; }
 .topicRail a:focus-visible, .contents a:focus-visible { outline-offset: -2px; }
 
 .contents { grid-area: contents; border-left: 1px solid var(--border); }
@@ -282,41 +284,44 @@
 .editorial .activity > :global(.prose-heading):first-child { margin-top: 0; }
 
 .simulatorPreview {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 18px;
-  width: fit-content;
-  max-width: 100%;
-  margin: 16px 0 26px;
-  padding: 12px;
+  gap: 24px;
+  margin: 30px 0;
+  padding: 22px;
   border: 1px solid var(--border);
-  border-radius: var(--control-radius);
+  border-inline-start: 3px solid var(--primary);
+  border-radius: 6px;
   background: var(--surface);
-  font: 14px/1.4 var(--font-ui);
+  font: 13px/1.55 var(--font-ui);
 }
-.simulatorPreview:hover { border-color: var(--control-border); background: var(--surface-strong); }
-.previewCache { display: grid; flex: none; width: 144px; gap: 2px; color: var(--muted-foreground); font-size: 11px; }
-.previewCache > span { display: flex; justify-content: space-between; padding: 2px 5px; }
-.previewCache > span + span { border: 1px solid var(--border); background: var(--surface-strong); }
-.previewCache small { color: var(--success); }
-.previewCopy { display: grid; gap: 3px; min-width: 0; }
-.previewCopy > span { color: var(--muted-foreground); }
+.simulatorPreview:hover { border-color: var(--primary); }
+.previewCopy > strong { display: block; margin: 8px 0; font: 650 20px/1.3 var(--font-ui); }
+.previewCopy > span:not([class]) { display: block; margin-bottom: 13px; color: var(--muted-foreground); }
+.previewKicker { color: var(--primary); font-size: 10px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+.previewAction { display: inline-flex; align-items: center; gap: 15px; padding: 8px 12px; border-radius: 4px; background: var(--primary); color: var(--primary-foreground); font-weight: 750; }
+.previewAction svg { width: 14px; height: 14px; }
+.previewCache { display: block; padding: 14px; border: 1px solid var(--border); border-radius: 5px; background: var(--background); }
+.previewLabel, .previewMetrics { display: flex; justify-content: space-between; gap: 8px; color: var(--muted-foreground); font-size: 12px; }
+.previewMetrics { flex-wrap: wrap; font-size: 10px; }
+.previewMetrics strong { display: block; color: var(--foreground); font-size: 12px; }
+.previewSlots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 10px 0; }
+.previewSlots > span, .traceSteps li > span { padding: 9px 3px; border: 1px solid var(--border); border-radius: 4px; text-align: center; font: 650 15px var(--font-ui); }
+.previewSlots > span { background: var(--surface-strong); }
+:is(.previewSlots, .traceSteps) [data-empty='true'] { color: var(--muted-foreground); font-weight: 400; }
 
-.workedExample {
-  margin: 28px 0;
-  padding: 20px 0;
-  border-block: 1px solid var(--border);
-  max-width: 76ch;
-}
+.workedExample { margin: 26px 0 0; padding: 18px 0 0; border-top: 1px solid var(--border); }
 .workedExample > :last-child { margin-bottom: 0; }
-.exampleLabel { color: var(--muted-foreground); font: 650 11px/1.3 var(--font-ui); letter-spacing: .13em; text-transform: uppercase; }
-.workedExample .exampleTitle { margin: 8px 0; font: 650 18px/1.4 var(--font-ui); }
-.workedExample math[display='block'] { margin: 20px 0; text-align: start; font-size: 1.35rem; }
-.workedExample :global(.worked-request-strip) { display: flex; gap: 3px; max-width: 420px; margin: 16px 0; font: 650 13px/1.55 var(--font-ui); }
-.workedExample :global(.worked-request-strip) > div { flex: 1; background: var(--surface); border-bottom: 2px solid var(--border); padding: 9px 12px; }
-.workedExample :global(.worked-request-strip) > div + div { flex: 3; }
-.workedExample :global(.worked-request-strip small) { display: block; color: var(--muted-foreground); font-weight: 400; }
+.workedExample .exampleTitle { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 10px; font: 600 15px/1.4 var(--font-ui); }
+.exampleTitle span { color: var(--muted-foreground); font-size: 12px; white-space: nowrap; }
+.exampleTitle strong { font-size: 17px; }
+.workedExample math[display='block'] { margin: 16px 0; text-align: start; font-size: 1.45rem; }
+.solution .solutionTitle { margin: 17px 0 10px; color: var(--muted-foreground); font: 650 13px var(--font-ui); }
+.traceSteps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0; padding: 0; }
+.traceSteps li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.traceSteps small { grid-column: 1 / -1; color: var(--muted-foreground); font: 11px/1.4 var(--font-ui); }
+.traceSteps li > span { background: var(--surface); }
 
 .cachingReading { max-width: 1306px; }
 .cachingEditorial .lessonHeader { padding-bottom: 30px; border-bottom: 1px solid var(--border); margin-bottom: 44px; }
@@ -328,7 +333,7 @@
 .cachingEditorial :global(.prose-content) :global(.prose-heading) { margin: 44px 0 15px; font: 500 clamp(28px, 3vw, 36px)/1.15 var(--font-editorial); }
 .cachingEditorial :global(.prose-content) > :first-child { margin-top: 0; }
 .cachingEditorial :global(.prose-content) :global(.prose-paragraph) { margin-bottom: 18px; }
-.cachingEditorial .workedExample :global(.prose-paragraph) { font-size: 16px; }
+.cachingEditorial .workedExample :global(.prose-paragraph) { font: 17px/1.6 var(--font-editorial); margin: 10px 0; }
 .cachingEditorial .references :global(.prose-content) { font: inherit; }
 
 .cacheIllustration {
@@ -357,5 +362,8 @@
   .cacheIllustration { grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr) 12px minmax(0, 1fr); gap: 3px; padding: 13px 7px; }
   .cacheIllustration strong { font-size: 12px; overflow-wrap: anywhere; }
   .cacheIllustration small { font-size: 10px; }
+  .simulatorPreview { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
+  .traceSteps { gap: 6px; }
+  .exampleTitle strong { font-size: 16px; }
   .workedExample math[display='block'] { font-size: 1.15rem; }
 }

@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation'
 import { InlineQuiz } from '@/components/inline-quiz'
 import { MdxContent } from '@/components/mdx-content'
 import { CachingFormulas } from '@/components/lesson-formulas'
-import { CachingLessonIllustration, CachingSimulatorPreview } from '@/components/lesson-insets'
+import { CachingEvictionSteps, CachingLessonIllustration, CachingSimulatorPreview } from '@/components/lesson-insets'
 import { LessonNeighbors, LessonPosition, LessonRails, LessonTopicBreadcrumb, LessonTopicContext } from '@/components/lesson-navigator'
 import styles from '@/components/learn-layout.module.css'
 import { LearningHeader } from '@/components/module-context-nav'
@@ -53,7 +53,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
   const examples: ComponentProps<typeof MdxContent>['examples'] = isAvl
     ? { AvlRotationExample: (await import('@/components/avl-rotation-example')).AvlRotationExample }
     : isCaching
-      ? { CachingLessonExample: (await import('@/components/caching-lesson-example')).CachingLessonExample, CachingSimulatorPreview, CachingLessonIllustration, CachingFormulas }
+      ? { CachingLessonExample: (await import('@/components/caching-lesson-example')).CachingLessonExample, CachingSimulatorPreview, CachingEvictionSteps, CachingLessonIllustration, CachingFormulas }
       : undefined
 
   return (
@@ -61,7 +61,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
       <LessonTopicContext key={id} id={id} topics={topics} availableTopics={publicCatalog.topicSlugs}>
         {module ? <LearningHeader module={summarizeModule(module)} current="Learn" lessonId={id} topicLink={<LessonTopicBreadcrumb />} /> : <SiteHeader active="Learn" />}
         <main className={isCaching ? `${styles.reading} ${styles.cachingReading}` : styles.reading}>
-          <LessonRails headings={headings} />
+          <LessonRails headings={headings} formulaTopics={publicCatalog.formulaTopicSlugs.filter((slug) => article.topics.includes(slug))} />
           <article className={isCaching ? `${styles.editorial} ${styles.cachingEditorial}` : styles.editorial}>
             <header className={styles.lessonHeader}>
               {isCaching ? <p className={styles.cachingEyebrow}>Systems / Foundations</p>

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { publicCatalog } from '@/lib/publication'
 import { sitePath } from '@/lib/site'
-import { learnTopicHref } from '@/lib/topics'
+import { learnTopicFormulaHref, learnTopicHref } from '@/lib/topics'
 
 export const dynamic = 'force-static'
 
@@ -16,7 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/playground/',
     '/practice/',
     ...publicCatalog.topicSlugs.map(learnTopicHref),
-    ...publicCatalog.formulaTopicSlugs.map((slug) => `/learn/topic/${slug}/formulas/`),
+    ...publicCatalog.formulaTopicSlugs.map(learnTopicFormulaHref),
     ...publicCatalog.lessonIds.map((id) => `/learn/${id}/`),
     ...publicCatalog.modules.flatMap((module) => [
       ...(module.simulationHref ? [module.simulationHref] : []),

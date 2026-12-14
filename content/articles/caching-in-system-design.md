@@ -49,14 +49,11 @@ Reads and writes can use different caching strategies. With **write-through**, a
 
 <CachingFormulas />
 
-<LessonWorkedExample title="Four product reads">
+<LessonWorkedExample number="1" title="Calculating hit rate and latency">
 
-One hit takes 5 ms. Three misses take 80 ms each, including lookup time.
+A cache receives four requests. One is a hit taking 5 ms, and three are misses taking 80 ms each, including lookup time. Calculate the hit rate and mean latency.
 
-<div className="worked-request-strip" role="img" aria-label="One cache hit and three cache misses">
-  <div>H = 1<small>Hit</small></div>
-  <div>M = 3<small>Misses</small></div>
-</div>
+<LessonSolution>
 
 <math display="block" aria-label="One hit divided by four requests equals 0.25, or 25 percent">
   <mi>r</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mn>3</mn></mrow></mfrac><mo>=</mo><mn>0.25</mn><mo>=</mo><mn>25</mn><mo>%</mo>
@@ -68,44 +65,68 @@ One hit takes 5 ms. Three misses take 80 ms each, including lookup time.
 
 The cache-aside workload makes three database reads instead of four, lowering mean latency from 80 ms to 61.25 ms.
 
+</LessonSolution>
+
 </LessonWorkedExample>
 
 Track hit rate with latency, database reads, and evictions. A high hit rate can still hide slow misses, and storing more copies takes memory.
 
-## Cache Capacity and Eviction
+## Cache Eviction Policies
+
+A cache has limited space. When it is full, an **eviction policy** determines which stored entry to remove. First in, first out (FIFO) uses insertion order. Least recently used (LRU) uses the time of the last access. Least frequently used (LFU) counts accesses. Random chooses a stored entry at random.
+
+### Least recently used (LRU)
+
+A hit makes an entry the most recently used (MRU). When a new item needs space, LRU removes the entry whose last access was longest ago.
+
+<LessonWorkedExample number="2" title="Choosing an entry to evict">
+
+A cache holds two keys. Starting empty, request **A, B, A**, then **C**. Which key is evicted?
+
+<LessonSolution>
+
+<CachingEvictionSteps />
+
+The third request makes A most recent. When C arrives, B is evicted.
+
+</LessonSolution>
+
+</LessonWorkedExample>
+
+<CachingSimulatorPreview />
+
+### Cache Capacity and Eviction
 
 **Capacity** is how much the cache can hold. Here each key occupies one slot. When a miss inserts into a full cache, **eviction** removes a stored copy to make room. The original record stays in the database. The entry chosen for removal is called the **victim**. The eviction policy decides which entry becomes the victim.
 
-## Cache Eviction Policies
+### Eviction rules
 
 - **FIFO (first in, first out)** evicts the oldest insertion. It is simple to maintain and can evict a frequently requested item just because it arrived first.
 - **LRU (least recently used)** evicts the entry with the oldest last access. A cache hit refreshes that entry's position. This favors active items, but a long scan of one-time keys can displace useful entries.
 - **LFU (least frequently used)** evicts the entry with the fewest accesses while resident. In this simulator, a tie evicts the least recently used of the tied entries. LFU can retain repeatedly used records through a short scan, but old popularity can outlast a change in demand.
 - **Random** chooses one of the entries currently in the cache at random. It avoids tracking recency or frequency for eviction, but it may evict a valuable entry. This simulator uses a fixed **seed**, the starting number for its random generator. Resetting and replaying the same requests reproduces the same choices.
 
-### One request sequence, four policies
+<span id="exact-lru-worked-examples" className="prose-heading"></span>
+<span id="recency-and-eviction" className="prose-heading"></span>
 
-<LessonWorkedExample title="The same reads under four policies">
+<details>
+<summary>Step through the LRU example</summary>
+
+Entries take equal space, every miss inserts, requests run one at a time, and entries never expire in this model.
+
+<CachingLessonExample example="lru" />
+
+</details>
+
+<span id="one-request-sequence-four-policies" className="prose-heading"></span>
+
+<LessonWorkedExample number="3" title="Comparing four eviction policies">
 
 Start empty with two slots. Request **A, B, A, A, B**, then request **C**. Before C arrives, A was inserted first and accessed three times. B was accessed twice and was used most recently. C misses under every policy.
 
 <CachingLessonExample example="policies" />
 
 On a hit, increment the access count and record the latest request. On a miss with no free slot, remove the victim before inserting the new key with an access count of one.
-
-</LessonWorkedExample>
-
-<CachingSimulatorPreview />
-
-## Exact LRU Worked Examples
-
-### Recency and eviction
-
-Start with an empty cache that holds two keys. Entries take equal space, every miss inserts, requests run one at a time, and entries never expire in this model. The cache order starts with the **most recently used (MRU)** key.
-
-<LessonWorkedExample title="Tracing exact LRU">
-
-<CachingLessonExample example="lru" />
 
 </LessonWorkedExample>
 
@@ -143,8 +164,6 @@ Starting from an empty cache with capacity **2**, trace **X, Y, Z, Y, X** on you
 </LessonActivity>
 
 ## Formula Review
-
-The two equations used in this lesson.
 
 <CachingFormulas review />
 

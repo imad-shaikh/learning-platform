@@ -1,23 +1,14 @@
 'use client'
 
 import { createElement, useId, useState } from 'react'
-import { cachePolicies, createCache, requestCache, type CacheMetrics, type CachePolicy, type CacheState } from '@/lib/caching/cache'
+import { cachePolicies, type CacheMetrics, type CachePolicy, type CacheState } from '@/lib/caching/cache'
+import { cachingLruExample as worked, traceCache as trace } from '@/lib/caching/lesson-trace'
 import { InlineQuestion } from './inline-question'
 import { CachingReadPath } from './caching-read-path'
 import styles from './caching-lesson-example.module.css'
 
-const hitMs = 5
-const missMs = 80
+const { cacheLatencyMs: hitMs, databaseLatencyMs: missMs } = worked[0].config
 
-function trace(items: string[], capacity: number, policy: CachePolicy = 'LRU') {
-  let cache = createCache({ capacity, items, policy, cacheLatencyMs: hitMs, databaseLatencyMs: missMs })
-  return items.map((key) => {
-    cache = requestCache(cache, key)
-    return cache
-  })
-}
-
-const worked = trace(['A', 'B', 'A', 'C'], 2)
 const comparison = [2, 3].map((capacity) => trace(['A', 'B', 'A', 'C', 'B'], capacity)[4])
 const independent = trace(['X', 'Y', 'Z', 'Y', 'X'], 2)
 const independentEnd = independent[4]

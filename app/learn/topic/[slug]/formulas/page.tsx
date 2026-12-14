@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { Suspense } from 'react'
+import { FormulaReferenceBack } from '@/components/formula-reference-back'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { LessonFormula } from '@/components/lesson-formulas'
@@ -6,7 +8,7 @@ import styles from '@/components/lesson-formulas.module.css'
 import layout from '@/components/learn-layout.module.css'
 import { SiteHeader } from '@/components/site-header'
 import { publicCatalog } from '@/lib/publication'
-import { getTopic, learnTopicHref } from '@/lib/topics'
+import { getTopic, learnTopicFormulaHref, learnTopicHref } from '@/lib/topics'
 import { sitePath } from '@/lib/site'
 
 export function generateStaticParams() {
@@ -19,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!topic || !publicCatalog.formulaTopicSlugs.includes(topic.slug)) return {}
   return {
     title: `${topic.label} Formula Reference`,
-    alternates: { canonical: sitePath(`/learn/topic/${topic.slug}/formulas/`) },
+    alternates: { canonical: sitePath(learnTopicFormulaHref(topic.slug)) },
   }
 }
 
@@ -28,7 +30,8 @@ export default async function FormulaReferencePage({ params }: { params: Promise
   const topic = getTopic(slug)
   if (!topic || !publicCatalog.formulaTopicSlugs.includes(topic.slug)) notFound()
   const formulas = publicCatalog.topicFormulas(topic.slug)
-  const entries = publicCatalog.topicLessons(topic.slug).flatMap(({ id, title }) => {
+  const lessons = publicCatalog.topicLessons(topic.slug)
+  const entries = lessons.flatMap(({ id, title }) => {
     const matches = formulas.filter(({ lessonId }) => lessonId === id)
     return matches.length ? [{ id, title, formulas: matches }] : []
   })
@@ -37,15 +40,19 @@ export default async function FormulaReferencePage({ params }: { params: Promise
     <div className={`page-shell ${layout.shell}`}>
       <SiteHeader active="Learn" />
       <main className={styles.topicReference}>
-        <Link className={styles.backLink} href={learnTopicHref(topic.slug)}>← Back to {topic.label}</Link>
+        <Suspense fallback={<Link className={styles.backLink} href={learnTopicHref(topic.slug)}>← Back to {topic.label}</Link>}>
+          <FormulaReferenceBack topicHref={learnTopicHref(topic.slug)} topicTitle={topic.label}
+            lessons={lessons.map(({ id, title }) => ({ id, title, hasFormulas: entries.some((entry) => entry.id === id) }))} />
+        </Suspense>
         <div className={styles.eyebrow}>{topic.label === 'Systems' ? 'System Design' : topic.label}</div>
         <h1>Formula Reference</h1>
-        <p className={styles.lede}>Equations from approved lessons, with notation and units in one place.</p>
+        <p className={styles.lede}>Formulas organized by lesson, with definitions and links to their original explanations.</p>
         {entries.map(({ id, title, formulas }) => (
           <section key={id} aria-labelledby={`lesson-${id}`}>
-            <h2 id={`lesson-${id}`}>{title}</h2>
+            <h2 id={`lesson-${id}`}>{title} <Link className={styles.openLesson}
+              href={`/learn/${id}/#${formulas[0].anchor}`}>Open lesson ↗</Link></h2>
             <div className={styles.reviewFormulas}>
-              {formulas.map((formula) => <LessonFormula key={formula.id} formula={formula} lessonLink />)}
+              {formulas.map((formula) => <LessonFormula key={formula.id} formula={formula} lessonTitle={title} />)}
             </div>
           </section>
         ))}

@@ -76,7 +76,7 @@ export function LessonAnimation<Frame extends LessonFrame>({ title, frames, draw
     >
       <figcaption className={styles.header}>
         <div>
-          {traceKind && <span className={styles.traceLabel}>Interactive experiment</span>}
+          {traceKind && <span className={styles.traceLabel}>Interactive explanation</span>}
           <strong id={`${id}-heading`}>{title}</strong>
         </div>
         <small aria-hidden={!traceKind}>{traceKind ?? `${index + 1} / ${frames.length}`}</small>

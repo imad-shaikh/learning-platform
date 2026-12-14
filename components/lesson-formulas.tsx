@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { createElement, Fragment } from 'react'
+import { learnTopicFormulaHref } from '@/lib/topics'
 import { lessonFormulas } from '@/content/formulas'
 import styles from './lesson-formulas.module.css'
 
@@ -16,10 +17,10 @@ function fractionLine(symbols: readonly string[]) {
   return createElement('mrow', null, symbols.map((symbol, index) => <Fragment key={index}>{term(symbol)}</Fragment>))
 }
 
-export function LessonFormula({ formula, canonical, lessonLink }: {
+export function LessonFormula({ formula, canonical, lessonTitle }: {
   formula: Formula
   canonical?: boolean
-  lessonLink?: boolean
+  lessonTitle?: string
 }) {
   const { anchor, title, expression, variables } = formula
   return (
@@ -30,10 +31,11 @@ export function LessonFormula({ formula, canonical, lessonLink }: {
         createElement('mfrac', null, fractionLine(expression.numerator), fractionLine(expression.denominator)))}
       <dl>
         {variables.map(({ symbol, meaning, unit }) => (
-          <Fragment key={symbol}><dt>{symbol}</dt><dd>{meaning} ({unit})</dd></Fragment>
+          <Fragment key={symbol}><dt>{symbol}</dt><dd>{meaning}{unit && ` (${unit})`}</dd></Fragment>
         ))}
       </dl>
-      {lessonLink && <Link className={styles.textLink} href={`/learn/${formula.lessonId}/#${anchor}`}>Return to lesson ↗</Link>}
+      {lessonTitle && <Link className={styles.textLink} href={`/learn/${formula.lessonId}/#${anchor}`}
+        aria-label={`View ${title} explanation in ${lessonTitle}`}>View explanation in {lessonTitle} ↗</Link>}
     </div>
   )
 }
@@ -45,7 +47,7 @@ export function CachingFormulas({ review = false, canonical = true }: { review?:
         {lessonFormulas.map((formula) => <LessonFormula key={formula.id} formula={formula} canonical={canonical && !review} />)}
       </div>
       {review && <div className={styles.reviewLink}>
-        <Link className={styles.textLink} href="/learn/topic/systems/formulas/">View all System Design formulas →</Link>
+        <Link className={styles.textLink} href={`${learnTopicFormulaHref('systems')}?lesson=019&from=review`}>View all System Design formulas →</Link>
       </div>}
     </>
   )

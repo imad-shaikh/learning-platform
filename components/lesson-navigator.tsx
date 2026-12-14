@@ -6,7 +6,7 @@ import { ArticleToc } from '@/components/article-toc'
 import { ChevronDown } from '@/components/control-icons'
 import { learnBrowseHref, readLearnBrowse } from '@/components/topic-explorer'
 import type { ArticleHeading, ArticleMeta } from '@/lib/content'
-import type { Topic, TopicSlug } from '@/lib/topics'
+import { learnTopicFormulaHref, type Topic, type TopicSlug } from '@/lib/topics'
 import styles from './learn-layout.module.css'
 
 export type LessonTopic = {
@@ -50,7 +50,7 @@ export function LessonPosition({ linkedHeader }: { linkedHeader: boolean }) {
   )
 }
 
-export function LessonRails({ headings }: { headings: ArticleHeading[] }) {
+export function LessonRails({ headings, formulaTopics = [] }: { headings: ArticleHeading[]; formulaTopics?: readonly TopicSlug[] }) {
   const { id, topic, browseHref } = useContext(LessonContext)
   const topicPanel = useId()
   const contentsPanel = useId()
@@ -74,6 +74,10 @@ export function LessonRails({ headings }: { headings: ArticleHeading[] }) {
               </Link>
             </li>)}
           </ol>
+          {formulaTopics.includes(topic.slug) && <Link className={styles.railFormula} prefetch={false}
+            href={`${learnTopicFormulaHref(topic.slug)}?lesson=${encodeURIComponent(id)}`}>
+            <span aria-hidden="true">∑</span> Formula Reference
+          </Link>}
         </nav>
       </aside>}
       <ArticleToc headings={headings} panelId={contentsPanel} open={open === 'contents'} close={() => setOpen(null)} />

@@ -85,3 +85,7 @@ export function topicLabel(slug: TopicSlug) {
 }
 
 export const learnTopicHref = (slug: TopicSlug) => `/learn/topic/${slug}`
+
+export function learnTopicFormulaHref(slug: TopicSlug) {
+  return `/learn/topic/${slug}/formulas/`
+}
