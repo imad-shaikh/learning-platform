@@ -14,7 +14,7 @@ export function InlineQuestion({ prompt, options, answer, explanation, onAnswer 
   const outcome = selected === undefined ? undefined : selected === answer ? 'correct' : 'incorrect'
   return (
     <fieldset className={styles.question}>
-      <legend>{prompt}</legend>
+      <legend><span className={styles.label}>Question</span>{prompt}</legend>
       <div className={styles.options}>
         {options.map((option) => (
           <button type="button" key={option} aria-pressed={option === selected}

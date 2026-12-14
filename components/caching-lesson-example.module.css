@@ -134,3 +134,37 @@
   .readDiagram line { transition: none; }
   .packet { display: none; }
 }
+
+.table { margin-block: 10px 14px; }
+.table caption { text-align: start; font-weight: 650; margin-bottom: 6px; }
+.table thead { background: var(--surface-strong); }
+.table :is(th, td) + :is(th, td) { border-inline-start: 1px solid var(--border); }
+
+.policyComparison { margin: 14px 0; }
+.policySelect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+  font-weight: 650;
+}
+.policySelect select {
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: var(--surface-strong);
+  color: var(--foreground);
+}
+.policyComparison summary { width: fit-content; cursor: pointer; }
+.policyComparison pre {
+  margin: 8px 0 12px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}

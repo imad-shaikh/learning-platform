@@ -1,7 +1,7 @@
 'use client'
 
 import { useId, useState } from 'react'
-import { createCache, requestCache, type CacheState } from '@/lib/caching/cache'
+import { cachePolicies, createCache, requestCache, type CachePolicy, type CacheState } from '@/lib/caching/cache'
 import { InlineQuestion } from './inline-question'
 import { CachingReadPath } from './caching-read-path'
 import styles from './caching-lesson-example.module.css'
@@ -9,8 +9,8 @@ import styles from './caching-lesson-example.module.css'
 const hitMs = 5
 const missMs = 80
 
-function trace(items: string[], capacity: number) {
-  let cache = createCache({ capacity, items, cacheLatencyMs: hitMs, databaseLatencyMs: missMs })
+function trace(items: string[], capacity: number, policy: CachePolicy = 'LRU') {
+  let cache = createCache({ capacity, items, policy, cacheLatencyMs: hitMs, databaseLatencyMs: missMs })
   return items.map((key) => {
     cache = requestCache(cache, key)
     return cache
@@ -43,6 +43,57 @@ function TraceTable({ frames }: { frames: CacheState[] }) {
       </tr></thead>
       <tbody>{frames.map((cache) => <TraceRow key={cache.metrics.requests} cache={cache} />)}</tbody>
     </table>
+  )
+}
+
+const sequence = ['A', 'B', 'A', 'A', 'B', 'C']
+const policyExamples = cachePolicies.map((policy) => ({
+  policy, victim: trace(sequence, 2, policy).at(-1)!.lastAccess!.evictedKey,
+}))
+const policyDetails: Record<CachePolicy, { reason: string; rule: string }> = {
+  FIFO: { reason: 'A was inserted before B, even though both keys were used again.', rule: 'victim = entry with earliest insertion' },
+  LRU: { reason: 'A was accessed least recently. The last B refreshed B’s position.', rule: 'victim = entry with earliest last access' },
+  LFU: { reason: 'B has two accesses and A has three. On a tie, remove the least recently used of the tied entries.', rule: 'victim = entry with smallest (access count, last access time)' },
+  Random: { reason: 'Either entry is eligible. With seed 1, the first draw selects B from the most-recent-first list [B, A].',
+    rule: 'entries = cache in most-recent-first order\ndraw = next random fraction below 1\nindex = round down (draw × entry count)\nvictim = entries[index]' },
+}
+
+function PolicyComparison() {
+  const [policy, setPolicy] = useState<CachePolicy>('LRU')
+  return (
+    <div className={styles.policyComparison} data-testid="caching-policy-comparison">
+      <label className={styles.policySelect}>Policy to inspect
+        <select value={policy} onChange={(event) => setPolicy(event.target.value as CachePolicy)}>
+          {cachePolicies.map((name) => <option key={name}>{name}</option>)}
+        </select>
+      </label>
+      {policyExamples.map(({ policy: name, victim }) => (
+        <div key={name} hidden={name !== policy}>
+          <p><strong>{name} evicts {victim}.</strong> {policyDetails[name].reason}</p>
+          <details>
+            <summary>{name} pseudocode</summary>
+            <pre><code>{`if key is in cache:
+  update access count and last access
+  return cached value
+
+value = read key from database
+if cache is full:
+${policyDetails[name].rule.split('\n').map((line) => '  ' + line).join('\n')}
+  remove victim
+insert key and value with access count 1
+record insertion and last access
+return value`}</code></pre>
+          </details>
+        </div>
+      ))}
+      <table className={styles.table}>
+        <caption>Eviction on the final request for C</caption>
+        <thead><tr><th scope="col">Policy</th><th scope="col">Evicted key</th></tr></thead>
+        <tbody>{policyExamples.map(({ policy: name, victim }) => (
+          <tr key={name}><th scope="row">{name}</th><td>{victim}{name === 'Random' && ' (seed 1)'}</td></tr>
+        ))}</tbody>
+      </table>
+    </div>
   )
 }
 
@@ -191,10 +242,11 @@ function IndependentTask() {
 }
 
 export function CachingLessonExample({ example = 'read-path' }: {
-  example?: 'read-path' | 'lru' | 'capacity' | 'freshness' | 'independent'
+  example?: 'read-path' | 'policies' | 'lru' | 'capacity' | 'freshness' | 'independent'
 }) {
   switch (example) {
     case 'read-path': return <CachingReadPath />
+    case 'policies': return <PolicyComparison />
     case 'lru': return <WorkedTrace />
     case 'capacity': return <CapacityComparison />
     case 'freshness': return <Freshness />

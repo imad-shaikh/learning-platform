@@ -125,6 +125,28 @@ test.describe('approved publication @publication', () => {
     await expect(page.getByRole('heading', { name: 'Caching Simulator' })).toBeVisible()
   })
 
+  test('compares the same trace across policies with individually controlled pseudocode', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 })
+    await page.goto('./learn/019/')
+    const comparison = page.getByTestId('caching-policy-comparison')
+    const selector = comparison.getByRole('combobox', { name: 'Policy to inspect' })
+    const victims = [['FIFO', 'A'], ['LRU', 'A'], ['LFU', 'B'], ['Random', 'B']]
+    for (const [policy, victim] of victims) {
+      await selector.selectOption(policy)
+      await expect(comparison.getByText(`${policy} evicts ${victim}.`, { exact: true })).toBeVisible()
+      const disclosure = comparison.getByText(`${policy} pseudocode`, { exact: true })
+      const details = disclosure.locator('..')
+      await expect(details).not.toHaveAttribute('open', '')
+      await disclosure.press('Enter')
+      await expect(details.getByText('remove victim', { exact: false })).toBeVisible()
+    }
+    await selector.selectOption('FIFO')
+    await expect(comparison.getByText('FIFO pseudocode', { exact: true }).locator('..')).toHaveAttribute('open', '')
+    await expect(comparison.locator('details:visible')).toHaveCount(1)
+    await expect(page.locator('math[display="block"]')).toHaveCount(2)
+    await expect(page.locator('html')).toHaveJSProperty('scrollWidth', 320)
+  })
+
   test('keeps the read diagram fixed during slower playback and supports pause and reset', async ({ page }) => {
     await page.clock.install()
     await page.goto('./learn/019/')

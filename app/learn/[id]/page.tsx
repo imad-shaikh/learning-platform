@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react'
 import { notFound } from 'next/navigation'
 import { InlineQuiz } from '@/components/inline-quiz'
 import { MdxContent } from '@/components/mdx-content'
-import { CachingSimulatorPreview } from '@/components/lesson-insets'
+import { CachingLessonIllustration, CachingSimulatorPreview } from '@/components/lesson-insets'
 import { LessonNeighbors, LessonPosition, LessonRails, LessonTopicBreadcrumb, LessonTopicContext } from '@/components/lesson-navigator'
 import styles from '@/components/learn-layout.module.css'
 import { LearningHeader } from '@/components/module-context-nav'
@@ -70,7 +70,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
               <strong>Learning goal</strong>
               <p>Calculate balance factors, predict a rotation and explain why it preserves ordering.</p>
             </div>}
-            {!isAvl && article.heroImage && <img className={`lesson-image ${styles.lessonImage}`} src={assetPath(article.heroImage)} alt={`${article.title} illustration`} />}
+            {id === '019' && <CachingLessonIllustration />}
+            {!isAvl && id !== '019' && article.heroImage && <img className={`lesson-image ${styles.lessonImage}`} src={assetPath(article.heroImage)} alt={`${article.title} illustration`} />}
             <MdxContent source={body} examples={examples} />
             {module && <InlineQuiz moduleId={module.id} practiceHref={module.practiceHref} questions={questions} lessonId={id} surface="lesson" anchorId={checkHeading.id} />}
             {references && <details id="sources" className={styles.references}>

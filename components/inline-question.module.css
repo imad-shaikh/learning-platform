@@ -15,3 +15,4 @@
 .question [data-outcome='correct'] { --answer-tone: var(--success); }
 .question [data-outcome='incorrect'] { --answer-tone: var(--assessment-incorrect); }
 .options button[data-outcome] { color: var(--answer-tone); border-color: var(--answer-tone); }
+.label { display: block; color: var(--muted-foreground); font-size: 12px; margin-bottom: 2px; }
