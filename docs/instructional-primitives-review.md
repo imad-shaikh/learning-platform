@@ -13,6 +13,18 @@ Reviewed source at 5d71a2ece8feebc9ee22e56619a7635589e8d7ec. The shared assessme
 
 After current publication/data payload measurements, run targeted production-export browser profiling (representative mobile/CPU throttling and desktop, cold navigation, idle, active and long-running simulation). Capture scripting/rendering time, long tasks, frame responsiveness, memory trend, tick duration, event count, active timers and reset/unmount cleanup. Compare short/long runs and maximum supported settings; use deterministic engine benchmarks separately from browser rendering. Compare before/after with same configuration. Profile load balancing long runs first; optimize measured problems and test against independent traces. No invented timings, no blanket performance claims from source or Lighthouse scores.
 
+## Load-balancing benchmark — 2026-12-13
+
+Preliminary engine-only benchmark of simulation.ts at 5d71a2e, manually transcribed to JavaScript with types removed (not a byte-verified compiled repository build). Node 22.16.0, Linux x86_64 AMD EPYC 9V74 container. Round robin, no failure windows; 500 warmup steps per configuration then fresh state, 6,000 x 100 ms simulated steps without wall-clock waits. Single run per case; median/p95 calculated over the preceding 100 ticks at each checkpoint, explicit GC after checkpoint for retained heap delta relative to fresh state. Timings exclude React rendering, UI scheduling and explicit checkpoint GC; natural GC may affect tick times. No actual mobile/browser profiling.
+
+| Config (rate / servers / service ms / active / queue per server) | Generated at 600s | Median tick ms at 10s / 60s / 300s / 600s | Final-window p95 ms | Heap delta MiB |
+| --- | ---: | --- | ---: | ---: |
+| Default 12 / 3 / 250 / 2 / 5 | 7200 | 0.0059 / 0.0193 / 0.0780 / 0.1208 | 0.2206 | 0.676 |
+| High throughput 40 / 4 / 100 / 5 / 12 | 24000 | 0.0138 / 0.0618 / 0.2382 / 0.6325 | 2.9803 | 1.128 |
+| Overloaded 40 / 1 / 1000 / 1 / 12 | 24000 | 0.0080 / 0.0475 / 0.2572 / 0.6334 | 3.1583 | 1.965 |
+
+Request conservation, completed/dropped counters and average latency recomputation passed at all 12 checkpoints. Overloaded final counts: 599 completed, 23,388 dropped, 12 queued, 1 active. Results support history-dependent work, not a demonstrated unacceptable interactive slowdown. Defer engine changes unless production-browser profiling on representative devices or a future requirement demonstrates material impact. Retain incremental aggregates/bounded history as a targeted optimization proposal; no broad engine refactor, pathfinding expansion or multiplayer delay. No application changes. If the current Codex candidate already integrated an earlier version of this document, carry this short benchmark section into the existing owning note without duplicating the full document.
+
 ## Educational implementation checkpoint
 
 See content-quality.md and caching-reference-pilot.md for research and approval. Current implementation has shared multiple-choice Assessment and grading/progress/retry, fixed-step LessonAnimation (AVL exemplar), deterministic Playground engines, contextual lesson references and topic navigation. It does not yet deliver the approved caching teaching sequence in production, reusable inline prediction/hint/reveal, numerical/ordered transfer answers, consistent objectives/prerequisite checkpoints, fully revised lessons, spaced review or learner-outcome evidence. The approved standalone caching prototype demonstrates several of these patterns, not an integrated implementation. User review of one prototype and technical tests do not establish learning efficacy.
