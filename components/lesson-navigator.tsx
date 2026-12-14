@@ -60,7 +60,7 @@ export function LessonRails({ headings }: { headings: ArticleHeading[] }) {
     <>
       <div className={styles.mobileControls}>
         {topic && <button type="button" aria-controls={topicPanel} aria-expanded={open === 'topic'} onClick={() => toggle('topic')}><span aria-hidden="true">≡</span> Topic lessons</button>}
-        {headings.length > 0 && <button type="button" aria-controls={contentsPanel} aria-expanded={open === 'contents'} onClick={() => toggle('contents')}>On this page <ChevronDown /></button>}
+        {headings.length > 0 && <button type="button" aria-controls={contentsPanel} aria-expanded={open === 'contents'} onClick={() => toggle('contents')}>Contents <ChevronDown /></button>}
       </div>
       {topic && <aside id={topicPanel} className={styles.topicRail} data-expanded={open === 'topic'}>
         <nav aria-label="Topic lessons">

@@ -3,11 +3,11 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import styles from './lesson-animation.module.css'
 
-const playbackDelay = 1000
+type Motion = 'still' | 'manual' | 'automatic'
 
-function useStepPlayback(stepCount: number) {
+function useStepPlayback(stepCount: number, stepDurationMs: number) {
   const last = stepCount - 1
-  const [playback, setPlayback] = useState({ index: 0, playing: false })
+  const [playback, setPlayback] = useState<{ index: number; playing: boolean; motion: Motion }>({ index: 0, playing: false, motion: 'still' })
   const { index, playing } = playback
 
   useEffect(() => {
@@ -17,17 +17,17 @@ function useStepPlayback(stepCount: number) {
       setPlayback((current) => {
         if (current !== playback) return current
         const next = index + 1
-        return { index: next, playing: next < last }
+        return { index: next, playing: next < last, motion: next < last ? 'automatic' : 'manual' }
       })
-    }, playbackDelay)
+    }, stepDurationMs)
 
     return () => window.clearTimeout(timer)
-  }, [index, last, playback, playing])
+  }, [index, last, playback, playing, stepDurationMs])
 
   function step(offset: -1 | 1) {
     setPlayback((current) => {
       const next = current.index + offset
-      return next < 0 || next > last ? current : { index: next, playing: false }
+      return next < 0 || next > last ? current : { index: next, playing: false, motion: 'manual' }
     })
   }
 
@@ -36,32 +36,37 @@ function useStepPlayback(stepCount: number) {
     setPlayback((current) => ({
       index: current.index === last ? 0 : current.index,
       playing: !current.playing,
+      motion: 'automatic',
     }))
   }
 
   return {
     index,
+    animate: playback.motion !== 'still',
+    paused: playback.motion === 'automatic' && !playing,
     step,
     toggle,
-    reset: () => setPlayback({ index: 0, playing: false }),
+    reset: () => setPlayback({ index: 0, playing: false, motion: 'still' }),
     playLabel: playing ? 'Pause' : index === last ? 'Replay' : 'Play',
   }
 }
 
 type LessonFrame = { id: string; label: string; caption: string }
 
-export function LessonAnimation<Frame extends LessonFrame>({ title, frames, draw, testId }: {
+export function LessonAnimation<Frame extends LessonFrame>({ title, frames, draw, testId, stepDurationMs = 1000, className }: {
   title: string
   frames: readonly [Frame, ...Frame[]]
-  draw: (frame: Frame) => ReactNode
+  draw: (frame: Frame, motion: { animate: boolean; paused: boolean }) => ReactNode
   testId: string
+  stepDurationMs?: number
+  className?: string
 }) {
-  const { index, step, toggle, reset, playLabel } = useStepPlayback(frames.length)
+  const { index, animate, paused, step, toggle, reset, playLabel } = useStepPlayback(frames.length, stepDurationMs)
   const frame = frames[index]
   const id = useId()
   return (
     <figure
-      className={styles.figure}
+      className={className ? `${styles.figure} ${className}` : styles.figure}
       data-testid={testId}
       data-frame={frame.id}
       data-step={index + 1}
@@ -72,7 +77,7 @@ export function LessonAnimation<Frame extends LessonFrame>({ title, frames, draw
         <small aria-hidden="true">{index + 1} / {frames.length}</small>
       </figcaption>
 
-      {draw(frame)}
+      {draw(frame, { animate, paused })}
 
       <p className={styles.caption} role="status" aria-live="polite" aria-atomic="true">
         <span className={styles.srOnly}>Step {index + 1} of {frames.length}. </span>

@@ -167,7 +167,6 @@
 .topicRail a:focus-visible, .contents a:focus-visible { outline-offset: -2px; }
 
 .contents { grid-area: contents; border-left: 1px solid var(--border); }
-.contentsTitle { padding-left: 15px; margin: 0 0 12px; font-weight: 650; }
 .contents a {
   display: block;
   padding: 7px 10px;
@@ -242,7 +241,6 @@
   }
   .reading:not(:has(.contents)) { grid-template-areas: "topic lesson"; }
   .contents { position: static; max-height: none; border: 0; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-  .contentsTitle { padding-left: 0; margin-bottom: 5px; }
   .contents nav { display: flex; flex-wrap: wrap; gap: 2px 12px; }
   .contents nav a[data-level] { padding: 4px 0; border: 0; }
   .contents a[aria-current] { background: none; text-decoration: underline; text-underline-offset: 3px; }
@@ -269,9 +267,39 @@
   .topicRail, .contents { position: static; max-height: none; min-height: 0; border: 0; border-bottom: 1px solid var(--border); padding: 0 0 12px; }
   :is(.topicRail, .contents)[data-expanded='false'] { display: none; }
   .topicRail .railBack { margin-bottom: 11px; }
-  .contentsTitle { display: none; }
   .lessonHeader { margin: 3px 0 23px; }
   .lede { font-size: 15px; }
   .editorial :global(.prose-content table) { font-size: 12px; }
   .editorial :global(.prose-content table) :is(td, th) { padding: 6px; }
 }
+
+.activity {
+  margin: 34px 0 24px;
+  padding: clamp(14px, 3%, 24px);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+.editorial .activity > :global(.prose-heading):first-child { margin-top: 0; }
+
+.simulatorPreview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 16px 0 26px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  font: 14px/1.4 var(--font-ui);
+}
+.simulatorPreview:hover { border-color: var(--control-border); background: var(--surface-strong); }
+.previewCache { display: grid; flex: none; width: 144px; gap: 2px; color: var(--muted-foreground); font-size: 11px; }
+.previewCache > span { display: flex; justify-content: space-between; padding: 2px 5px; }
+.previewCache > span + span { border: 1px solid var(--border); background: var(--surface-strong); }
+.previewCache small { color: var(--success); }
+.previewCopy { display: grid; gap: 3px; min-width: 0; }
+.previewCopy > span { color: var(--muted-foreground); }

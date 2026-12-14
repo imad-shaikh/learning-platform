@@ -111,7 +111,7 @@ for (const theme of ['light', 'dark'] as const) {
         await expect(topic).toBeHidden()
         await toggle.press('Enter')
         await expect(topic).toBeVisible()
-        await page.getByRole('button', { name: 'On this page' }).press('Enter')
+        await page.getByRole('button', { name: 'Contents' }).press('Enter')
         await expect(toggle).toHaveAttribute('aria-expanded', 'false')
       }
       await expect(toc).toBeVisible()

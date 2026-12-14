@@ -58,7 +58,6 @@ export function ArticleToc({ headings, panelId, open, close }: {
   if (!headings.length) return null
   return (
     <aside id={panelId} className={`article-toc ${styles.contents}`} data-expanded={open}>
-      <p className={styles.contentsTitle}>On this page</p>
       <nav aria-label="Table of contents">
         {headings.map(({ id, title, level }) => (
           <a key={id} data-level={level} href={`#${id}`} aria-current={id === active ? 'location' : undefined} onClick={close}>{title}</a>

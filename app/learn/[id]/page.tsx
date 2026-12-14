@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react'
 import { notFound } from 'next/navigation'
 import { InlineQuiz } from '@/components/inline-quiz'
 import { MdxContent } from '@/components/mdx-content'
+import { CachingSimulatorPreview } from '@/components/lesson-insets'
 import { LessonNeighbors, LessonPosition, LessonRails, LessonTopicBreadcrumb, LessonTopicContext } from '@/components/lesson-navigator'
 import styles from '@/components/learn-layout.module.css'
 import { LearningHeader } from '@/components/module-context-nav'
@@ -50,7 +51,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
   const examples: ComponentProps<typeof MdxContent>['examples'] = isAvl
     ? { AvlRotationExample: (await import('@/components/avl-rotation-example')).AvlRotationExample }
     : id === '019'
-      ? { CachingLessonExample: (await import('@/components/caching-lesson-example')).CachingLessonExample }
+      ? { CachingLessonExample: (await import('@/components/caching-lesson-example')).CachingLessonExample, CachingSimulatorPreview }
       : undefined
 
   return (

@@ -7,6 +7,7 @@ tags: ["Caching", "System Design", "Beginner"]
 sources:
   - "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
   - "https://redis.io/docs/latest/develop/reference/eviction/"
+  - "https://www.cs.cornell.edu/courses/cs3410/2026sp/notes/caches.html"
 ---
 
 An online shop looks up the same product on every visit to its product page. If the app keeps a copy in a cache, repeat visits can skip the database. By the end of this lesson, you’ll be able to trace exact least recently used (LRU) eviction, calculate hit rate and mean request latency, and explain how a cache hit can return stale data. You’ll use keys, database lookups, and arithmetic averages.
@@ -25,6 +26,15 @@ Follow the same product read with the cache bypassed, on the first lookup in an 
 
 ### Trace exact LRU
 
+When a full cache needs room, its eviction policy chooses an entry to remove.
+
+- **FIFO** (first in, first out) removes the entry inserted earliest, even if it was just read.
+- **LRU** (least recently used) removes the entry whose most recent access was longest ago.
+- **LFU** (least frequently used) removes one of the entries with the fewest accesses.
+- **Random** chooses an eligible entry at random.
+
+The worked example and simulator use exact LRU.
+
 Start with an empty cache that holds two keys. Entries take equal space, every miss inserts, requests run one at a time, and entries never expire in this model. The cache order always starts with the most recently used key.
 
 <CachingLessonExample example="lru" />
@@ -35,7 +45,7 @@ Can one more slot save a database read? Start both caches empty and use the same
 
 <CachingLessonExample example="capacity" />
 
-Try your own request order in the [caching simulator](../../playground/caching/).
+<CachingSimulatorPreview />
 
 ## Freshness Is the Hard Part
 
@@ -51,30 +61,18 @@ The shop cached a price of **$20**. The database price is now **$25**. The app h
 
 A **TTL** (time to live) sets when a cached copy expires. A shorter TTL gives stale copies less time to linger and can cause more misses. **Invalidation** removes an affected entry after a source update so a later read can fetch and cache the new value. Every relevant write path needs to be accounted for. The simulator focuses on capacity and recency and keeps source values fixed.
 
-## Trace a new sequence
+<LessonActivity>
+
+## Activity: Trace a new sequence
 
 Starting from an empty cache with capacity **2**, trace **X, Y, Z, Y, X** on your own. Hits cost **5 ms** and misses cost **80 ms total**. Use exact LRU and the same assumptions as before.
 
 <CachingLessonExample example="independent" />
 
-## Recall later
-
-After a break, try these from memory. Use a fresh request sequence later to check whether you can apply the rule again.
-
-1. How does the read path change from a cache miss to a hit?
-2. What determines which key exact LRU evicts?
-3. How can a hit return an old price?
-
-<details>
-<summary>Check your recall</summary>
-
-1. A miss reads the database and fills the cache before returning. A hit serves the cached value and skips the database.
-2. The key whose last access was earliest goes first when an insertion needs room.
-3. The database can change while the old price is still cached. A hit returns that copy.
-
-</details>
+</LessonActivity>
 
 ## Sources
 
 - [Microsoft Azure Architecture Center — Cache-Aside pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside) covers read paths, expiration, and invalidation.
 - [Redis documentation — Key eviction](https://redis.io/docs/latest/develop/reference/eviction/) describes eviction policies. Redis uses an approximation of the exact LRU rule taught here.
+- [Cornell CS 3410 — Caches](https://www.cs.cornell.edu/courses/cs3410/2026sp/notes/caches.html) explains random, FIFO, and LRU replacement.

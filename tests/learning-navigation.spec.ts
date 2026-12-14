@@ -230,7 +230,7 @@ test.describe('Mobile anchor clearance', () => {
 
   test('BST table of contents scrolls its target clear of the header', async ({ page }) => {
     await page.goto('.' + bstLesson)
-    await page.getByRole('button', { name: 'On this page', exact: true }).click()
+    await page.getByRole('button', { name: 'Contents', exact: true }).click()
     const section = page.getByRole('navigation', { name: 'Table of contents' })
       .getByRole('link', { name: 'Balanced and skewed shapes', exact: true })
     await section.click()

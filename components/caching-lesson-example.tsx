@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react'
 import { createCache, requestCache, type CacheState } from '@/lib/caching/cache'
-import { LessonAnimation } from './lesson-animation'
+import { CachingReadPath } from './caching-read-path'
 import styles from './caching-lesson-example.module.css'
 
 const hitMs = 5
@@ -14,30 +14,6 @@ function trace(items: string[], capacity: number) {
     cache = requestCache(cache, key)
     return cache
   })
-}
-
-// The bypass is a separate direct read and leaves the initial cache empty.
-const [firstRead, repeatRead] = trace(['Product', 'Product'], 2)
-const readFrames = [
-  { id: 'bypass', label: 'Bypass the cache', caption: 'The app reads the database and returns the product. The cache stays empty.',
-    path: 'App → Database → App → Shopper', latency: missMs, databaseReads: 1 },
-  { id: 'miss', label: 'First cached lookup', caption: 'The cache is empty. The app reads the database, stores the product in the cache, then returns it.',
-    path: 'App → Cache (miss), then App → Database → App, then store in Cache and return to Shopper',
-    latency: firstRead.lastAccess!.latencyMs, databaseReads: firstRead.metrics.misses },
-  { id: 'hit', label: 'Repeat lookup', caption: 'The app returns the cached product. This request adds no database reads.',
-    path: 'App → Cache (hit) → App → Shopper', latency: repeatRead.lastAccess!.latencyMs, databaseReads: repeatRead.metrics.misses },
-] as const
-
-function ReadPath() {
-  return (
-    <LessonAnimation<(typeof readFrames)[number]> title="Read one product" frames={readFrames} testId="caching-read-path" draw={(frame) => (
-      <div className={styles.readScene}>
-        <p><strong>Read path</strong> {frame.path}</p>
-        <p><strong>{frame.latency} ms</strong> · {frame.id === 'hit' ? '0 database reads this request' : '1 database read this request'}
-          {frame.id !== 'bypass' && ` · ${frame.databaseReads} total with caching`}</p>
-      </div>
-    )} />
-  )
 }
 
 const worked = trace(['A', 'B', 'A', 'C'], 2)
@@ -147,16 +123,24 @@ function CapacityComparison() {
 function Freshness() {
   const [choice, setChoice] = useState<number>()
   return (
-    <div className={styles.exercise} data-testid="caching-freshness">
+    <div className={styles.prediction} data-testid="caching-freshness">
       <fieldset>
         <legend>What price does the shopper see on a cache hit?</legend>
         <div className={styles.actions}>
-          {[20, 25].map((price) => <button type="button" key={price} aria-pressed={choice === price} onClick={() => setChoice(price)}>${price}</button>)}
+          {[20, 25].map((price) => (
+            <button type="button" key={price} aria-pressed={choice === price}
+              data-outcome={choice === price ? (price === 20 ? 'correct' : 'incorrect') : undefined}
+              onClick={() => setChoice(price)}>${price}</button>
+          ))}
         </div>
       </fieldset>
-      <p role="status">{choice !== undefined && (
-        <>{choice === 20 ? 'Correct.' : 'The shopper sees $20.'} The hit serves the cached $20 copy without reading the database.</>
-      )}</p>
+      <p className={styles.predictionResult} role="status"
+        data-outcome={choice === undefined ? undefined : choice === 20 ? 'correct' : 'incorrect'}>
+        {choice !== undefined && <>
+          <strong>{choice === 20 ? 'Correct.' : 'Incorrect.'}</strong>{' '}
+          The app serves the cached $20 copy without reading the database.
+        </>}
+      </p>
     </div>
   )
 }
@@ -190,7 +174,7 @@ function IndependentTask() {
   const [feedback, setFeedback] = useState<FieldValues>({})
 
   return (
-    <div className={styles.exercise} data-testid="caching-independent-task">
+    <div className={styles.exerciseControls} data-testid="caching-independent-task">
       <form onSubmit={(event) => {
         event.preventDefault()
         const result: FieldValues = {}
@@ -239,7 +223,7 @@ export function CachingLessonExample({ example = 'read-path' }: {
   example?: 'read-path' | 'lru' | 'capacity' | 'freshness' | 'independent'
 }) {
   switch (example) {
-    case 'read-path': return <ReadPath />
+    case 'read-path': return <CachingReadPath />
     case 'lru': return <WorkedTrace />
     case 'capacity': return <CapacityComparison />
     case 'freshness': return <Freshness />

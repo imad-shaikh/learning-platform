@@ -13,7 +13,7 @@ Audience: beginning system-design learners who understand keys, database lookups
 3. Calculate 1/4 = 25% hit rate, (5 + 3*80)/4 = 61.25 ms.
 4. Compare A,B,A,C,B at capacity 2 (1 hit, 2 evictions, 65 ms mean) and 3 (2 hits, 0 evictions, 50 ms mean). Ask for prediction first. Link to the full existing experiment for unrestricted inputs.
 5. Freshness example: price $20 cached, database now $25, no expiry/invalidation; a hit still returns $20. TTL/invalidation discussion, not a new engine feature.
-6. Independent transfer task above and later recall; do not claim mastery from one result. Use an equivalent fresh task after a delay if the friend is willing.
+6. Independent transfer task above. Keep retrieval in Practice and use an equivalent fresh task later if a learner is available for follow-up.
 
 Technical sources: [Microsoft cache-aside](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside), [Redis key eviction](https://redis.io/docs/latest/develop/reference/eviction/) (Redis LRU approximates the exact policy taught here). Use original diagrams and examples; retain attribution. See [instructional design pilot](content-quality.md#instructional-design-pilot).
 
@@ -24,3 +24,5 @@ Standalone prototype interaction checks passed in Chromium: three read scenes, m
 ## Integration gate
 
 Prototype review passed (user: caching lesson lgtm). Implement the approved-only publication policy together with this pilot; retain existing caching route 019, module identity, question IDs and semantic meaning, progress compatibility, canonical reference anchors (or explicitly update mappings) and source metadata. Keep existing question bank; assess whether a reusable typed answer exercise is justified, with a static self-check fallback if needed. Reuse existing simulation logic and approved Learn rails; no general redesign. The candidate implements the recorded scenarios and exact outputs using the cache engine and shared lesson playback. The original HTML file was not available for side-by-side comparison. Verify rendered controls, references, layout, and release CI before deploying. Use friend feedback when available; no mass content expansion, additional lesson publishing or automatic mastery claim.
+
+The rendered review requested a revision with a slower app-mediated request diagram, inline stale-price feedback, a static simulator preview, and a clearly marked independent activity. The development registry pins this revised source for verification. Release remains gated on review of the revised render.

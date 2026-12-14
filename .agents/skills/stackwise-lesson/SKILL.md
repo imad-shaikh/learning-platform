@@ -25,6 +25,8 @@ Follow [AGENTS.md](../../../AGENTS.md) and the [article contribution workflow](.
 - Start with a concrete problem, introduce the governing rule, and walk through a small example. Show when a tradeoff changes or the model stops applying.
 - Keep snippets and sample inputs small enough to reproduce. Run code or trace it by hand. Label simplifications in an educational model and distinguish their costs from those of the underlying algorithm.
 - Compose verified components for lesson interactions and checks. Prefer original purposeful scenes or diagrams. Reuse LessonAnimation and verified engine frames for meaningful transitions; learner-controlled playback, reduced motion and static explanation are required. Reuse a connected scenario across related systems lessons when useful. No mandatory animation/narration. Check mobile legibility.
+- Use stable node positions and stage request/response motion through the component that owns each operation. Set pacing per example with `LessonAnimation`'s `stepDurationMs`. Keep the same path readable with motion disabled.
+- Use inline predictions with the shared answer tokens and immediate textual feedback. Keep keyboard focus visible. Use `<LessonActivity>` around a heading and independent task for a restrained activity treatment. Link to a simulator through a lightweight static preview when it helps discovery, and use Practice for additional retrieval.
 - Cite claims near the discussion or in the references disclosure. Before adapting any figure or text, check its source-specific license. Preserve required credit, license notices, and a description of changes in the appropriate metadata or asset. Link to the source if reuse rights are unclear.
 
 ## Integrate and verify
