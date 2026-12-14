@@ -10,6 +10,26 @@ Implement a small, fail-closed publication registry with explicit approved lesso
 
 For the first approved-only release, ship the verified caching reference implementation and keep unfinished linked learning modules out of public discovery until their instructional material is approved. Existing standalone simulations may be retained only where they do not expose unapproved lesson content or dead links; keep their code and independent tests regardless. Reconcile the public export, homepage, Playground and Practice links, empty topic states and cross-surface progress. Local development/test fixtures may expose drafts separately; do not publish draft routes or payloads. Test that a newly added unapproved lesson is absent by default, that old direct links cannot reveal its text, and that approval does not break route or progress compatibility. Do not use a client-only visibility filter.
 
+### Publication and payload checkpoint
+
+Compare production `5d71a2e` with candidate code `8368647`. Totals are KiB of transferred response bodies through five seconds after load. Chromium 140 used a fresh cache-disabled desktop context per route (1440×900). The local static server applied gzip level 6 to HTML, JS, RSC, CSS and SVG. Totals include styles, images, fonts and background RSC. Initial RSC on direct navigation is embedded in HTML.
+
+| Route | Production baseline | Candidate approved-only | Candidate draft | Draft with fixture |
+| --- | ---: | ---: | ---: | ---: |
+| Homepage | 206.6 | 164.8 | 164.8 | 164.8 |
+| Learn | 325.7 | 159.2 | 162.5 | 189.4 |
+| Caching lesson | 1,437.4 | 176.8 | 177.4 | 177.4 |
+| Playground | 275.4 | 151.0 | 151.9 | 151.9 |
+| Practice | 290.8 | 158.6 | 159.3 | 186.9 |
+| Caching simulator | 287.3 | 167.5 | 167.8 | 167.8 |
+| Caching bank | 274.1 | 165.5 | 166.1 | 194.1 |
+
+The fixture added 1,000 unrelated Computer Architecture lessons (500 Markdown, 500 MDX) and one 10,000-question bank. The draft export rendered all fixture lessons. The approved-only export built from the same fixture source emitted zero fixture markers across HTML, RSC, generated JS and sitemap. The homepage and caching lesson had identical decoded cold-load bytes between the two draft builds. The baseline caching lesson prefetched an unrelated 1,137,504-byte database illustration. No measured candidate route requested background RSC in this window.
+
+Clean local build times with Node 26.0.0 were 3.94 s for the production baseline, 3.94 s for the candidate draft, 4.88 s for the approved-only candidate with fixture source, and 10.26 s for the fixture draft. Repeat in isolated archives with `NEXT_PUBLIC_BASE_PATH=/learning-platform`. Use `STKWISE_INCLUDE_DRAFTS=1` for the paired draft runs. Capture Chrome resource timing for Document, Script, Stylesheet, Image and Font and classify any flight request with Next's prefetch headers separately. Keep fixture generation and serving local. The browser capture, fixture generator, and export audit are retained with the review artifacts.
+
+Remaining scaling costs: Learn renders and serializes its search catalog. Practice discovery and its in-workspace navigator carry stable question IDs to count saved answers accurately. The deliberately giant bank's own document was about 458 KiB gzip before JS and styles. Defer pagination or on-demand metadata until a real catalog or bank approaches these costs.
+
 ## Gates before expansion
 
 1. Finish and visually approve the V3 workspaces. Preserve the shared header, static hosting, existing content IDs and progress. Use a stable review candidate for testing; no unfinished redesign on main.

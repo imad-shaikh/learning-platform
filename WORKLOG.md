@@ -14,7 +14,6 @@ Collect reproducible engineering evidence for eventual resume/LinkedIn use: arch
 
 ## Workflow and release quality
 
-- Implement the approved caching reference pilot and fail-closed publication policy in one bounded candidate. Only explicitly approved lessons belong on the public website. Keep 24 legacy lessons and related assets/tests in source, not the public curriculum. See [publication policy](docs/content-quality.md#public-publication-policy--approved-lessons-only) and [pilot](docs/caching-reference-pilot.md).
 - Follow [content quality and authoring workflow](docs/content-quality.md): existing-material audit, verified examples, independent learner feedback, and low-context pilot before new content expansion.
 - Pilot the task router in AGENTS.md; measure actual usage, files read, review iterations and correctness. Improve scoped instructions only when real work exposes a gap.
 - Extend existing preservation, accessibility, and browser coverage as content grows. Consider content snapshots, URL-mapping checks, and lightweight Lighthouse thresholds. Investigate measured unused JavaScript (about 28–29 KiB) and variable Learn/Practice load performance before changing client code.
@@ -25,7 +24,7 @@ Collect reproducible engineering evidence for eventual resume/LinkedIn use: arch
 
 ## Bounded architecture audit
 
-- **P1 · Publication pilot prerequisite.** Route parameters and metadata, sitemap, Learn search, and curriculum currently read the full catalog through `app/learn/[id]/page.tsx`, `app/sitemap.ts`, and `lib/content.ts`. Derive the public surfaces from one fail-closed approved catalog and retain the independent authoring manifest.
+- Revisit paged Learn discovery and on-demand Practice progress metadata when real catalogue sizes approach the [publication benchmark](docs/content-quality.md#publication-and-payload-checkpoint). Use measured browser costs before changing either surface.
 - **P2 · Playground sizing.** `components/visualizer-workspace.tsx` and `app/globals.css` combine generic navigator grids and visualizer-specific width rules. Consolidate width ownership in the workspace when changing its layout. Keep the simulation-stage container breakpoint independent.
 - **P3 · Shared paths and test fixtures.** Unify topic destination construction across `lesson-navigator`, `module-context-nav`, and `learn-library` while preserving selected versus primary topic semantics. Reuse `lib/theme.ts`'s theme key in browser setup so a future key change cannot silently test default dark mode. Keep explicitly testing OS and legacy preference behavior.
 - Preserve existing reuse boundaries. Fixed lesson frames, commit-on-completion tree operations, continuous load balancing, and request-driven caching have different clocks and state ownership. The homepage gold and theme-dependent primary token also serve different contrast roles.
