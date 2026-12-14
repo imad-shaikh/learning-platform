@@ -129,6 +129,22 @@ test.describe('approved publication @publication', () => {
     await expect(transfer.getByRole('table')).toBeHidden()
     await transfer.getByText('Show worked solution').click()
     await expect(transfer.getByRole('table')).toBeVisible()
+    for (const width of [320, 1024]) {
+      await page.setViewportSize({ width, height: 800 })
+      const [a, b, c, d] = await transfer.getByRole('textbox').evaluateAll((inputs) =>
+        inputs.map((input) => { const { x, y } = input.getBoundingClientRect(); return { x, y } }))
+      if (width === 320) {
+        expect([b.x, c.x, d.x]).toEqual([a.x, a.x, a.x])
+        expect(a.y).toBeLessThan(b.y)
+        expect(b.y).toBeLessThan(c.y)
+        expect(c.y).toBeLessThan(d.y)
+      } else {
+        expect(a.x).toBeLessThan(b.x)
+        expect([a.y, c.y]).toEqual([b.y, d.y])
+        expect([a.x, b.x]).toEqual([c.x, d.x])
+      }
+    }
+    await page.setViewportSize({ width: 320, height: 720 })
     await expect(page.locator('html')).toHaveJSProperty('scrollWidth', 320)
     await expect(page.getByRole('region', { name: 'Simulation workspace' })).toHaveCount(0)
     await page.getByRole('link', { name: /Try the caching simulator/ }).click()
@@ -140,7 +156,7 @@ test.describe('approved publication @publication', () => {
     await page.setViewportSize({ width: 320, height: 720 })
     await page.goto('./learn/019/')
     const comparison = page.getByTestId('caching-policy-comparison')
-    const selector = comparison.getByRole('combobox', { name: 'Policy to inspect' })
+    const selector = comparison.getByRole('combobox', { name: 'Policy:' })
     const victims = [['FIFO', 'A'], ['LRU', 'A'], ['LFU', 'B'], ['Random', 'B']]
     for (const [policy, victim] of victims) {
       await selector.selectOption(policy)

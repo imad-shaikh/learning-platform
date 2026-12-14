@@ -53,7 +53,7 @@ function PolicyComparison() {
   const [policy, setPolicy] = useState<CachePolicy>('LRU')
   return (
     <div className={styles.policyComparison} data-testid="caching-policy-comparison">
-      <label className={styles.policySelect}>Policy to inspect
+      <label className={styles.policySelect}>Policy:
         <select value={policy} onChange={(event) => setPolicy(event.target.value as CachePolicy)}>
           {cachePolicies.map((name) => <option key={name}>{name}</option>)}
         </select>

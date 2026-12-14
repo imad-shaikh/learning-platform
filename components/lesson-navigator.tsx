@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { createContext, useContext, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { ArticleToc } from '@/components/article-toc'
-import { ChevronDown } from '@/components/control-icons'
+import { ChevronDown, ListIcon } from '@/components/control-icons'
 import { learnBrowseHref, readLearnBrowse } from '@/components/topic-explorer'
 import type { ArticleHeading, ArticleMeta } from '@/lib/content'
 import { learnTopicFormulaHref, type Topic, type TopicSlug } from '@/lib/topics'
@@ -73,7 +73,7 @@ export function LessonRails({ headings, formulaTopics = [] }: { headings: Articl
     <>
       <div className={styles.railControls}>
         {topic && <button type="button" className={styles.topicToggle} aria-controls={topicPanel} aria-expanded={open === 'topic'} onClick={() => toggle('topic')}><span aria-hidden="true">≡</span> Topic lessons</button>}
-        {headings.length > 0 && <button type="button" ref={contentsButton} onKeyDown={dismissContents} aria-controls={contentsPanel} aria-expanded={open === 'contents'} onClick={toggleContents}>Contents <ChevronDown /></button>}
+        {headings.length > 0 && <button type="button" className={styles.contentsToggle} ref={contentsButton} onKeyDown={dismissContents} aria-controls={contentsPanel} aria-expanded={open === 'contents'} onClick={toggleContents}><ListIcon /> Contents <ChevronDown /></button>}
       </div>
       {topic && <aside id={topicPanel} className={styles.topicRail} data-expanded={open === 'topic'}>
         <nav aria-label="Topic lessons">

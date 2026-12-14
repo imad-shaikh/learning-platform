@@ -251,6 +251,13 @@
     cursor: pointer;
   }
   .railControls button:hover, .railControls button[aria-expanded='true'] { background: var(--surface); }
+  .railControls .contentsToggle {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    border-color: transparent;
+    color: var(--muted-foreground);
+  }
+  .railControls .contentsToggle:is(:hover, :focus-visible, [aria-expanded='true']) { color: var(--foreground); }
 }
 
 @media (700px < width <= 1100px) {
@@ -276,7 +283,7 @@
   .contents nav {
     position: absolute;
     inset-block-start: 4px;
-    inset-inline-start: 0;
+    inset-inline-end: 0;
     width: min(100%, 23rem);
     max-height: min(52dvh, 22rem);
     overflow-y: auto;
