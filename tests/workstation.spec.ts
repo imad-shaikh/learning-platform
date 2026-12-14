@@ -29,12 +29,12 @@ test('Phase 1 workstations keep controls with the canvas and reflow the inspecto
         await page.goto(route)
         const simulation = workspace(page)
         const canvases = {
-          './playground/caching/': simulation.locator('[aria-label="Client cache database topology"]'),
+          './playground/caching/': simulation.getByRole('img', { name: /^The shopper sends requests to the app/ }),
           './playground/load-balancing/': simulation.locator('[aria-label="Live load balancer topology"]'),
           './playground/binary-search-trees/': simulation.getByRole('region', { name: 'Tree canvas', exact: true }),
         }
         const controls = {
-          './playground/caching/': [cacheCapacity(simulation), cacheRequests(simulation)],
+          './playground/caching/': [cacheCapacity(simulation), simulation.getByRole('combobox', { name: 'Eviction policy' }), cacheRequests(simulation)],
           './playground/load-balancing/': [button(simulation, 'Step 100 ms'), button(simulation, 'Play')],
           './playground/binary-search-trees/': [button(simulation, 'Run insert'), button(simulation, 'Step')],
         }
