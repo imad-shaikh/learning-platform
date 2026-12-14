@@ -1,7 +1,7 @@
 'use client'
 
-import { useId, useState } from 'react'
-import { cachePolicies, createCache, requestCache, type CachePolicy, type CacheState } from '@/lib/caching/cache'
+import { createElement, useId, useState } from 'react'
+import { cachePolicies, createCache, requestCache, type CacheMetrics, type CachePolicy, type CacheState } from '@/lib/caching/cache'
 import { InlineQuestion } from './inline-question'
 import { CachingReadPath } from './caching-read-path'
 import styles from './caching-lesson-example.module.css'
@@ -97,6 +97,25 @@ return value`}</code></pre>
   )
 }
 
+function TraceCalculations({ metrics }: { metrics: CacheMetrics }) {
+  const { hits, misses, requests, hitRate, averageLatencyMs } = metrics
+  const number = (value: number) => createElement('mn', null, value)
+  const operator = (value: string) => createElement('mo', null, value)
+  return (
+    <div className={styles.traceMath}>
+      {createElement('math', { display: 'block', 'aria-label': `Hit rate is ${hitRate * 100} percent` },
+        createElement('mi', null, 'r'), operator('='),
+        createElement('mfrac', null, number(hits), number(requests)),
+        operator('='), number(hitRate * 100), operator('%'))}
+      {createElement('math', { display: 'block', 'aria-label': `Mean latency is ${averageLatencyMs} ms` },
+        createElement('mi', null, 'L'), operator('='),
+        createElement('mfrac', null, createElement('mrow', null,
+          number(hits), operator('×'), number(hitMs), operator('+'), number(misses), operator('×'), number(missMs)),
+        number(requests)), operator('='), number(averageLatencyMs), createElement('mtext', null, ' ms'))}
+    </div>
+  )
+}
+
 function WorkedTrace() {
   const [shown, setShown] = useState(0)
   const [prediction, setPrediction] = useState('')
@@ -116,15 +135,12 @@ function WorkedTrace() {
       {shown === 3 && (
         <>
           <details><summary>Hint</summary><p>Look at the most recent access to each key, including the hit on A.</p></details>
-          <InlineQuestion prompt="Which key will C evict?" options={['A', 'B']} answer="B"
+          <InlineQuestion kind="Consider" prompt="Which key will C evict?" options={['A', 'B']} answer="B"
             explanation="The second read of A refreshed it. Request C to see the eviction."
             onAnswer={setPrediction} />
         </>
       )}
-      {shown === 4 && (
-        <p><strong>Hit rate</strong> 1 / 4 = {metrics.hitRate * 100}%.{' '}
-          <strong>Mean latency</strong> (5 + 3 × 80) / 4 = {metrics.averageLatencyMs} ms.</p>
-      )}
+      {shown === 4 && <TraceCalculations metrics={metrics} />}
       <div className={styles.actions}>
         {nextKey && <button type="button" aria-disabled={shown === 3 && !prediction} onClick={() => {
           if (shown !== 3 || prediction) setShown(shown + 1)
@@ -139,7 +155,7 @@ function CapacityComparison() {
   const [prediction, setPrediction] = useState(false)
   return (
     <div data-testid="caching-capacity-comparison">
-      <InlineQuestion prompt="For A, B, A, C, B at capacity 3, will the final B hit or miss?"
+      <InlineQuestion kind="Consider" prompt="For A, B, A, C, B at capacity 3, will the final B hit or miss?"
         options={['Hit', 'Miss']} answer="Hit"
         explanation="At capacity 3, C fits without evicting B. At capacity 2, C evicts B, so the final B misses."
         onAnswer={() => setPrediction(true)} />
@@ -162,7 +178,7 @@ function CapacityComparison() {
 
 function Freshness() {
   return <div data-testid="caching-freshness">
-    <InlineQuestion prompt="What price does the shopper see on a cache hit?" options={['$20', '$25']} answer="$20"
+    <InlineQuestion kind="Consider" prompt="What price does the shopper see on a cache hit?" options={['$20', '$25']} answer="$20"
       explanation="The app serves the cached $20 copy without reading the database." />
   </div>
 }
@@ -233,18 +249,22 @@ function IndependentTask() {
       <details>
         <summary>Show worked solution</summary>
         <TraceTable frames={independent} />
-        <p>Final order [{order(independentEnd)}]. The fourth request is the only hit, so the hit rate is
-          1 / 5 = {independentEnd.metrics.hitRate * 100}%. Z evicts X, and the final X evicts Z.
-          That’s {independentEnd.metrics.evictions} evictions. Mean latency is (5 + 4 × 80) / 5 = {independentEnd.metrics.averageLatencyMs} ms.</p>
+        <p>Final order [{order(independentEnd)}]. The fourth request is the only hit. Z evicts X, and the final X evicts Z.
+          That’s {independentEnd.metrics.evictions} evictions.</p>
+        <TraceCalculations metrics={independentEnd.metrics} />
       </details>
     </div>
   )
 }
 
 export function CachingLessonExample({ example = 'read-path' }: {
-  example?: 'read-path' | 'policies' | 'lru' | 'capacity' | 'freshness' | 'independent'
+  example?: 'strategy-check' | 'read-path' | 'policies' | 'lru' | 'capacity' | 'freshness' | 'independent'
 }) {
   switch (example) {
+    case 'strategy-check': return <InlineQuestion kind="Consider"
+      prompt="Which strategy lets the application avoid handling a database read on a cache miss?"
+      options={['Cache-aside', 'Read-through']} answer="Read-through"
+      explanation="The read-through cache layer calls its database loader. In cache-aside, the app handles the miss." />
     case 'read-path': return <CachingReadPath />
     case 'policies': return <PolicyComparison />
     case 'lru': return <WorkedTrace />

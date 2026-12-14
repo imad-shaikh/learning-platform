@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import matter from 'gray-matter'
+import { lessonFormulas } from './formulas'
 
 export type ArticleId = string
 
@@ -110,6 +111,10 @@ export function discoverArticleSources(directory = defaultArticlesDirectory): Ar
     const parsed = matter(raw)
     const { id } = validateFrontmatter(parsed.data, filename, slug)
     validateLocalImage(parsed.data, filename)
+    const hash = createHash('sha256').update(raw)
+    const formulas = lessonFormulas.filter(({ lessonId }) => lessonId === id)
+    // A change to the displayed formula or its definitions requires fresh lesson approval.
+    if (formulas.length) hash.update('\0').update(JSON.stringify(formulas))
 
     return {
       id,
@@ -118,7 +123,7 @@ export function discoverArticleSources(directory = defaultArticlesDirectory): Ar
       filePath,
       data: parsed.data as ArticleFrontmatter,
       content: parsed.content.trim(),
-      revision: createHash('sha256').update(raw).digest('hex'),
+      revision: hash.digest('hex'),
     }
   })
 

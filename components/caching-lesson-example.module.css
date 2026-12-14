@@ -10,10 +10,6 @@
   font: 14px/1.5 var(--font-ui);
 }
 
-.readScene {
-  padding: 12px clamp(12px, 3%, 17px);
-}
-
 :is(.exercise, .exerciseControls) details > :not(summary) {
   margin-top: 8px;
 }
@@ -98,11 +94,6 @@
   }
 }
 
-.readAnimation {
-  --example-caption-height: 4.7em;
-  --example-hover-border: var(--control-border);
-  --example-hover-background: var(--muted);
-}
 .readDiagram { display: block; width: 100%; max-width: 31rem; margin-inline: auto; overflow: visible; }
 .readDiagram rect { fill: var(--surface-strong); stroke: var(--control-border); }
 .readDiagram text { fill: var(--foreground); font-weight: 650; font-size: 14px; }
@@ -120,16 +111,6 @@
   12%, 86% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--hop-x), var(--hop-y)); }
 }
-.readSummary { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; }
-.readLegend { display: flex; gap: 12px; color: var(--muted-foreground); }
-.readLegend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.readLegend span::before { content: ''; width: 14px; border-top: 2px solid var(--primary); }
-.readLegend span + span::before { border-top: 2px dashed var(--success); }
-
-@media (max-width: 420px) {
-  .readAnimation { --example-caption-height: 6.2em; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .readDiagram line { transition: none; }
   .packet { display: none; }
@@ -168,3 +149,35 @@
   overflow-wrap: anywhere;
   font-size: 13px;
 }
+
+.strategyPanel { padding: 20px; margin: 18px 0; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font: 14px/1.55 var(--font-ui); }
+.strategyTabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+.strategyTabs button { border-bottom: 2px solid transparent; padding: 12px 4px; min-height: 44px; color: var(--muted-foreground); cursor: pointer; font-weight: 600; font-size: 13px; }
+.strategyTabs button:is(:hover, [aria-pressed='true']) { color: var(--foreground); }
+.strategyTabs button[aria-pressed='true'] { border-bottom-color: var(--primary); }
+.strategyTabs button:focus-visible { outline-offset: -3px; }
+.strategyDiagram { display: block; width: 100%; height: auto; max-height: 260px; }
+.strategyDiagram rect { fill: var(--surface-strong); stroke: var(--border); stroke-width: 1.5; }
+.strategyDiagram text { font: 600 15px var(--font-ui); fill: var(--foreground); text-anchor: middle; }
+.strategyDiagram .actorState { font: 13px var(--font-ui); fill: var(--muted-foreground); }
+.strategyDiagram [data-node][data-active='true'] rect { fill: var(--surface-accent); stroke: var(--success); }
+.strategyWire { fill: none; stroke: var(--border); stroke-width: 2; }
+.strategyWire[data-active='true'] { stroke: var(--success); stroke-width: 3; }
+.idleHead { fill: var(--control-border); }
+.activeHead, .strategyPacket { fill: var(--success); }
+.strategyPacket { animation: strategyHop 900ms linear both; }
+.strategyDiagram[data-paused='true'] .strategyPacket { animation-play-state: paused; }
+@keyframes strategyHop {
+  from { offset-distance: 0%; }
+  90% { opacity: 1; }
+  to { offset-distance: 100%; opacity: 0; }
+}
+@media (max-width: 680px) {
+  .strategyPanel { padding: 13px; }
+  .strategyTabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .strategyDiagram text { font-size: 21px; }
+  .strategyDiagram .actorState { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .strategyPacket { display: none; } }
+
+.traceMath math[display='block'] { margin: 8px 0; text-align: start; font-size: 1.15rem; }

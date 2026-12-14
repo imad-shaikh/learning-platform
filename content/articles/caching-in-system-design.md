@@ -1,7 +1,7 @@
 ---
 internalName: "019"
 title: "Caching"
-description: "How caches speed up repeated reads and what happens when they fill up or fall out of date."
+description: "How applications reuse data, reduce repeated work, and manage the tradeoff between speed and freshness."
 pubDate: "October 20 2026"
 tags: ["Caching", "System Design", "Beginner"]
 sources:
@@ -15,54 +15,58 @@ sources:
 
 An online shop reads the same product record from its database every time someone opens the product page. A cache keeps a temporary copy close to the application, usually in faster storage such as memory. The database remains the source of truth. A **key**, such as a product ID, identifies the saved value.
 
+<CachingLessonIllustration />
+
 A **hit** means the requested key has a copy in the cache. A **miss** means the application must get the value elsewhere. Repeated reads benefit most. If almost every request is for a different product, the cache can add a lookup without saving much database work.
 
-<span id="a-common-pattern" className="prose-heading"></span>
+## Caching Strategies
 
-## Cache-Aside Reads
-
-With cache-aside, the app checks the cache first. On a miss, the app reads the database, stores the result in the cache, and returns it. On a hit, the app returns the cached copy. The app coordinates both lookups and sends the response to the shopper. The backend application can query the database directly because it already has a database connection and permission to read the product record. The shopper only talks to the app. The cache holds copies and does not need its own database connection.
-
-With **read-through**, the app asks a caching service or library for the value. On a miss, that layer calls a configured database loader, stores the result, and returns it to the app. The difference is who handles the miss. The animation below shows cache-aside, where the app owns that step.
-
-### Request and response paths
-
-Step through a direct database read, a first lookup in an empty cache, and a repeat lookup. In this model a hit costs **5 ms** and a miss costs **80 ms total**, including the lookup. A direct database read also costs **80 ms**.
+Read strategies differ in who handles a miss. Write strategies differ in when the cache and database are updated. You can combine a read strategy and a write strategy with any eviction policy, which decides what to remove when the cache fills up.
 
 <CachingLessonExample example="read-path" />
 
-## Write Strategies
+<CachingLessonExample example="strategy-check" />
+
+<span id="a-common-pattern" className="prose-heading"></span>
+
+### Cache-Aside Reads
+
+With cache-aside, the app checks the cache first. On a miss, the app reads the database, stores the result in the cache, and returns it. On a hit, the app returns the cached copy. The app coordinates both lookups and sends the response to the shopper. The backend application can query the database directly because it already has a database connection and permission to read the product record. The shopper only talks to the app. The cache holds copies and does not need its own database connection.
+
+With **read-through**, the app asks a caching service or library for the value. On a miss, that layer calls a configured database loader, stores the result, and returns it to the app. The difference is who handles the miss. The Cache-aside and Read-through tabs show who owns that step.
+
+<span id="request-and-response-paths" className="prose-heading"></span>
+
+A repeat read can hit the cache in either strategy and avoid the database. When the app bypasses the cache entirely, it reads the database without filling the cache.
+
+### Write Strategies
 
 Reads and writes can use different caching strategies. With **write-through**, an update reaches both the cache and the database before the write is acknowledged. That adds work to the write but keeps the newly written value available to readers on that path. With **write-behind**, the caching layer accepts the update first and writes it to the database later. That can reduce the initial wait, but the database can lag and pending writes can be lost if the queue is not durable.
 
-A **caching strategy** governs how the application, cache, and database handle reads or writes. An **eviction policy** decides which temporary copy to remove when space is needed. A cache-aside application can use any of the eviction policies below.
-
 ## Cache Performance
 
-**Hit rate** is the fraction of requests served by the cache. **Latency** is the time a request takes. Let *H* count hits and *M* count misses, with at least one request. Both counts are nonnegative integers.
+**Hit rate** measures how often requests can be served by the cache. **Mean latency** measures how long a request takes on average. Both formulas require at least one request. Multiply the hit-rate fraction by 100 to express it as a percentage. The latency formula assumes a fixed total cost for each hit and each miss. When those costs vary, sum the measured request times and divide by the number of requests.
 
-<math display="block" aria-label="Hit rate equals H divided by H plus M">
-  <mi>r</mi><mo>=</mo><mfrac><mi>H</mi><mrow><mi>H</mi><mo>+</mo><mi>M</mi></mrow></mfrac>
+<CachingFormulas />
+
+<LessonWorkedExample title="Four product reads">
+
+One hit takes 5 ms. Three misses take 80 ms each, including lookup time.
+
+<div className="worked-request-strip" role="img" aria-label="One cache hit and three cache misses">
+  <div>H = 1<small>Hit</small></div>
+  <div>M = 3<small>Misses</small></div>
+</div>
+
+<math display="block" aria-label="One hit divided by four requests equals 0.25, or 25 percent">
+  <mi>r</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mn>3</mn></mrow></mfrac><mo>=</mo><mn>0.25</mn><mo>=</mo><mn>25</mn><mo>%</mo>
 </math>
 
-The ratio *r* has no unit and ranges from 0 to 1. Multiply by 100 to express it as a percentage.
-
-Let *t*<sub>h</sub> and *t*<sub>m</sub> be the time per hit and per miss in milliseconds (ms). When all hits take the same time and all misses take the same time, the **mean latency** *L* is the total time spent on requests divided by the number of requests.
-
-<math display="block" aria-label="Mean latency equals H times hit latency plus M times miss latency, divided by H plus M">
-  <mi>L</mi><mo>=</mo><mfrac><mrow><mi>H</mi><msub><mi>t</mi><mi>h</mi></msub><mo>+</mo><mi>M</mi><msub><mi>t</mi><mi>m</mi></msub></mrow><mrow><mi>H</mi><mo>+</mo><mi>M</mi></mrow></mfrac>
+<math display="block" aria-label="One times 5 plus three times 80, divided by four, equals 61.25 milliseconds">
+  <mi>L</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>×</mo><mn>5</mn><mo>+</mo><mn>3</mn><mo>×</mo><mn>80</mn></mrow><mn>4</mn></mfrac><mo>=</mo><mn>61.25</mn><mtext> ms</mtext>
 </math>
 
-A miss costs 80 ms **in total** in this model, including the cache lookup. If real request times vary, use the sum of the measured times instead of assuming fixed hit and miss costs.
-
-<LessonWorkedExample title="Measuring four reads">
-
-With one hit at 5 ms and three misses at 80 ms each:
-
-- **Hit rate** is 1 ÷ (1 + 3) = 0.25, or **25%**.
-- **Mean latency** is (1 × 5 ms + 3 × 80 ms) ÷ 4 = 245 ms ÷ 4 = **61.25 ms**.
-
-The cache-aside workload makes three database reads instead of four.
+The cache-aside workload makes three database reads instead of four, lowering mean latency from 80 ms to 61.25 ms.
 
 </LessonWorkedExample>
 
@@ -137,6 +141,12 @@ Starting from an empty cache with capacity **2**, trace **X, Y, Z, Y, X** on you
 <CachingLessonExample example="independent" />
 
 </LessonActivity>
+
+## Formula Review
+
+The two equations used in this lesson.
+
+<CachingFormulas review />
 
 ## Sources
 

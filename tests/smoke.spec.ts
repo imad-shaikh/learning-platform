@@ -180,7 +180,7 @@ test('the load-balancing learning journey connects topic, lesson, experiment, an
 
 test('the caching learning journey connects article, simulator, and practice', async ({ page }) => {
   await page.goto('./learn/019/')
-  await expect(page.getByRole('heading', { name: 'Caching' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Caching', level: 1, exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Experiment', exact: true }).click()
   await expect(page).toHaveURL(/\/playground\/caching\/$/)
   await page.getByRole('button', { name: 'user:42' }).click()

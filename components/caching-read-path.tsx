@@ -1,7 +1,7 @@
 'use client'
 
-import { useId, type CSSProperties } from 'react'
-import { createCache, requestCache } from '@/lib/caching/cache'
+import { useId, useState, type CSSProperties } from 'react'
+import { cachingStrategies, type StrategyFrame } from '@/lib/caching/strategy-traces'
 import { LessonAnimation } from './lesson-animation'
 import styles from './caching-lesson-example.module.css'
 
@@ -23,28 +23,37 @@ const links = {
 } satisfies Record<string, Link>
 type Hop = keyof typeof links
 
-const item = 'Product'
-const emptyCache = createCache({ capacity: 2, items: [item], cacheLatencyMs: 5, databaseLatencyMs: 80 })
-const firstRead = requestCache(emptyCache, item)
-const repeatRead = requestCache(firstRead, item)
+const requestHops = {
+  bypass: ['read', 'fetch', 'databaseReply', 'receipt'],
+  miss: ['read', 'lookup', 'cacheReply', 'fetch', 'databaseReply', 'lookup', 'receipt'],
+  hit: ['read', 'lookup', 'cacheReply', 'receipt'],
+} as const satisfies Record<string, readonly Hop[]>
 
-const frames = [
-  { id: 'bypass', label: 'Bypass the cache', caption: 'The app reads the database and returns the product. The cache stays empty.',
-    hops: ['read', 'fetch', 'databaseReply', 'receipt'], latency: emptyCache.config.databaseLatencyMs, databaseReads: 1 },
-  { id: 'miss', label: 'First cached lookup', caption: 'The cache reports a miss. The app reads the database, fills the cache, and returns the product.',
-    hops: ['read', 'lookup', 'cacheReply', 'fetch', 'databaseReply', 'lookup', 'receipt'], latency: firstRead.lastAccess!.latencyMs, databaseReads: 1 },
-  { id: 'hit', label: 'Repeat lookup', caption: 'The cache returns the product to the app. The app responds to the shopper without reading the database.',
-    hops: ['read', 'lookup', 'cacheReply', 'receipt'], latency: repeatRead.lastAccess!.latencyMs, databaseReads: 0 },
-] as const satisfies readonly { id: string; label: string; caption: string; hops: readonly Hop[]; latency: number; databaseReads: number }[]
-type Frame = (typeof frames)[number]
+function CacheDiagramNode({ name, label, x, y, width, state, active }: {
+  name: string
+  label: string
+  x: number
+  y: number
+  width: number
+  state?: string
+  active?: boolean
+}) {
+  return (
+    <g data-node={name} data-active={active}>
+      <rect x={x} y={y} width={width} height={state ? 66 : 34} rx={state ? 8 : 4} />
+      <text x={x + width / 2} y={y + (state ? 25 : 17)} dominantBaseline={state ? undefined : 'middle'} textAnchor="middle">{label}</text>
+      {state && <text className={styles.actorState} x={x + width / 2} y={y + 48}>{state}</text>}
+    </g>
+  )
+}
 
 export function CacheRequestDiagram({ scenario, animate = false, paused = false, requestNumber = 0 }: {
-  scenario: Frame['id']; animate?: boolean; paused?: boolean; requestNumber?: number
+  scenario: keyof typeof requestHops; animate?: boolean; paused?: boolean; requestNumber?: number
 }) {
-  const frame = frames.find(({ id }) => id === scenario)!
+  const hops = requestHops[scenario]
   const id = useId()
-  const active = new Set<Hop>(frame.hops)
-  const hopDuration = 2050 / frame.hops.length
+  const active = new Set<Hop>(hops)
+  const hopDuration = 2050 / hops.length
 
   return (
     <svg className={styles.readDiagram} viewBox="0 0 360 150" aria-hidden="true" data-paused={paused}>
@@ -62,14 +71,9 @@ export function CacheRequestDiagram({ scenario, animate = false, paused = false,
           x1={link.from[0]} y1={link.from[1]} x2={link.to[0]} y2={link.to[1]}
           markerEnd={`url(#${id}-${link.response ? 'response' : 'request'})`} />
       ))}
-      {nodes.map(({ label, x, y, width }) => (
-        <g key={label} data-node={label}>
-          <rect x={x} y={y} width={width} height="34" rx="4" />
-          <text x={x + width / 2} y={y + 17} dominantBaseline="middle" textAnchor="middle">{label}</text>
-        </g>
-      ))}
-      {animate && <g key={`${frame.id}:${requestNumber}`}>
-        {frame.hops.map((hop, index) => {
+      {nodes.map(({ label, ...box }) => <CacheDiagramNode key={label} name={label} label={label} {...box} />)}
+      {animate && <g key={`${scenario}:${requestNumber}`}>
+        {hops.map((hop, index) => {
           const { from, to, response }: Link = links[hop]
           return <circle key={`${hop}-${index}`} cx={from[0]} cy={from[1]} r="4" className={styles.packet}
             data-response={Boolean(response)} style={{
@@ -82,17 +86,59 @@ export function CacheRequestDiagram({ scenario, animate = false, paused = false,
   )
 }
 
-export function CachingReadPath() {
+const strategyWires: Record<StrategyFrame['wire'], string> = {
+  'app-cache': 'M158 101 L245 101', 'cache-app': 'M245 118 L158 118',
+  'app-db': 'M149 147 Q320 218 462 147', 'db-app': 'M462 158 Q310 237 149 158',
+  'cache-db': 'M375 101 L462 101', 'db-cache': 'M462 118 L375 118',
+}
+
+function CacheStrategyDiagram({ frame, animate, paused }: {
+  frame: StrategyFrame
+  animate: boolean
+  paused: boolean
+}) {
+  const id = useId()
+  const actors = [
+    { id: 'app', title: 'Application', state: frame.app, x: 18, width: 140 },
+    { id: 'cache', title: 'Cache layer', state: frame.cache, x: 245, width: 130 },
+    { id: 'db', title: 'Database', state: frame.database, x: 462, width: 140 },
+  ]
   return (
-    <LessonAnimation<Frame> title="Read one product" frames={frames} testId="caching-read-path"
-      className={styles.readAnimation} stepDurationMs={2650} draw={(frame, motion) => (
-        <div className={styles.readScene}>
-          <CacheRequestDiagram scenario={frame.id} {...motion} />
-          <div className={styles.readSummary}>
-            <span><strong>{frame.latency} ms</strong> · {frame.databaseReads} {frame.databaseReads === 1 ? 'database read' : 'database reads'} this request</span>
-            <span className={styles.readLegend} aria-hidden="true"><span>Request / write</span><span>Response</span></span>
-          </div>
-        </div>
-      )} />
+    <svg className={styles.strategyDiagram} viewBox="0 20 620 210" role="img" data-paused={paused}
+      aria-label={`Application: ${frame.app}; cache: ${frame.cache}; database: ${frame.database}.`}>
+      <defs>
+        <marker id={`${id}-idle`} markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+          <path d="M0 0 L6 3 L0 6" className={styles.idleHead} />
+        </marker>
+        <marker id={`${id}-active`} markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+          <path d="M0 0 L6 3 L0 6" className={styles.activeHead} />
+        </marker>
+      </defs>
+      {Object.entries(strategyWires).map(([wire, path]) => (
+        <path key={wire} d={path} data-wire={wire} data-active={wire === frame.wire}
+          className={styles.strategyWire} markerEnd={`url(#${id}-${wire === frame.wire ? 'active' : 'idle'})`} />
+      ))}
+      {actors.map(({ id, title, ...actor }) => (
+        <CacheDiagramNode key={id} name={id} label={title} y={77} {...actor} active={frame.wire.endsWith(`-${id}`)} />
+      ))}
+      {animate && <circle key={frame.id} r="4" className={styles.strategyPacket}
+        style={{ offsetPath: `path("${strategyWires[frame.wire]}")` }} />}
+    </svg>
+  )
+}
+
+export function CachingReadPath() {
+  const [selected, setSelected] = useState(0)
+  const { id, title, kind, frames } = cachingStrategies[selected]
+  return (
+    <div className={styles.strategyPanel}>
+      <div role="group" aria-label="Caching strategy" className={styles.strategyTabs}>
+        {cachingStrategies.map(({ id, title }, index) => (
+          <button key={id} type="button" aria-pressed={selected === index} onClick={() => setSelected(index)}>{title}</button>
+        ))}
+      </div>
+      <LessonAnimation key={id} title={title} frames={frames} testId="caching-read-path" traceKind={kind} stepDurationMs={2200}
+        draw={(frame, motion) => <CacheStrategyDiagram frame={frame} {...motion} />} />
+    </div>
   )
 }

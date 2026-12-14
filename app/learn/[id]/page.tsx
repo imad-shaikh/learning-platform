@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react'
 import { notFound } from 'next/navigation'
 import { InlineQuiz } from '@/components/inline-quiz'
 import { MdxContent } from '@/components/mdx-content'
+import { CachingFormulas } from '@/components/lesson-formulas'
 import { CachingLessonIllustration, CachingSimulatorPreview } from '@/components/lesson-insets'
 import { LessonNeighbors, LessonPosition, LessonRails, LessonTopicBreadcrumb, LessonTopicContext } from '@/components/lesson-navigator'
 import styles from '@/components/learn-layout.module.css'
@@ -47,22 +48,24 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
     label: getTopic(slug)?.label ?? slug,
     lessons: publicCatalog.topicLessons(slug).map(({ id, title }) => ({ id, title })),
   }))
+  const isCaching = id === '019'
   const isAvl = id === 'avl-trees'
   const examples: ComponentProps<typeof MdxContent>['examples'] = isAvl
     ? { AvlRotationExample: (await import('@/components/avl-rotation-example')).AvlRotationExample }
-    : id === '019'
-      ? { CachingLessonExample: (await import('@/components/caching-lesson-example')).CachingLessonExample, CachingSimulatorPreview }
+    : isCaching
+      ? { CachingLessonExample: (await import('@/components/caching-lesson-example')).CachingLessonExample, CachingSimulatorPreview, CachingLessonIllustration, CachingFormulas }
       : undefined
 
   return (
     <div className={`page-shell ${styles.shell}`}>
       <LessonTopicContext key={id} id={id} topics={topics} availableTopics={publicCatalog.topicSlugs}>
         {module ? <LearningHeader module={summarizeModule(module)} current="Learn" lessonId={id} topicLink={<LessonTopicBreadcrumb />} /> : <SiteHeader active="Learn" />}
-        <main className={styles.reading}>
+        <main className={isCaching ? `${styles.reading} ${styles.cachingReading}` : styles.reading}>
           <LessonRails headings={headings} />
-          <article className={styles.editorial}>
+          <article className={isCaching ? `${styles.editorial} ${styles.cachingEditorial}` : styles.editorial}>
             <header className={styles.lessonHeader}>
-              <LessonPosition linkedHeader={Boolean(module)} />
+              {isCaching ? <p className={styles.cachingEyebrow}>Systems / Foundations</p>
+                : <LessonPosition linkedHeader={Boolean(module)} />}
               <h1>{isAvl ? 'AVL Trees' : article.title}</h1>
               <p className={styles.lede}>{isAvl ? 'Keep a binary search tree balanced with rotations.' : article.description}</p>
             </header>
@@ -70,8 +73,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
               <strong>Learning goal</strong>
               <p>Calculate balance factors, predict a rotation and explain why it preserves ordering.</p>
             </div>}
-            {id === '019' && <CachingLessonIllustration />}
-            {!isAvl && id !== '019' && article.heroImage && <img data-lesson-illustration className={`lesson-image ${styles.lessonImage}`} src={assetPath(article.heroImage)} alt={`${article.title} illustration`} />}
+            {!isAvl && !isCaching && article.heroImage && <img data-lesson-illustration className={`lesson-image ${styles.lessonImage}`} src={assetPath(article.heroImage)} alt={`${article.title} illustration`} />}
             <MdxContent source={body} examples={examples} />
             {module && <InlineQuiz moduleId={module.id} practiceHref={module.practiceHref} questions={questions} lessonId={id} surface="lesson" anchorId={checkHeading.id} />}
             {references && <details id="sources" className={styles.references}>

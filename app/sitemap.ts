@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/playground/',
     '/practice/',
     ...publicCatalog.topicSlugs.map(learnTopicHref),
+    ...publicCatalog.formulaTopicSlugs.map((slug) => `/learn/topic/${slug}/formulas/`),
     ...publicCatalog.lessonIds.map((id) => `/learn/${id}/`),
     ...publicCatalog.modules.flatMap((module) => [
       ...(module.simulationHref ? [module.simulationHref] : []),

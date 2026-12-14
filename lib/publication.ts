@@ -41,6 +41,10 @@ const moduleByLesson = new Map(publicModules.flatMap((module) => [
   ...(module.companionLesson ? [[module.companionLesson.articleId, module] as const] : []),
 ]))
 
+function topicFormulas(slug: TopicSlug) {
+  return approvedFormulaLessons(exactlyApprovedIds, getTopicArticles(slug, lessons))
+}
+
 export const publicCatalog = {
   lessonIds: [...approvedIds],
   lesson: (id: string) => lessonById.get(id),
@@ -48,7 +52,8 @@ export const publicCatalog = {
   curriculum,
   topicSlugs: curriculum.map(({ slug }) => slug),
   topicLessons: (slug: TopicSlug) => getTopicArticles(slug, lessons),
-  topicFormulas: (slug: TopicSlug) => approvedFormulaLessons(exactlyApprovedIds, getTopicArticles(slug, lessons)),
+  topicFormulas,
+  formulaTopicSlugs: curriculum.map(({ slug }) => slug).filter((slug) => topicFormulas(slug).length > 0),
   modules: publicModules,
   module: (id: string) => moduleById.get(id),
   moduleForLesson: (id: string) => moduleByLesson.get(id),

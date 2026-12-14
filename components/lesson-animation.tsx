@@ -53,13 +53,14 @@ function useStepPlayback(stepCount: number, stepDurationMs: number) {
 
 type LessonFrame = { id: string; label: string; caption: string }
 
-export function LessonAnimation<Frame extends LessonFrame>({ title, frames, draw, testId, stepDurationMs = 1000, className }: {
+export function LessonAnimation<Frame extends LessonFrame>({ title, frames, draw, testId, stepDurationMs = 1000, className, traceKind }: {
   title: string
   frames: readonly [Frame, ...Frame[]]
   draw: (frame: Frame, motion: { animate: boolean; paused: boolean }) => ReactNode
   testId: string
   stepDurationMs?: number
   className?: string
+  traceKind?: string
 }) {
   const { index, animate, paused, step, toggle, reset, playLabel } = useStepPlayback(frames.length, stepDurationMs)
   const frame = frames[index]
@@ -68,31 +69,36 @@ export function LessonAnimation<Frame extends LessonFrame>({ title, frames, draw
     <figure
       className={className ? `${styles.figure} ${className}` : styles.figure}
       data-testid={testId}
+      data-trace={traceKind ? true : undefined}
       data-frame={frame.id}
       data-step={index + 1}
       aria-labelledby={`${id}-heading`}
     >
       <figcaption className={styles.header}>
-        <strong id={`${id}-heading`}>{title}</strong>
-        <small aria-hidden="true">{index + 1} / {frames.length}</small>
+        <div>
+          {traceKind && <span className={styles.traceLabel}>Interactive experiment</span>}
+          <strong id={`${id}-heading`}>{title}</strong>
+        </div>
+        <small aria-hidden={!traceKind}>{traceKind ?? `${index + 1} / ${frames.length}`}</small>
       </figcaption>
 
       {draw(frame, { animate, paused })}
 
       <p className={styles.caption} role="status" aria-live="polite" aria-atomic="true">
         <span className={styles.srOnly}>Step {index + 1} of {frames.length}. </span>
-        <strong>{frame.label}.</strong> {frame.caption}
+        {traceKind && <span className={styles.stepNumber} aria-hidden="true">Step {index + 1}/{frames.length}</span>}
+        {traceKind ? <span><strong>{frame.label}</strong><br />{frame.caption}</span> : <><strong>{frame.label}.</strong> {frame.caption}</>}
       </p>
 
       <div className={styles.controls} role="group" aria-label="Example playback">
         <button type="button" aria-label="Previous step" aria-disabled={index === 0} onClick={() => step(-1)}>
-          <span aria-hidden="true">←</span>
+          <span aria-hidden="true">←</span>{traceKind && ' Back'}
         </button>
         <button type="button" className={styles.play} onClick={toggle} disabled={frames.length < 2}>{playLabel}</button>
         <button type="button" aria-label="Next step" aria-disabled={index === frames.length - 1} onClick={() => step(1)}>
           Next <span aria-hidden="true">→</span>
         </button>
-        <div className={styles.track} aria-hidden="true">
+        <div className={styles.track} aria-hidden="true" hidden={Boolean(traceKind)}>
           {frames.map(({ id: frameId }, position) => (
             <span key={frameId} data-reached={position <= index} />
           ))}

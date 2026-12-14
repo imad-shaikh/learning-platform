@@ -111,3 +111,18 @@
     min-height: 44px;
   }
 }
+
+.figure[data-trace] { margin: 0; border: 0; background: none; font-size: 14px; }
+.figure[data-trace] .header { padding: 0; border: 0; align-items: center; }
+.figure[data-trace] .header strong { font-size: 18px; }
+.figure[data-trace] .header small { border: 1px solid var(--border); border-radius: 99px; padding: 4px 9px; color: var(--success); white-space: nowrap; }
+.traceLabel { display: block; color: var(--success); font-size: 11px; font-weight: 650; letter-spacing: .13em; text-transform: uppercase; margin-bottom: 4px; }
+.figure[data-trace] .caption { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 12px; min-height: 78px; padding: 14px 0; font-size: 13px; }
+.stepNumber { color: var(--success); font-size: 12px; font-weight: 650; text-transform: uppercase; }
+.figure[data-trace] .controls { padding: 0; gap: 8px; }
+.figure[data-trace] .controls button { min-height: 40px; padding: 8px 12px; font-size: 14px; }
+.track[hidden] { display: none; }
+@media (max-width: 680px) {
+  .figure[data-trace] .caption { grid-template-columns: 1fr; gap: 4px; min-height: 110px; }
+  .figure[data-trace] .controls button { padding-inline: 8px; }
+}

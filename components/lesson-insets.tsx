@@ -9,23 +9,22 @@ export function LessonActivity({ children }: { children?: ReactNode }) {
 
 export function LessonWorkedExample({ title, children }: { title: string; children?: ReactNode }) {
   return <div className={styles.workedExample}>
-    <p className={styles.exampleTitle}><strong>Worked example</strong> · {title}</p>
+    <div className={styles.exampleLabel}>Worked example</div>
+    <p className={styles.exampleTitle}>{title}</p>
     {children}
   </div>
 }
 
 export function CachingLessonIllustration() {
   return (
-    <div className={styles.cacheIllustration} aria-hidden="true">
-      <svg data-lesson-illustration viewBox="0 0 360 116" width="360" height="116">
-        <rect x="68" y="34" width="224" height="70" rx="7" className={styles.cacheIllustrationBack} />
-        <rect x="54" y="20" width="224" height="70" rx="7" className={styles.cacheIllustrationFront} />
-        <path d="M70 55h192" />
-        <text x="73" y="39">Cache</text>
-        <text x="73" y="72">product:7</text>
-        <text x="259" y="72" textAnchor="end" className={styles.cacheIllustrationHit}>hit</text>
-      </svg>
-    </div>
+    <figure className={styles.cacheIllustration} data-lesson-illustration
+      aria-label="The application requests a copy from the cache. The database holds the original.">
+      <span><strong>Application</strong><small>Requests product</small></span>
+      <span aria-hidden="true">→</span>
+      <span><strong>Cache</strong><small>Reusable copy</small></span>
+      <span aria-hidden="true">⋯</span>
+      <span><strong>Database</strong><small>Source of truth</small></span>
+    </figure>
   )
 }
 
