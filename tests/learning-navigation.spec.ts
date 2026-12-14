@@ -217,12 +217,12 @@ test.describe('Mobile anchor clearance', () => {
   })
 
   test('Caching fragment clears the header on direct entry and survives reload', async ({ page, browserName }) => {
-    const fragment = '#a-common-pattern'
+    const fragment = '#cache-aside-reads'
     await page.goto(cachingRoutes.Learn + fragment)
     await expectModeHeader(page, cachingName, 'Caching', 'Learn')
     await expectAnchorClearance(page, fragment)
     await page.reload()
-    await expect(page).toHaveURL(/\/learn\/019\/#a-common-pattern$/)
+    await expect(page).toHaveURL(/\/learn\/019\/#cache-aside-reads$/)
     await expectModeHeader(page, cachingName, 'Caching', 'Learn')
     // macOS WebKit reloads the fragment URL but can reset the restored scroll position.
     if (browserName !== 'webkit' || process.platform !== 'darwin') await expectAnchorClearance(page, fragment)
@@ -332,7 +332,7 @@ test('Caching publication date is machine-readable and absent from the lesson an
 
   await page.goto('./learn/')
   const card = page.locator('.lesson-row').filter({
-    has: page.getByRole('link', { name: 'Caching in System Design: When and Why It Helps', exact: true }),
+    has: page.getByRole('link', { name: 'Caching', exact: true }),
   })
   await expect(card).toBeVisible()
   await expect(card).not.toContainText(publicationDate, { useInnerText: true })

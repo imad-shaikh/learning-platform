@@ -14,7 +14,7 @@ test.describe('approved publication @publication', () => {
     await expect(page.getByRole('status')).toHaveText('0 shown')
     await search.fill('caching')
     await expect(page.getByRole('status')).toHaveText('1 shown')
-    await page.getByRole('region', { name: 'Search results' }).getByRole('link', { name: /Caching in System Design/ }).click()
+    await page.getByRole('region', { name: 'Search results' }).getByRole('link', { name: /^Caching$/ }).click()
     await expect(page).toHaveURL(/\/learn\/019\/$/)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/learning-platform\/learn\/019\/$/)
 
@@ -48,7 +48,7 @@ test.describe('approved publication @publication', () => {
     await expect(page.getByRole('status')).toContainText('Correct.')
     await page.getByText('Lesson reference', { exact: true }).click()
     await page.getByRole('link', { name: 'Read this section in Learn' }).click()
-    await expect(page).toHaveURL(/\/learn\/019\/#a-common-pattern$/)
+    await expect(page).toHaveURL(/\/learn\/019\/#cache-aside-reads$/)
     await page.goBack()
     await expect(page.getByRole('img', { name: /^1 of 6 questions attempted · 1 correct/ })).toBeVisible()
 
@@ -157,4 +157,25 @@ test.describe('approved publication @publication', () => {
     await expect(read).toHaveAttribute('data-frame', 'bypass')
     await expect(read.locator('circle')).toHaveCount(0)
   })
+  test('switches eviction policies, resets state, and keeps the request through the app', async ({ page }) => {
+    await page.goto('./playground/caching/')
+    const policy = page.getByRole('combobox', { name: 'Eviction policy' })
+    await expect(policy).toHaveValue('LRU')
+    const run = async () => {
+      for (const key of ['user:42', 'product:7', 'feed:home', 'user:42', 'settings']) {
+        await page.getByRole('group', { name: 'Request an item' }).getByRole('button', { name: key }).click()
+      }
+    }
+    await run()
+    await expect(page.getByText(/evicted product:7/)).toBeVisible()
+    await policy.selectOption('FIFO')
+    await expect(page.getByText('No items cached yet.')).toBeVisible()
+    await run()
+    await expect(page.getByText(/evicted user:42/)).toBeVisible()
+    await expect(page.getByRole('img', { name: /The app checks the cache, reads the database/ })).toBeVisible()
+    await page.getByRole('button', { name: 'Reset simulation' }).click()
+    await expect(policy).toHaveValue('FIFO')
+    await expect(page.getByText('No items cached yet.')).toBeVisible()
+  })
+
 })

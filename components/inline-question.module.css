@@ -1,0 +1,17 @@
+.question { min-width: 0; padding: 0; border: 0; margin: 14px 0 20px; font: 14px/1.5 var(--font-ui); }
+.question legend { margin-bottom: 8px; font-weight: 650; }
+.options { display: flex; flex-wrap: wrap; gap: 8px; }
+.options button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: var(--surface-strong);
+  cursor: pointer;
+}
+.options button:hover { background: var(--muted); }
+.feedback { margin: 8px 0 0; color: var(--answer-tone); }
+.feedback:empty { margin: 0; }
+.question [data-outcome='correct'] { --answer-tone: var(--success); }
+.question [data-outcome='incorrect'] { --answer-tone: var(--assessment-incorrect); }
+.options button[data-outcome] { color: var(--answer-tone); border-color: var(--answer-tone); }

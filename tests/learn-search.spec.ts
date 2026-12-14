@@ -21,7 +21,7 @@ test('lesson search waits for the initial URL before accepting edits', async ({ 
   await expect(search).toHaveValue('caching')
   await expect(page.getByRole('status')).toHaveText('1 shown')
   await expect(page.getByRole('region', { name: 'Search results' }).getByRole('link', {
-    name: 'Caching in System Design: When and Why It Helps',
+    name: 'Caching',
   })).toBeVisible()
 
   await page.reload()

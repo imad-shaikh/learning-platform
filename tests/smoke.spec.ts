@@ -92,7 +92,7 @@ test('lesson search and topic filtering narrow the library to real content', asy
   const search = page.getByRole('searchbox', { name: 'Search lessons' })
   await search.fill('caching')
   await expect(page.getByText('1 shown')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Caching in System Design: When and Why It Helps' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Caching' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Load Balancers and Horizontal Scaling' })).toHaveCount(0)
 
   await search.fill('')
@@ -100,7 +100,7 @@ test('lesson search and topic filtering narrow the library to real content', asy
   await expect(page).toHaveURL(/\/learn\/topic\/ai-ml\/$/)
   await expect(page.getByText(/shown$/)).toBeVisible()
   await expect(page.getByRole('heading', { name: 'What actually is Artificial Intelligence?' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Caching in System Design: When and Why It Helps' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Caching' })).toHaveCount(0)
 })
 
 test('practice resumes, completes, and updates library actions', async ({ page }) => {
@@ -180,7 +180,7 @@ test('the load-balancing learning journey connects topic, lesson, experiment, an
 
 test('the caching learning journey connects article, simulator, and practice', async ({ page }) => {
   await page.goto('./learn/019/')
-  await expect(page.getByRole('heading', { name: 'Caching in System Design: When and Why It Helps' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Caching' })).toBeVisible()
   await page.getByRole('link', { name: 'Experiment', exact: true }).click()
   await expect(page).toHaveURL(/\/playground\/caching\/$/)
   await page.getByRole('button', { name: 'user:42' }).click()
@@ -379,7 +379,7 @@ test('lesson navigation supports topic browsing, ordering, and long-article cont
   await expect(page.getByRole('navigation', { name: 'Systems lesson navigation' })).toBeVisible()
   const explorer = page.getByRole('navigation', { name: 'Topic lessons' })
   await expect(explorer.getByRole('link', { name: 'Load Balancers and Horizontal Scaling' })).toHaveAttribute('aria-current', 'page')
-  await explorer.getByRole('link', { name: /Caching in System Design/ }).click()
+  await explorer.getByRole('link', { name: /^Caching$/ }).click()
   await expect(page).toHaveURL(/\/learn\/019\/$/)
   await expect(page.getByRole('navigation', { name: 'Systems lesson navigation' }).getByRole('link').last()).toBeVisible()
 

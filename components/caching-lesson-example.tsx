@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react'
 import { createCache, requestCache, type CacheState } from '@/lib/caching/cache'
+import { InlineQuestion } from './inline-question'
 import { CachingReadPath } from './caching-read-path'
 import styles from './caching-lesson-example.module.css'
 
@@ -64,14 +65,9 @@ function WorkedTrace() {
       {shown === 3 && (
         <>
           <details><summary>Hint</summary><p>Look at the most recent access to each key, including the hit on A.</p></details>
-          <fieldset>
-            <legend>C is next. Which key will be evicted?</legend>
-            <div className={styles.actions}>
-              {['A', 'B'].map((key) => (
-                <button type="button" key={key} aria-pressed={prediction === key} onClick={() => setPrediction(key)}>{key}</button>
-              ))}
-            </div>
-          </fieldset>
+          <InlineQuestion prompt="Which key will C evict?" options={['A', 'B']} answer="B"
+            explanation="The second read of A refreshed it. Request C to see the eviction."
+            onAnswer={setPrediction} />
         </>
       )}
       {shown === 4 && (
@@ -89,20 +85,13 @@ function WorkedTrace() {
 }
 
 function CapacityComparison() {
-  const [prediction, setPrediction] = useState<'hit' | 'miss'>()
+  const [prediction, setPrediction] = useState(false)
   return (
-    <div className={styles.exercise} data-testid="caching-capacity-comparison">
-      <fieldset>
-        <legend>For A, B, A, C, B at capacity 3, will the final B hit or miss?</legend>
-        <div className={styles.actions}>
-          <button type="button" aria-pressed={prediction === 'hit'} onClick={() => setPrediction('hit')}>Hit</button>
-          <button type="button" aria-pressed={prediction === 'miss'} onClick={() => setPrediction('miss')}>Miss</button>
-        </div>
-      </fieldset>
-      <p role="status">{prediction && (
-        <>{prediction === 'hit' ? 'Correct.' : 'The final B is a hit.'} At capacity 3, C fits without evicting B.
-          At capacity 2, C evicts B, and the final B misses and evicts A.</>
-      )}</p>
+    <div data-testid="caching-capacity-comparison">
+      <InlineQuestion prompt="For A, B, A, C, B at capacity 3, will the final B hit or miss?"
+        options={['Hit', 'Miss']} answer="Hit"
+        explanation="At capacity 3, C fits without evicting B. At capacity 2, C evicts B, so the final B misses."
+        onAnswer={() => setPrediction(true)} />
       {prediction && (
         <table className={styles.table}>
           <thead><tr>
@@ -121,28 +110,10 @@ function CapacityComparison() {
 }
 
 function Freshness() {
-  const [choice, setChoice] = useState<number>()
-  return (
-    <div className={styles.prediction} data-testid="caching-freshness">
-      <fieldset>
-        <legend>What price does the shopper see on a cache hit?</legend>
-        <div className={styles.actions}>
-          {[20, 25].map((price) => (
-            <button type="button" key={price} aria-pressed={choice === price}
-              data-outcome={choice === price ? (price === 20 ? 'correct' : 'incorrect') : undefined}
-              onClick={() => setChoice(price)}>${price}</button>
-          ))}
-        </div>
-      </fieldset>
-      <p className={styles.predictionResult} role="status"
-        data-outcome={choice === undefined ? undefined : choice === 20 ? 'correct' : 'incorrect'}>
-        {choice !== undefined && <>
-          <strong>{choice === 20 ? 'Correct.' : 'Incorrect.'}</strong>{' '}
-          The app serves the cached $20 copy without reading the database.
-        </>}
-      </p>
-    </div>
-  )
+  return <div data-testid="caching-freshness">
+    <InlineQuestion prompt="What price does the shopper see on a cache hit?" options={['$20', '$25']} answer="$20"
+      explanation="The app serves the cached $20 copy without reading the database." />
+  </div>
 }
 
 const fields = [

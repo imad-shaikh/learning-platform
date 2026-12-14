@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { binarySearchTreeQuestions } from '../content/questions/binary-search-trees'
 import { cachingQuestions } from '../content/questions/caching'
 
-const canonicalCachingSection = /\/learn\/019\/#a-common-pattern$/
+const canonicalCachingSection = /\/learn\/019\/#cache-aside-reads$/
 
 test('Learn and Playground share matching quiz selections and expose their practice route', async ({ page }) => {
   await page.goto('./learn/019/')
@@ -77,7 +77,7 @@ test('Practice references open and close without losing an unanswered draft or f
   await summary.click()
   await sectionLink.click()
   await expect(page).toHaveURL(canonicalCachingSection)
-  await expect(page.locator('#a-common-pattern')).toBeInViewport()
+  await expect(page.locator('#cache-aside-reads')).toBeInViewport()
 })
 
 test('AVL uses only its registered lesson questions and switching tree type preserves the engine', async ({ page }) => {

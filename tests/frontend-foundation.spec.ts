@@ -49,7 +49,7 @@ test('shared header keeps the theme and identifies the current section', async (
 
 test('a curriculum row has one native link that works from its description and keyboard', async ({ page }) => {
   await page.goto('./learn/')
-  const lesson = { name: 'Caching in System Design: When and Why It Helps', exact: true }
+  const lesson = { name: 'Caching', exact: true }
   const card = page.locator('article.lesson-row').filter({ has: page.getByRole('link', lesson) })
   const link = card.getByRole('link', lesson)
   await expect(card.getByRole('link')).toHaveCount(1)

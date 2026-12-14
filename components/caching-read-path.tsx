@@ -38,7 +38,10 @@ const frames = [
 ] as const satisfies readonly { id: string; label: string; caption: string; hops: readonly Hop[]; latency: number; databaseReads: number }[]
 type Frame = (typeof frames)[number]
 
-function ReadDiagram({ frame, animate, paused }: { frame: Frame; animate: boolean; paused: boolean }) {
+export function CacheRequestDiagram({ scenario, animate = false, paused = false, requestNumber = 0 }: {
+  scenario: Frame['id']; animate?: boolean; paused?: boolean; requestNumber?: number
+}) {
+  const frame = frames.find(({ id }) => id === scenario)!
   const id = useId()
   const active = new Set<Hop>(frame.hops)
   const hopDuration = 2050 / frame.hops.length
@@ -65,7 +68,7 @@ function ReadDiagram({ frame, animate, paused }: { frame: Frame; animate: boolea
           <text x={x + width / 2} y={y + 17} dominantBaseline="middle" textAnchor="middle">{label}</text>
         </g>
       ))}
-      {animate && <g key={frame.id}>
+      {animate && <g key={`${frame.id}:${requestNumber}`}>
         {frame.hops.map((hop, index) => {
           const { from, to, response }: Link = links[hop]
           return <circle key={`${hop}-${index}`} cx={from[0]} cy={from[1]} r="4" className={styles.packet}
@@ -84,7 +87,7 @@ export function CachingReadPath() {
     <LessonAnimation<Frame> title="Read one product" frames={frames} testId="caching-read-path"
       className={styles.readAnimation} stepDurationMs={2650} draw={(frame, motion) => (
         <div className={styles.readScene}>
-          <ReadDiagram frame={frame} {...motion} />
+          <CacheRequestDiagram scenario={frame.id} {...motion} />
           <div className={styles.readSummary}>
             <span><strong>{frame.latency} ms</strong> · {frame.databaseReads} {frame.databaseReads === 1 ? 'database read' : 'database reads'} this request</span>
             <span className={styles.readLegend} aria-hidden="true"><span>Request / write</span><span>Response</span></span>

@@ -175,7 +175,7 @@
   font-size: 12px;
   line-height: 1.35;
 }
-.contents a[data-level='3'] { padding-left: 20px; }
+.contents a[data-level='3'] { padding-inline-start: 20px; }
 .contents a:hover, .contents a[aria-current] { color: var(--primary); }
 .contents a[aria-current] {
   border-color: var(--primary);
@@ -241,8 +241,7 @@
   }
   .reading:not(:has(.contents)) { grid-template-areas: "topic lesson"; }
   .contents { position: static; max-height: none; border: 0; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-  .contents nav { display: flex; flex-wrap: wrap; gap: 2px 12px; }
-  .contents nav a[data-level] { padding: 4px 0; border: 0; }
+  .contents nav a { padding-block: 4px; }
   .contents a[aria-current] { background: none; text-decoration: underline; text-underline-offset: 3px; }
 }
 

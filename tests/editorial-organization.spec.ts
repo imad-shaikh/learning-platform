@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { cachingQuestions } from '../content/questions/caching'
 
-const caching = 'Caching in System Design: When and Why It Helps'
+const caching = 'Caching'
 const loadBalancing = 'Load Balancers and Horizontal Scaling'
 
 test('Learn searches across closed folders and restores the browse entry from a lesson', async ({ page }) => {
