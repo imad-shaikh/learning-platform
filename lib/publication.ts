@@ -1,3 +1,4 @@
+import { lessonFormulas } from '@/content/formulas'
 import { articleSources } from '@/content/manifest'
 import { approvedLessons, type LessonApproval } from '@/content/publication'
 import { getArticles, getCurriculum, getTopicArticles, type ArticleCard } from '@/lib/content'
@@ -14,10 +15,17 @@ export function approvedArticleIds(
   }).map(({ id }) => id))
 }
 
+export function approvedFormulaLessons(approvedIds: ReadonlySet<string>, topicLessons: readonly { id: string }[]) {
+  const topicLessonIds = new Set(topicLessons.map(({ id }) => id))
+  return lessonFormulas.filter(({ lessonId }) => approvedIds.has(lessonId) && topicLessonIds.has(lessonId))
+}
+
+const exactlyApprovedIds = approvedArticleIds(articleSources, approvedLessons)
+
 // This build-only switch is used by the internal regression export. Pages builds with it off.
 const approvedIds = process.env.STKWISE_INCLUDE_DRAFTS === '1'
   ? new Set(articleSources.map(({ id }) => id))
-  : approvedArticleIds(articleSources, approvedLessons)
+  : exactlyApprovedIds
 
 const lessons = getArticles().filter(({ id }) => approvedIds.has(id))
 const lessonById = new Map(lessons.map((lesson) => [lesson.id, lesson]))
@@ -40,6 +48,7 @@ export const publicCatalog = {
   curriculum,
   topicSlugs: curriculum.map(({ slug }) => slug),
   topicLessons: (slug: TopicSlug) => getTopicArticles(slug, lessons),
+  topicFormulas: (slug: TopicSlug) => approvedFormulaLessons(exactlyApprovedIds, getTopicArticles(slug, lessons)),
   modules: publicModules,
   module: (id: string) => moduleById.get(id),
   moduleForLesson: (id: string) => moduleByLesson.get(id),
