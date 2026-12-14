@@ -23,6 +23,7 @@ Follow [AGENTS.md](../../../AGENTS.md). Work at the TypeScript engine boundary a
 
 - Specify input validation, state transitions, ordering, tie-breaking, and failure outcomes. Make time and any random seed explicit so equivalent inputs replay the same behavior.
 - Keep rules and challenge validation independent of React, wall-clock playback timers, and layout. Expose only the state and events the learner needs to inspect.
+- Define explicit named workload limits for public interactive execution: finite valid inputs, bounded nodes/grid/requests/frames/steps/history or duration as appropriate. Enforce at the execution boundary as well as controls; stop cleanly with a meaningful result and reset, never hang or silently truncate relied-upon state. Preserve trusted offline/replay semantics. Test min/max, just-over-limit, invalid/non-finite input, repeated actions, reset/cancel and cleanup. See [workload policy](../../../docs/instructional-primitives-review.md#reference-lessons-and-workload-safety-2026-12-13) for proposed current limits. Client caps are reliability measures, not server security.
 - Emit stable IDs and sufficient event data for a renderer to explain a step. Keep previous frames stable when a later operation runs. Identify valid transient states, such as an unbalanced tree between two rotations, separately from completed invariants.
 - Reuse proven local types or operations where the semantics match. Combine models only when real callers demonstrate a shared need.
 
@@ -32,4 +33,4 @@ Follow [AGENTS.md](../../../AGENTS.md). Work at the TypeScript engine boundary a
 - Start with a reproducible trace and representative edge cases. Cover repeated updates and deterministic replay. Use a simple independent oracle when practical, as `tests/avl-tree-sequences.test.ts` does with a sorted set.
 - Choose relevant tests such as `tests/avl-tree.test.ts`, `tests/caching.test.ts`, or `tests/simulation.test.ts`. Check frame consistency as well as final state. Separate the algorithm's time and space bounds from the cost of capturing a teaching trace.
 
-Report the engine contract, tests and references, and any frame assumptions a visualizer will need.
+Report the engine contract, limits, tests and references, and any frame assumptions a visualizer will need. Include a concise breaking-risk assessment: likelihood, impact, confidence (low/medium/high), specific failure mode, mitigation and evidence. Do not invent statistical probabilities; unresolved high-impact risk requires review.

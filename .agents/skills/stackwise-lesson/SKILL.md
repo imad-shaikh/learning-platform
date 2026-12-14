@@ -15,7 +15,7 @@ Follow [AGENTS.md](../../../AGENTS.md) and the [article contribution workflow](.
 
 ## Research the lesson
 
-- Read the closest existing lesson before drafting. `content/articles/binary-search-trees.md` introduces the invariant. `content/articles/avl-trees.md` builds on it with reproducible rotation examples and original diagrams.
+- Read only the closest explicitly approved reference lesson before drafting. Planned exemplar set: caching (systems), BST foundations (algorithms), linear transformations (math); consult [reference status and authoring contract](../../../docs/instructional-primitives-review.md). Until reviewed and approved, legacy BST/AVL examples are implementation references, not instructional gold standards. Do not invent or mark a draft approved.
 - Identify the audience, prerequisites, and likely misconceptions. Choose a few observable objectives, such as tracing an operation, predicting a result, or explaining a tradeoff.
 - Prefer standards, official engineering docs, peer-reviewed work, textbooks, and university materials. Check the source itself. Verify edge cases, complexity assumptions, and terminology against the relevant implementation when the lesson describes Stackwise behavior.
 - Use [Open Data Structures](https://opendatastructures.org/) for worked algorithms and analysis, [OpenDSA's AVL lesson](https://opendsa-server.cs.vt.edu/ODSA/Books/duke/cs201/spring-2025/MW/html/AVL.html) for before-and-after explanations, and [Scibly's learning-objectives guidance](https://github.com/twe-nextgen/skills/blob/main/skills/learning-objectives/SKILL.md) for observable objectives.
@@ -32,5 +32,7 @@ Follow [AGENTS.md](../../../AGENTS.md) and the [article contribution workflow](.
 - Check `content/manifest.ts` for accepted frontmatter. Use stable IDs, accurate publication dates and tags, and `heroImage`, `sources`, or `assetProvenance` where applicable. Preserve existing IDs and legacy URLs when revising a lesson.
 - Rely on discovery through `lib/content.ts`. Check topic assignment, article identity, and related links. Link to a visualizer or question bank only when it exists and serves this lesson.
 - Use `tests/content.test.ts` as the content-integrity reference. Verify the emitted route, canonical and sitemap entries, asset paths, and rendered Markdown on the static export. Inspect diagrams and code at desktop and mobile sizes in both themes.
+
+- For each candidate, briefly report breaking-risk likelihood, impact and confidence (low/medium/high), concrete failure mode, affected scope, mitigation and targeted evidence. Do not fabricate percentages. Reuse verified components and validate their supported inputs; if adding engine/interactive behavior, use the [engine skill](../stackwise-engine/SKILL.md) for workload limits and boundary tests. Escalate unresolved risk rather than changing shared code to make a draft pass.
 
 Report changed paths, technical sources, any adaptations, and the examples or renders you verified.
