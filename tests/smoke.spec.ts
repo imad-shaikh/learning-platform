@@ -408,11 +408,16 @@ test('practice navigator switches banks without losing saved progress', async ({
 test('lesson images fit the reading column and app copy stays readable', async ({ page }) => {
   await page.goto('./learn/')
   await expect(page.locator('.lesson-row img')).toHaveCount(0)
-  await page.goto('./learn/019/')
-  const articleBounds = await page.locator('article').boundingBox()
-  const imageBounds = await page.locator('article .lesson-image').boundingBox()
-  expect(imageBounds).not.toBeNull()
-  expect(imageBounds!.x + imageBounds!.width).toBeLessThanOrEqual(articleBounds!.x + articleBounds!.width + 1)
+  for (const route of ['./learn/019/', './learn/020/']) {
+    await page.goto(route)
+    const article = page.locator('article')
+    const illustration = article.locator('[data-lesson-illustration]')
+    await expect(illustration).toBeVisible()
+    const articleBounds = (await article.boundingBox())!
+    const imageBounds = (await illustration.boundingBox())!
+    expect(imageBounds.x).toBeGreaterThanOrEqual(articleBounds.x - 1)
+    expect(imageBounds.x + imageBounds.width).toBeLessThanOrEqual(articleBounds.x + articleBounds.width + 1)
+  }
 
   await page.goto('./practice/load-balancing/')
   const choice = page.locator('[data-assessment] button[aria-pressed]').first()

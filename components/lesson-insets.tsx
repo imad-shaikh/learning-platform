@@ -17,7 +17,7 @@ export function LessonWorkedExample({ title, children }: { title: string; childr
 export function CachingLessonIllustration() {
   return (
     <div className={styles.cacheIllustration} aria-hidden="true">
-      <svg viewBox="0 0 360 116" width="360" height="116">
+      <svg data-lesson-illustration viewBox="0 0 360 116" width="360" height="116">
         <rect x="68" y="34" width="224" height="70" rx="7" className={styles.cacheIllustrationBack} />
         <rect x="54" y="20" width="224" height="70" rx="7" className={styles.cacheIllustrationFront} />
         <path d="M70 55h192" />

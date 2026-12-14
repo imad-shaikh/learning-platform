@@ -71,7 +71,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
               <p>Calculate balance factors, predict a rotation and explain why it preserves ordering.</p>
             </div>}
             {id === '019' && <CachingLessonIllustration />}
-            {!isAvl && id !== '019' && article.heroImage && <img className={`lesson-image ${styles.lessonImage}`} src={assetPath(article.heroImage)} alt={`${article.title} illustration`} />}
+            {!isAvl && id !== '019' && article.heroImage && <img data-lesson-illustration className={`lesson-image ${styles.lessonImage}`} src={assetPath(article.heroImage)} alt={`${article.title} illustration`} />}
             <MdxContent source={body} examples={examples} />
             {module && <InlineQuiz moduleId={module.id} practiceHref={module.practiceHref} questions={questions} lessonId={id} surface="lesson" anchorId={checkHeading.id} />}
             {references && <details id="sources" className={styles.references}>
