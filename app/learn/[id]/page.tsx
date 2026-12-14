@@ -39,7 +39,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
   const article = publicCatalog.lesson(id)
   if (!article) notFound()
   const module = publicCatalog.moduleForLesson(id)
-  const { body, references } = splitArticleReferences(article.source)
+  const { body } = splitArticleReferences(article.source)
   const headings = getArticleHeadings(body)
   const questions = module ? questionsForLesson(module, id) : []
   if (questions.length) headings.push(checkHeading)
@@ -76,11 +76,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
             {!isAvl && !isCaching && article.heroImage && <img data-lesson-illustration className={`lesson-image ${styles.lessonImage}`} src={assetPath(article.heroImage)} alt={`${article.title} illustration`} />}
             <MdxContent source={body} examples={examples} />
             {module && <InlineQuiz moduleId={module.id} practiceHref={module.practiceHref} questions={questions} lessonId={id} surface="lesson" anchorId={checkHeading.id} />}
-            {references && <details id="sources" className={styles.references}>
-              <summary>References and attribution</summary>
-              <MdxContent source={references} />
-              {article.assetProvenance && <p>Illustrations: {article.assetProvenance.attribution ?? article.assetProvenance.source} · {article.assetProvenance.license}</p>}
-            </details>}
             <LessonNeighbors />
           </article>
         </main>

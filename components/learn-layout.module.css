@@ -210,11 +210,6 @@
 .editorial :global(.prose-content table) :is(td, th) { overflow-wrap: anywhere; }
 .editorial [id] { scroll-margin-top: 24px; }
 
-.references { margin-top: 30px; font-size: 13px; color: var(--muted-foreground); }
-.references summary { width: fit-content; cursor: pointer; }
-.references summary:hover { color: var(--primary); }
-.references :global(.prose-content) { margin-top: 10px; font-size: inherit; }
-.references > p { margin: 8px 0 0; }
 
 .neighbors {
   display: grid;
@@ -366,7 +361,6 @@
 .cachingEditorial :global(.prose-content) > :first-child { margin-top: 0; }
 .cachingEditorial :global(.prose-content) :global(.prose-paragraph) { margin-bottom: 18px; }
 .cachingEditorial .workedExample :global(.prose-paragraph) { font: 17px/1.6 var(--font-editorial); margin: 10px 0; }
-.cachingEditorial .references :global(.prose-content) { font: inherit; }
 
 .cacheIllustration {
   display: grid;

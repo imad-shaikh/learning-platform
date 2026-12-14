@@ -203,14 +203,11 @@ test('compact progress has an outlined current segment and readable pending segm
   }
 })
 
-test('canonical attribution disclosure and former experiment anchor remain usable', async ({ page }) => {
-  await page.goto(avl + '#sources')
-  const references = page.locator('details#sources')
-  await expect(references).toBeVisible()
-  await expect(references.getByRole('link', { name: /MIT 6.006/ })).toBeHidden()
-  await references.locator('summary').press('Enter')
-  await expect(references.getByRole('link', { name: /MIT 6.006/ })).toBeVisible()
-  await expect(references.getByText(/Original work/)).toBeVisible()
+test('lesson citations stay out of Learn and the former experiment anchor works', async ({ page }) => {
+  await page.goto(avl)
+  await expect(page.locator('#sources')).toHaveCount(0)
+  await expect(page.getByText('References and attribution')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /MIT 6.006/ })).toHaveCount(0)
   await page.goto(avl + '#try-it-in-stackwise')
   await expect(page.locator('#try-it-in-stackwise')).toHaveCount(1)
   await expect(page.getByRole('link', { name: 'shared visualizer in AVL mode' })).toHaveAttribute('href', /binary-search-trees\/\?tree=avl$/)

@@ -163,7 +163,7 @@ export function getArticleHeadings(source: string): ArticleHeading[] {
   return locateArticleHeadings(source).map(({ heading }) => heading)
 }
 
-/** Keep a trailing Sources section available under its original anchor. */
+/** Separate trailing verification citations from the rendered lesson body. */
 export function splitArticleReferences(source: string) {
   const last = locateArticleHeadings(source).at(-1)
   if (last?.heading.id !== 'sources' || last.heading.level !== 2) return { body: source }
