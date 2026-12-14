@@ -222,6 +222,22 @@ test.describe('approved publication @publication', () => {
     await expect(read.locator('circle')).toHaveCount(0)
   })
 
+  test('Contents closes on outside clicks on mobile and tablet', async ({ page }) => {
+    for (const width of [390, 1024]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('./learn/019/')
+      const trigger = page.getByRole('button', { name: 'Contents', exact: true })
+      const list = page.getByRole('navigation', { name: 'Table of contents' })
+      await trigger.click()
+      await expect(list).toBeVisible()
+      await list.dispatchEvent('click')
+      await expect(list).toBeVisible()
+      await page.locator('h1').click({ position: { x: 8, y: 8 } })
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+      await expect(list).toBeHidden()
+    }
+  })
+
   test('shares formula definitions across the canonical lesson, review, and topic page', async ({ page, request }) => {
     await page.setViewportSize({ width: 320, height: 800 })
     await page.goto('./learn/019/')

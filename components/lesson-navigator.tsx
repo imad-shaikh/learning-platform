@@ -57,6 +57,20 @@ export function LessonRails({ headings, formulaTopics = [] }: { headings: Articl
   const contentsButton = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState<'topic' | 'contents' | null>(null)
   const toggle = (panel: 'topic' | 'contents') => setOpen((current) => current === panel ? null : panel)
+  useEffect(() => {
+    if (open !== 'contents') return
+
+    function handleOutsideClick(event: globalThis.MouseEvent) {
+      const target = event.target
+      if (!(target instanceof Node) || contentsButton.current?.contains(target) ||
+          document.getElementById(contentsPanel)?.contains(target)) return
+      setOpen((current) => current === 'contents' ? null : current)
+    }
+
+    document.addEventListener('click', handleOutsideClick, true)
+    return () => document.removeEventListener('click', handleOutsideClick, true)
+  }, [open, contentsPanel])
+
   function toggleContents(event: MouseEvent<HTMLButtonElement>) {
     toggle('contents')
     if (open !== 'contents' && event.detail === 0) {
