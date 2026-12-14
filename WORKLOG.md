@@ -24,6 +24,7 @@ Collect reproducible engineering evidence for eventual resume/LinkedIn use: arch
 
 ## Bounded architecture audit
 
+- Review [the proposed instructional components and simulation profiling plan](docs/instructional-primitives-review.md) after publication. Adopt shared primitives only after separate approval and when lessons demonstrate a need.
 - Revisit paged Learn discovery and on-demand Practice progress metadata when real catalogue sizes approach the [publication benchmark](docs/content-quality.md#publication-and-payload-checkpoint). Use measured browser costs before changing either surface.
 - **P2 · Playground sizing.** `components/visualizer-workspace.tsx` and `app/globals.css` combine generic navigator grids and visualizer-specific width rules. Consolidate width ownership in the workspace when changing its layout. Keep the simulation-stage container breakpoint independent.
 - **P3 · Shared paths and test fixtures.** Unify topic destination construction across `lesson-navigator`, `module-context-nav`, and `learn-library` while preserving selected versus primary topic semantics. Reuse `lib/theme.ts`'s theme key in browser setup so a future key change cannot silently test default dark mode. Keep explicitly testing OS and legacy preference behavior.
@@ -40,7 +41,7 @@ Collect reproducible engineering evidence for eventual resume/LinkedIn use: arch
 
 ### Visualizers and challenges
 
-- Build the full pathfinding visualizer using the existing engine. Consider BFS, DFS, Dijkstra’s, A*, greedy best-first, bidirectional BFS, weighted terrain, grid sizing, draggable endpoints, playback speed, pause/resume/step, side-by-side comparisons, code highlighting, complexity explanations, and challenges.
+- Preserve the compact 70-cell homepage pathfinding demo. Revisit its scope only for an approved teaching use case or a measured defect.
 - Add visualizers for arrays, linked lists, stacks, queues, heaps, trees, graphs, hash maps, tries, sorting, union-find, recursion, backtracking, and dynamic programming. Support custom inputs, deterministic step-by-step execution, code and pseudocode, and complexity explanations.
 - Explore Visualize, Experiment, and Challenge modes. Add manual sorting, heap construction, tree operations, linked-list manipulation, graph traversal, and engineering challenges. Validate actions, offer educational feedback, and consider operation or efficiency counts. Provide keyboard and click equivalents for drag-and-drop.
 

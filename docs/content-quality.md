@@ -46,7 +46,7 @@ Teach an observable skill, not a news item or personal blog narrative. Start wit
 
 ## Instructional design pilot
 
-Use backward design: define an observable outcome, design an independent transfer task that demonstrates it, then plan the explanation and guided practice. A flexible sequence is motivation and prerequisite check → intuition → governing rule → worked example → guided prediction or completion with optional hints → independent application → retrieval and feedback. Gradually remove guidance; do not reveal an answer before a learner has a reasonable chance to reason. Keep a reference excerpt readable without running a client animation. Distinguish attempted/correct progress from demonstrated mastery. Spaced review and interleaving are future features, not prerequisites to publish a pilot.
+Use backward design: define an observable outcome, design an independent transfer task that demonstrates it, then plan the explanation and guided practice. Use the [approved flexible sequence](instructional-primitives-review.md#approved-instructional-sequence): motivation → intuition → explanation → prediction → worked example → experiment where useful → independent exercise → retrieval. Check prerequisites where necessary. Gradually remove guidance; do not reveal an answer before a learner has a reasonable chance to reason. Keep a reference excerpt readable without running a client animation. Distinguish attempted/correct progress from demonstrated mastery. Spaced review and interleaving are future features, not prerequisites to publish a pilot.
 
 ### References and design implications
 
