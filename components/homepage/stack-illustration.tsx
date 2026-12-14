@@ -16,6 +16,8 @@ export function StackIllustration() {
           <path d="M-36-15-10 11-36 37M4 37H42" strokeWidth="8" />
         </g>
       </g>
+      <path d="M15 119V42m-8 9 8-9 8 9" fill="none" stroke="var(--stack-accent-text)" strokeWidth="2" />
+      <text x="7" y="30" fill="var(--stack-accent-text)" fontSize="11" style={{ fontFamily: 'var(--stack-mono)' }}>POP</text>
     </svg>
   )
 }
