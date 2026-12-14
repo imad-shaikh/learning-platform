@@ -180,14 +180,6 @@
 .layer:nth-child(3) { background: var(--stack-playground); }
 .layer:nth-child(4) { background: var(--stack-practice); }
 
-.layerMark {
-  position: absolute;
-  top: 14px;
-  right: 16px;
-  color: var(--stack-card-mark);
-  font: 11px var(--stack-mono);
-}
-
 .layer :is(h1, h2) { font-family: inherit; text-wrap: wrap; }
 
 .layer h1 {
@@ -316,15 +308,12 @@
   z-index: 20;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  justify-content: flex-end;
   margin-top: 48px;
 }
 
 .controlGroup { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .controlGroup button { font-family: var(--stack-mono); }
-.scrollHint { color: var(--stack-muted); font-size: 13px; }
-.scrollHint b { color: var(--stack-accent-text); font-weight: 600; }
 
 .empty {
   display: grid;
@@ -385,7 +374,6 @@
   .state { font-size: 10px; line-height: 12px; }
   .depth span { width: 16px; }
   .layer { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 20px; min-height: auto; padding: 24px 20px; }
-  .layerMark { top: 10px; right: 12px; font-size: 9px; }
   .layer h1 { font-size: clamp(60px, 18vw, 94px); }
   .intro { margin-top: 16px; font-size: 27px; }
   .description { margin-top: 9px; font-size: 13px; }
@@ -399,9 +387,8 @@
   .choices { gap: 6px; }
   .choices button { padding: 7px 11px; font-size: 13px; }
   .feedback { min-height: 43px; padding-top: 7px; font-size: 12px; }
-  .controls { gap: 7px; margin-top: 44px; }
+  .controls { margin-top: 44px; }
   .controlGroup button { padding: 7px 8px; font-size: 11px; }
-  .scrollHint { font-size: 11px; white-space: nowrap; }
   .shell[data-stack-mode='sticky'] .stage { top: calc(var(--stack-header) + 10px); }
   .shell[data-stack-mode='sticky'] .layers { height: calc(100svh - var(--stack-header) - 155px); }
   .shell[data-stack-mode='sticky'] .layer { --drift-x: 0%; --drift-z: 0deg; }
