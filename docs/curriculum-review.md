@@ -1,6 +1,20 @@
 # Curriculum review — unpublished planning
 Reviewed against main 8772763aebdda1ed61760bb979c41a51fa2ea803. This is a structural triage of all 25 source files (metadata, headings, full short articles and opening excerpts of longer material). It is not an independent factual/asset-license audit or user approval. Under the approved-only publication policy, only the new caching design has user approval; implementation is ongoing. All other content stays unpublished until approved. Preserve original source, IDs, banks, engines and history; no removal or release changes in this branch. Cross-reference the instructional design and publication policy on chatgpt/instructional-design-pilot; integrate only after coordinating with the active Codex branch.
 
+## Textbook-led curriculum planning (user direction, 2026-12-14)
+
+Use established undergraduate textbooks and university syllabi to determine coverage, sequencing and prerequisites before drafting a track. Select one primary reference per track and one complementary reference for gap checks. Map conventional topics and subtopics to the existing planned units/lesson IDs, recording source edition, chapter/section references, prerequisites and core/optional/deferred status. Audit both omissions and duplication; explain intentional differences in depth or ordering. Do not assume one textbook covers every relevant modern topic. For applied AI and rapidly changing engineering topics, supplement stable foundations with authoritative current courses, standards and documentation. Keep separate tracks and existing publication approval policy; a curriculum map is not permission to author or publish lessons.
+
+Initial reference shortlist (verified public book/contents pages; not yet a completed coverage audit):
+
+- Data Structures & Algorithms: Cormen et al., Introduction to Algorithms, 4th ed. — https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/
+- Linear Algebra: Gilbert Strang, Introduction to Linear Algebra, 6th ed. — https://math.mit.edu/~gs/linearalgebra/ila6/indexila6.html
+- Probability: Blitzstein & Hwang, Introduction to Probability, 2nd ed. — https://www.routledge.com/Introduction-to-Probabllity-Second-Editon/Blitzstein-Hwang/p/book/9781138369917
+- Operating Systems: Arpaci-Dusseau & Arpaci-Dusseau, Operating Systems: Three Easy Pieces — https://research.cs.wisc.edu/wind/OSTEP/
+- System Design / Databases: Designing Data-Intensive Applications, 2nd ed. (advanced reference; supplement with introductory coverage) — https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/
+
+Use a compact coverage table: source chapter/section | concept | prerequisite | Stackwise unit/lesson | core/optional/deferred | gap or rationale. Keep conventional topic names; develop an original lesson organization, explanations, diagrams, worked examples, questions and simulations. Do not reproduce proprietary textbook prose, distinctive presentation, problem sets or figures; check specific licenses and cite sources. Prefer openly accessible references when suitable. Pass only the relevant source sections and approved curriculum task card to routine authors. Review curriculum coverage before bulk authoring; do not interrupt the active caching implementation to redesign navigation or generate content.
+
 ## Inventory and proposed disposition
 Actions are proposals, not publishing decisions. Rewrite means author from objectives, not edit legacy prose sentence by sentence. Split/consolidate means plan compatibility mapping; archive means retain source outside public learning discovery.
 

@@ -2,9 +2,18 @@
 
 Future work only. These proposals and deferred ideas require separate approval before implementation.
 
+## Product priority — consolidation, then multiplayer
+
+User direction (2026-12-13): build stkwise as a substantive engineering portfolio project, not primarily a large article catalog. Finish a bounded consolidation pass, establish a low-risk authoring path, then prioritize a real online multiplayer feature. Do not delay the multiplayer design until all legacy drafts are rebuilt or every planned track is populated. Keep unapproved content out of production.
+
+Consolidation exit criteria: one shared assessment presentation/controller; consistent shared layout/navigation/control primitives where behavior truly overlaps; a fail-closed publication registry; the approved caching reference implemented and verified; a repeatable content-only task card with schema/example/targeted checks; resolved public browser regressions and verified release; prioritized audit findings with nonblocking cleanup deferred. No target of zero duplicated lines or arbitrary code-size metrics. Preserve intentional surface differences and avoid speculative frameworks. The shared assessment and maintainability audit are complete. Publication and content payloads are the remaining consolidation checkpoint.
+
+After this gate: run a small low-cost, provider-neutral authoring pilot on an approved draft; independently verify its accuracy and get user approval before publication. Content drafting may then proceed in parallel with multiplayer engineering. Prioritize private two-player trivia as the first online vertical slice, with a separately reviewed architecture, threat model and operating budget. See [games roadmap](docs/games-roadmap.md). No backend provider, paid service, or deployment is approved by this direction alone.
+
+Collect reproducible engineering evidence for eventual resume/LinkedIn use: architecture decisions, deterministic test fixtures, two independent browser sessions, failure/reconnect behavior, load-test configuration and results (latency percentiles, concurrency, error rates), deployment and real usage when available. Do not claim scale, users, performance, or learning impact that has not been measured. The student AI subscription is an authoring tool, not a runtime dependency; keep the platform provider-neutral.
+
 ## Workflow and release quality
 
-- Implement the approved caching reference pilot and fail-closed publication policy in one bounded candidate. Only explicitly approved lessons belong on the public website. Keep 24 legacy lessons and related assets/tests in source, not the public curriculum. See [publication policy](docs/content-quality.md#public-publication-policy--approved-lessons-only) and [pilot](docs/caching-reference-pilot.md).
 - Follow [content quality and authoring workflow](docs/content-quality.md): existing-material audit, verified examples, independent learner feedback, and low-context pilot before new content expansion.
 - Pilot the task router in AGENTS.md; measure actual usage, files read, review iterations and correctness. Improve scoped instructions only when real work exposes a gap.
 - Extend existing preservation, accessibility, and browser coverage as content grows. Consider content snapshots, URL-mapping checks, and lightweight Lighthouse thresholds. Investigate measured unused JavaScript (about 28–29 KiB) and variable Learn/Practice load performance before changing client code.
@@ -15,7 +24,8 @@ Future work only. These proposals and deferred ideas require separate approval b
 
 ## Bounded architecture audit
 
-- **P1 · Publication pilot prerequisite.** Route parameters and metadata, sitemap, Learn search, and curriculum currently read the full catalog through `app/learn/[id]/page.tsx`, `app/sitemap.ts`, and `lib/content.ts`. Derive the public surfaces from one fail-closed approved catalog and retain the independent authoring manifest.
+- Review [the proposed instructional components and simulation profiling plan](docs/instructional-primitives-review.md) after publication. Adopt shared primitives only after separate approval and when lessons demonstrate a need.
+- Revisit paged Learn discovery and on-demand Practice progress metadata when real catalogue sizes approach the [publication benchmark](docs/content-quality.md#publication-and-payload-checkpoint). Use measured browser costs before changing either surface.
 - **P2 · Playground sizing.** `components/visualizer-workspace.tsx` and `app/globals.css` combine generic navigator grids and visualizer-specific width rules. Consolidate width ownership in the workspace when changing its layout. Keep the simulation-stage container breakpoint independent.
 - **P3 · Shared paths and test fixtures.** Unify topic destination construction across `lesson-navigator`, `module-context-nav`, and `learn-library` while preserving selected versus primary topic semantics. Reuse `lib/theme.ts`'s theme key in browser setup so a future key change cannot silently test default dark mode. Keep explicitly testing OS and legacy preference behavior.
 - Preserve existing reuse boundaries. Fixed lesson frames, commit-on-completion tree operations, continuous load balancing, and request-driven caching have different clocks and state ownership. The homepage gold and theme-dependent primary token also serve different contrast roles.
@@ -31,13 +41,13 @@ Future work only. These proposals and deferred ideas require separate approval b
 
 ### Visualizers and challenges
 
-- Build the full pathfinding visualizer using the existing engine. Consider BFS, DFS, Dijkstra’s, A*, greedy best-first, bidirectional BFS, weighted terrain, grid sizing, draggable endpoints, playback speed, pause/resume/step, side-by-side comparisons, code highlighting, complexity explanations, and challenges.
+- Preserve the compact 70-cell homepage pathfinding demo. Revisit its scope only for an approved teaching use case or a measured defect.
 - Add visualizers for arrays, linked lists, stacks, queues, heaps, trees, graphs, hash maps, tries, sorting, union-find, recursion, backtracking, and dynamic programming. Support custom inputs, deterministic step-by-step execution, code and pseudocode, and complexity explanations.
 - Explore Visualize, Experiment, and Challenge modes. Add manual sorting, heap construction, tree operations, linked-list manipulation, graph traversal, and engineering challenges. Validate actions, offer educational feedback, and consider operation or efficiency counts. Provide keyboard and click equivalents for drag-and-drop.
 
 ### Educational games and multiplayer
 
-- Educational browser games and eventual online multiplayer are long-term product goals, not current implementation tasks. First-priority game: friend-vs-friend trivia with topic selection, 10 questions per player, 60 seconds and negative scoring for wrong answers. See [games roadmap](docs/games-roadmap.md) for pilot candidates, architecture boundaries, reference-project findings and staged infrastructure options. No new libraries, navigation section, account system or paid service until explicitly approved.
+- Online multiplayer is the next major engineering product milestone after the bounded consolidation and publication/authoring gates; not the current implementation task. First-priority game: friend-vs-friend trivia with topic selection, 10 questions per player, 60 seconds and negative scoring for wrong answers. See [games roadmap](docs/games-roadmap.md) for pilot candidates, architecture boundaries, reference-project findings and staged infrastructure options. No new libraries, navigation section, account system or paid service until explicitly approved.
 
 ### AI assistance, accounts, and infrastructure
 

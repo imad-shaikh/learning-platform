@@ -10,6 +10,26 @@ Implement a small, fail-closed publication registry with explicit approved lesso
 
 For the first approved-only release, ship the verified caching reference implementation and keep unfinished linked learning modules out of public discovery until their instructional material is approved. Existing standalone simulations may be retained only where they do not expose unapproved lesson content or dead links; keep their code and independent tests regardless. Reconcile the public export, homepage, Playground and Practice links, empty topic states and cross-surface progress. Local development/test fixtures may expose drafts separately; do not publish draft routes or payloads. Test that a newly added unapproved lesson is absent by default, that old direct links cannot reveal its text, and that approval does not break route or progress compatibility. Do not use a client-only visibility filter.
 
+### Publication and payload checkpoint
+
+Compare production `5d71a2e` with candidate code `8368647`. Totals are KiB of transferred response bodies through five seconds after load. Chromium 140 used a fresh cache-disabled desktop context per route (1440×900). The local static server applied gzip level 6 to HTML, JS, RSC, CSS and SVG. Totals include styles, images, fonts and background RSC. Initial RSC on direct navigation is embedded in HTML.
+
+| Route | Production baseline | Candidate approved-only | Candidate draft | Draft with fixture |
+| --- | ---: | ---: | ---: | ---: |
+| Homepage | 206.6 | 164.8 | 164.8 | 164.8 |
+| Learn | 325.7 | 159.2 | 162.5 | 189.4 |
+| Caching lesson | 1,437.4 | 176.8 | 177.4 | 177.4 |
+| Playground | 275.4 | 151.0 | 151.9 | 151.9 |
+| Practice | 290.8 | 158.6 | 159.3 | 186.9 |
+| Caching simulator | 287.3 | 167.5 | 167.8 | 167.8 |
+| Caching bank | 274.1 | 165.5 | 166.1 | 194.1 |
+
+The fixture added 1,000 unrelated Computer Architecture lessons (500 Markdown, 500 MDX) and one 10,000-question bank. The draft export rendered all fixture lessons. The approved-only export built from the same fixture source emitted zero fixture markers across HTML, RSC, generated JS and sitemap. The homepage and caching lesson had identical decoded cold-load bytes between the two draft builds. The baseline caching lesson prefetched an unrelated 1,137,504-byte database illustration. No measured candidate route requested background RSC in this window.
+
+Clean local build times with Node 26.0.0 were 3.94 s for the production baseline, 3.94 s for the candidate draft, 4.88 s for the approved-only candidate with fixture source, and 10.26 s for the fixture draft. Repeat in isolated archives with `NEXT_PUBLIC_BASE_PATH=/learning-platform`. Use `STKWISE_INCLUDE_DRAFTS=1` for the paired draft runs. Capture Chrome resource timing for Document, Script, Stylesheet, Image and Font and classify any flight request with Next's prefetch headers separately. Keep fixture generation and serving local. The browser capture, fixture generator, and export audit are retained with the review artifacts.
+
+Remaining scaling costs: Learn renders and serializes its search catalog. Practice discovery and its in-workspace navigator carry stable question IDs to count saved answers accurately. The deliberately giant bank's own document was about 458 KiB gzip before JS and styles. Defer pagination or on-demand metadata until a real catalog or bank approaches these costs.
+
 ## Gates before expansion
 
 1. Finish and visually approve the V3 workspaces. Preserve the shared header, static hosting, existing content IDs and progress. Use a stable review candidate for testing; no unfinished redesign on main.
@@ -26,7 +46,7 @@ Teach an observable skill, not a news item or personal blog narrative. Start wit
 
 ## Instructional design pilot
 
-Use backward design: define an observable outcome, design an independent transfer task that demonstrates it, then plan the explanation and guided practice. A flexible sequence is motivation and prerequisite check → intuition → governing rule → worked example → guided prediction or completion with optional hints → independent application → retrieval and feedback. Gradually remove guidance; do not reveal an answer before a learner has a reasonable chance to reason. Keep a reference excerpt readable without running a client animation. Distinguish attempted/correct progress from demonstrated mastery. Spaced review and interleaving are future features, not prerequisites to publish a pilot.
+Use backward design: define an observable outcome, design an independent transfer task that demonstrates it, then plan the explanation and guided practice. Use the [approved flexible sequence](instructional-primitives-review.md#approved-instructional-sequence): motivation → intuition → explanation → prediction → worked example → experiment where useful → independent exercise → retrieval. Check prerequisites where necessary. Gradually remove guidance; do not reveal an answer before a learner has a reasonable chance to reason. Keep a reference excerpt readable without running a client animation. Distinguish attempted/correct progress from demonstrated mastery. Spaced review and interleaving are future features, not prerequisites to publish a pilot.
 
 ### References and design implications
 
@@ -38,7 +58,7 @@ Use backward design: define an observable outcome, design an independent transfe
 
 When motion clarifies a process, write a small sequence of purposeful scenes (initial state, action, state change, consequence). Ask for a prediction before revealing a key change, use concise captions, allow step/pause/replay/reset, offer a static text equivalent, and respect reduced motion. Reuse LessonAnimation and deterministic engine frames where suitable; keep full configurable experiments in Playground. Do not require a slide player, autoplay, animation, or narration for every lesson. Use static diagrams when clearer. No new framework or custom animation engine for the pilot.
 
-Use an original recurring scenario in related systems lessons (e.g., a small online shop whose traffic grows); state assumptions, connect prior concepts, and distinguish simplified simulation from real implementation. Avoid forcing the same story on unrelated math/algorithm topics. Use short curriculum titles and observable objectives rather than blog hooks. Difficulty and prerequisite labels may be useful; estimate duration only with reasonable evidence. Keep citations and licenses accessible behind references disclosure, with inline links where needed.
+Use an original recurring scenario in related systems lessons (e.g., a small online shop whose traffic grows); state assumptions, connect prior concepts, and distinguish simplified simulation from real implementation. Avoid forcing the same story on unrelated math/algorithm topics. Use short curriculum titles and observable objectives rather than blog hooks. Difficulty and prerequisite labels may be useful; estimate duration only with reasonable evidence. Follow the [lesson authoring convention](../.agents/skills/stackwise-lesson/SKILL.md#write-and-illustrate) for internal source records and visible credit required by asset licenses.
 
 Pilot one existing caching lesson rebuilt from scratch: independently trace a novel LRU request sequence and calculate hit rate/latency; derive and verify answers before authoring. Include a worked sequence, guided prediction, a relevant experiment and an unfamiliar independent task with plausible misconceptions. Align canonical question anchors and IDs; do not change meaning of saved question IDs silently. Review actual rendered interactions and obtain first-use feedback, then retest with a different problem and, if practical, delayed recall. Compare usability and understanding qualitatively; do not infer broad efficacy from one friend. Later consider BST and linear transformations reference lessons only with approval. Track author model/effort, scoped context, usage if available and review findings; no mass generation before pilot approval.
 
@@ -59,6 +79,8 @@ See the [linked learning experiences audit](content-audit.md) for the first-pass
 For each case, record actual input, expected output/invariant, observed result, test or screenshot reference and fix/retest if needed. Use existing tests before adding duplicative ones. Automated engine correctness and learner comprehension are separate gates.
 
 ## Low-context authoring
+
+User direction (2026-12-13): after consolidation, prefer lower-cost student-accessible models for ordinary content and stronger models for complex interactions, independent verification, shared platform changes and multiplayer. Keep authoring provider-neutral. Content-only tasks may modify approved draft content, question data and associated original assets through existing schemas/registered components; they must not edit shared renderers, grading, persistence, routing, publication approvals, dependencies or CI to make a draft pass. Validate schema, unique IDs, references, examples, answer keys, licenses and public exclusion before review. If a draft needs a new component, stop and propose a separate engineering task. Trusted MDX is executable in the existing pipeline: prefer constrained declarative content/allowlisted components for routine authors and review generated MDX as code. Do not grant a lower-cost model automatic publish permission. Use the caching reference as the first measured pilot; track actual usage when available, cost/time per accepted lesson and correction/review rates. A subscription is not an API billing guarantee or runtime dependency. No bulk publishing and no paid API setup without approval.
 
 - Use the relevant existing skill only. Read NOW.md, the specific task, closest verified exemplar, schema and relevant tests. Do not reload all curriculum, unrelated skills, or full repository unless blocked. Batch local discovery in one command; use deterministic scripts/tests for mechanical checks.
 - Routine scoped drafting, diagram text and formatting: choose a lower-cost available model at Low effort; use Medium if needed for worked reasoning. Stronger model/High for nontrivial algorithms, new engine design, disputed technical claims, independent correctness audit and final release decisions. Model labels vary; use actual available options. No quality or test concessions. Escalate uncertainty instead of guessing. Avoid delegation overhead for one small task.

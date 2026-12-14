@@ -46,7 +46,7 @@ function PillarCopy({
       <div className={styles.kicker}>{label}</div>
       <h2 className={styles.headline} id={`${layers[index]}-title`}>{title}</h2>
       <p className={styles.description}>{children}</p>
-      <Link href={href} className={styles.action}>{action} <span aria-hidden="true">↗</span></Link>
+      <Link href={href} prefetch={false} className={styles.action}>{action} <span aria-hidden="true">↗</span></Link>
     </div>
   )
 }
@@ -123,7 +123,7 @@ export function HomeStack() {
 
   return (
     <div className={styles.shell} id="home" data-stack-mode={sticky ? 'sticky' : 'flow'}>
-      <Link className={styles.skip} href="/learn">Skip introduction and browse lessons</Link>
+      <Link prefetch={false} className={styles.skip} href="/learn">Skip introduction and browse lessons</Link>
       <header className={styles.header}>
         <div className={styles.headerStart}>
           <a className={styles.brand} href="#home" aria-label={`${brand.name} home`}><StackMark />{brand.name}</a>

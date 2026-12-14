@@ -43,7 +43,7 @@ describe('content manifest', () => {
     expect(getCurriculum().find(({ slug }) => slug === 'systems')?.lessonIds).toEqual(systems)
   })
 
-  it('folds trailing citations without changing the preceding lesson anchors', () => {
+  it('separates internal citations without changing the preceding lesson anchors', () => {
     const article = getArticle('avl-trees')!
     const { body, references } = splitArticleReferences(article.source)
     const original = getArticleHeadings(article.source)

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { SiteHeader } from '@/components/site-header'
 import { VisualizerLibrary } from '@/components/visualizer-library'
-import { learningModules } from '@/lib/modules'
+import { publicCatalog } from '@/lib/publication'
 import { sitePath } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 }
 
 export default function PlaygroundPage() {
-  return <div className="page-shell"><SiteHeader active="Playground" sectionHome /><main className="learning-library"><section className="page-intro library-intro"><h1>Explore systems in motion.</h1><p className="page-intro-copy">Run small, deterministic experiments to build intuition about the tradeoffs inside real systems.</p></section><VisualizerLibrary modules={learningModules} /></main></div>
+  return <div className="page-shell"><SiteHeader active="Playground" sectionHome /><main className="learning-library"><section className="page-intro library-intro"><h1>Explore systems in motion.</h1><p className="page-intro-copy">Run small, deterministic experiments to build intuition about the tradeoffs inside real systems.</p></section><VisualizerLibrary modules={publicCatalog.visualizers} /></main></div>
 }

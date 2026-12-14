@@ -48,3 +48,22 @@ describe('caching engine', () => {
     expect(run()).toEqual(run())
   })
 })
+
+it.each([
+  ['FIFO', 'a'], ['LRU', 'a'], ['LFU', 'b'], ['Random', 'b'],
+] as const)('%s evicts the expected key in the shared lesson trace', (policy, victim) => {
+  const initial = createCache({ ...cache().config, policy, seed: 1 })
+  const run = (state = initial) => ['a', 'b', 'a', 'a', 'b', 'c'].reduce(requestCache, state)
+  expect(run().lastAccess?.evictedKey).toBe(victim)
+  expect(run().metrics).toMatchObject({ requests: 6, hits: 3, misses: 3, evictions: 1 })
+  expect(run(resetCache(run()))).toEqual(run())
+})
+
+it('breaks LFU ties by recency and enforces the cache boundary', () => {
+  const initial = createCache({ ...cache().config, policy: 'LFU' })
+  expect(['a', 'b', 'c'].reduce(requestCache, initial).lastAccess?.evictedKey).toBe('a')
+  expect(cache(500).config.capacity).toBe(5)
+  expect(cache(Infinity).config.capacity).toBe(0)
+  expect(() => requestCache(initial, 'unknown')).toThrow(RangeError)
+  expect(() => createCache({ ...initial.config, cacheLatencyMs: -1 })).toThrow(RangeError)
+})

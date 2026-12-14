@@ -5,15 +5,18 @@ import { Assessment } from '@/components/assessment'
 import { ModuleContentNavigator } from '@/components/module-content-navigator'
 import { LearningHeader } from '@/components/module-context-nav'
 import { PracticeReference, type PracticeReferences } from '@/components/practice-reference'
-import { learningModules, type LearningModule } from '@/lib/modules'
+import type { ReviewQuestion } from '@/content/questions/types'
+import type { LearningModuleSummary } from '@/lib/modules'
 import { useQuizSession } from '@/lib/use-quiz-session'
 import styles from './practice-workspace.module.css'
 
-export function PracticeWorkspace({ module, references }: {
-  module: LearningModule
+export function PracticeWorkspace({ module, navigatorModules, questions, references }: {
+  module: LearningModuleSummary
+  navigatorModules: LearningModuleSummary[]
+  questions: ReviewQuestion[]
   references: PracticeReferences
 }) {
-  const session = useQuizSession(module.id, module.questions)
+  const session = useQuizSession(module.id, questions)
   const question = session.question
   const reference = question && references.questions[question.id]
   const section = reference && references.sections[reference.section]
@@ -22,14 +25,14 @@ export function PracticeWorkspace({ module, references }: {
       <LearningHeader module={module} current="Practice" lessonId={question?.lessonId} />
       <main className={styles.page}>
         <div className={styles.layout}>
-          <ModuleContentNavigator modules={learningModules} currentModuleId={module.id} kind="practice" />
+          <ModuleContentNavigator modules={navigatorModules} currentModuleId={module.id} kind="practice" />
           <div className={styles.column}>
             <h1 className={styles.title}>{module.title} review</h1>
-            <Assessment questions={module.questions} session={session} promptId="practice-title"
+            <Assessment questions={questions} session={session} promptId="practice-title"
               completionHeading="You finished this question bank." focusOnEntry
               links={session.complete ? <>
-                <Link href={`/learn/${module.articleId}`} className="button button-secondary">Read the lesson</Link>
-                {module.simulationHref && <Link href={module.simulationHref} className="text-link">Open simulation</Link>}
+                <Link prefetch={false} href={`/learn/${module.articleId}`} className="button button-secondary">Read the lesson</Link>
+                {module.simulationHref && <Link prefetch={false} href={module.simulationHref} className="text-link">Open simulation</Link>}
               </> : undefined}
               reference={question && section && <PracticeReference key={question.id} section={section} note={reference?.note} />} />
           </div>

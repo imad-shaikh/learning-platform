@@ -5,11 +5,11 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, ChevronDown } from '@/components/control-icons'
 import { loadModuleProgress, questionProgress, type ModuleProgress } from '@/lib/progress'
-import type { LearningModule } from '@/lib/modules'
+import type { LearningModuleSummary } from '@/lib/modules'
 import { topics, topicLabel } from '@/lib/topics'
 import styles from './practice-library.module.css'
 
-export function PracticeLibrary({ modules }: { modules: LearningModule[] }) {
+export function PracticeLibrary({ modules }: { modules: LearningModuleSummary[] }) {
   const [progressByModule, setProgressByModule] = useState<Record<string, ModuleProgress>>({})
   const [query, setQuery] = useState('')
 
@@ -29,8 +29,8 @@ export function PracticeLibrary({ modules }: { modules: LearningModule[] }) {
   }, [modules])
 
   const rows = modules.map((module) => {
-    const { attempted, correct } = questionProgress(progressByModule[module.id], module.questions)
-    const total = module.questions.length
+    const { attempted, correct } = questionProgress(progressByModule[module.id], module.questionIds)
+    const total = module.questionIds.length
     const action = attempted === 0 ? 'Start review' : attempted === total ? 'Review again' : 'Continue review'
     return { module, total, attempted, correct, action }
   })
@@ -51,7 +51,7 @@ export function PracticeLibrary({ modules }: { modules: LearningModule[] }) {
       {resume && (
         <aside className={styles.resume} aria-labelledby="resume-practice">
           <div><h2 id="resume-practice">Resume {resume.module.title.toLowerCase()}</h2><p>{resume.attempted} of {resume.total} questions attempted</p></div>
-          <Link href={resume.module.practiceHref} className="button button-primary">Resume practice <ArrowUpRight /></Link>
+          <Link prefetch={false} href={resume.module.practiceHref} className="button button-primary">Resume practice <ArrowUpRight /></Link>
         </aside>
       )}
       <section aria-labelledby="practice-list-title">
@@ -73,13 +73,13 @@ export function PracticeLibrary({ modules }: { modules: LearningModule[] }) {
                   <article className={styles.row} key={module.id}>
                     <div className={styles.copy}>
                       <h3>{module.title}</h3>
-                      <p>{total} questions <span aria-hidden="true">·</span> <Link href={`/learn/${module.articleId}`}>Read lesson</Link></p>
+                      <p>{total} questions <span aria-hidden="true">·</span> <Link prefetch={false} href={`/learn/${module.articleId}`}>Read lesson</Link></p>
                     </div>
                     <div className={styles.progress}>
                       <progress aria-label={`${module.title} questions attempted`} value={attempted} max={total} />
                       <span>{attempted ? `${attempted}/${total} attempted · ${correct} correct` : 'Not started'}</span>
                     </div>
-                    <Link href={module.practiceHref} className={styles.action}>{action} <ArrowUpRight /></Link>
+                    <Link prefetch={false} href={module.practiceHref} className={styles.action}>{action} <ArrowUpRight /></Link>
                   </article>
                 ))}
               </div>

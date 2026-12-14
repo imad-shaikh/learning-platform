@@ -15,7 +15,7 @@ export function PrimaryNavigation({
   return (
     <nav className={className} aria-label="Primary navigation">
       {brand.nav.map(({ href, label }) => (
-        <Link key={href} href={href} className={linkClassName} aria-current={label === active ? (sectionHome ? 'page' : 'location') : undefined}>
+        <Link key={href} href={href} prefetch={false} className={linkClassName} aria-current={label === active ? (sectionHome ? 'page' : 'location') : undefined}>
           {label}
         </Link>
       ))}

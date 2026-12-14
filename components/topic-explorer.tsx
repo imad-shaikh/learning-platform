@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useId, useState } from 'react'
 import type { ArticleMeta, getCurriculum } from '@/lib/content'
-import { getTopic, topics, type TopicSlug } from '@/lib/topics'
+import { getTopic, learnTopicHref, topicLabel, topics, type TopicSlug } from '@/lib/topics'
 import styles from './learn-layout.module.css'
 
 type LessonLink = Pick<ArticleMeta, 'id' | 'title' | 'topics'>
@@ -12,7 +12,7 @@ const browseKey = 'stkwise:learn-browse'
 const defaultFolders: TopicSlug[] = ['data-structures-algorithms']
 
 export function learnBrowseHref(topic?: TopicSlug, query = '') {
-  const path = topic ? `/learn/topic/${topic}` : '/learn'
+  const path = topic ? learnTopicHref(topic) : '/learn'
   return query ? `${path}/?${new URLSearchParams({ q: query })}` : path
 }
 
@@ -86,12 +86,13 @@ export function TopicExplorer({
       <div className={styles.explorerPanel} id={id} data-mobile-open={mobileOpen}>
         <nav aria-label="Lesson topics">
           <p className={styles.explorerTitle}>Topics</p>
-          <Link href="/learn" className={styles.allLessons} aria-current={currentOverview ? 'page' : undefined}>
+          <Link href="/learn" prefetch={false} className={styles.allLessons} aria-current={currentOverview ? 'page' : undefined}>
             <ExplorerIcon type="folder" /><span>All lessons</span><small>{lessons.length}</small>
           </Link>
           <ul className={styles.folders}>
-            {topics.map(({ slug, label }) => {
-              const items = (curriculum.find((folder) => folder.slug === slug)?.lessonIds ?? []).flatMap((id) => {
+            {curriculum.map(({ slug, lessonIds }) => {
+              const label = topicLabel(slug)
+              const items = lessonIds.flatMap((id) => {
                 const lesson = byId.get(id)
                 return lesson ? [lesson] : []
               })
@@ -103,14 +104,14 @@ export function TopicExplorer({
                     <button type="button" aria-label={`${expanded ? 'Collapse' : 'Expand'} ${label} lessons`} aria-expanded={expanded} aria-controls={folderId} onClick={() => toggleFolder(slug)} disabled={!items.length}>
                       <ExplorerIcon type="chevron" />
                     </button>
-                    <Link href={learnBrowseHref(slug)} aria-current={topic === slug ? 'page' : undefined}>
+                    <Link prefetch={false} href={learnBrowseHref(slug)} aria-current={topic === slug ? 'page' : undefined}>
                       <ExplorerIcon type="folder" /><span>{label}</span><small>{items.length}</small>
                     </Link>
                   </div>
                   <ul id={folderId} className={styles.files} hidden={!expanded}>
                     {expanded && items.map((item) => (
                       <li key={item.id}>
-                        <Link href={`/learn/${item.id}`}
+                        <Link prefetch={false} href={`/learn/${item.id}`}
                           onNavigate={() => {
                             const { query } = readLearnBrowse()
                             rememberLearnBrowse(slug, query)

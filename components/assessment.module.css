@@ -1,5 +1,4 @@
-.assessment { --assessment-incorrect: #a5352e; min-width: 0; overflow-wrap: anywhere; }
-:global(html[data-theme='dark']) .assessment { --assessment-incorrect: #efa39c; }
+.assessment { min-width: 0; overflow-wrap: anywhere; }
 .inline { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--border); }
 .heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .heading h2 { margin: 0; font-size: clamp(20px, 2vw, 22px); }

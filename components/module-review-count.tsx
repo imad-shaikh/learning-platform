@@ -3,16 +3,15 @@
 import { useSyncExternalStore } from 'react'
 import { loadModuleProgress, questionProgress } from '@/lib/progress'
 import { browserProgressStorage, subscribeBrowserProgress } from '@/lib/progress-storage'
-import type { ReviewQuestion } from '@/content/questions/types'
 
-export function ModuleReviewCount({ moduleId, questions }: {
+export function ModuleReviewCount({ moduleId, questionIds }: {
   moduleId: string
-  questions: Pick<ReviewQuestion, 'id'>[]
+  questionIds: readonly string[]
 }) {
   const attempted = useSyncExternalStore(
     subscribeBrowserProgress,
-    () => questionProgress(loadModuleProgress(moduleId, browserProgressStorage()), questions).attempted,
+    () => questionProgress(loadModuleProgress(moduleId, browserProgressStorage()), questionIds).attempted,
     () => 0,
   )
-  return questions.length > 0 && <span>{attempted} / {questions.length} reviewed</span>
+  return questionIds.length > 0 && <span>{attempted} / {questionIds.length} reviewed</span>
 }

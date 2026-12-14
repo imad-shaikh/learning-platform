@@ -1,17 +1,17 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { PracticeModulePage } from '@/components/practice-module-page'
-import { getModuleById, learningModules } from '@/lib/modules'
+import { publicCatalog } from '@/lib/publication'
 import { sitePath } from '@/lib/site'
 
 export function generateStaticParams() {
-  return learningModules.map((module) => ({ moduleId: module.id }))
+  return publicCatalog.navigators.map((module) => ({ moduleId: module.id }))
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ moduleId: string }> }): Promise<Metadata> {
   const { moduleId } = await params
-  const module = getModuleById(moduleId)
-  if (!module) return {}
+  const module = publicCatalog.module(moduleId)
+  if (!module?.questions.length) return {}
 
   return {
     title: `${module.title} review`,
@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: { params: Promise<{ moduleId:
 
 export default async function PracticeModuleRoute({ params }: { params: Promise<{ moduleId: string }> }) {
   const { moduleId } = await params
-  const module = getModuleById(moduleId)
-  if (!module) notFound()
+  const module = publicCatalog.module(moduleId)
+  if (!module?.questions.length) notFound()
 
   return <PracticeModulePage module={module} />
 }

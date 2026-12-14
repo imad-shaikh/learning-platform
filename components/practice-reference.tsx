@@ -22,7 +22,7 @@ export function PracticeReference({
         <h3>{section.title}</h3>
         {section.excerpt}
         {note && <p className={styles.note}>{note}</p>}
-        <Link href={section.href} className="text-link">Read this section in Learn</Link>
+        <Link prefetch={false} href={section.href} className="text-link">Read this section in Learn</Link>
       </div>
     </details>
   )

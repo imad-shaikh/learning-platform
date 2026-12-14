@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ArrowUpRight } from '@/components/control-icons'
-import type { LearningModule } from '@/lib/modules'
+import type { LearningModuleLink } from '@/lib/modules'
 import { getTopic } from '@/lib/topics'
 import styles from './visualizer-library.module.css'
 
@@ -50,7 +50,7 @@ const diagrams: Partial<Record<string, ReactNode>> = {
   ),
 }
 
-export function VisualizerLibrary({ modules }: { modules: LearningModule[] }) {
+export function VisualizerLibrary({ modules }: { modules: LearningModuleLink[] }) {
   const visualizers = modules.flatMap((module) => module.simulationHref ? [{ ...module, simulationHref: module.simulationHref }] : [])
 
   return (
@@ -62,7 +62,7 @@ export function VisualizerLibrary({ modules }: { modules: LearningModule[] }) {
       <div className={styles.grid}>
         {visualizers.map((module) => (
           <article className={styles.tile} key={module.id}>
-            <Link className={styles.open} href={module.simulationHref} aria-label={`Open visualizer: ${module.title}`}>
+            <Link className={styles.open} href={module.simulationHref} prefetch={false} aria-label={`Open visualizer: ${module.title}`}>
               {diagrams[module.id] && (
                 <div className={styles.preview}>
                   <svg viewBox="0 0 480 210" aria-hidden="true">
@@ -76,7 +76,7 @@ export function VisualizerLibrary({ modules }: { modules: LearningModule[] }) {
                 <p>{module.description}</p>
               </div>
             </Link>
-            <Link href={`/learn/${module.articleId}`} className={`text-link ${styles.lesson}`} aria-label={`Read lesson: ${module.title}`}>Read lesson</Link>
+            <Link href={`/learn/${module.articleId}`} prefetch={false} className={`text-link ${styles.lesson}`} aria-label={`Read lesson: ${module.title}`}>Read lesson</Link>
           </article>
         ))}
       </div>

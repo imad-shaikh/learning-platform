@@ -1,5 +1,5 @@
 import type { ReviewQuestion } from '@/content/questions/types'
-import { getArticle, getArticleSection } from '@/lib/content'
+import { getArticle, getArticleSection, type Article } from '@/lib/content'
 import type { LearningModule } from '@/lib/modules'
 
 export interface QuestionReference {
@@ -14,11 +14,11 @@ export interface QuestionReference {
 }
 
 /** Server-side resolver: the article manifest reads the local filesystem at build time. */
-export function resolveQuestionReference(module: LearningModule, question: ReviewQuestion): QuestionReference | undefined {
+export function resolveQuestionReference(module: LearningModule, question: ReviewQuestion, findArticle: (id: string) => Article | undefined = getArticle): QuestionReference | undefined {
   if (!question.reference) return undefined
   const articleId = question.lessonId ?? module.articleId
   if (articleId !== module.articleId && articleId !== module.companionLesson?.articleId) return undefined
-  const article = getArticle(articleId)
+  const article = findArticle(articleId)
   if (!article) return undefined
   const section = getArticleSection(article.source, question.reference.sectionId)
   if (!section?.source) return undefined

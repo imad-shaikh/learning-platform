@@ -29,20 +29,29 @@ test('lesson rails use the same curriculum order as continuation and link the sh
   await expect(singleLesson.getByRole('link', { name: /Topic overview/ })).toHaveAttribute('href', /\/learn\/topic\/security\/$/)
 })
 
-test('the contents tracks scrolling and preserves real anchor history on short lessons', async ({ page }) => {
+test('the caching contents tracks scrolling and preserves real anchor history', async ({ page }) => {
   await page.goto('./learn/019/')
   const toc = page.getByRole('navigation', { name: 'Table of contents' })
   const link = (name: string) => toc.getByRole('link', { name })
-  await expect(link('A Common Pattern')).toHaveAttribute('aria-current', 'location')
-  await page.locator('#freshness-is-the-hard-part').evaluate((heading) => heading.scrollIntoView({ block: 'start' }))
-  await expect(link('Freshness Is the Hard Part')).toHaveAttribute('aria-current', 'location')
-  await link('A Common Pattern').press('Enter')
-  await expect(page).toHaveURL(/#a-common-pattern$/)
-  await expect(link('A Common Pattern')).toHaveAttribute('aria-current', 'location')
+  await expect(link('What Is a Cache?')).toHaveAttribute('aria-current', 'location')
+  await page.locator('#cache-freshness').evaluate((heading) => heading.scrollIntoView({ block: 'start' }))
+  await expect(link('Cache Freshness')).toHaveAttribute('aria-current', 'location')
+  await link('Cache-Aside Reads').press('Enter')
+  await expect(page).toHaveURL(/#cache-aside-reads$/)
+  await expect(link('Cache-Aside Reads')).toHaveAttribute('aria-current', 'location')
   await page.goBack()
   await expect(page).toHaveURL(/\/learn\/019\/$/)
   await page.goForward()
-  await expect(page).toHaveURL(/#a-common-pattern$/)
+  await expect(page).toHaveURL(/#cache-aside-reads$/)
+})
+
+test('a short lesson still provides a working table of contents', async ({ page }) => {
+  await page.goto('./learn/014/')
+  const contents = page.getByRole('navigation', { name: 'Table of contents' })
+  await expect(contents.getByRole('link')).toHaveCount(2)
+  await contents.getByRole('link', { name: 'REST as a Convention' }).click()
+  await expect(page).toHaveURL(/#rest-as-a-convention$/)
+  await expect(page.locator('#rest-as-a-convention')).toBeInViewport()
 })
 
 test('AVL rotation supports keyboard steps, reset, and on-demand playback with reduced motion', async ({ page }) => {
@@ -91,7 +100,7 @@ test('compact lesson progress keeps correctness and existing practice state', as
 for (const theme of ['light', 'dark'] as const) {
   test(`Learn geometry and navigation stay usable from 320 to 1920 px in ${theme}`, async ({ page }) => {
     await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
-    for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+    for (const width of [320, 390, 700, 701, 768, 1024, 1100, 1101, 1440, 1920]) {
       await page.setViewportSize({ width, height: 880 })
       await page.goto(avl)
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
@@ -102,8 +111,40 @@ for (const theme of ['light', 'dark'] as const) {
         await expect(topic).toBeHidden()
         await toggle.press('Enter')
         await expect(topic).toBeVisible()
-        await page.getByRole('button', { name: 'On this page' }).press('Enter')
+        await page.getByRole('button', { name: 'Contents' }).press('Enter')
         await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      }
+      if (width > 700 && width <= 1100) {
+        const contents = page.getByRole('button', { name: 'Contents', exact: true })
+        const heading = page.getByRole('heading', { level: 1 })
+        await expect(topic).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Topic lessons' })).toBeHidden()
+        await expect(contents).toHaveAttribute('aria-expanded', 'false')
+        await expect(toc).toBeHidden()
+        await expect(heading).toBeInViewport()
+        const articleY = (await heading.boundingBox())!.y
+
+        await contents.press('Enter')
+        await expect(contents).toHaveAttribute('aria-expanded', 'true')
+        await expect(toc).toBeVisible()
+        expect((await heading.boundingBox())!.y).toBe(articleY)
+        const firstLink = toc.getByRole('link').first()
+        await expect(firstLink).toBeFocused()
+        await page.keyboard.press('Escape')
+        await expect(contents).toBeFocused()
+        await expect(toc).toBeHidden()
+
+        await contents.press('Enter')
+        const anchor = await firstLink.getAttribute('href')
+        await firstLink.press('Enter')
+        await expect.poll(() => new URL(page.url()).hash).toBe(anchor)
+        await expect(toc).toBeHidden()
+        await contents.press('Enter')
+        await expect(firstLink).toHaveAttribute('aria-current', 'location')
+      } else if (width > 1100) {
+        await expect(page.getByRole('button', { name: 'Contents' })).toBeHidden()
+        const heading = page.getByRole('heading', { level: 1 })
+        expect((await toc.boundingBox())!.x).toBeGreaterThan((await heading.boundingBox())!.x)
       }
       await expect(toc).toBeVisible()
       const figure = page.getByTestId('avl-rotation-example')
@@ -162,14 +203,11 @@ test('compact progress has an outlined current segment and readable pending segm
   }
 })
 
-test('canonical attribution disclosure and former experiment anchor remain usable', async ({ page }) => {
-  await page.goto(avl + '#sources')
-  const references = page.locator('details#sources')
-  await expect(references).toBeVisible()
-  await expect(references.getByRole('link', { name: /MIT 6.006/ })).toBeHidden()
-  await references.locator('summary').press('Enter')
-  await expect(references.getByRole('link', { name: /MIT 6.006/ })).toBeVisible()
-  await expect(references.getByText(/Original work/)).toBeVisible()
+test('lesson citations stay out of Learn and the former experiment anchor works', async ({ page }) => {
+  await page.goto(avl)
+  await expect(page.locator('#sources')).toHaveCount(0)
+  await expect(page.getByText('References and attribution')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /MIT 6.006/ })).toHaveCount(0)
   await page.goto(avl + '#try-it-in-stackwise')
   await expect(page.locator('#try-it-in-stackwise')).toHaveCount(1)
   await expect(page.getByRole('link', { name: 'shared visualizer in AVL mode' })).toHaveAttribute('href', /binary-search-trees\/\?tree=avl$/)

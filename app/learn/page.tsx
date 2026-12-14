@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { LearnLibrary } from '@/components/learn-library'
 import { SiteHeader } from '@/components/site-header'
-import { getArticleCards, getCurriculum } from '@/lib/content'
+import { publicCatalog } from '@/lib/publication'
 import styles from '@/components/learn-layout.module.css'
 import { sitePath } from '@/lib/site'
 
@@ -12,13 +12,12 @@ export const metadata: Metadata = {
 }
 
 export default function LearnPage() {
-  const articles = getArticleCards()
 
   return (
     <div className={`page-shell ${styles.shell}`}>
       <SiteHeader active="Learn" sectionHome />
       <main>
-        <LearnLibrary articles={articles} curriculum={getCurriculum()} />
+        <LearnLibrary articles={publicCatalog.cards} curriculum={publicCatalog.curriculum} />
       </main>
     </div>
   )

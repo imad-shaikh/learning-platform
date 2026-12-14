@@ -7,7 +7,7 @@ import { SimulationStage } from '@/components/simulation-stage'
 import { TreeOperationToolbar, operationLabels, needsValue } from '@/components/tree-operation-toolbar'
 import './binary-search-tree-playground.css'
 import { VisualizerWorkspace } from '@/components/visualizer-workspace'
-import { binarySearchTreeModule } from '@/lib/modules'
+import type { VisualizerData } from '@/lib/modules'
 import { createAvl, type AvlTree } from '@/lib/binary-search-tree/avl'
 import { avlPseudocode, planAvlPlayback, type TreePlaybackStep } from '@/lib/binary-search-tree/avl-playback'
 import {
@@ -115,7 +115,7 @@ function parseValues(raw: string) {
   return { values: parsed }
 }
 
-export function BinarySearchTreePlayground() {
+export function BinarySearchTreePlayground(data: VisualizerData) {
   const [state, setState] = useState<TreeState>(() => ({ type: 'bst', tree: createBst(presets.balanced.values) }))
   const { type: treeType, tree } = state
   const [seed, setSeed] = useState<TreeSeed>({ preset: 'balanced' })
@@ -136,7 +136,7 @@ export function BinarySearchTreePlayground() {
   const resetChallengeButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    setChallengeComplete(loadModuleProgress(binarySearchTreeModule.id, browserProgressStorage()).challengeComplete)
+    setChallengeComplete(loadModuleProgress(data.module.id, browserProgressStorage()).challengeComplete)
     setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     if (new URLSearchParams(window.location.search).get('tree') === 'avl') {
       setState({ type: 'avl', tree: createAvl(presets.balanced.values) })
@@ -157,8 +157,8 @@ export function BinarySearchTreePlayground() {
 
   const finishChallenge = () => {
     setChallengeComplete(true)
-    const current = loadModuleProgress(binarySearchTreeModule.id, browserProgressStorage())
-    saveModuleProgress(binarySearchTreeModule.id, { ...current, challengeComplete: true }, browserProgressStorage())
+    const current = loadModuleProgress(data.module.id, browserProgressStorage())
+    saveModuleProgress(data.module.id, { ...current, challengeComplete: true }, browserProgressStorage())
   }
 
   const advanceStep = useCallback(({ plan, index, playing }: Playback) => {
@@ -263,11 +263,11 @@ export function BinarySearchTreePlayground() {
     finishChallenge()
   }
 
-  const lessonId = treeType === 'avl' ? binarySearchTreeModule.companionLesson?.articleId : undefined
+  const lessonId = treeType === 'avl' ? data.module.companionLesson?.articleId : undefined
   const canAnswer = mode === 'challenge' && challenge.value !== null && !challenge.feedback?.correct
 
   return (
-    <VisualizerWorkspace title="Binary search trees" module={binarySearchTreeModule} lessonId={lessonId}>
+    <VisualizerWorkspace title="Binary search trees" {...data} lessonId={lessonId}>
       <SimulationStage
         toolbar={<fieldset className="bst-toolbar" aria-label="Tree controls" disabled={reducedMotion === null}>
           <div className="bst-config" role="group" aria-label="Tree configuration">

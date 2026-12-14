@@ -4,8 +4,8 @@ import Link from 'next/link'
 import { Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { TopicExplorer, rememberLearnBrowse } from '@/components/topic-explorer'
-import type { ArticleMeta, getCurriculum } from '@/lib/content'
-import { getTopic, topicLabel, type Topic } from '@/lib/topics'
+import type { ArticleCard, getCurriculum } from '@/lib/content'
+import { getTopic, learnTopicHref, topicLabel, type Topic } from '@/lib/topics'
 import styles from './learn-layout.module.css'
 
 function SearchLocation({ restore }: { restore: (query: string) => void }) {
@@ -17,11 +17,11 @@ function SearchLocation({ restore }: { restore: (query: string) => void }) {
   return null
 }
 
-function LessonRows({ entries }: { entries: { article: ArticleMeta; position?: number }[] }) {
+function LessonRows({ entries }: { entries: { article: ArticleCard; position?: number }[] }) {
   return entries.length > 0 ? (
     <div>
       {entries.map(({ article, position }) => <article className="lesson-row" key={article.id}>
-        <Link className={styles.lessonRow} href={`/learn/${article.id}`} aria-label={article.title}>
+        <Link className={styles.lessonRow} href={`/learn/${article.id}`} prefetch={false} aria-label={article.title}>
           <span className={styles.rowIndex} aria-hidden="true">{position === undefined ? '' : String(position + 1).padStart(2, '0')}</span>
           <div><h3>{article.title}</h3><p>{article.description}</p></div>
           <small>{position === undefined && article.topics[0] ? topicLabel(article.topics[0]) : 'Lesson'}</small>
@@ -32,7 +32,7 @@ function LessonRows({ entries }: { entries: { article: ArticleMeta; position?: n
 }
 
 export function LearnLibrary({ articles, curriculum, topic, children }: {
-  articles: ArticleMeta[]
+  articles: ArticleCard[]
   curriculum: ReturnType<typeof getCurriculum>
   topic?: Topic
   children?: ReactNode
@@ -96,13 +96,13 @@ export function LearnLibrary({ articles, curriculum, topic, children }: {
         ) : <>
           {!topic && <h2 className="sr-only">All lessons</h2>}
           {!topic && <nav className={styles.topicCards} aria-label="Topic overviews">
-            {catalog.filter(({ count }) => count > 0).map(({ slug }) => <Link href={`/learn/topic/${slug}`} key={slug}>
+            {catalog.filter(({ count }) => count > 0).map(({ slug }) => <Link href={learnTopicHref(slug)} prefetch={false} key={slug}>
               <strong>{topicLabel(slug)}</strong><p>{getTopic(slug)?.description}</p>
             </Link>)}
           </nav>}
           {catalog.filter(({ entries }) => entries.length > 0).map(({ slug, entries }) => (
             <section className={styles.catalogGroup} key={slug} aria-label={topic ? 'Lessons' : topicLabel(slug)}>
-              <h2 className={styles.catalogHeading}>{topic ? 'Lessons' : <Link href={`/learn/topic/${slug}`}>{topicLabel(slug)}</Link>}</h2>
+              <h2 className={styles.catalogHeading}>{topic ? 'Lessons' : <Link href={learnTopicHref(slug)} prefetch={false}>{topicLabel(slug)}</Link>}</h2>
               <LessonRows entries={entries} />
             </section>
           ))}

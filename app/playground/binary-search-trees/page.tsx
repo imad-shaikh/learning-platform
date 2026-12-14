@@ -1,13 +1,21 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { BinarySearchTreePlayground } from '@/components/binary-search-tree-playground'
+import { visualizerData } from '@/lib/modules'
+import { publicCatalog } from '@/lib/publication'
 import { sitePath } from '@/lib/site'
 
-export const metadata: Metadata = {
-  title: 'Binary Search Tree Visualizer',
-  description: 'Explore binary search tree ordering, operations, traversals, and shape with a deterministic visualizer.',
-  alternates: { canonical: sitePath('/playground/binary-search-trees/') },
+const module = publicCatalog.module('binary-search-trees')
+
+export function generateMetadata(): Metadata {
+  return module ? {
+    title: 'Binary Search Tree Visualizer',
+    description: 'Explore binary search tree ordering, operations, and traversals with a deterministic visualizer.',
+    alternates: { canonical: sitePath('/playground/binary-search-trees/') },
+  } : {}
 }
 
 export default function BinarySearchTreePlaygroundPage() {
-  return <BinarySearchTreePlayground />
+  if (!module?.simulationHref) notFound()
+  return <BinarySearchTreePlayground {...visualizerData(module, publicCatalog.visualizers)} />
 }

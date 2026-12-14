@@ -2,8 +2,8 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { SiteHeader } from '@/components/site-header'
 import { ModuleReviewCount } from '@/components/module-review-count'
-import type { LearningModule } from '@/lib/modules'
-import { getTopic } from '@/lib/topics'
+import type { LearningModuleSummary } from '@/lib/modules'
+import { getTopic, learnTopicHref } from '@/lib/topics'
 import styles from './module-context-nav.module.css'
 
 const modeIcons = {
@@ -14,7 +14,7 @@ const modeIcons = {
 type ModuleSurface = keyof typeof modeIcons
 
 type Props = {
-  module: LearningModule
+  module: LearningModuleSummary
   current: ModuleSurface
   lessonId?: string
   topicLink?: ReactNode
@@ -38,18 +38,18 @@ function ModuleContextNav({ module, current, lessonId = module.articleId, topicL
   const links = {
     Learn: `/learn/${lessonId}`,
     Experiment: onCompanion ? companion.simulationHref : module.simulationHref,
-    Practice: module.practiceHref,
+    Practice: module.questionIds.length ? module.practiceHref : undefined,
   }
 
   return (
     <div className={styles.concept}>
       <div className={styles.name}>
-        {topic && <span className={styles.topic}>{topicLink ?? <Link href={`/learn/topic/${topic.slug}`}>{topic.label}</Link>}<span aria-hidden="true"> /</span></span>}
+        {topic && <span className={styles.topic}>{topicLink ?? <Link href={learnTopicHref(topic.slug)} prefetch={false}>{topic.label}</Link>}<span aria-hidden="true"> /</span></span>}
         <span className={styles.title} data-concept-title title={title}>{title}</span>
       </div>
       <nav className={styles.modes} aria-label={`${module.title} module navigation`}>
         {(Object.keys(modeIcons) as ModuleSurface[]).map((mode) => links[mode] && (
-          <Link key={mode} href={links[mode]} aria-current={mode === current ? 'page' : undefined}>
+          <Link key={mode} href={links[mode]} prefetch={false} aria-current={mode === current ? 'page' : undefined}>
             <svg aria-hidden="true" viewBox="0 0 20 20"><path d={modeIcons[mode]} /></svg>
             {mode}
           </Link>
@@ -57,11 +57,11 @@ function ModuleContextNav({ module, current, lessonId = module.articleId, topicL
       </nav>
       <div className={styles.details}>
         {companion && (
-          <Link className={styles.companion} href={`/learn/${onCompanion ? module.articleId : companion.articleId}`}>
+          <Link className={styles.companion} prefetch={false} href={`/learn/${onCompanion ? module.articleId : companion.articleId}`}>
             {onCompanion ? 'BST lesson' : companion.label}
           </Link>
         )}
-        <ModuleReviewCount moduleId={module.id} questions={module.questions} />
+        <ModuleReviewCount moduleId={module.id} questionIds={module.questionIds} />
       </div>
     </div>
   )
