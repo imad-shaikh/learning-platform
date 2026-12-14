@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { createContext, useContext, useEffect, useId, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { ArticleToc } from '@/components/article-toc'
 import { ChevronDown } from '@/components/control-icons'
 import { learnBrowseHref, readLearnBrowse } from '@/components/topic-explorer'
@@ -54,13 +54,26 @@ export function LessonRails({ headings, formulaTopics = [] }: { headings: Articl
   const { id, topic, browseHref } = useContext(LessonContext)
   const topicPanel = useId()
   const contentsPanel = useId()
+  const contentsButton = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState<'topic' | 'contents' | null>(null)
   const toggle = (panel: 'topic' | 'contents') => setOpen((current) => current === panel ? null : panel)
+  function toggleContents(event: MouseEvent<HTMLButtonElement>) {
+    toggle('contents')
+    if (open !== 'contents' && event.detail === 0) {
+      window.requestAnimationFrame(() => document.getElementById(contentsPanel)?.querySelector('a')?.focus({ preventScroll: true }))
+    }
+  }
+  function dismissContents(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || open !== 'contents' || !contentsButton.current?.getClientRects().length) return
+    event.preventDefault()
+    setOpen(null)
+    contentsButton.current.focus()
+  }
   return (
     <>
-      <div className={styles.mobileControls}>
-        {topic && <button type="button" aria-controls={topicPanel} aria-expanded={open === 'topic'} onClick={() => toggle('topic')}><span aria-hidden="true">≡</span> Topic lessons</button>}
-        {headings.length > 0 && <button type="button" aria-controls={contentsPanel} aria-expanded={open === 'contents'} onClick={() => toggle('contents')}>Contents <ChevronDown /></button>}
+      <div className={styles.railControls}>
+        {topic && <button type="button" className={styles.topicToggle} aria-controls={topicPanel} aria-expanded={open === 'topic'} onClick={() => toggle('topic')}><span aria-hidden="true">≡</span> Topic lessons</button>}
+        {headings.length > 0 && <button type="button" ref={contentsButton} onKeyDown={dismissContents} aria-controls={contentsPanel} aria-expanded={open === 'contents'} onClick={toggleContents}>Contents <ChevronDown /></button>}
       </div>
       {topic && <aside id={topicPanel} className={styles.topicRail} data-expanded={open === 'topic'}>
         <nav aria-label="Topic lessons">
@@ -80,7 +93,7 @@ export function LessonRails({ headings, formulaTopics = [] }: { headings: Articl
           </Link>}
         </nav>
       </aside>}
-      <ArticleToc headings={headings} panelId={contentsPanel} open={open === 'contents'} close={() => setOpen(null)} />
+      <ArticleToc headings={headings} panelId={contentsPanel} open={open === 'contents'} close={() => setOpen(null)} onKeyDown={dismissContents} />
     </>
   )
 }

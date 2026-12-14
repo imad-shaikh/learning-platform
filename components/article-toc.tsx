@@ -1,14 +1,15 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type KeyboardEventHandler } from 'react'
 import type { ArticleHeading } from '@/lib/content'
 import styles from './learn-layout.module.css'
 
-export function ArticleToc({ headings, panelId, open, close }: {
+export function ArticleToc({ headings, panelId, open, close, onKeyDown }: {
   headings: ArticleHeading[]
   panelId: string
   open: boolean
   close: () => void
+  onKeyDown: KeyboardEventHandler<HTMLElement>
 }) {
   const [active, setActive] = useState(headings[0]?.id)
 
@@ -57,7 +58,7 @@ export function ArticleToc({ headings, panelId, open, close }: {
 
   if (!headings.length) return null
   return (
-    <aside id={panelId} className={`article-toc ${styles.contents}`} data-expanded={open}>
+    <aside id={panelId} className={`article-toc ${styles.contents}`} data-expanded={open} onKeyDown={onKeyDown}>
       <nav aria-label="Table of contents">
         {headings.map(({ id, title, level }) => (
           <a key={id} data-level={level} href={`#${id}`} aria-current={id === active ? 'location' : undefined} onClick={close}>{title}</a>

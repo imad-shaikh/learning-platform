@@ -100,7 +100,7 @@ test('compact lesson progress keeps correctness and existing practice state', as
 for (const theme of ['light', 'dark'] as const) {
   test(`Learn geometry and navigation stay usable from 320 to 1920 px in ${theme}`, async ({ page }) => {
     await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
-    for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+    for (const width of [320, 390, 700, 701, 768, 1024, 1100, 1101, 1440, 1920]) {
       await page.setViewportSize({ width, height: 880 })
       await page.goto(avl)
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
@@ -113,6 +113,38 @@ for (const theme of ['light', 'dark'] as const) {
         await expect(topic).toBeVisible()
         await page.getByRole('button', { name: 'Contents' }).press('Enter')
         await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      }
+      if (width > 700 && width <= 1100) {
+        const contents = page.getByRole('button', { name: 'Contents', exact: true })
+        const heading = page.getByRole('heading', { level: 1 })
+        await expect(topic).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Topic lessons' })).toBeHidden()
+        await expect(contents).toHaveAttribute('aria-expanded', 'false')
+        await expect(toc).toBeHidden()
+        await expect(heading).toBeInViewport()
+        const articleY = (await heading.boundingBox())!.y
+
+        await contents.press('Enter')
+        await expect(contents).toHaveAttribute('aria-expanded', 'true')
+        await expect(toc).toBeVisible()
+        expect((await heading.boundingBox())!.y).toBe(articleY)
+        const firstLink = toc.getByRole('link').first()
+        await expect(firstLink).toBeFocused()
+        await page.keyboard.press('Escape')
+        await expect(contents).toBeFocused()
+        await expect(toc).toBeHidden()
+
+        await contents.press('Enter')
+        const anchor = await firstLink.getAttribute('href')
+        await firstLink.press('Enter')
+        await expect.poll(() => new URL(page.url()).hash).toBe(anchor)
+        await expect(toc).toBeHidden()
+        await contents.press('Enter')
+        await expect(firstLink).toHaveAttribute('aria-current', 'location')
+      } else if (width > 1100) {
+        await expect(page.getByRole('button', { name: 'Contents' })).toBeHidden()
+        const heading = page.getByRole('heading', { level: 1 })
+        expect((await toc.boundingBox())!.x).toBeGreaterThan((await heading.boundingBox())!.x)
       }
       await expect(toc).toBeVisible()
       const figure = page.getByTestId('avl-rotation-example')
