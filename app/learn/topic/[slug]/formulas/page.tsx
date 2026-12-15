@@ -37,8 +37,8 @@ export default async function FormulaReferencePage({ params }: { params: Promise
   })
 
   return (
-    <div className={`page-shell ${layout.shell}`}>
-      <SiteHeader active="Learn" />
+    <div className={`page-shell ${layout.shell}`} data-reading-surface>
+      <SiteHeader active="Learn" reading />
       <main className={styles.topicReference}>
         <Suspense fallback={<Link className={styles.backLink} href={learnTopicHref(topic.slug)}>← Back to {topic.label}</Link>}>
           <FormulaReferenceBack topicHref={learnTopicHref(topic.slug)} topicTitle={topic.label}

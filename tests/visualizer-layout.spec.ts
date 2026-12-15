@@ -2,7 +2,6 @@ import { requestCacheItem } from './helpers/cache-experiment'
 import { expect, test, type Page } from '@playwright/test'
 
 const widths = [320, 390, 768, 1024, 1280, 1440, 1920]
-const themes = ['light', 'dark'] as const
 
 async function expectWorkspaceBounds(page: Page) {
   await expect(page.locator('aside:visible')).toHaveCount((page.viewportSize()?.width ?? 0) <= 720 ? 0 : 1)
@@ -38,7 +37,7 @@ for (const { width, theme } of [{ width: 320, theme: 'light' }, { width: 1440, t
   test(`BST lookup and BFS keep their traces and results · ${width}px · ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ colorScheme: theme })
-    await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
+    await page.addInitScript((value) => localStorage.setItem('stackwise-reading-theme', value), theme)
     await page.goto('./playground/binary-search-trees/')
     const operation = page.getByRole('combobox', { name: 'Operation' })
     const feedback = page.locator('.bst-tree-status[aria-live]')
@@ -123,54 +122,50 @@ async function expectFittedTree(page: Page, nodes: number) {
 }
 
 for (const width of widths) {
-  for (const theme of themes) {
-    test(`visualizer workspace stays inside its bounds · ${width}px · ${theme}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 })
-      await page.emulateMedia({ colorScheme: theme })
-      await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
-      await page.goto('./playground/binary-search-trees/')
-      await expect(page.locator('html')).toHaveClass(theme === 'dark' ? /\bdark\b/ : /^$/)
+  test(`visualizer workspace stays inside its bounds · ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('./playground/binary-search-trees/')
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+    await expectFittedTree(page, 7)
+    await expectWorkspaceBounds(page)
+
+    if (width > 720) {
+      const workspace = page.locator('.visualizer-workspace')
+      const expanded = await workspace.evaluate((element) => element.clientWidth)
+      await page.getByRole('button', { name: 'Collapse visualizer navigator' }).click()
+      await expect.poll(() => workspace.evaluate((element) => element.clientWidth)).toBeGreaterThan(expanded + 100)
       await expectFittedTree(page, 7)
       await expectWorkspaceBounds(page)
-
-      if (width > 720) {
-        const workspace = page.locator('.visualizer-workspace')
-        const expanded = await workspace.evaluate((element) => element.clientWidth)
-        await page.getByRole('button', { name: 'Collapse visualizer navigator' }).click()
-        await expect.poll(() => workspace.evaluate((element) => element.clientWidth)).toBeGreaterThan(expanded + 100)
-        await expectFittedTree(page, 7)
-        await expectWorkspaceBounds(page)
-        await page.getByRole('button', { name: 'Expand visualizer navigator' }).click()
-        await expectFittedTree(page, 7)
-      }
-      await page.getByLabel('Preset').selectOption('skewed')
+      await page.getByRole('button', { name: 'Expand visualizer navigator' }).click()
       await expectFittedTree(page, 7)
-      await page.getByLabel('Preset').selectOption('empty')
-      await expect(page.getByText('The tree is empty.')).toBeVisible()
-      await page.getByRole('button', { name: 'Run insert' }).click()
-      await expectFittedTree(page, 1)
-      await expectWorkspaceBounds(page)
+    }
+    await page.getByLabel('Preset').selectOption('skewed')
+    await expectFittedTree(page, 7)
+    await page.getByLabel('Preset').selectOption('empty')
+    await expect(page.getByText('The tree is empty.')).toBeVisible()
+    await page.getByRole('button', { name: 'Run insert' }).click()
+    await expectFittedTree(page, 1)
+    await expectWorkspaceBounds(page)
 
-      await page.goto('./playground/caching/')
-      await page.getByRole('combobox', { name: 'Workload' }).selectOption('manual')
-      await requestCacheItem(page, 'A')
-      await expect(page.getByRole('status').filter({hasText: '80 ms from the database'})).toBeVisible()
-      await requestCacheItem(page, 'A')
-      await expect(page.getByRole('status').filter({hasText: '5 ms from the cache'})).toBeVisible()
-      for (const key of ['B', 'C', 'D']) await requestCacheItem(page, key)
-      await expect(page.getByText(/evicted A/i)).toBeVisible()
-      await expectWorkspaceBounds(page)
+    await page.goto('./playground/caching/')
+    await page.getByRole('combobox', { name: 'Workload' }).selectOption('manual')
+    await requestCacheItem(page, 'A')
+    await expect(page.getByRole('status').filter({hasText: '80 ms from the database'})).toBeVisible()
+    await requestCacheItem(page, 'A')
+    await expect(page.getByRole('status').filter({hasText: '5 ms from the cache'})).toBeVisible()
+    for (const key of ['B', 'C', 'D']) await requestCacheItem(page, key)
+    await expect(page.getByText(/evicted A/i)).toBeVisible()
+    await expectWorkspaceBounds(page)
 
-      await page.goto('./playground/load-balancing/')
-      await page.getByText('Advanced settings', { exact: true }).click()
-      await page.getByText('Relative weights', { exact: true }).click()
-      await page.getByRole('button', { name: 'Play', exact: true }).click()
-      await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible()
-      await expect(page.locator('.topology-node-client')).not.toContainText('0 generated')
-      await expectWorkspaceBounds(page)
-      await page.getByRole('button', { name: 'Pause', exact: true }).click()
-    })
-  }
+    await page.goto('./playground/load-balancing/')
+    await page.getByText('Advanced settings', { exact: true }).click()
+    await page.getByText('Relative weights', { exact: true }).click()
+    await page.getByRole('button', { name: 'Play', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible()
+    await expect(page.locator('.topology-node-client')).not.toContainText('0 generated')
+    await expectWorkspaceBounds(page)
+    await page.getByRole('button', { name: 'Pause', exact: true }).click()
+  })
 }
 
 test('BST fits when resized, keeps animation and challenge usable, and confines zoom overflow', async ({ page }) => {

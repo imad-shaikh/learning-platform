@@ -42,7 +42,7 @@ test('pathfinding demo compares algorithms without changing the maze', async ({ 
   await page.setViewportSize({ width: 1024, height: 900 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
-  await expect(page.locator('html')).toHaveClass(/dark/)
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
   const playground = page.locator('#playground')
   const actions = playground.locator('[class*="actions"]')
   const controlGroups = actions.locator('div[class*="controlGroup"]')
@@ -504,7 +504,9 @@ for (const width of [390, 1280]) {
       for (const image of await page.locator('img').all()) {
         expect(await image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
       }
-      await page.getByRole('button', { name: 'Toggle color theme' }).click()
+      const toggle = page.getByRole('button', { name: 'Toggle color theme' })
+      if (/^\.\/learn\/\d/.test(route)) await toggle.click()
+      else await expect(toggle).toHaveCount(0)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     }
   })

@@ -6,8 +6,9 @@ test.describe('visual regression baselines', () => {
   const fixtures = [
     { name: 'homepage', route: './' },
     { name: 'learn-library', route: './learn/' },
-    { name: 'article', route: './learn/020/' },
-    { name: 'avl-lesson', route: './learn/avl-trees/' },
+    { name: 'article', route: './learn/020/', reading: true },
+    { name: 'avl-lesson', route: './learn/avl-trees/', reading: true },
+    { name: 'formula-reference', route: './learn/topic/systems/formulas/', reading: true },
     { name: 'playground-library', route: './playground/' },
     { name: 'load-balancing-visualizer', route: './playground/load-balancing/' },
     { name: 'caching-visualizer', route: './playground/caching/' },
@@ -25,15 +26,14 @@ test.describe('visual regression baselines', () => {
 
   for (const fixture of fixtures) {
     for (const viewport of viewports) {
-      for (const theme of themes) {
+      for (const theme of fixture.reading ? themes : ['dark'] as const) {
         test(`${fixture.name} · ${viewport.name} · ${theme}`, async ({ page }) => {
           await page.setViewportSize({ width: viewport.width, height: viewport.height })
           await page.emulateMedia({ colorScheme: theme })
-          await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
+          await page.addInitScript((value) => localStorage.setItem('stackwise-reading-theme', value), theme)
           await page.goto(fixture.route)
           if (fixture.name === 'homepage') {
             await expect(page.locator('[data-stack-mode]')).toHaveAttribute('data-stack-mode', 'sticky')
-            await expect(page.getByRole('button', { name: 'Toggle color theme' })).toHaveAttribute('data-theme', theme)
           }
           await page.evaluate(() => document.fonts.ready)
           await page.waitForLoadState('networkidle')
@@ -70,11 +70,11 @@ test.describe('visual regression baselines', () => {
 
   for (const { theme, viewport } of [
     { theme: 'dark', viewport: viewports[0] },
-    { theme: 'light', viewport: viewports[1] },
+    { theme: 'dark', viewport: viewports[1] },
   ]) {
     test(`practice reference · ${viewport.name} · ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height })
-      await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
+      await page.addInitScript((value) => localStorage.setItem('stackwise-reading-theme', value), theme)
       await page.goto('./practice/caching/')
       await page.getByRole('button', { name: /^A / }).click()
       await page.getByRole('button', { name: 'Check answer' }).click()
@@ -89,44 +89,46 @@ test.describe('visual regression baselines', () => {
     })
   }
 
-  for (const theme of ['light', 'dark'] as const) {
-    for (const state of ['expanded', 'collapsed'] as const) {
-      test(`playground navigator ${state} · ${theme}`, async ({ page }) => {
-        await page.setViewportSize({ width: 1280, height: 900 })
-        await page.emulateMedia({ colorScheme: theme })
-        await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
-        await page.goto('./playground/load-balancing/')
-        const collapse = page.getByRole('button', { name: 'Collapse visualizer navigator' })
-        await expect(collapse).toBeVisible()
-        await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible()
-        if (state === 'collapsed') {
-          await collapse.click()
-          await expect(page.getByRole('button', { name: 'Expand visualizer navigator' })).toBeVisible()
-        }
-        await expect(page).toHaveScreenshot(`playground-navigator-${state}-desktop-${theme}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css' })
-      })
-    }
-
-    test(`mobile visualizer navigator drawer · ${theme}`, async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 844 })
+  const theme = 'dark'
+  for (const state of ['expanded', 'collapsed'] as const) {
+    test(`playground navigator ${state} · ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 })
       await page.emulateMedia({ colorScheme: theme })
-      await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
+      await page.addInitScript((value) => localStorage.setItem('stackwise-reading-theme', value), theme)
       await page.goto('./playground/load-balancing/')
+      const collapse = page.getByRole('button', { name: 'Collapse visualizer navigator' })
+      await expect(collapse).toBeVisible()
       await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible()
-      await page.getByRole('button', { name: 'Switch visualizer' }).click()
-      await expect(page.getByRole('dialog', { name: 'Choose a visualizer' })).toBeVisible()
-      await expect(page).toHaveScreenshot(`playground-navigator-drawer-mobile-${theme}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css' })
-    })
-
-    test(`mobile question-bank navigator drawer · ${theme}`, async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 844 })
-      await page.emulateMedia({ colorScheme: theme })
-      await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
-      await page.goto('./practice/caching/')
-      await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible()
-      await page.getByRole('button', { name: /Question bank Caching/ }).click()
-      await expect(page.getByRole('dialog', { name: 'Choose a question bank' })).toBeVisible()
-      await expect(page).toHaveScreenshot(`practice-navigator-drawer-mobile-${theme}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css' })
+      if (state === 'collapsed') {
+        await collapse.click()
+        await expect(page.getByRole('button', { name: 'Expand visualizer navigator' })).toBeVisible()
+      }
+      await page.evaluate(() => document.fonts.ready)
+      await expect(page).toHaveScreenshot(`playground-navigator-${state}-desktop-${theme}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css' })
     })
   }
+
+  test(`mobile visualizer navigator drawer · ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ colorScheme: theme })
+    await page.addInitScript((value) => localStorage.setItem('stackwise-reading-theme', value), theme)
+    await page.goto('./playground/load-balancing/')
+    await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible()
+    await page.getByRole('button', { name: 'Switch visualizer' }).click()
+    await expect(page.getByRole('dialog', { name: 'Choose a visualizer' })).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    await expect(page).toHaveScreenshot(`playground-navigator-drawer-mobile-${theme}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css' })
+  })
+
+  test(`mobile question-bank navigator drawer · ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ colorScheme: theme })
+    await page.addInitScript((value) => localStorage.setItem('stackwise-reading-theme', value), theme)
+    await page.goto('./practice/caching/')
+    await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible()
+    await page.getByRole('button', { name: /Question bank Caching/ }).click()
+    await expect(page.getByRole('dialog', { name: 'Choose a question bank' })).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    await expect(page).toHaveScreenshot(`practice-navigator-drawer-mobile-${theme}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', scale: 'css' })
+  })
 })

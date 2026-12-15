@@ -28,7 +28,7 @@
 .inspector h3 { font-size: 13px; }
 .inspector p { margin: 0; color: var(--muted-foreground); font-size: 13px; overflow-wrap: anywhere; }
 .inspector > section { padding-top: 12px; border-top: 1px solid var(--border); }
-.metrics { margin: 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+.metrics { margin: 0; font-size: 12px; font-family: var(--font-technical); font-variant-numeric: tabular-nums; }
 .metrics > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 5px 0; border-bottom: 1px solid var(--border); }
 .metrics dt { color: var(--muted-foreground); }
 .metrics dd { margin: 0; font-weight: 650; }
@@ -36,7 +36,7 @@
 
 .actions { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
 .field { display: grid; gap: 5px; min-width: 0; font-size: 12px; color: var(--muted-foreground); }
-.field output { color: var(--foreground); font-variant-numeric: tabular-nums; }
+.field output { color: var(--foreground); font-family: var(--font-technical); font-variant-numeric: tabular-nums; }
 .field select, .field input:not([type='range']) {
   width: 100%;
   padding: 7px 8px;

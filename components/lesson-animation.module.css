@@ -21,7 +21,7 @@
   flex: none;
   color: var(--muted-foreground);
   font-size: 12px;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-technical); font-variant-numeric: tabular-nums;
 }
 
 .figure .caption {

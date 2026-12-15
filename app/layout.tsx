@@ -22,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={defaultTheme} data-theme={defaultTheme} suppressHydrationWarning>
+    <html lang="en" data-reading-theme={defaultTheme} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} /></head>
       <body>{children}</body>
     </html>

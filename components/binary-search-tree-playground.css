@@ -39,7 +39,7 @@
 .bst-tree-canvas { display: block; max-width: none; margin-inline: auto; }
 .bst-tree-edges line { stroke: var(--muted-foreground); stroke-width: 1.5; opacity: .65; }
 .bst-node rect { fill: var(--surface-strong); stroke: var(--muted-foreground); transition: fill .16s ease, stroke .16s ease; }
-.bst-node text { fill: var(--foreground); font-size: 13px; font-weight: 650; user-select: none; }
+.bst-node text { font-family: var(--font-technical); fill: var(--foreground); font-size: 13px; font-weight: 650; user-select: none; }
 .bst-node-visited rect { stroke: var(--primary); fill: var(--surface-accent); }
 .bst-node-active rect { stroke: var(--primary); fill: var(--primary); }
 .bst-node-active text { fill: var(--primary-foreground); }
@@ -57,7 +57,7 @@
 .bst-insertion-slot { min-height: 40px; padding: 7px 9px; border: 1px dashed var(--primary); border-radius: var(--radius-sm); color: var(--primary); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; cursor: pointer; }
 .bst-insertion-slot:hover { background: var(--surface-accent); }
 .bst-pseudocode ol { display: grid; gap: 2px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: bst-line; }
-.bst-pseudocode li { display: flex; gap: 10px; padding: 6px 8px; border-left: 2px solid transparent; color: var(--muted-foreground); font-size: 12px; }
+.bst-pseudocode li { font-family: var(--font-technical); display: flex; gap: 10px; padding: 6px 8px; border-left: 2px solid transparent; color: var(--muted-foreground); font-size: 12px; }
 .bst-pseudocode li::before { min-width: 16px; content: counter(bst-line); counter-increment: bst-line; text-align: right; }
 .bst-pseudocode code { overflow-wrap: anywhere; }
 .bst-pseudocode li[aria-current='step'] { border-left-color: var(--primary); background: var(--surface-accent); color: var(--foreground); }

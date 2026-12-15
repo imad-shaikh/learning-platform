@@ -99,11 +99,11 @@ test('compact lesson progress keeps correctness and existing practice state', as
 
 for (const theme of ['light', 'dark'] as const) {
   test(`Learn geometry and navigation stay usable from 320 to 1920 px in ${theme}`, async ({ page }) => {
-    await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
+    await page.addInitScript((value) => localStorage.setItem('stackwise-reading-theme', value), theme)
     for (const width of [320, 390, 700, 701, 768, 1024, 1100, 1101, 1440, 1920]) {
       await page.setViewportSize({ width, height: 880 })
       await page.goto(avl)
-      await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+      await expect(page.locator('html')).toHaveCSS('color-scheme', theme)
       const topic = page.getByRole('navigation', { name: 'Topic lessons' })
       const toc = page.getByRole('navigation', { name: 'Table of contents' })
       if (width <= 700) {
@@ -185,7 +185,8 @@ test('compact progress has an outlined current segment and readable pending segm
   const current = progress.locator('[data-tone="correct"][data-current="true"]')
   await expect(current).toHaveCount(1)
   for (const theme of ['light', 'dark']) {
-    await page.evaluate((value) => { document.documentElement.dataset.theme = value }, theme)
+    await page.getByRole('button', { name: 'Toggle color theme' }).click()
+    await expect(page.locator('html')).toHaveCSS('color-scheme', theme)
     await expect(current).toHaveCSS('outline-style', 'solid')
     const contrast = await progress.locator('span:not([data-tone]):not([data-current])').first().evaluate((segment) => {
       const luminance = (rgb: string) => {

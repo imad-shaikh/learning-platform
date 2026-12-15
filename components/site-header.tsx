@@ -4,7 +4,7 @@ import { PrimaryNavigation } from '@/components/primary-navigation'
 import { StackMark } from '@/components/stack-mark'
 import { ThemeToggle } from '@/components/theme-toggle'
 
-export function SiteHeader({ active, sectionHome }: { active: BrandSection; sectionHome?: boolean }) {
+export function SiteHeader({ active, sectionHome, reading }: { active: BrandSection; sectionHome?: boolean; reading?: boolean }) {
   return (
     <header className="site-header">
       <Link prefetch={false} href="/" className="brand-lockup" aria-label={`${brand.name} home`}>
@@ -12,7 +12,7 @@ export function SiteHeader({ active, sectionHome }: { active: BrandSection; sect
         {brand.name}
       </Link>
       <PrimaryNavigation className="site-nav" linkClassName="nav-link" active={active} sectionHome={sectionHome} />
-      <ThemeToggle />
+      {reading && <ThemeToggle />}
     </header>
   )
 }

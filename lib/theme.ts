@@ -1,5 +1,5 @@
-export const themeStorageKey = 'stackwise-theme'
-const legacyThemeStorageKey = 'signal-forge-theme'
+export const readingThemeStorageKey = 'stackwise-reading-theme'
+const previousThemeKeys = ['stackwise-theme', 'signal-forge-theme']
 
 export const defaultTheme = 'dark'
 export type Theme = 'light' | 'dark'
@@ -9,7 +9,7 @@ export const themeInitializationScript = `
 (() => {
   let theme = '${defaultTheme}';
   try {
-    for (const key of ${JSON.stringify([themeStorageKey, legacyThemeStorageKey])}) {
+    for (const key of ${JSON.stringify([readingThemeStorageKey, ...previousThemeKeys])}) {
       const value = localStorage.getItem(key);
       if (value === 'light' || value === 'dark') {
         theme = value;
@@ -17,20 +17,18 @@ export const themeInitializationScript = `
       }
     }
   } catch {}
-  document.documentElement.dataset.theme = theme;
-  document.documentElement.classList.toggle('dark', theme === 'dark');
+  document.documentElement.dataset.readingTheme = theme;
 })();
 `
 
-export function currentTheme(): Theme {
-  return document.documentElement.dataset.theme === 'light' ? 'light' : defaultTheme
+export function currentReadingTheme(): Theme {
+  return document.documentElement.dataset.readingTheme === 'light' ? 'light' : defaultTheme
 }
 
-export function setTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme
-  document.documentElement.classList.toggle('dark', theme === 'dark')
+export function setReadingTheme(theme: Theme) {
+  document.documentElement.dataset.readingTheme = theme
   try {
-    localStorage.setItem(themeStorageKey, theme)
+    localStorage.setItem(readingThemeStorageKey, theme)
   } catch {
     // Storage may be blocked; the current page can still switch themes.
   }

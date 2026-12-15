@@ -1,50 +1,90 @@
 import { expect, test } from '@playwright/test'
 
-const preferences = [
-  { name: 'dark default', saved: '', legacy: '', theme: 'dark' },
-  { name: 'legacy preference', saved: 'invalid', legacy: 'light', theme: 'light' },
-  { name: 'current preference takes precedence', saved: 'light', legacy: 'dark', theme: 'light' },
-] as const
+const readingKey = 'stackwise-reading-theme'
+const lesson = './learn/019/'
+const formulas = './learn/topic/systems/formulas/'
 
-for (const { name, saved, legacy, theme } of preferences) {
-  test(`theme applies before hydration · ${name}`, async ({ page }) => {
+for (const { name, values, theme } of [
+  { name: 'dark default', values: {}, theme: 'dark' },
+  { name: 'oldest preference', values: { 'stackwise-theme': 'invalid', 'signal-forge-theme': 'light' }, theme: 'light' },
+  { name: 'previous preference', values: { 'stackwise-theme': 'light' }, theme: 'light' },
+  { name: 'reading preference takes precedence', values: { [readingKey]: 'dark', 'stackwise-theme': 'light' }, theme: 'dark' },
+] as const) {
+  test(`reading theme applies before hydration · ${name}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme === 'dark' ? 'light' : 'dark' })
-    await page.addInitScript(({ saved, legacy }) => {
-      if (saved) localStorage.setItem('stackwise-theme', saved)
-      if (legacy) localStorage.setItem('signal-forge-theme', legacy)
-    }, { saved, legacy })
+    await page.addInitScript((seed) => {
+      Object.entries(seed).forEach(([key, value]) => localStorage.setItem(key, value))
+    }, values as Record<string, string>)
     await page.route(/\/_next\/static\/.*\.js(?:\?|$)/, (route) => route.abort())
 
-    for (const path of ['./learn/', './']) {
+    for (const path of [lesson, formulas]) {
       await page.goto(path)
-      await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+      await expect(page.locator('html')).toHaveCSS('color-scheme', theme)
       await expect(page.locator('body')).toHaveCSS('background-color', theme === 'dark' ? 'rgb(19, 21, 23)' : 'rgb(246, 243, 237)')
       await expect(page.getByRole('button', { name: 'Toggle color theme' }).locator(`[data-theme-icon="${theme}"]`)).toBeVisible()
     }
   })
 }
 
-test('shared header keeps the theme and identifies the current section', async ({ page }) => {
+test('reading preference survives navigation, browser history and reload', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 })
-  await page.goto('./')
+  await page.goto(lesson)
+  const root = page.locator('html')
   const nav = page.getByRole('navigation', { name: 'Primary navigation' })
   const toggle = page.getByRole('button', { name: 'Toggle color theme' })
-  await expect(nav.locator('[aria-current]')).toHaveCount(0)
-  await toggle.focus()
-  await page.keyboard.press('Enter')
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(root).toHaveCSS('color-scheme', 'dark')
+  await toggle.press('Enter')
+  await expect(root).toHaveCSS('color-scheme', 'light')
   await nav.getByRole('link', { name: 'Learn' }).click()
   await expect(nav.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current', 'page')
+  await expect(root).toHaveCSS('color-scheme', 'dark')
+  await expect(toggle).toHaveCount(0)
+  await page.goBack()
+  await expect(root).toHaveCSS('color-scheme', 'light')
   await page.reload()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-  await page.goto('./playground/caching/')
-  await expect(nav.getByRole('link', { name: 'Playground' })).toHaveAttribute('aria-current', 'location')
-  await expect(page.getByRole('link', { name: 'stkwise home' })).toBeVisible()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(root).toHaveCSS('color-scheme', 'light')
+  await page.goto(formulas)
+  await expect(root).toHaveCSS('color-scheme', 'light')
+  await page.getByRole('link', { name: /Open lesson/ }).first().click()
+  await expect(page.locator('[data-reading-surface]')).toBeVisible()
+  await expect(root).toHaveCSS('color-scheme', 'light')
   await toggle.click()
-  await page.goto('./practice/')
-  await expect(nav.getByRole('link', { name: 'Practice' })).toHaveAttribute('aria-current', 'page')
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(root).toHaveCSS('color-scheme', 'dark')
+  await page.goto(formulas)
+  await expect(root).toHaveCSS('color-scheme', 'dark')
+})
+
+test('application routes stay dark with a saved light reading preference', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.addInitScript((key) => localStorage.setItem(key, 'light'), readingKey)
+  for (const path of ['./', './learn/', './learn/topic/systems/', './playground/', './playground/caching/', './practice/', './practice/caching/']) {
+    await page.goto(path)
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+    await expect(page.getByRole('button', { name: 'Toggle color theme' })).toHaveCount(0)
+    expect(await page.evaluate((key) => localStorage.getItem(key), readingKey)).toBe('light')
+  }
+})
+
+test('the exported site loads the Plex roles from local WOFF2 files', async ({ page }) => {
+  const fonts = new Map<string, number>()
+  page.on('response', (response) => {
+    if (response.url().endsWith('.woff2')) fonts.set(response.url(), response.status())
+  })
+  await page.goto(lesson)
+  await expect(page.locator('.brand-lockup')).toHaveCSS('font-family', /IBM Plex Sans/)
+  await expect(page.locator('h1')).toHaveCSS('font-family', /IBM Plex Serif/)
+  await expect(page.locator('.prose-content')).toHaveCSS('font-family', /IBM Plex Serif/)
+  await expect(page.locator('.prose-content code').first()).toHaveCSS('font-family', /IBM Plex Mono/)
+  const families = await page.evaluate(async () => {
+    await document.fonts.ready
+    return [...new Set([...document.fonts].filter(({ status }) => status === 'loaded').map(({ family }) => family.replace(/["']/g, '')))].sort()
+  })
+  expect(families).toEqual(['IBM Plex Mono', 'IBM Plex Sans', 'IBM Plex Serif'])
+  expect(fonts.size).toBeGreaterThanOrEqual(3)
+  for (const [url, status] of fonts) {
+    expect(new URL(url).origin).toBe(new URL(page.url()).origin)
+    expect(status).toBe(200)
+  }
 })
 
 test('a curriculum row has one native link that works from its description and keyboard', async ({ page }) => {
