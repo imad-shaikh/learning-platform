@@ -71,14 +71,15 @@ export const createCache = (config: CacheConfig): CacheState => {
   }
 }
 
-export const requestCache = (previous: CacheState, key: string): CacheState => {
+function accessCache(previous: CacheState, key: string, writtenValue?: string): CacheState {
   if (!previous.config.items.includes(key)) throw new RangeError('Unknown cache key.')
   const index = previous.entries.findIndex((entry) => entry.key === key)
   const hit = index >= 0
-  const latencyMs = hit ? previous.config.cacheLatencyMs : previous.config.databaseLatencyMs
+  const latencyMs = writtenValue !== undefined ? 0 : hit ? previous.config.cacheLatencyMs : previous.config.databaseLatencyMs
+  const value = writtenValue ?? previous.entries[index]?.value ?? key
   const currentEntry = hit
-    ? { ...previous.entries[index], accesses: previous.entries[index].accesses + 1 }
-    : { key, value: key, accesses: 1, insertedAt: previous.metrics.requests }
+    ? { ...previous.entries[index], value, accesses: previous.entries[index].accesses + 1 }
+    : { key, value, accesses: 1, insertedAt: previous.metrics.requests }
   let remaining = hit ? previous.entries.filter((entry) => entry.key !== key) : previous.entries
   let evictedEntry: CacheEntry | undefined
   let randomState = previous.randomState
@@ -121,5 +122,10 @@ export const requestCache = (previous: CacheState, key: string): CacheState => {
     },
   }
 }
+
+export const requestCache = (state: CacheState, key: string) => accessCache(state, key)
+
+/** Writes allocate on absence and update access order/count. Write timing is outside this model. */
+export const writeCache = (state: CacheState, key: string, value: string) => accessCache(state, key, value)
 
 export const resetCache = (state: CacheState) => createCache(state.config)
