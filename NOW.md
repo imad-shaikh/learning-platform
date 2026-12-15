@@ -1,4 +1,4 @@
 # Now
 
-- **Review candidate** — `codex/caching-experiment-v8` builds on production main with the V8 caching experiment.
-- **Next** — Review the rendered candidate and its CI before merging.
+- **Production** — The V8 Caching Experiment is live and independently verified in Chromium, Firefox, and WebKit. See [Completed milestones](COMPLETED.md).
+- **Next** — Await direction on the next consolidation milestone.
