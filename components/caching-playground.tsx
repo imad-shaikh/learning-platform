@@ -114,7 +114,7 @@ export function CachingPlayground(data: VisualizerData) {
         <div className={styles.actions}>
           {(!manual || plan) && <><button className={styles.primary} type="button" disabled={!playing && !hasNext} onClick={start}>{playing ? <><ControlIcon path="M6 4v8m4-8v8" /> Pause</> : <><ControlIcon path="m5 3 8 5-8 5z" /> Run</>}</button>
             <button type="button" disabled={playing || !hasNext} onClick={() => { setCompare(false); setRun((current) => advance(current, sequence)) }}>Step <ControlIcon path="M3 8h10m-4-4 4 4-4 4" /></button></>}
-          <button className={styles.reset} type="button" onClick={() => reset()}><ControlIcon path="M4 5a5 5 0 1 1-1 5M4 2v4H1" /> Reset</button>
+          <button className={styles.reset} type="button" onClick={() => reset()}><ControlIcon path="M3 7a5 5 0 1 1 .6 4M3 3v4h4" /> Reset</button>
           {plan && <span>Stage {index} of {plan.frames.length}</span>}
         </div>
       </div>

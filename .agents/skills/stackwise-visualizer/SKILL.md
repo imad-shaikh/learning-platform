@@ -35,3 +35,5 @@ Follow [AGENTS.md](../../../AGENTS.md). Start with the existing engine contract 
 Report the tested interactions and representative rendered states, including limits of any checks.
 
 Use Caching V8 as the request-workstation reference. Keep the actor topology stable per mode and Normal as the default playback speed. Place model qualifications in accessible information disclosures. For routine generation, supply the accepted reference, engine contract, one expected trace, and the target responsive states. Compare captured active, paused and completed renders before accepting visual baselines.
+
+- Use a standard counterclockwise SVG arrow for Reset and retain the text label. Information tooltips open on hover or focus. Clicking pins or unpins them. An outside click or Escape dismisses them without moving focus.
