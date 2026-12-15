@@ -31,7 +31,7 @@ jobs:
         env:
           BASE_URL: http://127.0.0.1:3000/learning-platform/
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: macos-typography-review
           path: test-results/**/*-actual.png
