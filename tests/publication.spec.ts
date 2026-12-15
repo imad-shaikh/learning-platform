@@ -42,6 +42,7 @@ test.describe('approved publication @publication', () => {
     await page.getByRole('link', { name: 'Open visualizer: Caching' }).click()
     await expect(page.getByRole('heading', { name: 'Caching Simulator' })).toBeVisible()
     await page.getByRole('navigation', { name: 'Caching module navigation' }).getByRole('link', { name: 'Practice' }).click()
+    await expect(page).toHaveURL(/\/practice\/caching\/$/)
 
     const choice = page.getByRole('button', { name: /^A The value is served from the cache/ })
     await choice.click()
