@@ -37,7 +37,7 @@ for (const { width, theme } of [{ width: 320, theme: 'light' }, { width: 1440, t
   test(`BST lookup and BFS keep their traces and results · ${width}px · ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ colorScheme: theme })
-    await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
+    await page.addInitScript((value) => localStorage.setItem('stackwise-reading-theme', value), theme)
     await page.goto('./playground/binary-search-trees/')
     const operation = page.getByRole('combobox', { name: 'Operation' })
     const feedback = page.locator('.bst-tree-status[aria-live]')

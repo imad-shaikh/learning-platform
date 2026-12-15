@@ -42,7 +42,7 @@ test('pathfinding demo compares algorithms without changing the maze', async ({ 
   await page.setViewportSize({ width: 1024, height: 900 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
-  await expect(page.locator('html')).toHaveClass(/dark/)
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
   const playground = page.locator('#playground')
   const actions = playground.locator('[class*="actions"]')
   const controlGroups = actions.locator('div[class*="controlGroup"]')
