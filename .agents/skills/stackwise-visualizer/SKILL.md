@@ -33,3 +33,5 @@ Follow [AGENTS.md](../../../AGENTS.md). Start with the existing engine contract 
 - Verify keyboard focus and operation of controls, labels and live feedback, and reduced motion. Review affected visual differences against the static export before updating baselines.
 
 Report the tested interactions and representative rendered states, including limits of any checks.
+
+Use Caching V8 as the request-workstation reference. Keep the actor topology stable per mode and Normal as the default playback speed. Place model qualifications in accessible information disclosures. For routine generation, supply the accepted reference, engine contract, one expected trace, and the target responsive states. Compare captured active, paused and completed renders before accepting visual baselines.
