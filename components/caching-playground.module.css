@@ -101,3 +101,4 @@
   .chip { width: 32px; }
   .trace { gap: 7px; }
 }
+.actions button, .info button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
