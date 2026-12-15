@@ -1,9 +1,104 @@
-.capacity { flex: 1 1 150px; max-width: 240px; }
-.capacity span { display: flex; justify-content: space-between; gap: 8px; }
-.requests { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.request { display: inline-flex; align-items: center; gap: 8px; font: 12px var(--font-ui); }
-.request svg { color: var(--primary); }
-.entries { margin: 0; padding: 0; list-style: none; }
-.entries li { display: grid; gap: 2px; padding: 6px 0; overflow-wrap: anywhere; font-size: 12px; }
-.entries li + li { border-top: 1px solid var(--border); }
-.entries span { color: var(--muted-foreground); }
+.subtitle { color: var(--muted-foreground); margin: -8px 0 16px; font-size: 14px; }
+.speed { display: flex; justify-content: flex-end; margin: 0 0 12px; }
+.speed label { display: flex; align-items: center; gap: 8px; }
+.experiment { border: 1px solid var(--border); border-radius: 8px; }
+.scenario { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; align-items: end; background: var(--surface); border-radius: 7px 7px 0 0; }
+.scenario, .traceArea, .history { padding: 16px 22px; }
+.scenario, .traceArea { border-bottom: 1px solid var(--border); }
+.scenario label { display: grid; gap: 5px; min-width: 0; }
+.scenario label, .speed label, .sectionline > span, .actions span { font-size: 12px; color: var(--muted-foreground); }
+.scenario select, .speed select, .trace button, .actions button, .compareActions > button {
+  min-height: 38px; border: 1px solid var(--control-border); border-radius: var(--control-radius); padding: 7px 12px; background: var(--surface-strong); color: var(--foreground);
+}
+.scenario select { width: 100%; padding-inline: 7px; }
+.scenario input { width: 100%; min-height: 32px; }
+.scenario .sectionline { margin: 0; }
+.sectionline { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; margin-bottom: 12px; }
+.sectionline h2 { font-size: 14px; margin: 0; }
+.trace, .actions, .compareActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.actions { margin-top: 15px; }
+.trace button, .actions button, .compareActions button, .history summary, .info button { cursor: pointer; }
+.experiment button:disabled, .compareActions button:disabled { opacity: .45; cursor: default; }
+.actions .primary { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); font-weight: 650; }
+.actions .reset, .compareActions > button { background: transparent; }
+.actions .reset { border-color: transparent; color: var(--muted-foreground); }
+.chip { width: 36px; min-height: 39px; display: grid; place-items: center; padding: 4px 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; font-weight: 650; line-height: 1.15; }
+.chip small { font-size: 9px; color: var(--muted-foreground); text-transform: uppercase; }
+.chip[data-next='true'] { outline: 1px solid var(--primary); outline-offset: 2px; }
+.chip[data-result='hit'], .slot[data-active='true'] { border-color: var(--success); background: var(--surface-accent); }
+.chip[data-result='miss'] { color: var(--primary); }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(185px, 27%); }
+.canvas { min-width: 0; padding: 20px 22px; background: radial-gradient(var(--border) .6px, transparent .8px) 0 0 / 18px 18px; }
+.diagram { display: block; width: 100%; max-width: 640px; height: auto; margin: 5px auto 12px; }
+.diagram rect { fill: var(--surface-strong); stroke: var(--muted-foreground); stroke-width: 1.5; }
+.diagram text { fill: var(--foreground); font: 650 16px var(--font-ui); text-anchor: middle; }
+.diagram .nodeState { fill: var(--muted-foreground); font: 12px var(--font-ui); }
+.wire { fill: none; stroke: var(--muted-foreground); stroke-width: 2; opacity: .52; }
+.wire[data-active='true'] { stroke: var(--success); opacity: 1; }
+.packet { fill: var(--success); animation: packet linear both; }
+.diagram[data-paused='true'] .packet { animation-play-state: paused; }
+@keyframes packet { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@media (prefers-reduced-motion: reduce) { .packet { display: none; } }
+.outcome { display: flex; align-items: center; gap: 10px; min-height: 70px; margin: 8px 0 18px; padding: 9px 11px; border-inline-start: 2px solid var(--border); background: var(--surface); font-size: 13px; }
+.outcome[data-result='hit'] { border-color: var(--success); }
+.outcome[data-result='miss'] { border-color: var(--primary); }
+.outcome span, .recency, .writeState p { color: var(--muted-foreground); }
+.slots { display: grid; grid-template-columns: repeat(var(--capacity), minmax(0, 1fr)); gap: 8px; }
+.slot { min-width: 0; min-height: 82px; display: grid; place-content: center; gap: 3px; text-align: center; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-strong); }
+.slot[data-empty='true'] { border-style: dashed; background: var(--background); color: var(--muted-foreground); }
+.slot strong { font-size: 24px; line-height: 1.15; }
+.slot small { color: var(--muted-foreground); font-size: 10px; overflow-wrap: anywhere; }
+.slot span { color: var(--success); font-size: 12px; }
+.recency { display: flex; justify-content: space-between; gap: 6px; margin-top: 7px; font-size: 11px; }
+.writeState { margin-top: 18px; font-size: 12px; }
+.db { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; }
+.db span { text-align: center; padding: 6px 2px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); }
+.db strong { display: block; }
+.db span[data-pending='true'] { border-color: var(--primary); }
+.metrics { min-width: 0; padding: 20px 18px; border-inline-start: 1px solid var(--border); background: var(--surface); }
+.metric { padding: 9px 0; border-bottom: 1px solid var(--border); }
+.metric span { display: block; color: var(--muted-foreground); font-size: 12px; }
+.metric strong { display: block; margin-top: 4px; font-size: 25px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.metricRow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.metricRow strong { font-size: 19px; }
+.meter { height: 4px; margin: 8px 0 5px; background: var(--border); }
+.meter div { height: 100%; background: var(--success); }
+.history { border-top: 1px solid var(--border); font-size: 13px; }
+.history summary { color: var(--muted-foreground); font-weight: 650; }
+.comparison { margin-top: 18px; }
+.comparison table, .history table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+.comparison caption { text-align: start; color: var(--muted-foreground); font-size: 12px; padding-bottom: 7px; }
+.comparison :is(th,td), .history :is(th,td) { padding: 7px 4px; border-bottom: 1px solid var(--border); text-align: start; overflow-wrap: anywhere; }
+.comparison tr[data-selected='true'] th { color: var(--success); }
+.info { position: relative; display: inline-flex; }
+.info button { min-width: 32px; min-height: 32px; color: var(--muted-foreground); font-size: 17px; }
+.info button:hover { color: var(--foreground); }
+.info [role='tooltip'] { position: absolute; z-index: 4; inset-block-start: 100%; inset-inline-end: 0; width: min(240px, calc(100vw - 40px)); padding: 10px 12px; border: 1px solid var(--control-border); border-radius: 6px; background: var(--surface-strong); color: var(--foreground); font: 12px/1.5 var(--font-ui); }
+@media (max-width: 850px) {
+  .scenario, .traceArea, .history, .canvas, .metrics { padding: 14px; }
+  .scenario { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .stage { grid-template-columns: minmax(0,1fr); }
+  .metrics { border-inline-start: 0; border-top: 1px solid var(--border); }
+}
+@media (max-width: 520px) {
+  .slots { gap: 4px; }
+  .slot { min-height: 65px; }
+  .slot strong { font-size: 20px; }
+  .slot small { font-size: 9px; }
+  .outcome { min-height: 90px; flex-direction: column; align-items: start; gap: 2px; }
+  .diagram text { font-size: 19px; }
+  .diagram .nodeState { font-size: 14px; }
+}
+
+:global(.visualizer-workspace):has(.experiment) :global(.visualizer-heading h1) {
+  font-family: var(--font-editorial);
+  font-size: clamp(32px, 4vw, 46px);
+  font-weight: 500;
+}
+.scenario input { accent-color: var(--primary); }
+.actions button, .trace button, .compareActions > button { font-size: 13px; }
+@media (max-width: 520px) {
+  .chip { width: 32px; }
+  .trace { gap: 7px; }
+}
+.actions button, .info button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }

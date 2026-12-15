@@ -33,3 +33,5 @@ Follow [AGENTS.md](../../../AGENTS.md). Work at the TypeScript engine boundary a
 - Choose relevant tests such as `tests/avl-tree.test.ts`, `tests/caching.test.ts`, or `tests/simulation.test.ts`. Check frame consistency as well as final state. Separate the algorithm's time and space bounds from the cost of capturing a teaching trace.
 
 Report the engine contract, tests and references, and any frame assumptions a visualizer will need.
+
+For bounded staged workloads, validate at the planning boundary. Keep intermediate frames separate from finished metrics. Compare policies by replaying the exact completed inputs with only the policy changed. Read the [V8 model contract](../../../docs/decisions.md#caching-experiment-v8) and its hand-traced test before extending it.

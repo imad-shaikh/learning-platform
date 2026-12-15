@@ -1,3 +1,4 @@
+import { requestCacheItem } from './helpers/cache-experiment'
 import { articleIds } from '../content/manifest'
 import { expect, test } from '@playwright/test'
 import { binarySearchTreeQuestions } from '../content/questions/binary-search-trees'
@@ -183,9 +184,10 @@ test('the caching learning journey connects article, simulator, and practice', a
   await expect(page.getByRole('heading', { name: 'Caching', level: 1, exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Experiment', exact: true }).click()
   await expect(page).toHaveURL(/\/playground\/caching\/$/)
-  await page.getByRole('button', { name: 'user:42' }).click()
-  await page.getByRole('button', { name: 'user:42' }).click()
-  await expect(page.getByRole('heading', { name: 'user:42 was a cache hit' })).toBeVisible()
+  await page.getByRole('combobox', { name: 'Workload' }).selectOption('manual')
+  await requestCacheItem(page, 'A')
+  await requestCacheItem(page, 'A')
+  await expect(page.getByRole('status', { name: 'Operation outcome' })).toContainText('5 ms from the cache')
   await page.getByRole('navigation', { name: 'Caching module navigation' }).getByRole('link', { name: 'Practice', exact: true }).click()
   await expect(page).toHaveURL(/\/practice\/caching\/$/)
   await expect(page.getByRole('heading', { name: 'What happens on a cache hit?' })).toBeVisible()

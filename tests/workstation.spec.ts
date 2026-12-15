@@ -1,3 +1,4 @@
+import { requestCacheItem } from './helpers/cache-experiment'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const workstationRoutes = [
@@ -10,7 +11,6 @@ const workspace = (page: Page) => page.getByRole('region', { name: 'Simulation w
 const inspector = (page: Page) => page.getByRole('region', { name: 'Execution inspector', exact: true })
 const button = (parent: Locator, name: string) => parent.getByRole('button', { name, exact: true })
 const cacheCapacity = (parent: Locator) => parent.getByRole('slider', { name: /^Cache capacity\b/ })
-const cacheRequests = (parent: Locator) => parent.getByRole('group', { name: 'Request an item', exact: true })
 
 async function bounds(locator: Locator) {
   await expect(locator).toBeVisible()
@@ -29,19 +29,19 @@ test('Phase 1 workstations keep controls with the canvas and reflow the inspecto
         await page.goto(route)
         const simulation = workspace(page)
         const canvases = {
-          './playground/caching/': simulation.getByRole('img', { name: /^The shopper sends requests to the app/ }),
+          './playground/caching/': simulation.getByRole('img', { name: 'Cache architecture' }),
           './playground/load-balancing/': simulation.locator('[aria-label="Live load balancer topology"]'),
           './playground/binary-search-trees/': simulation.getByRole('region', { name: 'Tree canvas', exact: true }),
         }
         const controls = {
-          './playground/caching/': [cacheCapacity(simulation), simulation.getByRole('combobox', { name: 'Eviction policy' }), cacheRequests(simulation)],
+          './playground/caching/': [cacheCapacity(simulation), simulation.getByRole('combobox', { name: 'Eviction policy' }), simulation.getByRole('combobox', { name: 'Workload' })],
           './playground/load-balancing/': [button(simulation, 'Step 100 ms'), button(simulation, 'Play')],
           './playground/binary-search-trees/': [button(simulation, 'Run insert'), button(simulation, 'Step')],
         }
 
         const area = await bounds(simulation)
         const canvas = await bounds(canvases[route])
-        const panel = await bounds(inspector(page))
+        const panel = await bounds(route === './playground/caching/' ? page.getByRole('region', { name: 'Simulation metrics' }) : inspector(page))
 
         for (const control of controls[route]) {
           const box = await bounds(control)
@@ -73,16 +73,12 @@ test('Phase 1 workstations keep controls with the canvas and reflow the inspecto
 
 test('cache requests report the database miss and subsequent cache hit in the inspector', async ({ page }) => {
   await page.goto('./playground/caching/')
-  const request = button(cacheRequests(workspace(page)), 'product:7')
-  const panel = inspector(page)
-
-  await request.click()
-  await expect(panel.getByText('product:7 was a cache miss', { exact: true })).toBeVisible()
-  await expect(panel).toContainText('80 ms from the database')
-
-  await request.click()
-  await expect(panel.getByText('product:7 was a cache hit', { exact: true })).toBeVisible()
-  await expect(panel).toContainText('5 ms from the cache')
+  await page.getByRole('combobox', { name: 'Workload' }).selectOption('manual')
+  const outcome = workspace(page).getByRole('status', { name: 'Operation outcome' })
+  await requestCacheItem(page, 'A')
+  await expect(outcome).toContainText('80 ms from the database')
+  await requestCacheItem(page, 'A')
+  await expect(outcome).toContainText('5 ms from the cache')
 })
 
 test('load balancing exposes relative weights and reports keyboard-driven simulation progress in the inspector', async ({ page }) => {

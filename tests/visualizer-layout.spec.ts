@@ -1,3 +1,4 @@
+import { requestCacheItem } from './helpers/cache-experiment'
 import { expect, test, type Page } from '@playwright/test'
 
 const widths = [320, 390, 768, 1024, 1280, 1440, 1920]
@@ -151,13 +152,13 @@ for (const width of widths) {
       await expectWorkspaceBounds(page)
 
       await page.goto('./playground/caching/')
-      const request = (key: string) => page.getByRole('button', { name: key, exact: true }).click()
-      await request('user:42')
-      await expect(page.getByRole('heading', { name: 'user:42 was a cache miss' })).toBeVisible()
-      await request('user:42')
-      await expect(page.getByRole('heading', { name: 'user:42 was a cache hit' })).toBeVisible()
-      for (const key of ['product:7', 'feed:home', 'settings']) await request(key)
-      await expect(page.getByText(/evicted user:42/)).toBeVisible()
+      await page.getByRole('combobox', { name: 'Workload' }).selectOption('manual')
+      await requestCacheItem(page, 'A')
+      await expect(page.getByRole('status').filter({hasText: '80 ms from the database'})).toBeVisible()
+      await requestCacheItem(page, 'A')
+      await expect(page.getByRole('status').filter({hasText: '5 ms from the cache'})).toBeVisible()
+      for (const key of ['B', 'C', 'D']) await requestCacheItem(page, key)
+      await expect(page.getByText(/evicted A/i)).toBeVisible()
       await expectWorkspaceBounds(page)
 
       await page.goto('./playground/load-balancing/')

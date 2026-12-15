@@ -35,3 +35,9 @@ Only durable decisions and their rationale belong here. Current status is in [NO
 ## Homepage stack
 
 The approved prototype uses a homepage-only four-layer stack with native reversible scroll and direct navigation to the three libraries. The stack ends empty. Homepage examples emphasize visual exploration and direct interaction. The linked libraries carry the instructional detail. Short viewports and reduced motion use document flow. The homepage stack was released separately from the internal-page V3 work.
+
+## Caching experiment V8
+
+One cache transition owns eviction, insertion order, recency, frequency, and the seeded Random stream. The experiment builds deterministic request frames and commits history and metrics at the last frame. Comparison replays only completed keys from an empty cache with the same capacity, strategy and seed. The active experiment is immutable during replay.
+
+The model has five fixed keys, up to five resident slots, and 60 completed operations. Reads use fixed total costs of 5 ms per hit and 80 ms per miss. Writes allocate on absence and gain one access per update. Each write raises the backing price by $5. Write-through acknowledges after both stores update. Write-behind acknowledges first and flushes before the next operation, with at most one pending write. Failures, concurrent requests, durability and measured write latency are outside this model. Reset or configuration changes discard an interrupted run. Playback speed affects only the presentation.
