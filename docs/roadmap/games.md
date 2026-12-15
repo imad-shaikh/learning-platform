@@ -1,6 +1,6 @@
 # Educational games and multiplayer roadmap
 
-Recorded 2026-12-12. Updated 2026-12-13: user prioritizes substantial online multiplayer after a bounded consolidation milestone, with lower-cost lesson authoring proceeding separately. Do not wait for all 24 unapproved legacy lessons or all planned tracks to be rebuilt. Finish shared assessment/layout boundaries, approved-only publication, approved caching reference, repeatable authoring pilot and release verification first; validate the specific trivia bank before it is playable. Independent learner feedback remains useful when available. The direction is approved, not a specific implementation/provider or paid service. [Content quality gate](content-quality.md) remains authoritative.
+Recorded 2026-12-12. Updated 2026-12-13: user prioritizes substantial online multiplayer after a bounded consolidation milestone, with lower-cost lesson authoring proceeding separately. Do not wait for all 24 unapproved legacy lessons or all planned tracks to be rebuilt. Finish shared assessment/layout boundaries, approved-only publication, approved caching reference, repeatable authoring pilot and release verification first; validate the specific trivia bank before it is playable. Independent learner feedback remains useful when available. The direction is approved, not a specific implementation/provider or paid service. [Content quality gate](../learning/quality.md) remains authoritative.
 
 ## Engineering reference
 
