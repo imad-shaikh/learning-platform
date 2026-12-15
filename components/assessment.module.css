@@ -61,9 +61,11 @@
   border-radius: var(--control-radius);
   font-size: 13px;
 }
-.feedback[data-outcome='correct'] { border-color: var(--success); background: #d8eee2; color: #1d5d45; }
-.feedback[data-outcome='incorrect'] { border-color: var(--assessment-incorrect); background: #f5ddd5; color: #8b3f2b; }
-:global(html[data-theme='dark']) .feedback { background: var(--surface-strong); color: var(--foreground); }
+.feedback[data-outcome='correct'] { border-color: var(--success); }
+:global(html[data-reading-theme='light'] [data-reading-surface]) .feedback[data-outcome='correct'] { background: #d8eee2; color: #1d5d45; }
+.feedback[data-outcome='incorrect'] { border-color: var(--assessment-incorrect); }
+:global(html[data-reading-theme='light'] [data-reading-surface]) .feedback[data-outcome='incorrect'] { background: #f5ddd5; color: #8b3f2b; }
+.feedback { background: var(--surface-strong); color: var(--foreground); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
 .actions > button { min-height: 44px; justify-content: center; }
 .actions :global(.text-link) { display: inline-flex; align-items: center; min-height: 40px; white-space: normal; }

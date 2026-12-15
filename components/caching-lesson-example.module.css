@@ -60,7 +60,7 @@
   width: 100%;
   border-collapse: collapse;
   text-align: start;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-technical); font-variant-numeric: tabular-nums;
 }
 
 .table th,

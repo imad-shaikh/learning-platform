@@ -57,9 +57,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
       : undefined
 
   return (
-    <div className={`page-shell ${styles.shell}`}>
+    <div className={`page-shell ${styles.shell}`} data-reading-surface>
       <LessonTopicContext key={id} id={id} topics={topics} availableTopics={publicCatalog.topicSlugs}>
-        {module ? <LearningHeader module={summarizeModule(module)} current="Learn" lessonId={id} topicLink={<LessonTopicBreadcrumb />} /> : <SiteHeader active="Learn" />}
+        {module ? <LearningHeader module={summarizeModule(module)} current="Learn" lessonId={id} topicLink={<LessonTopicBreadcrumb />} /> : <SiteHeader active="Learn" reading />}
         <main className={isCaching ? `${styles.reading} ${styles.cachingReading}` : styles.reading}>
           <LessonRails headings={headings} formulaTopics={publicCatalog.formulaTopicSlugs.filter((slug) => article.topics.includes(slug))} />
           <article className={isCaching ? `${styles.editorial} ${styles.cachingEditorial}` : styles.editorial}>

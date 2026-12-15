@@ -58,7 +58,7 @@
 .metrics { min-width: 0; padding: 20px 18px; border-inline-start: 1px solid var(--border); background: var(--surface); }
 .metric { padding: 9px 0; border-bottom: 1px solid var(--border); }
 .metric span { display: block; color: var(--muted-foreground); font-size: 12px; }
-.metric strong { display: block; margin-top: 4px; font-size: 25px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.metric strong { display: block; margin-top: 4px; font-size: 25px; line-height: 1.2; font-family: var(--font-technical); font-variant-numeric: tabular-nums; }
 .metricRow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .metricRow strong { font-size: 19px; }
 .meter { height: 4px; margin: 8px 0 5px; background: var(--border); }

@@ -504,7 +504,9 @@ for (const width of [390, 1280]) {
       for (const image of await page.locator('img').all()) {
         expect(await image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
       }
-      await page.getByRole('button', { name: 'Toggle color theme' }).click()
+      const toggle = page.getByRole('button', { name: 'Toggle color theme' })
+      if (/^\.\/learn\/\d/.test(route)) await toggle.click()
+      else await expect(toggle).toHaveCount(0)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     }
   })

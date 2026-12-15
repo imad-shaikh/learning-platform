@@ -86,10 +86,10 @@ for (const [surface, route] of surfaces) {
   })
 }
 
-test('all assessment surfaces use the same controls and fit desktop and mobile in both themes', async ({ page }) => {
+test('all assessment surfaces use the same controls and fit desktop and mobile with either reading theme', async ({ page }) => {
   await page.addInitScript(() => {
     const theme = new URLSearchParams(location.search).get('theme')
-    if (theme) localStorage.setItem('stackwise-theme', theme)
+    if (theme) localStorage.setItem('stackwise-reading-theme', theme)
   })
   for (const width of [320, 1920]) for (const theme of ['light', 'dark']) {
     await page.setViewportSize({ width, height: 900 })
@@ -104,7 +104,7 @@ test('all assessment surfaces use the same controls and fit desktop and mobile i
       } else if (width === 320 && surface === 'Playground') {
         await expect(page.getByRole('button', { name: 'Switch visualizer' })).not.toBeFocused()
       }
-      await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+      await expect(page.locator('html')).toHaveCSS('color-scheme', surface === 'Learn' ? theme : 'dark')
       await expect(page.locator('html')).toHaveJSProperty('scrollWidth', width)
       const controls: string[] = []
       for (const control of [choice, quiz.getByRole('button', { name: 'Check answer' })]) {

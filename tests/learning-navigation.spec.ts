@@ -141,13 +141,13 @@ for (const width of [1280, 768, 390, 320]) {
       // Leave both sticky scroll positions reachable on the compact Practice workspace.
       await page.setViewportSize({ width, height: width >= 768 ? 440 : 520 })
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.addInitScript((value) => localStorage.setItem('stackwise-theme', value), theme)
+      await page.addInitScript((value) => localStorage.setItem('stackwise-reading-theme', value), theme)
       const baselines = new Map<string, Box[]>()
 
       for (const active of modes) {
         await test.step(active, async () => {
           await page.goto(cachingRoutes[active])
-          await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+          await expect(page.locator('html')).toHaveCSS('color-scheme', active === 'Learn' ? theme : 'dark')
           const navigation = await expectCachingHeader(page, active)
           await page.evaluate(() => document.fonts.ready.then(() => undefined))
 

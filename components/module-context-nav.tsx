@@ -24,7 +24,7 @@ export function LearningHeader(props: Props) {
   const { current } = props
   return (
     <div className={styles.chrome} data-learning-header>
-      <SiteHeader active={current === 'Experiment' ? 'Playground' : current} />
+      <SiteHeader active={current === 'Experiment' ? 'Playground' : current} reading={current === 'Learn'} />
       <ModuleContextNav {...props} />
     </div>
   )

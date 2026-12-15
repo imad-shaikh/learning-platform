@@ -24,10 +24,8 @@ async function scrollToLayer(page: Page, index: number) {
 
 for (const [viewport, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844]] as const) {
   test(`homepage stack follows reversible native scrolling on ${viewport}`, async ({ page }) => {
-    const theme = viewport === 'desktop' ? 'dark' : 'light'
-    await page.addInitScript((preference) => localStorage.setItem('stackwise-theme', preference), theme)
     await openStack(page, width, height)
-    await expect(page.locator('[data-stack-mode]')).toHaveCSS('color-scheme', theme)
+    await expect(page.locator('[data-stack-mode]')).toHaveCSS('color-scheme', 'dark')
     await expect(page.locator('[data-on]')).toHaveCount(4)
     for (const index of [0, 1, 2, 3, 4, 3, 2, 1, 0]) {
       await scrollToLayer(page, index)
@@ -191,18 +189,6 @@ test('homepage examples use real interactions and link to the libraries', async 
     await page.goBack()
     await expect(page.locator('[data-stack-mode="sticky"]')).toBeVisible()
   }
-})
-
-test('dark is the default and theme preference survives a refresh', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' })
-  await openStack(page)
-  const toggle = page.getByRole('button', { name: 'Toggle color theme' })
-  const shell = page.locator('[data-stack-mode]')
-  await expect(shell).toHaveCSS('color-scheme', 'dark')
-  await toggle.click()
-  await expect(shell).toHaveCSS('color-scheme', 'light')
-  await page.reload()
-  await expect(shell).toHaveCSS('color-scheme', 'light')
 })
 
 test('reduced motion and short viewports expose all four cards in document order', async ({ page }) => {

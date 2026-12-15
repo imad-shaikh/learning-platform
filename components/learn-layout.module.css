@@ -91,7 +91,7 @@
 }
 .lessonRow:hover { background: var(--surface); }
 .lessonRow:focus-visible { outline-offset: -2px; }
-.lessonRow h3 { display: block; margin: 0; font-size: 19px; font-weight: 650; line-height: 1.4; letter-spacing: -.025em; }
+.lessonRow h3 { font-family: var(--font-editorial); display: block; margin: 0; font-size: 19px; font-weight: 650; line-height: 1.4; letter-spacing: -.025em; }
 .lessonRow p { margin: 5px 0 0; color: var(--muted-foreground); font-size: 14px; }
 .lessonRow small { color: var(--muted-foreground); font-size: 12px; }
 .rowIndex { color: var(--muted-foreground); font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -191,18 +191,18 @@
 .lessonPosition, .breadcrumb { margin: 0 0 9px; color: var(--muted-foreground); font-size: 12px; }
 .breadcrumb { display: flex; flex-wrap: wrap; gap: 7px; }
 .breadcrumb a:hover { color: var(--primary); text-decoration: underline; }
-.lessonHeader h1, .library .intro h1 { max-width: none; margin: 0; font: 680 clamp(31px, 3.5vw, 48px)/1.12 var(--font-ui); letter-spacing: -.045em; }
+.lessonHeader h1, .library .intro h1 { max-width: none; margin: 0; font: 600 clamp(31px, 3.5vw, 48px)/1.12 var(--font-editorial); letter-spacing: -.045em; }
 .library .intro h1 { font-size: clamp(31px, 3.1vw, 38px); }
-.lede { margin: 11px 0 0; max-width: 76ch; color: var(--muted-foreground); font-size: 16px; }
+.lede { font-family: var(--font-editorial); margin: 11px 0 0; max-width: 76ch; color: var(--muted-foreground); font-size: 16px; }
 .objective { margin: 31px 0 26px; border-left: 2px solid var(--success); padding: 8px 0 8px 15px; }
 .objective strong { font-size: 13px; }
 .objective p { margin: 4px 0 0; color: var(--muted-foreground); font-size: 14px; }
 .lessonImage { display: block; width: 100%; max-height: 270px; object-fit: contain; margin: 0 0 26px; border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--surface); }
 
-.editorial :global(.prose-content) { margin: 0; max-width: none; font: 15px/1.75 var(--font-ui); }
+.editorial :global(.prose-content) { margin: 0; max-width: none; font: 15px/1.75 var(--font-editorial); }
 .editorial :global(.prose-content) > :is(p, ul, ol, blockquote) { max-width: 76ch; }
-.editorial :global(.prose-content) :global(.prose-heading) { margin: 33px 0 13px; font: 660 24px/1.25 var(--font-ui); letter-spacing: -.025em; }
-.editorial :global(.prose-content) :global(.prose-subheading) { margin: 23px 0 8px; font: 650 17px/1.4 var(--font-ui); }
+.editorial :global(.prose-content) :global(.prose-heading) { margin: 33px 0 13px; font: 600 24px/1.25 var(--font-editorial); letter-spacing: -.025em; }
+.editorial :global(.prose-content) :global(.prose-subheading) { margin: 23px 0 8px; font: 600 17px/1.4 var(--font-editorial); }
 .editorial :global(.prose-content) > :first-child { margin-top: 0; }
 .editorial :global(.prose-content) :global(.prose-paragraph) { margin-bottom: 17px; }
 .editorial :global(.prose-content) :global(.prose-image) { border-radius: var(--control-radius); }
@@ -334,7 +334,7 @@
 .previewMetrics { flex-wrap: wrap; font-size: 10px; }
 .previewMetrics strong { display: block; color: var(--foreground); font-size: 12px; }
 .previewSlots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 10px 0; }
-.previewSlots > span, .traceSteps li > span { padding: 9px 3px; border: 1px solid var(--border); border-radius: 4px; text-align: center; font: 650 15px var(--font-ui); }
+.previewSlots > span, .traceSteps li > span { padding: 9px 3px; border: 1px solid var(--border); border-radius: 4px; text-align: center; font: 15px var(--font-technical); }
 .previewSlots > span { background: var(--surface-strong); }
 :is(.previewSlots, .traceSteps) [data-empty='true'] { color: var(--muted-foreground); font-weight: 400; }
 
@@ -352,12 +352,12 @@
 
 .cachingReading { max-width: 1306px; }
 .cachingEditorial .lessonHeader { padding-bottom: 30px; border-bottom: 1px solid var(--border); margin-bottom: 44px; }
-.cachingEditorial .lessonHeader h1 { font: 500 clamp(45px, 6vw, 66px)/1.05 var(--font-editorial); margin: 12px 0; }
+.cachingEditorial .lessonHeader h1 { font: 600 clamp(45px, 6vw, 66px)/1.05 var(--font-editorial); margin: 12px 0; }
 .cachingEditorial .lede { font: 18px/1.5 var(--font-editorial); max-width: 60ch; }
 .cachingEyebrow { color: var(--success); font: 650 11px/1.3 var(--font-ui); letter-spacing: .13em; text-transform: uppercase; }
 .cachingEditorial :global(.prose-content) { font: 18px/1.72 var(--font-editorial); }
 .cachingEditorial :global(.prose-content) > :is(p, ul, ol, blockquote) { max-width: 70ch; }
-.cachingEditorial :global(.prose-content) :global(.prose-heading) { margin: 44px 0 15px; font: 500 clamp(28px, 3vw, 36px)/1.15 var(--font-editorial); }
+.cachingEditorial :global(.prose-content) :global(.prose-heading) { margin: 44px 0 15px; font: 600 clamp(28px, 3vw, 36px)/1.15 var(--font-editorial); }
 .cachingEditorial :global(.prose-content) > :first-child { margin-top: 0; }
 .cachingEditorial :global(.prose-content) :global(.prose-paragraph) { margin-bottom: 18px; }
 .cachingEditorial .workedExample :global(.prose-paragraph) { font: 17px/1.6 var(--font-editorial); margin: 10px 0; }

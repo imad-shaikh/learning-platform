@@ -48,7 +48,7 @@
 .preview text {
   fill: var(--foreground);
   stroke: none;
-  font: 17px/1 SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font: 17px/1 var(--font-technical);
   text-anchor: middle;
   dominant-baseline: central;
 }

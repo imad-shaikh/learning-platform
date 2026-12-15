@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { PathfindingHeroDemo } from '@/components/pathfinding-hero-demo'
 import { PrimaryNavigation } from '@/components/primary-navigation'
 import { StackMark } from '@/components/stack-mark'
-import { ThemeToggle } from '@/components/theme-toggle'
 import { brand } from '@/lib/brand'
 import { StackQuestion } from './stack-examples'
 import { TreeShowcase } from './tree-showcase'
@@ -125,10 +124,7 @@ export function HomeStack() {
     <div className={styles.shell} id="home" data-stack-mode={sticky ? 'sticky' : 'flow'}>
       <Link prefetch={false} className={styles.skip} href="/learn">Skip introduction and browse lessons</Link>
       <header className={styles.header}>
-        <div className={styles.headerStart}>
-          <a className={styles.brand} href="#home" aria-label={`${brand.name} home`}><StackMark />{brand.name}</a>
-          <ThemeToggle className={styles.themeToggle} />
-        </div>
+        <a className={styles.brand} href="#home" aria-label={`${brand.name} home`}><StackMark />{brand.name}</a>
         <PrimaryNavigation className={styles.navigation} />
       </header>
 
