@@ -9,7 +9,7 @@ Follow [AGENTS.md](../../../AGENTS.md). Work at the TypeScript engine boundary a
 
 ## Audit first
 
-- Follow [the existing-example audit matrix](../../../docs/content-quality.md). Before adding engines, establish input, independently expected result, actual output, and reproducible test evidence for existing examples and edge cases. Passing existing tests does not establish full correctness.
+- Follow [the existing-example audit matrix](../../../docs/learning/quality.md). Before adding engines, establish input, independently expected result, actual output, and reproducible test evidence for existing examples and edge cases. Passing existing tests does not establish full correctness.
 - Load the relevant engine contract, closest test and exact task only. Use deterministic checks for repetitive cases; escalate nontrivial invariants and algorithm design to stronger reasoning.
 
 ## Compare implementations
@@ -34,4 +34,4 @@ Follow [AGENTS.md](../../../AGENTS.md). Work at the TypeScript engine boundary a
 
 Report the engine contract, tests and references, and any frame assumptions a visualizer will need.
 
-For bounded staged workloads, validate at the planning boundary. Keep intermediate frames separate from finished metrics. Compare policies by replaying the exact completed inputs with only the policy changed. Read the [V8 model contract](../../../docs/decisions.md#caching-experiment-v8) and its hand-traced test before extending it.
+Define finite input/workload limits at the engine or adapter boundary, not only in UI; test invalid and maximum inputs, repeated resets, cancellation and memory growth. Profile before changing data structures; distinguish modeled costs from execution and animation costs. For bounded staged workloads, validate at the planning boundary. Keep intermediate frames separate from finished metrics. Compare policies by replaying the exact completed inputs with only the policy changed. Read the [V8 model contract](../../../docs/engineering/decisions.md#caching-experiment-v8) and its hand-traced test before extending it.

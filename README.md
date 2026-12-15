@@ -2,6 +2,8 @@
 
 stkwise is an engineering learning platform for students, developers, and technical interview preparation. Learn through articles, experiment with deterministic simulations, and practice with reusable question banks. The homepage offers a compact pathfinding demo. The repository includes Caching, Load Balancing, and Binary Search Trees modules. The public export includes only lessons with a reviewed revision in the publication catalog. [Live site](https://imad-shaikh.github.io/learning-platform/)
 
+For project documentation and authoring skills, see the [documentation map](docs/README.md).
+
 ## Architecture
 
 - Next.js, React, TypeScript, Tailwind CSS, and Markdown/MDX. The application is a static export with browser-local progress.
@@ -38,7 +40,7 @@ Use the approved-only suite with the deployed URL to verify Pages. Routine CI us
 
 Use a development branch and check [NOW.md](NOW.md) for active scope.
 
-1. **Article** — Add `content/articles/<slug>.md` or `.mdx` with `title`, `description`, `pubDate`, and `tags`. Preserve existing numeric `internalName` values and public URLs. A new article may specify a unique kebab-case `id` or use the filename slug by default. Add `heroImage`, `sources`, and `assetProvenance` as applicable. Draft discovery supplies the authoring route and metadata automatically. After review, record explicit evidence and the SHA-256 from `shasum -a 256 content/articles/<slug>.md` in `content/publication.ts` to publish that exact revision. See the [publication policy](docs/content-quality.md#public-publication-policy--approved-lessons-only).
+1. **Article** — Add `content/articles/<slug>.md` or `.mdx` with `title`, `description`, `pubDate`, and `tags`. Preserve existing numeric `internalName` values and public URLs. A new article may specify a unique kebab-case `id` or use the filename slug by default. Add `heroImage`, `sources`, and `assetProvenance` as applicable. Draft discovery supplies the authoring route and metadata automatically. After review, record explicit evidence and the exact revision digest computed by the publication implementation (including associated formula records where applicable) in `content/publication.ts` to publish that exact revision. See the [publication policy](docs/learning/quality.md#public-publication-policy--approved-lessons-only).
 2. **Question bank** — Export `ReviewQuestion[]` from `content/questions/<module-id>.ts` and link it to the lesson in one `lib/modules.ts` entry. The generic Practice route supplies grading and progress.
 3. **Visualizer** — Add a tested engine under `lib/`, a Playground route using the shared workspace, and the simulator URL to that same registry entry.
 4. **Complete module** — Combine the three pieces, then verify related navigation, technical accuracy, accessibility, responsive behavior, and saved progress. The BST reference module needed one registry entry and one visualizer route. A topic-taxonomy edit is only needed for a new subject.
