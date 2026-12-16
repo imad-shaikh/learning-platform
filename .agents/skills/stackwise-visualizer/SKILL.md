@@ -32,6 +32,8 @@ Follow [AGENTS.md](../../../AGENTS.md). Start with the existing engine contract 
 - Inspect desktop and narrow mobile renders in light and dark modes. Check actual clipping and overflow during operations, including with shared navigation open and closed. Use the engine's real frames for animation checks.
 - Verify keyboard focus and operation of controls, labels and live feedback, and reduced motion. Review affected visual differences against the static export before updating baselines.
 
+For homepage cards, check the largest rendered demo state before changing the animated viewport cutoff. Include pathfinding results, quiz feedback, control bounds and visible stack edges. Keep native vertical swipes on the stack surface and protect touch drags that start on an interactive demo while preserving pinch zoom. Test resizing into document flow with a demo control focused. Use trusted touch input where the browser runner supports it, then verify toolbar behavior on an iPhone using the hosted branch preview.
+
 Report the tested interactions and representative rendered states, including limits of any checks.
 
 Use Caching V8 as the request-workstation reference. Keep the actor topology stable per mode and Normal as the default playback speed. Place model qualifications in accessible information disclosures. For routine generation, supply the accepted reference, engine contract, one expected trace, and the target responsive states. Compare captured active, paused and completed renders before accepting visual baselines.

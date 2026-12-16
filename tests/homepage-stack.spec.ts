@@ -6,6 +6,8 @@ const counter = (page: Page, count: number) => page.getByText(`len(stk) = ${coun
 const emptyAnnouncement = (page: Page) => page.getByRole('status').filter({ hasText: /^Stack empty$/ })
 const pop = (page: Page) => page.getByRole('button', { name: /^Pop (current|final) layer$/ })
 const push = (page: Page) => page.getByRole('button', { name: 'Push previous layer back' })
+const progress = (page: Page) => page.locator('#welcome').locator('..').evaluate(el =>
+  Number(el.style.getPropertyValue('--stack-progress')))
 
 async function openStack(page: Page, width = 1280, height = 900) {
   await page.setViewportSize({ width, height })
@@ -216,10 +218,8 @@ for (const [width, height] of [[375, 667], [390, 700], [430, 932]]) {
 test('mobile buttons and native scrolling resolve to the same boundaries', async ({ page }) => {
   await openStack(page, 390, 700)
   await expect(push(page)).toBeDisabled()
-  const progress = () => page.locator('#welcome').locator('..').evaluate(el =>
-    Number(el.style.getPropertyValue('--stack-progress')))
   const settle = async (index: number) => {
-    await expect.poll(async () => Math.abs(await progress() - index)).toBeLessThan(.02)
+    await expect.poll(async () => Math.abs(await progress(page) - index)).toBeLessThan(.02)
     await expect(counter(page, 4 - index)).toBeVisible()
   }
   await pop(page).click()
@@ -227,9 +227,11 @@ test('mobile buttons and native scrolling resolve to the same boundaries', async
   await push(page).click()
   await settle(0)
 
-  for (const index of [1, 2, 3, 4]) {
-    await page.mouse.move(8, 350)
-    await page.mouse.wheel(0, 300)
+  // Native snap aligns a scroll ending between cards. Buttons use the same stops.
+  await page.evaluate(() => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * .2))
+  await settle(1)
+  for (const index of [2, 3, 4]) {
+    await pop(page).click()
     await settle(index)
   }
   await expect(pop(page)).toBeDisabled()
@@ -295,22 +297,24 @@ test('touch swipes pop and push, while a grid drag leaves the stack in place', a
         const y = from + (to - from) * step / 10
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] })
       }
+      // Keep the finger down at the end of the drag to separate swipe distance from fling velocity.
+      await page.waitForTimeout(120)
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     }
     await swipe(8, 405, 175)
     await expect(counter(page, 3)).toBeVisible()
+    await expect.poll(async () => Math.abs(await progress(page) - 1)).toBeLessThan(.02)
     await swipe(8, 175, 405)
     await expect(counter(page, 4)).toBeVisible()
-    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+    await expect.poll(() => progress(page)).toBe(0)
     await pop(page).click()
     await expect(counter(page, 3)).toBeVisible()
     await pop(page).click()
     await expect(counter(page, 2)).toBeVisible()
-    const midpointDistance = () => page.evaluate(() => Math.abs(scrollY - (document.documentElement.scrollHeight - innerHeight) / 2))
-    await expect.poll(midpointDistance).toBeLessThan(2)
+    await expect.poll(async () => Math.abs(await progress(page) - 2)).toBeLessThan(.02)
     const grid = (await page.getByRole('grid').boundingBox())!
     await swipe(grid.x + grid.width / 2, grid.y + grid.height - 10, grid.y + 10)
-    expect(await midpointDistance()).toBeLessThan(2)
+    expect(await page.evaluate(() => Math.abs(scrollY - (document.documentElement.scrollHeight - innerHeight) / 2))).toBeLessThan(2)
     await expect(counter(page, 2)).toBeVisible()
   } finally {
     await context.close()

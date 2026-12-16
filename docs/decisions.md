@@ -36,6 +36,8 @@ Only durable decisions and their rationale belong here. Current status is in [NO
 
 The approved prototype uses a homepage-only four-layer stack with native reversible scroll and direct navigation to the three libraries. The stack ends empty. Homepage examples emphasize visual exploration and direct interaction. The linked libraries carry the instructional detail. Short viewports and reduced motion use document flow. The homepage stack was released separately from the internal-page V3 work.
 
+The mobile stack uses the same scroll progress and card transforms as desktop. Native snap points give touch scrolling and buttons the same stops. Measure the small viewport minus safe areas for card eligibility and sizing so Safari toolbar movement does not switch modes or resize the cards. Use the dynamic viewport for the overall scroll extent so the empty stop remains reachable. The mobile minimum reserves room for a complete interactive card and its controls. Shorter layouts and reduced motion keep the demonstrations in document flow.
+
 ## Caching experiment V8
 
 One cache transition owns eviction, insertion order, recency, frequency, and the seeded Random stream. The experiment builds deterministic request frames and commits history and metrics at the last frame. Comparison replays only completed keys from an empty cache with the same capacity, strategy and seed. The active experiment is immutable during replay.
