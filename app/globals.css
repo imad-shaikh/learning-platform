@@ -120,6 +120,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .site-header, main, .site-footer { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
 .site-header { display: flex; align-items: stretch; gap: clamp(12px, 2.35vw, 30px); min-height: 66px; border-bottom: 1px solid var(--border); }
 .brand-lockup { display: flex; align-items: center; align-self: center; flex: none; gap: 8px; font-size: 22px; font-weight: 760; letter-spacing: -.04em; }
+.brand-wordmark-accent { color: var(--primary); }
 .brand-lockup svg { width: 29px; height: 27px; color: var(--primary); }
 .site-nav { display: flex; align-items: stretch; gap: clamp(10px, 2vw, 26px); }
 .nav-link { display: flex; align-items: center; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--muted-foreground); font-size: 14px; }
