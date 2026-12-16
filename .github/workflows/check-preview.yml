@@ -1,4 +1,4 @@
-name: Confirm live mobile preview
+name: Verify the hosted approval export
 on:
   push:
     branches: [codex/mobile-home-stack-preview]
@@ -17,24 +17,49 @@ jobs:
         with:
           version: 10.0.0
       - run: pnpm install --frozen-lockfile
-      - name: Verify the live export hydrates and navigates
+      - name: Run the actual homepage demos over HTTPS
         run: |
-          url=$(cat preview-url.txt)
-          curl -fSs --max-time 25 -o /tmp/stkwise-index.html -w 'Preview HTTP %{http_code}, %{size_download} bytes\n' "$url"
           node <<'NODE'
           const { chromium, expect } = require('@playwright/test')
-          const url = require('node:fs').readFileSync('preview-url.txt', 'utf8').trim()
+          const url = 'https://raw.githack.com/imad-shaikh/learning-platform/codex-mobile-home-export/index.html'
           ;(async () => {
             const browser = await chromium.launch({ channel: 'chrome' })
             try {
-              const page = await browser.newPage({ viewport: { width: 390, height: 700 } })
-              page.on('pageerror', e => console.error(e.message))
+              const page = await browser.newPage({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true })
+              page.on('pageerror', error => console.error(error.message))
               page.on('requestfailed', request => console.error(request.failure()?.errorText, request.url()))
-              await page.goto(url, { waitUntil: 'commit', timeout: 50000 })
-              await expect(page.getByText('len(stk) = 4', { exact: true })).toBeVisible({ timeout: 70000 })
-              await page.getByRole('button', { name: 'Pop current layer' }).click()
-              await expect(page.getByRole('button', { name: 'Advance tree' })).toBeVisible()
-              console.log('Public mobile preview hydrated and opened the tree.')
+              await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 40000 })
+              if (!await page.locator('[data-stack-mode]').count()) {
+                console.log((await page.locator('body').innerText()).slice(0, 550))
+                const proceed = page.getByRole('button', { name: /continue|proceed|open/i })
+                  .or(page.getByRole('link', { name: /continue|proceed|open/i }))
+                if (await proceed.count() === 1) await proceed.click()
+              }
+              const count = n => page.getByText('len(stk) = ' + n, { exact: true })
+              const pop = page.getByRole('button', { name: /^Pop (current|final) layer$/ })
+              await expect(count(4)).toBeVisible({ timeout: 60000 })
+              await pop.click()
+              const tree = page.getByRole('button', { name: 'Advance tree' })
+              const pose = () => tree.locator('[data-tree-node]').evaluateAll(nodes => nodes.map(node => node.getAttribute('transform')))
+              await expect(tree).toBeVisible()
+              const before = await pose()
+              await tree.click()
+              await expect.poll(pose).not.toEqual(before)
+              await pop.click()
+              const algorithm = page.getByRole('combobox', { name: 'Pathfinding algorithm' })
+              for (const [value, label] of [['bfs', 'BFS'], ['dfs', 'DFS'], ['a-star', 'A*']]) {
+                await algorithm.selectOption(value)
+                await page.getByRole('button', { name: 'Run ' + label }).click()
+                await expect(page.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
+              }
+              await pop.click()
+              await page.getByRole('button', { name: 'C. 12' }).click()
+              await expect(page.getByText(/^Correct\./)).toBeVisible()
+              await pop.click()
+              await expect(count(0)).toBeVisible()
+              await page.getByRole('button', { name: 'Push previous layer back' }).click()
+              await expect(count(1)).toBeVisible()
+              console.log('Public build verified for tree, all three grid algorithms, practice and both stack controls.')
             } finally { await browser.close() }
           })().catch(error => { console.error(error); process.exitCode = 1 })
           NODE
