@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { cachePolicies } from '@/lib/caching/cache'
-import { compareCachePolicies, createExperiment, maxCacheOperations, planCacheOperation, strategies, type Strategy } from '@/lib/caching/experiment'
+import { cachePolicies } from '@/features/simulations/caching/engine/cache'
+import { compareCachePolicies, createExperiment, maxCacheOperations, planCacheOperation, strategies, type Strategy } from '@/features/simulations/caching/engine/experiment'
 
 const sequence = ['A','B','A','C','B'] as const
 // Hand-traced with capacity two: A's repeat changes recency, not insertion order.

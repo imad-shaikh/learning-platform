@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { PracticeModulePage } from '@/components/practice-module-page'
+import { practiceReferences } from '@/components/practice-references.server'
+import { CachingFormulas } from '@/features/simulations/caching/lesson/caching-formulas'
 import { publicCatalog } from '@/lib/publication'
 import { sitePath } from '@/lib/site'
 
@@ -25,5 +27,8 @@ export default async function PracticeModuleRoute({ params }: { params: Promise<
   const module = publicCatalog.module(moduleId)
   if (!module?.questions.length) notFound()
 
-  return <PracticeModulePage module={module} />
+  const references = practiceReferences(module, {
+    '019': { CachingFormulas: () => <CachingFormulas canonical={false} /> },
+  })
+  return <PracticeModulePage module={module} references={references} />
 }

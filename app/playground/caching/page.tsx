@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { CachingPlayground } from '@/components/caching-playground'
+import { CachingPlayground } from '@/features/simulations/caching/playground/caching-playground'
 import { visualizerData } from '@/lib/modules'
 import { publicCatalog } from '@/lib/publication'
 import { sitePath } from '@/lib/site'

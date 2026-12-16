@@ -15,7 +15,7 @@ Follow [AGENTS.md](../../../AGENTS.md). Start with the existing engine contract 
 ## Reuse the closest surface
 
 - Use `components/visualizer-workspace.tsx` for the shared header, navigator, and layout. Inspect `components/binary-search-tree-playground.tsx` and `components/bst-tree-diagram.tsx` for stable-node playback and challenge focus.
-- Use `components/caching-playground.tsx` for request-driven feedback or `components/load-balancing-playground.tsx` for pacing a simulation independently of modeled time.
+- Use `features/simulations/caching/playground/caching-playground.tsx` for request-driven feedback or `components/load-balancing-playground.tsx` for pacing a simulation independently of modeled time.
 - Before writing new rendering or playback code, compare relevant licensed implementations. [Algorithm Visualizer](https://github.com/algorithm-visualizer/algorithm-visualizer) separates recorded commands from rendering. [OpenDSA](https://github.com/OpenDSA/OpenDSA) demonstrates explanations alongside visible state changes. Reuse the method without adopting a new framework. Check the exact license and preserve required notices for any code or asset adapted.
 
 ## Design the interaction

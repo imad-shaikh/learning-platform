@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import type { ExperimentFrame, Strategy, Wire } from '@/lib/caching/experiment'
+import type { ExperimentFrame, Strategy, Wire } from '../engine/experiment'
 import styles from './caching-playground.module.css'
 
 const asidePaths: Partial<Record<Wire, string>> = {

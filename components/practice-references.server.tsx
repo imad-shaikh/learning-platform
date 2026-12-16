@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { MdxContent } from '@/components/mdx-content'
 import type { PracticeReferences } from '@/components/practice-reference'
 import type { LearningModule } from '@/lib/modules'
@@ -5,7 +6,10 @@ import { publicCatalog } from '@/lib/publication'
 import { resolveQuestionReference } from '@/lib/question-references'
 
 /** Supply only rendered excerpts and navigation metadata to the client. */
-export function practiceReferences(module: LearningModule): PracticeReferences {
+export function practiceReferences(
+  module: LearningModule,
+  examplesByArticle: Record<string, ComponentProps<typeof MdxContent>['examples']>,
+): PracticeReferences {
   const questions: PracticeReferences['questions'] = {}
   const sections: PracticeReferences['sections'] = {}
 
@@ -18,7 +22,8 @@ export function practiceReferences(module: LearningModule): PracticeReferences {
     sections[section] ??= {
       title: reference.sectionTitle,
       href: reference.href,
-      excerpt: <MdxContent source={reference.source} referenceArticleId={reference.articleId} anchorPrefix={`quiz-reference-${section}-`} />,
+      excerpt: <MdxContent source={reference.source} referenceArticleId={reference.articleId} anchorPrefix={`quiz-reference-${section}-`}
+        examples={examplesByArticle[reference.articleId]} />,
     }
   }
 

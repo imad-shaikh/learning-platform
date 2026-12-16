@@ -3,12 +3,12 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { VisualizerWorkspace } from '@/components/visualizer-workspace'
 import type { VisualizerData } from '@/lib/modules'
-import { cachePolicies, MAX_CACHE_CAPACITY, type CachePolicy } from '@/lib/caching/cache'
+import { cachePolicies, MAX_CACHE_CAPACITY, type CachePolicy } from '../engine/cache'
 import {
   cacheKeys, compareCachePolicies, createExperiment, isWriteStrategy,
   maxCacheOperations, planCacheOperation, strategies, workloads,
   type CacheKey, type ExperimentConfig, type ExperimentFrame, type Strategy,
-} from '@/lib/caching/experiment'
+} from '../engine/experiment'
 import { CachingExperimentDiagram } from './caching-experiment-diagram'
 import { ExperimentInfo } from './experiment-info'
 import styles from './caching-playground.module.css'

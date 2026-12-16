@@ -15,7 +15,7 @@ Follow [AGENTS.md](../../../AGENTS.md). Work at the TypeScript engine boundary a
 ## Compare implementations
 
 - `lib/binary-search-tree/tree.ts` plans BST operations and validates insertion challenges. `lib/binary-search-tree/avl.ts` preserves node identities across rotations and separates finished state from intermediate frames.
-- `lib/caching/cache.ts` models request events. `lib/load-balancing/simulation.ts` models elapsed simulated time across strategies. Choose the reference that matches the modeled behavior.
+- `features/simulations/caching/engine/cache.ts` models request events. `lib/load-balancing/simulation.ts` models elapsed simulated time across strategies. Choose the reference that matches the modeled behavior.
 - Before writing new algorithm code, inspect relevant licensed implementations such as [TheAlgorithms/TypeScript](https://github.com/TheAlgorithms/TypeScript/tree/master/data_structures) or [JavaScript Algorithms' AVL example](https://github.com/trekhleb/javascript-algorithms/tree/master/src/data-structures/tree/avl-tree). Compare inputs, semantics, invariants, and complexity. Treat educational implementations as references and verify their behavior independently.
 - Before adapting code, confirm the license for the specific file and revision. Keep required notices with the adapted code and record its source and changes. Use an original implementation when provenance or permission is unclear.
 
