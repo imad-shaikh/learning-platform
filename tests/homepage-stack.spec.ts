@@ -219,6 +219,10 @@ test('mobile buttons and native scrolling resolve to the same boundaries', async
   await openStack(page, 390, 700)
   await expect(push(page)).toBeDisabled()
   const settle = async (index: number) => {
+    // A near-zero transform can still have one button frame queued. Wait for
+    // native snapping to resume before starting the next independent scroll.
+    await expect(page.locator('[data-moving]')).toHaveCount(0)
+    await expect(page.locator('html')).toHaveCSS('scroll-snap-type', 'y mandatory')
     await expect.poll(async () => Math.abs(await progress(page) - index)).toBeLessThan(.02)
     await expect(counter(page, 4 - index)).toBeVisible()
   }

@@ -165,7 +165,7 @@ export function HomeStack() {
         const elapsed = Math.min(50, Math.max(0, time - lastFrame))
         lastFrame = time
         const step = Math.sign(delta) * Math.max(1, Math.abs(delta) * (1 - Math.exp(-elapsed / 80)))
-        const done = Math.abs(delta) <= Math.max(Math.abs(step), range / stackSize * .02)
+        const done = Math.abs(delta - step) <= 1 || Math.abs(delta) <= 1
         position = done ? target : position + step
         window.scrollTo({ top: position, behavior: 'instant' })
         if (done) cancelMobileMove()
