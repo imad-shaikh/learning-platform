@@ -242,10 +242,10 @@ export function HomeStack() {
                 : <><b>↓</b> Pop · ↑ Push</>}</p>
               <div className={styles.controlGroup}>
                 <button ref={pushButton} type="button" className={styles.secondary} aria-label="Push previous layer back" aria-disabled={active === 0} onClick={() => move(-1)}>
-                  stk.push() ↑
+                  stk.push() {mode === 'mobile' ? '↓' : '↑'}
                 </button>
                 <button ref={popButton} type="button" className={styles.secondary} aria-label={active === 3 ? 'Pop final layer' : 'Pop current layer'} aria-disabled={active === stackSize} onClick={() => move(1)}>
-                  stk.pop() ↓
+                  stk.pop() {mode === 'mobile' ? '↑' : '↓'}
                 </button>
               </div>
             </div>

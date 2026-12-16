@@ -1,4 +1,4 @@
-name: macOS homepage visual comparison
+name: macOS mobile homepage visual review
 on:
   push:
     branches: [codex/mobile-home-stack-visual-macos]
