@@ -37,7 +37,7 @@ jobs:
           tunnel_pid=$!
           trap 'kill "$tunnel_pid" 2>/dev/null || true' EXIT
           for iteration in $(seq 1 25); do
-            origin=$(grep -Eo 'https://[a-z0-9-]+(\.[a-z0-9-]+)*\.(pinggy\.link|pinggy\.io)' "$RUNNER_TEMP/stkwise-tunnel.log" | head -n1 || true)
+            origin=$(grep -Eo 'https://[a-z0-9-]+(\.[a-z0-9-]+)*\.(pinggy-free\.link|pinggy\.link|pinggy\.io)' "$RUNNER_TEMP/stkwise-tunnel.log" | head -n1 || true)
             if [ -n "$origin" ] && curl --fail --silent --max-time 10 "$origin/learning-platform/" | cmp -s - out/index.html; then
               echo "Verified mobile preview $origin/learning-platform/"
               echo "[Open Safari preview]($origin/learning-platform/)" >> "$GITHUB_STEP_SUMMARY"
@@ -56,7 +56,27 @@ jobs:
             git push origin HEAD:codex/mobile-home-stack-preview
           fi
           test -s preview-url.txt
-          if BASE_URL="$(cat preview-url.txt)" pnpm exec playwright test tests/homepage-stack.spec.ts --project=chromium --grep 'showcase animates the same nodes' --timeout=90000; then
+          cat > "$GITHUB_WORKSPACE/verify-public-preview.cjs" <<'NODE'
+          const { chromium, expect } = require('@playwright/test')
+          const { readFileSync } = require('node:fs')
+          ;(async () => {
+            const browser = await chromium.launch()
+            try {
+              const page = await browser.newPage({ viewport: { width: 390, height: 700 }, extraHTTPHeaders: { 'X-Pinggy-No-Screen': '1' } })
+              await page.goto(readFileSync('preview-url.txt', 'utf8').trim(), { waitUntil: 'domcontentloaded', timeout: 60000 })
+              await expect(page.getByText('len(stk) = 4', { exact: true })).toBeVisible({ timeout: 30000 })
+              await page.getByRole('button', { name: 'Pop current layer' }).click()
+              const tree = page.getByRole('button', { name: 'Advance tree' })
+              const node = tree.locator('[data-tree-node]').first()
+              const before = await node.getAttribute('transform')
+              await tree.click()
+              await expect(node).not.toHaveAttribute('transform', before)
+            } finally {
+              await browser.close()
+            }
+          })().catch(error => { console.error(error); process.exitCode = 1 })
+          NODE
+          if node verify-public-preview.cjs; then
             cp preview-url.txt preview-interactive.txt
             git add preview-interactive.txt
             git commit -m 'Confirm public preview runs the animated tree'
