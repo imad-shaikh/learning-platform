@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { avlBalanceFactor, createAvl, deleteAvl, emptyAvl, insertAvl } from '@/lib/binary-search-tree/avl'
-import { createBst } from '@/lib/binary-search-tree/tree'
+import { avlBalanceFactor, createAvl, deleteAvl, emptyAvl, insertAvl } from '@/features/simulations/binary-search-trees/engine/avl'
+import { createBst } from '@/features/simulations/binary-search-trees/engine/tree'
 
 it('keeps the previous AVL tree when a key is outside the safe integer range', () => {
   const tree = createAvl([10, 20, 30])

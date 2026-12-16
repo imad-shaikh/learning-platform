@@ -1,4 +1,4 @@
-import { createBst, type BstDirection, type BstNode } from '@/lib/binary-search-tree/tree'
+import { createBst, type BstDirection, type BstNode } from '@/features/simulations/binary-search-trees/engine/tree'
 
 // Promote one child and transfer its inner subtree back to the pivot.
 function rotate(pivot: BstNode, side: BstDirection): BstNode {

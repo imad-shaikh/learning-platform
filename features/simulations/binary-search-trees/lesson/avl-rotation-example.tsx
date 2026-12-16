@@ -1,8 +1,8 @@
 'use client'
 
 import { useId } from 'react'
-import { LessonAnimation } from './lesson-animation'
-import { avlBalanceFactor, createAvl, insertAvl, type AvlNode } from '@/lib/binary-search-tree/avl'
+import { LessonAnimation } from '../../../../components/lesson-animation'
+import { avlBalanceFactor, createAvl, insertAvl, type AvlNode } from '@/features/simulations/binary-search-trees/engine/avl'
 import styles from './avl-rotation-example.module.css'
 
 function layoutTree(root: AvlNode, rowGap: number) {

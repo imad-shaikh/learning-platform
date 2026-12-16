@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { BinarySearchTreePlayground } from '@/components/binary-search-tree-playground'
+import { BinarySearchTreePlayground } from '@/features/simulations/binary-search-trees/playground/binary-search-tree-playground'
 import { visualizerData } from '@/lib/modules'
 import { publicCatalog } from '@/lib/publication'
 import { sitePath } from '@/lib/site'

@@ -51,7 +51,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
   const isCaching = id === '019'
   const isAvl = id === 'avl-trees'
   const examples: ComponentProps<typeof MdxContent>['examples'] = isAvl
-    ? { AvlRotationExample: (await import('@/components/avl-rotation-example')).AvlRotationExample }
+    ? { AvlRotationExample: (await import('@/features/simulations/binary-search-trees/lesson/avl-rotation-example')).AvlRotationExample }
     : isCaching
       ? { CachingLessonExample: (await import('@/features/simulations/caching/lesson/caching-lesson-example')).CachingLessonExample, CachingSimulatorPreview, CachingEvictionSteps, CachingLessonIllustration, CachingFormulas }
       : undefined

@@ -2,14 +2,14 @@
 
 import { browserProgressStorage } from '@/lib/progress-storage'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BstTreeDiagram } from '@/components/bst-tree-diagram'
+import { BstTreeDiagram } from '@/features/simulations/binary-search-trees/playground/bst-tree-diagram'
 import { SimulationStage } from '@/components/simulation-stage'
-import { TreeOperationToolbar, operationLabels, needsValue } from '@/components/tree-operation-toolbar'
+import { TreeOperationToolbar, operationLabels, needsValue } from '@/features/simulations/binary-search-trees/playground/tree-operation-toolbar'
 import './binary-search-tree-playground.css'
 import { VisualizerWorkspace } from '@/components/visualizer-workspace'
 import type { VisualizerData } from '@/lib/modules'
-import { createAvl, type AvlTree } from '@/lib/binary-search-tree/avl'
-import { avlPseudocode, planAvlPlayback, type TreePlaybackStep } from '@/lib/binary-search-tree/avl-playback'
+import { createAvl, type AvlTree } from '@/features/simulations/binary-search-trees/engine/avl'
+import { avlPseudocode, planAvlPlayback, type TreePlaybackStep } from '@/features/simulations/binary-search-trees/engine/avl-playback'
 import {
   MAX_BST_NODES,
   createBst,
@@ -21,7 +21,7 @@ import {
   type BstOperation,
   type BstOperationPlan,
   type BstTree,
-} from '@/lib/binary-search-tree/tree'
+} from '@/features/simulations/binary-search-trees/engine/tree'
 import { loadModuleProgress, saveModuleProgress } from '@/lib/progress'
 
 const presets = {
