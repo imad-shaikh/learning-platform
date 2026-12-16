@@ -37,7 +37,7 @@ jobs:
           tunnel_pid=$!
           trap 'kill "$tunnel_pid" 2>/dev/null || true' EXIT
           for iteration in $(seq 1 25); do
-            origin=$(grep -Eo 'https://[a-z0-9-]+\.(lhr\.life|lhr\.rocks|localhost\.run)' "$RUNNER_TEMP/stkwise-tunnel.log" | head -n1 || true)
+            origin=$(grep 'tunneled with tls termination' "$RUNNER_TEMP/stkwise-tunnel.log" | grep -Eo 'https://[a-z0-9.-]+\.(lhr\.life|lhr\.rocks|localhost\.run)' | head -n1 || true)
             if [ -n "$origin" ] && curl --fail --silent --max-time 10 "$origin/learning-platform/" | cmp -s - out/index.html; then
               BASE_URL="$origin/learning-platform/" pnpm exec playwright test tests/homepage-stack.spec.ts --project=chromium --grep 'homepage examples use real interactions'
               echo "Verified mobile preview $origin/learning-platform/"
