@@ -319,7 +319,7 @@
   margin: 0;
   min-height: 0;
   opacity: clamp(0, calc((1 - var(--out)) / .35), 1);
-  transform: translateY(calc(var(--back) * 10px - var(--out) * 112%))
+  transform: translateY(calc(var(--back) * var(--stack-layer-offset, 10px) - var(--out) * 112%))
     translateX(calc(var(--back) * 5px + var(--out) * var(--drift-x)))
     rotateX(calc(var(--out) * 16deg)) rotateZ(calc(var(--out) * var(--drift-z)))
     scale(calc(1 - var(--back) * .032));
@@ -379,12 +379,13 @@
   .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .choices button { min-height: 44px; padding: 7px 10px; font-size: 14px; }
   .feedback { min-height: calc(3lh + 5px); padding-top: 5px; font-size: 13px; }
-  .controls { gap: 7px; margin-top: 26px; }
+  .controls { gap: 7px; margin-top: 30px; }
   .controlGroup button { min-height: 44px; padding: 7px 8px; font-size: 12px; }
   .scrollHint { font-size: 11px; white-space: nowrap; }
   html:has(.shell[data-stack-scroll='mobile']) { scroll-snap-type: y mandatory; }
   .shell[data-stack-scroll='mobile'] {
     --stack-travel: calc(4 * clamp(156px, 28svh, 232px));
+    --stack-layer-offset: 7px;
     position: relative;
   }
   .snapTrack {
@@ -407,7 +408,7 @@
     padding-bottom: 0;
   }
   .shell[data-stack-scroll='mobile'] .stage { top: calc(var(--stack-header) + 8px); }
-  .shell[data-stack-scroll='mobile'] .layers { height: calc(100svh - var(--stack-header) - var(--stack-bottom) - 124px); }
+  .shell[data-stack-scroll='mobile'] .layers { height: calc(100svh - var(--stack-header) - var(--stack-bottom) - 128px); }
   .shell[data-stack-scroll='mobile'] .layer { --drift-x: 0%; --drift-z: 0deg; }
 
   /* A drag started on a demo must not pop its card. Keep native pinch zoom. */

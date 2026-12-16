@@ -191,6 +191,8 @@ for (const [width, height] of [[375, 667], [390, 700], [430, 932]]) {
   test(`mobile stack fits every card at ${width} × ${height}`, async ({ page }) => {
     await openStack(page, width, height)
     await page.evaluate(() => document.fonts.ready)
+    const [backCard, controls] = await Promise.all([page.locator('#practice').boundingBox(), push(page).boundingBox()])
+    expect(backCard!.y + backCard!.height + 11).toBeLessThan(controls!.y)
     for (const index of [0, 1, 2, 3, 4]) {
       await scrollToLayer(page, index)
       await expect(push(page)).toBeInViewport({ ratio: 1 })
