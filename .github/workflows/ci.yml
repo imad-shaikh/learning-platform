@@ -1,7 +1,7 @@
 name: Isolated mobile review
 on:
   push:
-    branches: [codex/mobile-home-stack-preview]
+    branches: [codex/mobile-home-stack-iphone-review]
     paths: [.github/workflows/ci.yml]
 permissions:
   contents: write
@@ -51,11 +51,10 @@ jobs:
           test -s preview-url.txt || cat "$RUNNER_TEMP/stkwise-tunnel.log"
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git add tests/visual.spec.ts-snapshots/homepage-*-dark-chromium-linux.png
           if [ -s preview-url.txt ]; then git add preview-url.txt; fi
           if ! git diff --cached --quiet; then
             git commit -m 'Record isolated homepage preview and capture'
-            git push origin HEAD:codex/mobile-home-stack-preview
+            git push origin HEAD:codex/mobile-home-stack-iphone-review
           fi
           test -s preview-url.txt
           sleep 7200
