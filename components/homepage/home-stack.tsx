@@ -165,7 +165,7 @@ export function HomeStack() {
         const elapsed = Math.min(50, Math.max(0, time - lastFrame))
         lastFrame = time
         const step = Math.sign(delta) * Math.max(1, Math.abs(delta) * (1 - Math.exp(-elapsed / 80)))
-        const done = Math.abs(delta) <= Math.abs(step)
+        const done = Math.abs(delta) <= Math.max(Math.abs(step), range / stackSize * .02)
         position = done ? target : position + step
         window.scrollTo({ top: position, behavior: 'instant' })
         if (done) cancelMobileMove()
@@ -226,19 +226,18 @@ export function HomeStack() {
       schedule()
     }
 
-    const observer = track ? new ResizeObserver(resize) : null
+    // Refresh geometry before a resize-triggered scroll can shift focus to another card.
+    window.addEventListener('resize', resize)
     update()
     window.addEventListener('scroll', schedule, { passive: true })
     if (track) {
       mobileMove.current = requestMove
-      observer?.observe(track)
       window.addEventListener('pageshow', restore)
       document.addEventListener('visibilitychange', restore)
       window.addEventListener('touchmove', cancelMobileMove, { passive: true })
       window.addEventListener('keydown', cancelScrollKey)
       window.addEventListener('wheel', cancelMobileMove, { passive: true })
     } else {
-      window.addEventListener('resize', resize)
       window.visualViewport?.addEventListener('resize', resize)
     }
     return () => {
@@ -249,7 +248,6 @@ export function HomeStack() {
       if (track) {
         cancelMobileMove()
         mobileMove.current = null
-        observer?.disconnect()
         window.removeEventListener('pageshow', restore)
         document.removeEventListener('visibilitychange', restore)
         window.removeEventListener('keydown', cancelScrollKey)
