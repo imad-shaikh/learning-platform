@@ -221,6 +221,10 @@ export function HomeStack() {
           mobileMove.current = null
         }
         const schedule = () => {
+          if (Math.abs(window.scrollY - target()) <= 1) {
+            cancel()
+            return
+          }
           window.clearTimeout(timer)
           timer = window.setTimeout(() => {
             cancel()
