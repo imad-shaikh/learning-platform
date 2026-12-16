@@ -4,8 +4,8 @@ import type { ComponentProps } from 'react'
 import { notFound } from 'next/navigation'
 import { InlineQuiz } from '@/components/inline-quiz'
 import { MdxContent } from '@/components/mdx-content'
-import { CachingFormulas } from '@/components/lesson-formulas'
-import { CachingEvictionSteps, CachingLessonIllustration, CachingSimulatorPreview } from '@/components/lesson-insets'
+import { CachingFormulas } from '@/features/simulations/caching/lesson/caching-formulas'
+import { CachingEvictionSteps, CachingLessonIllustration, CachingSimulatorPreview } from '@/features/simulations/caching/lesson/caching-insets'
 import { LessonNeighbors, LessonPosition, LessonRails, LessonTopicBreadcrumb, LessonTopicContext } from '@/components/lesson-navigator'
 import styles from '@/components/learn-layout.module.css'
 import { LearningHeader } from '@/components/module-context-nav'
@@ -53,7 +53,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
   const examples: ComponentProps<typeof MdxContent>['examples'] = isAvl
     ? { AvlRotationExample: (await import('@/components/avl-rotation-example')).AvlRotationExample }
     : isCaching
-      ? { CachingLessonExample: (await import('@/components/caching-lesson-example')).CachingLessonExample, CachingSimulatorPreview, CachingEvictionSteps, CachingLessonIllustration, CachingFormulas }
+      ? { CachingLessonExample: (await import('@/features/simulations/caching/lesson/caching-lesson-example')).CachingLessonExample, CachingSimulatorPreview, CachingEvictionSteps, CachingLessonIllustration, CachingFormulas }
       : undefined
 
   return (

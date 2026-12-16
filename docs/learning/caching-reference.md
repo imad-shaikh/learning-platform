@@ -8,7 +8,8 @@ Learn V3 and Experiment V8 are released. Practice is connected but its question-
 ## Reference paths
 
 - `content/articles/caching-in-system-design.md`, lesson 019; [live lesson](https://imad-shaikh.github.io/learning-platform/learn/019/).
-- `components/caching-playground.tsx`, `lib/caching/cache.ts`, `lib/caching/experiment.ts`; [live experiment](https://imad-shaikh.github.io/learning-platform/playground/caching/).
+- `features/simulations/caching/playground/caching-playground.tsx` and the pure engine in `features/simulations/caching/engine/cache.ts` and `features/simulations/caching/engine/experiment.ts`; [live experiment](https://imad-shaikh.github.io/learning-platform/playground/caching/).
+- Lesson views and deterministic traces live in `features/simulations/caching/lesson/`. Learn and Practice register the required MDX components at their route entry points.
 - `content/questions/caching.ts`, `tests/cache-experiment.test.ts`, `tests/publication.spec.ts`.
 - [Lesson skill](../../.agents/skills/stackwise-lesson/SKILL.md), [visualizer skill](../../.agents/skills/stackwise-visualizer/SKILL.md), [engine contract](../engineering/decisions.md#caching-experiment-v8). Preserve stable IDs, anchors and progress.
 

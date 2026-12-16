@@ -1,7 +1,6 @@
 import { assetPath } from '@/lib/asset-path'
 import { getArticleHeadings, slugifyHeading } from '@/lib/content'
 import { sitePath } from '@/lib/site'
-import { CachingFormulas } from './lesson-formulas'
 import { LessonActivity, LessonSolution, LessonWorkedExample } from './lesson-insets'
 import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import { MDXRemote } from 'next-mdx-remote/rsc'
@@ -35,7 +34,6 @@ export function MdxContent({ source, anchorPrefix = '', referenceArticleId, exam
     LessonActivity,
     LessonWorkedExample,
     LessonSolution,
-    ...(referenceArticleId === '019' && { CachingFormulas: () => <CachingFormulas canonical={false} /> }),
     ...examples,
     h2: (props: ComponentProps<'h2'>) => <h2 tabIndex={-1} className="prose-heading" {...props} id={nextHeadingId(props)} />,
     h3: (props: ComponentProps<'h3'>) => <h3 tabIndex={-1} className="prose-subheading" {...props} id={nextHeadingId(props)} />,

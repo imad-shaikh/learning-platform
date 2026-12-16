@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { createElement, Fragment } from 'react'
-import { learnTopicFormulaHref } from '@/lib/topics'
-import { lessonFormulas } from '@/content/formulas'
+import type { lessonFormulas } from '@/content/formulas'
 import styles from './lesson-formulas.module.css'
 
 type Formula = (typeof lessonFormulas)[number]
@@ -37,18 +36,5 @@ export function LessonFormula({ formula, canonical, lessonTitle }: {
       {lessonTitle && <Link className={styles.textLink} href={`/learn/${formula.lessonId}/#${anchor}`}
         aria-label={`View ${title} explanation in ${lessonTitle}`}>View explanation in {lessonTitle} ↗</Link>}
     </div>
-  )
-}
-
-export function CachingFormulas({ review = false, canonical = true }: { review?: boolean; canonical?: boolean }) {
-  return (
-    <>
-      <div className={review ? styles.reviewFormulas : styles.formulas}>
-        {lessonFormulas.map((formula) => <LessonFormula key={formula.id} formula={formula} canonical={canonical && !review} />)}
-      </div>
-      {review && <div className={styles.reviewLink}>
-        <Link className={styles.textLink} href={`${learnTopicFormulaHref('systems')}?lesson=019&from=review`}>View all System Design formulas →</Link>
-      </div>}
-    </>
   )
 }

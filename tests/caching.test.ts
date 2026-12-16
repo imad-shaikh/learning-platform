@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createCache, requestCache, resetCache } from '@/lib/caching/cache'
+import { createCache, requestCache, resetCache } from '@/features/simulations/caching/engine/cache'
 
 const cache = (capacity = 2) => createCache({ capacity, cacheLatencyMs: 5, databaseLatencyMs: 80, items: ['a', 'b', 'c'] })
 

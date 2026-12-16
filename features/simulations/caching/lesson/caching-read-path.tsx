@@ -1,8 +1,8 @@
 'use client'
 
 import { useId, useState, type CSSProperties } from 'react'
-import { cachingStrategies, type StrategyFrame } from '@/lib/caching/strategy-traces'
-import { LessonAnimation } from './lesson-animation'
+import { cachingStrategies, type StrategyFrame } from './strategy-traces'
+import { LessonAnimation } from '@/components/lesson-animation'
 import styles from './caching-lesson-example.module.css'
 
 const nodes = [
