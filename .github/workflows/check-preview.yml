@@ -37,8 +37,16 @@ jobs:
               }
               const count = n => page.getByText('len(stk) = ' + n, { exact: true })
               const pop = page.getByRole('button', { name: /^Pop (current|final) layer$/ })
+              const settle = async n => {
+                await expect(count(n)).toBeVisible()
+                await expect.poll(async () => {
+                  const progress = await page.locator('#welcome').locator('..').evaluate(el => Number(el.style.getPropertyValue('--stack-progress')))
+                  return Math.abs(progress - (4 - n))
+                }).toBeLessThan(.02)
+              }
               await expect(count(4)).toBeVisible({ timeout: 60000 })
               await pop.click()
+              await settle(3)
               const tree = page.getByRole('button', { name: 'Advance tree' })
               const pose = () => tree.locator('[data-tree-node]').evaluateAll(nodes => nodes.map(node => node.getAttribute('transform')))
               await expect(tree).toBeVisible()
@@ -46,6 +54,7 @@ jobs:
               await tree.click()
               await expect.poll(pose).not.toEqual(before)
               await pop.click()
+              await settle(2)
               const algorithm = page.getByRole('combobox', { name: 'Pathfinding algorithm' })
               for (const [value, label] of [['bfs', 'BFS'], ['dfs', 'DFS'], ['a-star', 'A*']]) {
                 await algorithm.selectOption(value)
@@ -53,10 +62,11 @@ jobs:
                 await expect(page.getByText(/Found a path through/)).toBeVisible({ timeout: 10000 })
               }
               await pop.click()
+              await settle(1)
               await page.getByRole('button', { name: 'C. 12' }).click()
               await expect(page.getByText(/^Correct\./)).toBeVisible()
               await pop.click()
-              await expect(count(0)).toBeVisible()
+              await settle(0)
               await page.getByRole('button', { name: 'Push previous layer back' }).click()
               await expect(count(1)).toBeVisible()
               console.log('Public build verified for tree, all three grid algorithms, practice and both stack controls.')
