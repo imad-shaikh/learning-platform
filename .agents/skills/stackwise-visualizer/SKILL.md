@@ -9,7 +9,7 @@ Follow [AGENTS.md](../../../AGENTS.md). Start with the existing engine contract 
 
 ## Audit first
 
-- Follow [the existing-example audit matrix](../../../docs/content-quality.md). Test existing rendered operations and educational examples before adding new visualizers. Compare the display, inspector and challenge outcomes with independently verified engine results; observe learner confusion during the usability pilot.
+- Follow [the existing-example audit matrix](../../../docs/learning/quality.md). Test existing rendered operations and educational examples before adding new visualizers. Compare the display, inspector and challenge outcomes with independently verified engine results; observe learner confusion during the usability pilot.
 - Load only the relevant workspace, engine contract and tests. Keep the approved shared header and existing capabilities. Escalate complex interactions; do not generate extra visualizers merely to match a lesson count.
 
 ## Reuse the closest surface
@@ -29,13 +29,13 @@ Follow [AGENTS.md](../../../AGENTS.md). Start with the existing engine contract 
 ## Verify rendered behavior
 
 - Use `tests/visualizer-layout.spec.ts` for layout bounds and `tests/avl-visualizer.spec.ts` for individual rotations and reduced motion. Check normal and edge states, active, paused, and completed operations, and challenges where applicable.
-- Inspect desktop and narrow mobile renders in light and dark modes. Check actual clipping and overflow during operations, including with shared navigation open and closed. Use the engine's real frames for animation checks.
+- Inspect desktop and narrow mobile renders, including both reading themes on lesson embeds. Check actual clipping and overflow during operations, including with shared navigation open and closed. Use the engine's real frames for animation checks.
 - Verify keyboard focus and operation of controls, labels and live feedback, and reduced motion. Review affected visual differences against the static export before updating baselines.
 
 For the homepage, exercise taps and trusted vertical drags starting on controls, the grid and quiz. Check rapid reversals, limits and swipe interruptions against the final position and counter. Profile geometry reads and frame work on the same viewport before and after a change. Verify Safari toolbar changes and perceived smoothness separately on a phone.
 
 Report the tested interactions and representative rendered states, including limits of any checks.
 
-Use Caching V8 as the request-workstation reference. Keep the actor topology stable per mode and Normal as the default playback speed. Place model qualifications in accessible information disclosures. For routine generation, supply the accepted reference, engine contract, one expected trace, and the target responsive states. Compare captured active, paused and completed renders before accepting visual baselines.
+Use [released Caching V8](../../../docs/learning/caching-reference.md) as a request-workstation reference, not a mandatory layout for every domain. Keep visualization primary and nodes stable; show correct actor topology, direction, stages and acknowledgments. Keep orthogonal configuration choices independent when semantics allow. Align metric labels/values and form fields. Where animated, use Slow/Normal/Fast with Normal default; speed affects presentation only. Compare exact completed workloads with other conditions fixed, without mutating active state; hide stale results. Keep essential outcomes, stage feedback and warnings visible. Put supplementary assumptions in accessible info disclosures; remove filler, repeated explanations and text explaining obvious controls. Supply routine authors the accepted reference, engine contract, expected trace and target responsive states; inspect active, paused and completed renders before updating baselines.
 
 - Use a standard counterclockwise SVG arrow for Reset and retain the text label. Information tooltips open on hover or focus. Clicking pins or unpins them. An outside click or Escape dismisses them without moving focus.
