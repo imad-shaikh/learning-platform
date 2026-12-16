@@ -404,7 +404,7 @@
   .controls { gap: 7px; margin-top: 30px; }
   .controlGroup button { min-height: 44px; padding: 7px 8px; font-size: 12px; }
   .scrollHint { font-size: 11px; white-space: nowrap; }
-  html:has(.shell[data-stack-scroll='mobile']) { scroll-snap-type: y mandatory; }
+  html:has(.snapTrack:not([data-moving])) { scroll-snap-type: y mandatory; }
   .shell[data-stack-scroll='mobile'] {
     --stack-travel: calc(4 * clamp(156px, 28svh, 232px));
     --stack-layer-offset: clamp(3px, calc(2svh - 7px), 7px);
@@ -440,8 +440,8 @@
   .shell[data-stack-scroll='mobile'] .controls { margin-top: var(--stack-control-gap); }
   .shell[data-stack-scroll='mobile'] .layer { --drift-x: 0%; --drift-z: 0deg; }
 
-  /* A drag started on a demo must not pop its card. Keep native pinch zoom. */
-  .shell[data-stack-scroll='mobile'] :is(.interactive, .treeShowcase, .action, .controlGroup) { touch-action: pinch-zoom; }
+  /* Native panning cancels the click on a drag and keeps pinch zoom available. */
+  .shell[data-stack-scroll='mobile'] :is(.interactive, .treeShowcase, .action, .controlGroup) { touch-action: manipulation; }
 }
 
 @media (max-width: 360px) {

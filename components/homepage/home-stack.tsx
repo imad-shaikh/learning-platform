@@ -75,7 +75,9 @@ export function HomeStack() {
   const pushButton = useRef<HTMLButtonElement>(null)
   const currentLayer = useRef(0)
   const previousMode = useRef(mode)
-  const mobileMove = useRef<{ schedule: () => void; cancel: () => void } | null>(null)
+  const mobileMove = useRef<((offset: number) => void) | null>(null)
+  const [requested, setRequested] = useState<number | null>(null)
+  const destination = mode === 'mobile' ? requested ?? active : active
 
   useEffect(() => {
     const narrow = window.matchMedia('(max-width: 760px)')
@@ -142,6 +144,8 @@ export function HomeStack() {
 
     let frame = 0
     let range = getRange()
+    let pending: number | null = null
+    let lastFrame = 0
     const focusedLayer = Array.from(element.children).findIndex(card => card.contains(document.activeElement))
 
     if (mode === 'mobile' && (focusedLayer >= 0 || currentLayer.current > 0)) {
@@ -149,10 +153,25 @@ export function HomeStack() {
       window.scrollTo({ top: range * restored / stackSize, behavior: 'instant' })
     }
 
-    function update() {
+    function update(time = performance.now()) {
       frame = 0
-      if (track && !track.offsetHeight) return
-      const progress = clamp(window.scrollY / range * stackSize)
+      if (!range) return
+      let position = window.scrollY
+      if (pending !== null) {
+        // Integrate button travel in the same frame as the transforms. Retarget
+        // from the current position without resetting an easing timeline.
+        const target = range * pending / stackSize
+        const delta = target - position
+        const elapsed = Math.min(50, Math.max(0, time - lastFrame))
+        lastFrame = time
+        const step = Math.sign(delta) * Math.max(1, Math.abs(delta) * (1 - Math.exp(-elapsed / 80)))
+        const done = Math.abs(delta) <= Math.abs(step)
+        position = done ? target : position + step
+        window.scrollTo({ top: position, behavior: 'instant' })
+        if (done) cancelMobileMove()
+        else schedule()
+      }
+      const progress = clamp(position / range * stackSize)
       element.style.setProperty('--stack-progress', String(progress))
       const next = Math.round(progress)
 
@@ -172,13 +191,34 @@ export function HomeStack() {
       if (!frame) frame = requestAnimationFrame(update)
     }
 
-    function onScroll() {
-      schedule()
-      if (track) mobileMove.current?.schedule()
+    function cancelMobileMove() {
+      if (pending === null) return
+      pending = null
+      track?.removeAttribute('data-moving')
+      setRequested(null)
     }
 
-    function cancelMobileMove() {
-      mobileMove.current?.cancel()
+    function requestMove(offset: number) {
+      const from = pending ?? Math.round(clamp(window.scrollY / range * stackSize))
+      const next = clamp(from + offset)
+      if (next === from) return
+      if (pending === null) {
+        // Native snapping resumes on arrival or as soon as a swipe takes over.
+        track?.setAttribute('data-moving', '')
+        lastFrame = performance.now()
+      }
+      pending = next
+      setRequested(next)
+      schedule()
+    }
+
+    function cancelScrollKey(event: KeyboardEvent) {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(event.key)) cancelMobileMove()
+    }
+
+    function restore() {
+      cancelMobileMove()
+      resize()
     }
 
     function resize() {
@@ -186,22 +226,34 @@ export function HomeStack() {
       schedule()
     }
 
+    const observer = track ? new ResizeObserver(resize) : null
     update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', resize)
-    window.visualViewport?.addEventListener('resize', resize)
+    window.addEventListener('scroll', schedule, { passive: true })
     if (track) {
-      window.addEventListener('touchstart', cancelMobileMove, { passive: true })
+      mobileMove.current = requestMove
+      observer?.observe(track)
+      window.addEventListener('pageshow', restore)
+      document.addEventListener('visibilitychange', restore)
+      window.addEventListener('touchmove', cancelMobileMove, { passive: true })
+      window.addEventListener('keydown', cancelScrollKey)
       window.addEventListener('wheel', cancelMobileMove, { passive: true })
+    } else {
+      window.addEventListener('resize', resize)
+      window.visualViewport?.addEventListener('resize', resize)
     }
     return () => {
       cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', resize)
       window.visualViewport?.removeEventListener('resize', resize)
       if (track) {
         cancelMobileMove()
-        window.removeEventListener('touchstart', cancelMobileMove)
+        mobileMove.current = null
+        observer?.disconnect()
+        window.removeEventListener('pageshow', restore)
+        document.removeEventListener('visibilitychange', restore)
+        window.removeEventListener('keydown', cancelScrollKey)
+        window.removeEventListener('touchmove', cancelMobileMove)
         window.removeEventListener('wheel', cancelMobileMove)
       }
       element.style.removeProperty('--stack-progress')
@@ -209,36 +261,12 @@ export function HomeStack() {
   }, [mode])
 
   function move(offset: number) {
-    const destination = clamp(active + offset)
-    if (destination !== active) {
-      const track = snapTrack.current
-      const target = () => (track?.offsetHeight || scrollRange()) * destination / stackSize
-      if (track) {
-        mobileMove.current?.cancel()
-        let timer: number
-        const cancel = () => {
-          window.clearTimeout(timer)
-          mobileMove.current = null
-        }
-        const schedule = () => {
-          if (Math.abs(window.scrollY - target()) <= 1) {
-            cancel()
-            return
-          }
-          window.clearTimeout(timer)
-          timer = window.setTimeout(() => {
-            cancel()
-            // An interrupted native smooth scroll can stop a few pixels short of its snap point.
-            if (Math.abs(window.scrollY - target()) > 1) {
-              window.scrollTo({ top: target(), behavior: 'instant' })
-            }
-          }, 160)
-        }
-        mobileMove.current = { schedule, cancel }
-        schedule()
-      }
-      window.scrollTo({ top: target(), behavior: 'smooth' })
+    if (mode === 'mobile') {
+      mobileMove.current?.(offset)
+      return
     }
+    const next = clamp(active + offset)
+    if (next !== active) window.scrollTo({ top: scrollRange() * next / stackSize, behavior: 'smooth' })
   }
 
   return (
@@ -317,10 +345,10 @@ export function HomeStack() {
                 ? <><b>↑</b> Pop · ↓ Push</>
                 : <><b>↓</b> Pop · ↑ Push</>}</p>
               <div className={styles.controlGroup}>
-                <button ref={pushButton} type="button" className={styles.secondary} aria-label="Push previous layer back" aria-disabled={active === 0} onClick={() => move(-1)}>
+                <button ref={pushButton} type="button" className={styles.secondary} aria-label="Push previous layer back" aria-disabled={destination === 0} onClick={() => move(-1)}>
                   stk.push() {mode === 'mobile' ? '↓' : '↑'}
                 </button>
-                <button ref={popButton} type="button" className={styles.secondary} aria-label={active === 3 ? 'Pop final layer' : 'Pop current layer'} aria-disabled={active === stackSize} onClick={() => move(1)}>
+                <button ref={popButton} type="button" className={styles.secondary} aria-label={destination === 3 ? 'Pop final layer' : 'Pop current layer'} aria-disabled={destination === stackSize} onClick={() => move(1)}>
                   stk.pop() {mode === 'mobile' ? '↑' : '↓'}
                 </button>
               </div>
