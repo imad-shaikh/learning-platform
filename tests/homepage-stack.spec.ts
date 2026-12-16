@@ -6,8 +6,8 @@ const counter = (page: Page, count: number) => page.getByText(`len(stk) = ${coun
 const emptyAnnouncement = (page: Page) => page.getByRole('status').filter({ hasText: /^Stack empty$/ })
 const pop = (page: Page) => page.getByRole('button', { name: /^Pop (current|final) layer$/ })
 const push = (page: Page) => page.getByRole('button', { name: 'Push previous layer back' })
-const progress = (page: Page) => page.locator('#welcome').locator('..').evaluate(el =>
-  Number(el.style.getPropertyValue('--stack-progress')))
+const progress = (page: Page) => page.evaluate(() =>
+  scrollY * 4 / (document.documentElement.scrollHeight - innerHeight))
 
 async function openStack(page: Page, width = 1280, height = 900) {
   await page.setViewportSize({ width, height })
@@ -214,6 +214,27 @@ for (const [width, height] of [[320, 480], [375, 568], [375, 667], [390, 700], [
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   })
 }
+
+test('mobile cards follow the scroll position through departure and return', async ({ page }) => {
+  await openStack(page, 390, 844)
+  const layers = page.locator('#welcome').locator('..')
+  const native = await page.evaluate(() => CSS.supports('animation-timeline: scroll(root block)') &&
+    CSS.supports('animation-range: -75% 25%'))
+  const first = page.locator('#welcome')
+  const start = (await first.boundingBox())!
+  for (const index of [1, 2, 3, 4, 0]) {
+    await scrollToLayer(page, index)
+    if (index > 0) await expect(first).toHaveCSS('opacity', '0')
+    if (index < 4) {
+      const card = page.getByRole('article')
+      await expect(card).toHaveCSS('opacity', '1')
+      await expect.poll(async () => Math.abs((await card.boundingBox())!.y - start.y)).toBeLessThan(1)
+    }
+    const value = await layers.evaluate(el => el.style.getPropertyValue('--stack-progress'))
+    if (native) expect(value).toBe('')
+    else expect(Number(value)).toBeCloseTo(index, 1)
+  }
+})
 
 test('mobile buttons and native scrolling resolve to the same boundaries', async ({ page }) => {
   await openStack(page, 390, 700)
