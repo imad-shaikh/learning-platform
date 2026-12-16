@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { InlineQuiz } from '@/components/inline-quiz'
+import { InlineQuiz } from '@/features/assessment/inline-quiz'
 import { ModuleContentNavigator } from '@/components/module-content-navigator'
 import { LearningHeader } from '@/components/module-context-nav'
 import type { VisualizerData } from '@/lib/modules'

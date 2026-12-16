@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { cachingQuestions as questions } from '@/content/questions/caching'
-import { emptyProgress, questionProgress, recordQuestionResult } from '@/lib/progress'
-import { advanceQuizSession, beginIncorrectReview, selectQuizAnswer, startQuizSession, submitQuizAnswer } from '@/lib/quiz-session'
+import { emptyProgress, questionProgress, recordQuestionResult } from '@/features/assessment/progress'
+import { advanceQuizSession, beginIncorrectReview, selectQuizAnswer, startQuizSession, submitQuizAnswer } from '@/features/assessment/quiz-session'
 
 const first = questions[0]
 const second = questions[1]

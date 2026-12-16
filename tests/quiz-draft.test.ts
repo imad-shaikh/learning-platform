@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { binarySearchTreeQuestions } from '@/content/questions/binary-search-trees'
 import { questionsForLesson, binarySearchTreeModule } from '@/lib/modules'
 import { cachingQuestions as questions } from '@/content/questions/caching'
-import { emptyProgress, recordQuestionResult } from '@/lib/progress'
-import { beginIncorrectReview, selectQuizAnswer, startQuizSession, submitQuizAnswer } from '@/lib/quiz-session'
-import { loadQuizDraft, quizDraftKey, restoreMatchingSelection, saveQuizDraft } from '@/lib/quiz-draft'
+import { emptyProgress, recordQuestionResult } from '@/features/assessment/progress'
+import { beginIncorrectReview, selectQuizAnswer, startQuizSession, submitQuizAnswer } from '@/features/assessment/quiz-session'
+import { loadQuizDraft, quizDraftKey, restoreMatchingSelection, saveQuizDraft } from '@/features/assessment/quiz-draft'
 
 const first = questions[0]
 const second = questions[1]

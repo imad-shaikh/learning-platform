@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { Assessment } from '@/components/assessment'
+import { Assessment } from '@/features/assessment/assessment'
 import type { ReviewQuestion } from '@/content/questions/types'
-import { useQuizSession } from '@/lib/use-quiz-session'
+import { useQuizSession } from '@/features/assessment/use-quiz-session'
 import styles from './assessment.module.css'
 
 export function InlineQuiz({ moduleId, practiceHref, questions, lessonId, surface, anchorId }: {

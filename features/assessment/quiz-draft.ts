@@ -1,6 +1,6 @@
 import type { ReviewQuestion } from '@/content/questions/types'
-import { isQuestionAttempted, type ModuleProgress } from '@/lib/progress'
-import { advanceQuizSession, startQuizSession, type QuizSession } from '@/lib/quiz-session'
+import { isQuestionAttempted, type ModuleProgress } from '@/features/assessment/progress'
+import { advanceQuizSession, startQuizSession, type QuizSession } from '@/features/assessment/quiz-session'
 
 type DraftStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 type Questions = readonly ReviewQuestion[]

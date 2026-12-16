@@ -1,11 +1,11 @@
 'use client'
 
-import { browserProgressStorage } from '@/lib/progress-storage'
+import { browserProgressStorage } from '@/features/assessment/progress-storage'
 import { useEffect, useState } from 'react'
 import { gradeAnswer, type ReviewQuestion } from '@/content/questions/types'
-import { allQuestionsAttempted, emptyProgress, loadModuleProgress, moduleProgressKey, questionProgress, saveModuleProgress } from '@/lib/progress'
-import { advanceQuizSession, beginIncorrectReview, selectQuizAnswer, startQuizSession, submitQuizAnswer, type QuizSession } from '@/lib/quiz-session'
-import { browserQuizDraftStorage, loadQuizDraft, restoreMatchingSelection, saveQuizDraft } from '@/lib/quiz-draft'
+import { allQuestionsAttempted, emptyProgress, loadModuleProgress, moduleProgressKey, questionProgress, saveModuleProgress } from '@/features/assessment/progress'
+import { advanceQuizSession, beginIncorrectReview, selectQuizAnswer, startQuizSession, submitQuizAnswer, type QuizSession } from '@/features/assessment/quiz-session'
+import { browserQuizDraftStorage, loadQuizDraft, restoreMatchingSelection, saveQuizDraft } from '@/features/assessment/quiz-draft'
 
 /**
  * Shared client controller for full-bank and lesson-specific quiz views.

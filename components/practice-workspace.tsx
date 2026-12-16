@@ -1,13 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { Assessment } from '@/components/assessment'
+import { Assessment } from '@/features/assessment/assessment'
 import { ModuleContentNavigator } from '@/components/module-content-navigator'
 import { LearningHeader } from '@/components/module-context-nav'
 import { PracticeReference, type PracticeReferences } from '@/components/practice-reference'
 import type { ReviewQuestion } from '@/content/questions/types'
 import type { LearningModuleSummary } from '@/lib/modules'
-import { useQuizSession } from '@/lib/use-quiz-session'
+import { useQuizSession } from '@/features/assessment/use-quiz-session'
 import styles from './practice-workspace.module.css'
 
 export function PracticeWorkspace({ module, navigatorModules, questions, references }: {

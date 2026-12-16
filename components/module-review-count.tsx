@@ -1,8 +1,8 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { loadModuleProgress, questionProgress } from '@/lib/progress'
-import { browserProgressStorage, subscribeBrowserProgress } from '@/lib/progress-storage'
+import { loadModuleProgress, questionProgress } from '@/features/assessment/progress'
+import { browserProgressStorage, subscribeBrowserProgress } from '@/features/assessment/progress-storage'
 
 export function ModuleReviewCount({ moduleId, questionIds }: {
   moduleId: string

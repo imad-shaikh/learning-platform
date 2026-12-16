@@ -1,10 +1,10 @@
 'use client'
 
-import { browserProgressStorage } from '@/lib/progress-storage'
+import { browserProgressStorage } from '@/features/assessment/progress-storage'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, ChevronDown } from '@/components/control-icons'
-import { loadModuleProgress, questionProgress, type ModuleProgress } from '@/lib/progress'
+import { loadModuleProgress, questionProgress, type ModuleProgress } from '@/features/assessment/progress'
 import type { LearningModuleSummary } from '@/lib/modules'
 import { topics, topicLabel } from '@/lib/topics'
 import styles from './practice-library.module.css'

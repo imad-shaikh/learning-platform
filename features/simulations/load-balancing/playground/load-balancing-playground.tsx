@@ -1,6 +1,6 @@
 'use client'
 
-import { browserProgressStorage } from '@/lib/progress-storage'
+import { browserProgressStorage } from '@/features/assessment/progress-storage'
 import { useEffect, useMemo, useState } from 'react'
 import { SimulationFlow, SimulationMetrics, SimulationStage } from '@/components/simulation-stage'
 import stageStyles from '../../../../components/simulation-stage.module.css'
@@ -15,7 +15,7 @@ import {
   type SimulationConfig,
   type SimulationState,
 } from '@/features/simulations/load-balancing/engine/simulation'
-import { emptyProgress, loadProgress, saveProgress } from '@/lib/progress'
+import { emptyProgress, loadProgress, saveProgress } from '@/features/assessment/progress'
 
 const SIMULATION_STEP_MS = 100
 
