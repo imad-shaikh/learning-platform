@@ -8,7 +8,7 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 130
+    timeout-minutes: 66
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -30,17 +30,15 @@ jobs:
           ln -s "$GITHUB_WORKSPACE/out" "$RUNNER_TEMP/stkwise-preview/learning-platform"
           python3 -m http.server 3000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/stkwise-preview" &
           BASE_URL=http://127.0.0.1:3000/learning-platform/ pnpm exec playwright test tests/visual.spec.ts --project=chromium --grep 'homepage' --update-snapshots
-          ssh-keyscan -T 12 -t ed25519 localhost.run > "$RUNNER_TEMP/stkwise-known-hosts"
-          ssh-keygen -lf "$RUNNER_TEMP/stkwise-known-hosts" | grep -F 'SHA256:pG6qrBxubYfWa1Zadu/V0NUgjEDiBds/7e2xzte/QNM'
-          ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
-            -o UserKnownHostsFile="$RUNNER_TEMP/stkwise-known-hosts" -R 80:127.0.0.1:3000 nokey@localhost.run > "$RUNNER_TEMP/stkwise-tunnel.log" 2>&1 &
+          ssh-keyscan -T 12 -p 443 -t rsa free.pinggy.io > "$RUNNER_TEMP/stkwise-known-hosts"
+          ssh-keygen -lf "$RUNNER_TEMP/stkwise-known-hosts" | grep -F 'SHA256:nFd5rfJMGuZXvfeRzJ/BtT3TfksAxTWMajcrHRcI7AM'
+          ssh -T -p 443 -o BatchMode=yes -o StrictHostKeyChecking=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
+            -o UserKnownHostsFile="$RUNNER_TEMP/stkwise-known-hosts" -R 0:127.0.0.1:3000 qr@free.pinggy.io > "$RUNNER_TEMP/stkwise-tunnel.log" 2>&1 &
           tunnel_pid=$!
           trap 'kill "$tunnel_pid" 2>/dev/null || true' EXIT
-          script=$(find out/_next/static/chunks -maxdepth 1 -type f -name '*.js' | sort | head -n 1)
           for iteration in $(seq 1 25); do
-            origin=$(grep -Eo 'https://[a-z0-9-]+(\.[a-z0-9-]+)*\.(lhr\.life|lhr\.rocks)' "$RUNNER_TEMP/stkwise-tunnel.log" | head -n1 || true)
-            if [ -n "$origin" ] && curl --fail --silent --max-time 15 "$origin/learning-platform/" | cmp -s - out/index.html &&
-              curl --fail --silent --max-time 20 "$origin/learning-platform/${script#out/}" | cmp -s - "$script"; then
+            origin=$(grep -Eo 'https://[a-z0-9-]+(\.[a-z0-9-]+)*\.(pinggy\.link|pinggy\.io)' "$RUNNER_TEMP/stkwise-tunnel.log" | head -n1 || true)
+            if [ -n "$origin" ] && curl --fail --silent --max-time 10 "$origin/learning-platform/" | cmp -s - out/index.html; then
               echo "Verified mobile preview $origin/learning-platform/"
               echo "[Open Safari preview]($origin/learning-platform/)" >> "$GITHUB_STEP_SUMMARY"
               echo "$origin/learning-platform/" > preview-url.txt
@@ -58,4 +56,10 @@ jobs:
             git push origin HEAD:codex/mobile-home-stack-preview
           fi
           test -s preview-url.txt
-          sleep 7200
+          if BASE_URL="$(cat preview-url.txt)" pnpm exec playwright test tests/homepage-stack.spec.ts --project=chromium --grep 'showcase animates the same nodes' --timeout=90000; then
+            cp preview-url.txt preview-interactive.txt
+            git add preview-interactive.txt
+            git commit -m 'Confirm public preview runs the animated tree'
+            git push origin HEAD:codex/mobile-home-stack-preview
+          fi
+          wait "$tunnel_pid"
