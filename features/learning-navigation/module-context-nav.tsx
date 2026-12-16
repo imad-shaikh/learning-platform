@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { SiteHeader } from '@/components/site-header'
+import { SiteHeader } from '@/shared/site/site-header'
 import { ModuleReviewCount } from '@/features/learning-navigation/module-review-count'
 import type { LearningModuleSummary } from '@/content/modules'
 import { getTopic, learnTopicHref } from '@/content/topics'

@@ -80,7 +80,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Verify deployed public website
-        run: pnpm run test:smoke:release tests/publication.spec.ts tests/homepage-stack.spec.ts tests/frontend-foundation.spec.ts
+        run: pnpm run test:smoke:release tests/browser/publication.spec.ts tests/browser/homepage-stack.spec.ts tests/browser/frontend-foundation.spec.ts
         env:
           BASE_URL: https://imad-shaikh.github.io/learning-platform/
 

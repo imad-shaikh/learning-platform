@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { binarySearchTreeQuestions } from '../content/questions/binary-search-trees'
-import { cachingQuestions } from '../content/questions/caching'
+import { binarySearchTreeQuestions } from '../../content/questions/binary-search-trees'
+import { cachingQuestions } from '../../content/questions/caching'
 
 const canonicalCachingSection = /\/learn\/019\/#cache-aside-reads$/
 

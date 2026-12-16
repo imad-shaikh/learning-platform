@@ -1,7 +1,7 @@
 'use client'
 
 import { useId } from 'react'
-import { LessonAnimation } from '../../../../components/lesson-animation'
+import { LessonAnimation } from '../../../../shared/ui/lesson-animation'
 import { avlBalanceFactor, createAvl, insertAvl, type AvlNode } from '@/features/simulations/binary-search-trees/engine/avl'
 import styles from './avl-rotation-example.module.css'
 

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { sitePath } from '@/lib/site'
+import { sitePath } from '@/shared/site/site'
 
 export const dynamic = 'force-static'
 

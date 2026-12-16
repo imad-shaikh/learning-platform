@@ -61,7 +61,7 @@ jobs:
           BASE_URL: http://127.0.0.1:3000/learning-platform/
 
       - name: Verify homepage and reading themes across browsers
-        run: pnpm run test:smoke:release tests/homepage-stack.spec.ts tests/frontend-foundation.spec.ts
+        run: pnpm run test:smoke:release tests/browser/homepage-stack.spec.ts tests/browser/frontend-foundation.spec.ts
         env:
           BASE_URL: http://127.0.0.1:3000/learning-platform/
 

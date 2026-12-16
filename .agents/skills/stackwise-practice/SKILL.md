@@ -32,8 +32,8 @@ Practice consolidation is next, not a finalized visual reference. Audit Caching 
 
 ## Verify the learner's path
 
-- Review each answer and explanation against its inputs. Use `tests/questions.test.ts` for grading checks and `tests/progress.test.ts` for persisted state behavior.
-- In the browser, check correct and incorrect feedback, completion, a refresh, and any link to the relevant lesson or experiment. The BST and AVL flows in `tests/smoke.spec.ts` show how to seed prior progress.
+- Review each answer and explanation against its inputs. Use `tests/unit/questions.test.ts` for grading checks and `tests/unit/progress.test.ts` for persisted state behavior.
+- In the browser, check correct and incorrect feedback, completion, a refresh, and any link to the relevant lesson or experiment. The BST and AVL flows in `tests/browser/smoke.spec.ts` show how to seed prior progress.
 - Verify responsive reading and keyboard focus when the quiz surface changes. Check the static export and every consumer of a changed shared assessment: Learn, Playground, and Practice.
 
 Report the question IDs added or changed, how answers were checked, and what was verified for returning learners.

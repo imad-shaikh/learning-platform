@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { showcasePose, showcaseTrees } from '../components/homepage/tree-showcase-frames'
-import type { BstNode } from '../features/simulations/binary-search-trees/engine/tree'
+import { showcasePose, showcaseTrees } from '../../features/home/tree-showcase-frames'
+import type { BstNode } from '../../features/simulations/binary-search-trees/engine/tree'
 
 function inorder(root: BstNode | null): BstNode[] {
   return root ? [...inorder(root.left), root, ...inorder(root.right)] : []

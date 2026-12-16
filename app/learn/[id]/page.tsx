@@ -1,4 +1,4 @@
-import { assetPath } from '@/lib/asset-path'
+import { assetPath } from '@/shared/site/asset-path'
 import type { Metadata } from 'next'
 import type { ComponentProps } from 'react'
 import { notFound } from 'next/navigation'
@@ -9,12 +9,12 @@ import { CachingEvictionSteps, CachingLessonIllustration, CachingSimulatorPrevie
 import { LessonNeighbors, LessonPosition, LessonRails, LessonTopicBreadcrumb, LessonTopicContext } from '@/features/learn/lesson-navigator'
 import styles from '@/features/learn/learn-layout.module.css'
 import { LearningHeader } from '@/features/learning-navigation/module-context-nav'
-import { SiteHeader } from '@/components/site-header'
+import { SiteHeader } from '@/shared/site/site-header'
 import { getArticleHeadings, splitArticleReferences } from '@/content/lessons'
 import { questionsForLesson, summarizeModule } from '@/content/modules'
 import { publicCatalog } from '@/content/catalog'
 import { getTopic } from '@/content/topics'
-import { sitePath } from '@/lib/site'
+import { sitePath } from '@/shared/site/site'
 
 const checkHeading = { id: 'check-your-understanding', title: 'Check your understanding', level: 2 } as const
 

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { brand, type BrandSection } from '@/lib/brand'
+import { brand, type BrandSection } from '@/shared/site/brand'
 
 export function PrimaryNavigation({
   className,

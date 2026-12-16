@@ -4,7 +4,7 @@ import { PracticeModulePage } from '@/features/practice/practice-module-page'
 import { practiceReferences } from '@/features/practice/practice-references.server'
 import { CachingFormulas } from '@/features/simulations/caching/lesson/caching-formulas'
 import { publicCatalog } from '@/content/catalog'
-import { sitePath } from '@/lib/site'
+import { sitePath } from '@/shared/site/site'
 
 export function generateStaticParams() {
   return publicCatalog.navigators.map((module) => ({ moduleId: module.id }))

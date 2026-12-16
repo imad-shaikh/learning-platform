@@ -3,10 +3,10 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { LearnLibrary } from '@/features/learn/learn-library'
 import styles from '@/features/learn/learn-layout.module.css'
-import { SiteHeader } from '@/components/site-header'
+import { SiteHeader } from '@/shared/site/site-header'
 import { publicCatalog } from '@/content/catalog'
 import { getTopic } from '@/content/topics'
-import { sitePath } from '@/lib/site'
+import { sitePath } from '@/shared/site/site'
 
 export function generateStaticParams() {
   return publicCatalog.topicSlugs.map((slug) => ({ slug }))

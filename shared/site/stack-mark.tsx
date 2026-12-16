@@ -1,4 +1,4 @@
-import { brand } from '@/lib/brand'
+import { brand } from '@/shared/site/brand'
 
 export function StackMark() {
   return (

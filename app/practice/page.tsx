@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import { SiteHeader } from '@/components/site-header'
+import { SiteHeader } from '@/shared/site/site-header'
 import { PracticeLibrary } from '@/features/practice/practice-library'
 import { publicCatalog } from '@/content/catalog'
-import { sitePath } from '@/lib/site'
+import { sitePath } from '@/shared/site/site'
 
 export const metadata: Metadata = {
   title: 'Practice',

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { ArrowUpRight } from '@/components/control-icons'
+import { ArrowUpRight } from '@/shared/ui/control-icons'
 import type { LearningModuleLink } from '@/content/modules'
 import { getTopic } from '@/content/topics'
 import styles from './visualizer-library.module.css'

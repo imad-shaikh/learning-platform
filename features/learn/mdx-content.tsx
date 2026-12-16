@@ -1,6 +1,6 @@
-import { assetPath } from '@/lib/asset-path'
+import { assetPath } from '@/shared/site/asset-path'
 import { getArticleHeadings, slugifyHeading } from '@/content/lessons'
-import { sitePath } from '@/lib/site'
+import { sitePath } from '@/shared/site/site'
 import { LessonActivity, LessonSolution, LessonWorkedExample } from './lesson-insets'
 import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import { MDXRemote } from 'next-mdx-remote/rsc'

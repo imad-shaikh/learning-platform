@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { LoadBalancingPlayground } from '@/features/simulations/load-balancing/playground/load-balancing-playground'
 import { visualizerData } from '@/content/modules'
 import { publicCatalog } from '@/content/catalog'
-import { sitePath } from '@/lib/site'
+import { sitePath } from '@/shared/site/site'
 
 const module = publicCatalog.module('load-balancing')
 
