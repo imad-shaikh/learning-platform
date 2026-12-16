@@ -13,7 +13,7 @@ import {
   recordQuestionResult,
   saveModuleProgress,
   saveProgress,
-} from '@/lib/progress'
+} from '@/features/assessment/progress'
 
 const storage = () => {
   const values = new Map<string, string>()

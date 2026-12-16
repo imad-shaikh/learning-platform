@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { emptyProgress, loadModuleProgress, moduleProgressKey, recordQuestionResult, saveModuleProgress } from '@/lib/progress'
-import { createResilientProgressStorage } from '@/lib/progress-storage'
+import { emptyProgress, loadModuleProgress, moduleProgressKey, recordQuestionResult, saveModuleProgress } from '@/features/assessment/progress'
+import { createResilientProgressStorage } from '@/features/assessment/progress-storage'
 
 describe('resilient browser progress storage', () => {
   it('preserves successive answers if storage access is denied', () => {

@@ -1,6 +1,6 @@
 'use client'
 
-import { browserProgressStorage } from '@/lib/progress-storage'
+import { browserProgressStorage } from '@/features/assessment/progress-storage'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BstTreeDiagram } from '@/features/simulations/binary-search-trees/playground/bst-tree-diagram'
 import { SimulationStage } from '@/components/simulation-stage'
@@ -22,7 +22,7 @@ import {
   type BstOperationPlan,
   type BstTree,
 } from '@/features/simulations/binary-search-trees/engine/tree'
-import { loadModuleProgress, saveModuleProgress } from '@/lib/progress'
+import { loadModuleProgress, saveModuleProgress } from '@/features/assessment/progress'
 
 const presets = {
   empty: { label: 'Empty tree', values: [] },

@@ -3,7 +3,7 @@
 import { createElement, useId, useState } from 'react'
 import { cachePolicies, type CacheMetrics, type CachePolicy, type CacheState } from '../engine/cache'
 import { cachingLruExample as worked, traceCache as trace } from './lesson-trace'
-import { InlineQuestion } from '@/components/inline-question'
+import { InlineQuestion } from '@/features/assessment/inline-question'
 import { CachingReadPath } from './caching-read-path'
 import styles from './caching-lesson-example.module.css'
 

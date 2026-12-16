@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { discoverArticleSources } from '@/content/manifest'
 import { gradeAnswer } from '@/content/questions/types'
 import { getModuleByArticleId } from '@/lib/modules'
-import { allQuestionsAttempted, emptyProgress, moduleIsComplete, recordQuestionResult } from '@/lib/progress'
+import { allQuestionsAttempted, emptyProgress, moduleIsComplete, recordQuestionResult } from '@/features/assessment/progress'
 
 describe('additive content workflow', () => {
   it('discovers a new article fixture and reuses module question/progress primitives', () => {

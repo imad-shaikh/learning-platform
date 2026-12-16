@@ -1,5 +1,5 @@
 import { gradeAnswer, type ReviewQuestion } from '@/content/questions/types'
-import { incorrectQuestionIds, isQuestionAttempted, recordQuestionResult, type ModuleProgress } from '@/lib/progress'
+import { incorrectQuestionIds, isQuestionAttempted, recordQuestionResult, type ModuleProgress } from '@/features/assessment/progress'
 
 export interface QuizSession {
   progress: ModuleProgress

@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { QuizAnswers } from '@/components/quiz-answers'
+import { QuizAnswers } from '@/features/assessment/quiz-answers'
 import type { ReviewQuestion } from '@/content/questions/types'
-import type { useQuizSession } from '@/lib/use-quiz-session'
+import type { useQuizSession } from '@/features/assessment/use-quiz-session'
 import styles from './assessment.module.css'
 
 export function Assessment({
