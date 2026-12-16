@@ -1,0 +1,39 @@
+1:"$Sreact.fragment"
+2:"/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/32h_uaqdhon6u.js"
+3:I[81536,["$2"],"default"]
+4:I[26118,["$2"],"default"]
+f:"/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/2wo5nzhsi7a7b.js"
+10:I[83205,["$2","$f"],""]
+11:I[46857,["$2","$f"],"LearnLibrary"]
+18:"ViewportBoundary"
+19:I[54985,["$2"],"$18"]
+1a:"MetadataBoundary"
+1b:I[54985,["$2"],"$1a"]
+1c:"$Sreact.suspense"
+1d:I[3219,["$2"],"IconMark"]
+:HL["/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/2k6zzatkk6v0e.css","style"]
+6:X
+9:X
+9:C
+e:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"page-shell US_o2a_shell","children":[["$","header",null,{"className":"site-header","children":[["$","$L10",null,{"prefetch":false,"href":"/","className":"brand-lockup","aria-label":"stkwise home","children":[["$","svg",null,{"viewBox":"0 0 36 32","strokeWidth":"1.7","fill":"var(--mark-fill, var(--background))","aria-hidden":"true","children":["$","use",null,{"href":"/imad-shaikh/learning-platform/codex-mobile-home-export/icon.svg#stack-mark"}]}],["$","span",null,{"children":["stk",["$","span",null,{"className":"brand-wordmark-accent","children":"wise"}]]}]]}],["$","nav",null,{"className":"site-nav","aria-label":"Primary navigation","children":[["$","$L10","/learn",{"href":"/learn","prefetch":false,"className":"nav-link","aria-current":"location","children":"Learn"}],["$","$L10","/playground",{"href":"/playground","prefetch":false,"className":"nav-link","children":"Playground"}],["$","$L10","/practice",{"href":"/practice","prefetch":false,"className":"nav-link","children":"Practice"}]]}],"$undefined"]}],["$","main",null,{"children":["$","$L11",null,{"articles":[{"id":"019","title":"Caching","description":"How applications reuse data, reduce repeated work, and manage the tradeoff between speed and freshness.","tags":["Caching","System Design","Beginner"],"topics":["systems"]}],"curriculum":[{"slug":"systems","lessonIds":["019"]}],"topic":{"slug":"systems","label":"Systems","description":"Tradeoffs across services, data, scaling, and reliability.","introduction":"Build intuition for how services cooperate, where systems bottleneck, and how designs behave under change.","concepts":["capacity","data boundaries","failure modes"],"startingArticleId":"020"},"children":["$","section",null,{"className":"topic-modules","aria-labelledby":"topic-modules-heading","children":["$L12","$L13"]}]}]}]]}],["$L14","$L15"],"$L16"]}],"p":"$@17","v":null,"s":"$6"}}]]
+c:[["children",{"s":{"n":"slug","t":"d","k":"systems","s":[]},"h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@d","v":"$9","s":"$6"},"c":"$Qe"}]]
+a:[["children",{"s":"topic","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$9","s":"$6"},"c":"$Qc"}]]
+7:[["children",{"s":"learn","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@8","v":"$9","s":"$6"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/2k6zzatkk6v0e.css","precedence":"next"}],["$","script","script-0",{"src":"/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/32h_uaqdhon6u.js","async":true}]],["$","html",null,{"lang":"en","data-reading-theme":"dark","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"\n(() => {\n  let theme = 'dark';\n  try {\n    for (const key of [\"stackwise-reading-theme\",\"stackwise-theme\",\"signal-forge-theme\"]) {\n      const value = localStorage.getItem(key);\n      if (value === 'light' || value === 'dark') {\n        theme = value;\n        break;\n      }\n    }\n  } catch {}\n  document.documentElement.dataset.readingTheme = theme;\n})();\n"}}]}],["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]}]]}]]}],"p":"$@5","v":null,"s":"$6"},"c":"$Q7"},"h":{"r":["$","$1","h",{"children":[null,["$","$L19",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1c",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Systems · stkwise"}],["$","meta","1",{"name":"description","content":"Build intuition for how services cooperate, where systems bottleneck, and how designs behave under change."}],["$","meta","2",{"name":"application-name","content":"stkwise"}],["$","link","3",{"rel":"canonical","href":"https://imad-shaikh.github.io/imad-shaikh/learning-platform/codex-mobile-home-export/learn/topic/systems/"}],["$","link","4",{"rel":"icon","href":"/imad-shaikh/learning-platform/codex-mobile-home-export/icon.svg"}],["$","$L1d","5",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1e","v":null,"s":"$6"}},"u":"$@1f","b":"2iyAGugdiR2vIpQ-KTQgL"}
+20:I[54985,["$2"],"OutletBoundary"]
+:HL["/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/1s64lf6ktougr.css","style"]
+12:["$","div",null,{"className":"section-heading-row","children":["$","h2",null,{"id":"topic-modules-heading","children":"Explore further"}]}]
+13:["$","div",null,{"className":"module-card-list","children":[["$","article","caching",{"className":"module-card","children":[["$","div",null,{"children":[["$","h3",null,{"children":"Caching"}],["$","p",null,{"children":"See how cache hits, misses, capacity, and least-recently-used eviction change a read path."}]]}],["$","div",null,{"className":"module-links","children":[["$","$L10",null,{"href":"/playground/caching","className":"text-link","children":"Open the cache simulator"}],["$","$L10",null,{"href":"/practice/caching","className":"text-link","children":"Review the questions"}]]}]]}]]}]
+14:["$","link","0",{"rel":"stylesheet","href":"/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/1s64lf6ktougr.css","precedence":"next"}]
+15:["$","script","script-0",{"src":"/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/2wo5nzhsi7a7b.js","async":true}]
+16:["$","$L20",null,{"children":["$","$1c",null,{"name":"Next.MetadataOutlet","children":"$@21"}]}]
+6:300
+21:null
+1f:true
+6:C
+d:"$undefined"
+b:"$undefined"
+8:"$undefined"
+5:"$undefined"
+1e:"$undefined"
+17:"$undefined"

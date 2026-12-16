@@ -1,0 +1,42 @@
+1:"$Sreact.fragment"
+2:"/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/32h_uaqdhon6u.js"
+3:I[81536,["$2"],"default"]
+4:I[26118,["$2"],"default"]
+b:"/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/06764_o7vklyl.js"
+c:I[83205,["$2","$b"],""]
+1b:"ViewportBoundary"
+1c:I[54985,["$2"],"$1b"]
+1d:"MetadataBoundary"
+1e:I[54985,["$2"],"$1d"]
+1f:"$Sreact.suspense"
+20:I[3219,["$2"],"IconMark"]
+:HL["/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/2k6zzatkk6v0e.css","style"]
+6:X
+9:X
+9:C
+a:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"page-shell","children":[["$","header",null,{"className":"site-header","children":[["$","$Lc",null,{"prefetch":false,"href":"/","className":"brand-lockup","aria-label":"stkwise home","children":[["$","svg",null,{"viewBox":"0 0 36 32","strokeWidth":"1.7","fill":"var(--mark-fill, var(--background))","aria-hidden":"true","children":["$","use",null,{"href":"/imad-shaikh/learning-platform/codex-mobile-home-export/icon.svg#stack-mark"}]}],["$","span",null,{"children":["stk",["$","span",null,{"className":"brand-wordmark-accent","children":"wise"}]]}]]}],["$","nav",null,{"className":"site-nav","aria-label":"Primary navigation","children":[["$","$Lc","/learn",{"href":"/learn","prefetch":false,"className":"nav-link","children":"Learn"}],["$","$Lc","/playground",{"href":"/playground","prefetch":false,"className":"nav-link","aria-current":"page","children":"Playground"}],["$","$Lc","/practice",{"href":"/practice","prefetch":false,"className":"nav-link","children":"Practice"}]]}],"$undefined"]}],["$","main",null,{"className":"learning-library","children":[["$","section",null,{"className":"page-intro library-intro","children":[["$","h1",null,{"children":"Explore systems in motion."}],["$","p",null,{"className":"page-intro-copy","children":"Run small, deterministic experiments to build intuition about the tradeoffs inside real systems."}]]}],["$","section",null,{"className":"library-list","aria-labelledby":"visualizer-list-title","children":[["$","div",null,{"className":"section-heading-row","children":[["$","h2",null,{"id":"visualizer-list-title","children":"Available visualizers"}],["$","span",null,{"className":"muted-label","children":[1," ready to explore"]}]]}],["$","div",null,{"className":"C5f56a_grid","children":[["$","article","caching",{"className":"C5f56a_tile","children":[["$","$Lc",null,{"className":"C5f56a_open","href":"/playground/caching","prefetch":false,"aria-label":"Open visualizer: Caching","children":[["$","div",null,{"className":"C5f56a_preview","children":["$","svg",null,{"viewBox":"0 0 480 210","aria-hidden":"true","children":["$Ld","$Le","$Lf","$L10","$L11","$L12","$L13","$L14"]}]}],"$L15"]}],"$L16"]}]]}]]}]]}]]}],["$L17","$L18"],"$L19"]}],"p":"$@1a","v":null,"s":"$6"}}]]
+7:[["children",{"s":"playground","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@8","v":"$9","s":"$6"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/2k6zzatkk6v0e.css","precedence":"next"}],["$","script","script-0",{"src":"/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/32h_uaqdhon6u.js","async":true}]],["$","html",null,{"lang":"en","data-reading-theme":"dark","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"\n(() => {\n  let theme = 'dark';\n  try {\n    for (const key of [\"stackwise-reading-theme\",\"stackwise-theme\",\"signal-forge-theme\"]) {\n      const value = localStorage.getItem(key);\n      if (value === 'light' || value === 'dark') {\n        theme = value;\n        break;\n      }\n    }\n  } catch {}\n  document.documentElement.dataset.readingTheme = theme;\n})();\n"}}]}],["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]}]]}]]}],"p":"$@5","v":null,"s":"$6"},"c":"$Q7"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1c",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L1e",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1f",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Playground · stkwise"}],["$","meta","1",{"name":"description","content":"Run small, deterministic experiments to build intuition about real systems."}],["$","meta","2",{"name":"application-name","content":"stkwise"}],["$","link","3",{"rel":"canonical","href":"https://imad-shaikh.github.io/imad-shaikh/learning-platform/codex-mobile-home-export/playground/"}],["$","link","4",{"rel":"icon","href":"/imad-shaikh/learning-platform/codex-mobile-home-export/icon.svg"}],["$","$L20","5",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@21","v":null,"s":"$6"}},"u":"$@22","b":"2iyAGugdiR2vIpQ-KTQgL"}
+23:I[54985,["$2"],"OutletBoundary"]
+:HL["/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/3qqt-toc9zg2b.css","style"]
+d:["$","path",null,{"className":"C5f56a_flow","d":"M139 105h40m122 0h40m-169-6 7 6-7 6m162-12 7 6-7 6"}]
+e:["$","rect",null,{"x":"35","y":"74","width":"104","height":"62","rx":"4"}]
+f:["$","rect",null,{"className":"C5f56a_accentBox","x":"179","y":"60","width":"122","height":"90","rx":"4"}]
+10:["$","rect",null,{"x":"341","y":"74","width":"104","height":"62","rx":"4"}]
+11:["$","text",null,{"x":"87","y":"106","children":"Client"}]
+12:["$","text",null,{"className":"C5f56a_accentText","x":"240","y":"96","children":"Cache"}]
+13:["$","text",null,{"className":"C5f56a_mutedText","x":"240","y":"119","children":"LRU"}]
+14:["$","text",null,{"x":"393","y":"106","children":"DB"}]
+15:["$","div",null,{"className":"C5f56a_description","children":[["$","p",null,{"className":"C5f56a_topic","children":"Systems"}],["$","h3",null,{"children":["Caching"," ",["$","svg",null,{"className":"control-icon","width":".85em","height":".85em","viewBox":"0 0 16 16","fill":"none","stroke":"currentColor","strokeWidth":"1.5","strokeLinecap":"round","strokeLinejoin":"round","aria-hidden":"true","children":["$","path",null,{"d":"M4 12 12 4M6 4h6v6"}]}]]}],["$","p",null,{"children":"See how cache hits, misses, capacity, and least-recently-used eviction change a read path."}]]}]
+16:["$","$Lc",null,{"href":"/learn/019","prefetch":false,"className":"text-link C5f56a_lesson","aria-label":"Read lesson: Caching","children":"Read lesson"}]
+17:["$","link","0",{"rel":"stylesheet","href":"/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/3qqt-toc9zg2b.css","precedence":"next"}]
+18:["$","script","script-0",{"src":"/imad-shaikh/learning-platform/codex-mobile-home-export/_next/static/chunks/06764_o7vklyl.js","async":true}]
+19:["$","$L23",null,{"children":["$","$1f",null,{"name":"Next.MetadataOutlet","children":"$@24"}]}]
+6:300
+24:null
+22:true
+6:C
+8:"$undefined"
+5:"$undefined"
+21:"$undefined"
+1a:"$undefined"

@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://imad-shaikh.github.io/imad-shaikh/learning-platform/codex-mobile-home-export/sitemap.xml
