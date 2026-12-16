@@ -17,7 +17,7 @@ export function StackQuestion() {
   const result = answer ? gradeAnswer(question, answer) : undefined
 
   return (
-    <div className={styles.object}>
+    <div className={`${styles.object} ${styles.interactive}`}>
       <p className={styles.question} id="homepage-stack-question">What is returned by <code>stk.pop()</code>?</p>
       <pre className={styles.code}><code>{'stk = [3, 7, 9]\nstk.append(12)\nstk.pop()'}</code></pre>
       <div className={styles.choices} role="group" aria-labelledby="homepage-stack-question">

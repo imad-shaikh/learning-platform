@@ -89,8 +89,17 @@
 }
 
 @media (max-width: 760px) {
-  .grid { max-width: 340px; padding: 9px; gap: 3px; }
+  .grid { max-width: 300px; padding: 5px; gap: 2px; }
   .cell { font-size: 10px; }
-  .output { font-size: 10px; }
-  .actions :is(button, select) { height: 34px; font-size: 12px; }
+  .output { min-height: 2lh; margin-top: 6px; font: 12px/1.4 var(--font-technical); }
+  .actions { margin-top: 7px; }
+  .actions :is(button, select) { height: 44px; font-size: 13px; }
+  .actions select { width: 60px; font-size: 16px; }
+  .actions button.primary { width: 80px; }
+  .controlGroup:last-child button:first-child { width: 65px; }
+  .controlGroup:last-child button:last-child { width: 45px; }
+}
+
+@media (max-width: 760px) and (max-height: 740px) {
+  .grid { max-width: 270px; }
 }

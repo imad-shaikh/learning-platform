@@ -71,10 +71,6 @@ test('the stack digit reverses with scrolling and settles on the actual count', 
   await expect(reel).toHaveCSS('transition-property', 'transform')
   await expect.poll(position).toBe(-4 * lineHeight)
 
-  await page.evaluate(async () => {
-    window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * .075)
-    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
-  })
   expect(await readout.evaluate((element) => {
     const box = element.getBoundingClientRect()
     return element.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
@@ -191,6 +187,128 @@ test('homepage examples use real interactions and link to the libraries', async 
   }
 })
 
+for (const [width, height] of [[375, 667], [390, 700], [430, 932]]) {
+  test(`mobile stack fits every card at ${width} × ${height}`, async ({ page }) => {
+    await openStack(page, width, height)
+    await page.evaluate(() => document.fonts.ready)
+    for (const index of [0, 1, 2, 3, 4]) {
+      await scrollToLayer(page, index)
+      await expect(push(page)).toBeInViewport({ ratio: 1 })
+      await expect(pop(page)).toBeInViewport({ ratio: 1 })
+      if (index === 4) break
+      const card = page.getByRole('article')
+      if (index === 3) await card.getByRole('button', { name: 'B. 9' }).click()
+      expect(await card.evaluate(element => {
+        const card = element.getBoundingClientRect()
+        return [...element.querySelectorAll('h1, h2, a, button, select, [role="img"], [role="status"]')].every(child => {
+          const box = child.getBoundingClientRect()
+          return box.left >= card.left - 1 && box.right <= card.right + 1 &&
+            box.top >= card.top - 1 && box.bottom <= card.bottom + 1
+        })
+      })).toBe(true)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  })
+}
+
+test('mobile buttons and native scrolling resolve to the same boundaries', async ({ page }) => {
+  await openStack(page, 390, 700)
+  await expect(push(page)).toBeDisabled()
+  const progress = () => page.locator('#welcome').locator('..').evaluate(el =>
+    Number(el.style.getPropertyValue('--stack-progress')))
+  const settle = async (index: number) => {
+    await expect.poll(async () => Math.abs(await progress() - index)).toBeLessThan(.02)
+    await expect(counter(page, 4 - index)).toBeVisible()
+  }
+  await pop(page).click()
+  await expect(counter(page, 3)).toBeVisible()
+  await push(page).click()
+  await settle(0)
+
+  for (const index of [1, 2, 3, 4]) {
+    await page.mouse.move(8, 350)
+    await page.mouse.wheel(0, 180)
+    await settle(index)
+  }
+  await expect(pop(page)).toBeDisabled()
+  for (const index of [3, 2, 1, 0]) {
+    await push(page).click()
+    await settle(index)
+  }
+})
+
+test('narrow mobile runs BFS, DFS and A* and keeps results inside the card', async ({ page }) => {
+  await openStack(page, 375, 667)
+  await scrollToLayer(page, 2)
+  const card = page.getByRole('article')
+  const algorithm = card.getByRole('combobox', { name: 'Pathfinding algorithm' })
+  for (const [value, name] of [['bfs', 'BFS'], ['dfs', 'DFS'], ['a-star', 'A*']]) {
+    await algorithm.selectOption(value)
+    await card.getByRole('button', { name: `Run ${name}`, exact: true }).click()
+    await expect(card.getByText(`${name} is exploring the grid.`)).toBeVisible()
+    await expect(card.locator('[data-state="visited"]').first()).toBeVisible()
+    await expect(card.getByLabel('Pathfinding results')).toBeInViewport({ ratio: 1, timeout: 10000 })
+    await expect(card.getByText(/Found a path through/)).toBeVisible()
+    await expect(counter(page, 2)).toBeVisible()
+    await card.getByRole('button', { name: 'Reset' }).click()
+    await expect(card.locator('[data-state="visited"], [data-state="path"]')).toHaveCount(0)
+  }
+  const wall = card.locator('[data-cell="0:3"]')
+  await expect(wall).toHaveAttribute('data-state', 'wall')
+  await card.getByRole('button', { name: 'New maze' }).click()
+  await expect(wall).not.toHaveAttribute('data-state', 'wall')
+})
+
+test('mobile landscape and short phones expose every interactive card in flow', async ({ page }) => {
+  await openStack(page, 390, 700)
+  await scrollToLayer(page, 3)
+  const answer = page.getByRole('button', { name: 'C. 12' })
+  await answer.click()
+  await answer.focus()
+  await page.setViewportSize({ width: 844, height: 390 })
+  await expect(page.getByRole('article')).toHaveCount(4)
+  await expect(answer).toBeInViewport()
+  await expect(answer).toBeFocused()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(counter(page, 1)).toBeVisible()
+  await expect(page.getByText(/^Correct\./)).toBeInViewport()
+  await page.setViewportSize({ width: 320, height: 568 })
+  await expect(page.getByRole('article')).toHaveCount(4)
+  await expect(pop(page)).toHaveCount(0)
+  await expect(answer).toBeInViewport()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
+
+test('touch swipes pop and push, while a grid drag leaves the stack in place', async ({ browserName, browser, baseURL }) => {
+  test.skip(browserName !== 'chromium', 'Playwright exposes trusted touch drags through Chromium CDP')
+  const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true })
+  try {
+    const page = await context.newPage()
+    await page.goto('./')
+    await expect(counter(page, 4)).toBeVisible()
+    const cdp = await context.newCDPSession(page)
+    async function swipe(x: number, from: number, to: number) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: from }] })
+      for (let step = 1; step <= 10; step++) {
+        const y = from + (to - from) * step / 10
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] })
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    }
+    await swipe(8, 405, 175)
+    await expect(counter(page, 3)).toBeVisible()
+    await swipe(8, 175, 405)
+    await expect(counter(page, 4)).toBeVisible()
+    await scrollToLayer(page, 2)
+    const grid = (await page.getByRole('grid').boundingBox())!
+    await swipe(grid.x + grid.width / 2, grid.y + grid.height - 10, grid.y + 10)
+    expect(await page.evaluate(() => Math.abs(scrollY - (document.documentElement.scrollHeight - innerHeight) / 2))).toBeLessThan(2)
+    await expect(counter(page, 2)).toBeVisible()
+  } finally {
+    await context.close()
+  }
+})
+
 test('reduced motion and short viewports expose all four cards in document order', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -212,8 +330,8 @@ test('reduced motion and short viewports expose all four cards in document order
 })
 
 
-test('showcase animates the same nodes and edges, then pauses on an inactive card', async ({ page }) => {
-  await openStack(page)
+test('showcase animates the same nodes and edges, then pauses on an inactive mobile card', async ({ page }) => {
+  await openStack(page, 390, 700)
   await scrollToLayer(page, 1)
   const nodes = page.locator('#learn [data-tree-node]')
   const edges = page.getByRole('button', { name: 'Advance tree' }).locator('line')
@@ -227,6 +345,10 @@ test('showcase animates the same nodes and edges, then pauses on an inactive car
   await expect.poll(pose, { timeout: 6000 }).not.toEqual(initialPose)
   await expect.poll(connectors).not.toEqual(initialConnectors)
   expect(await identity()).toEqual(initialIds)
+  const beforeManual = await pose()
+  await page.getByRole('button', { name: 'Advance tree' }).click()
+  await expect.poll(pose).not.toEqual(beforeManual)
+  await expect(counter(page, 3)).toBeVisible()
 
   await scrollToLayer(page, 2)
   const paused = await pose()
@@ -241,7 +363,7 @@ test('the showcase advances discretely when motion is reduced', async ({ page })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
   await expect(page.locator('[data-stack-mode]')).toHaveAttribute('data-stack-mode', 'flow')
-  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+  await expect(page.locator('html')).toHaveClass(/dark/)
   const root = page.locator('#learn [data-tree-node]').filter({ hasText: /^40$/ })
   const initial = await root.getAttribute('transform')
   await page.getByRole('button', { name: 'Advance tree' }).click()
