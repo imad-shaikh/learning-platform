@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { getArticle, getArticleHeadings } from '@/lib/content'
-import { learningModules } from '@/lib/modules'
+import { getArticle, getArticleHeadings } from '@/content/lessons'
+import { learningModules } from '@/content/modules'
 import { cachingQuestions } from '@/content/questions/caching'
 import { binarySearchTreeQuestions } from '@/content/questions/binary-search-trees'
 import { loadBalancingQuestions } from '@/content/questions/load-balancing'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { getArticle, getArticleHeadings, getArticleSection } from '@/lib/content'
-import { learningModules, questionsForLesson } from '@/lib/modules'
-import { resolveQuestionReference } from '@/lib/question-references'
+import { getArticle, getArticleHeadings, getArticleSection } from '@/content/lessons'
+import { learningModules, questionsForLesson } from '@/content/modules'
+import { resolveQuestionReference } from '@/features/practice/question-references'
 
 describe('lesson section extraction', () => {
   it('keeps duplicate heading IDs aligned with the article navigation', () => {

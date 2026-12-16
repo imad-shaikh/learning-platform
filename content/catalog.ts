@@ -1,9 +1,9 @@
 import { lessonFormulas } from '@/content/formulas'
 import { articleSources } from '@/content/manifest'
 import { approvedLessons, type LessonApproval } from '@/content/publication'
-import { getArticles, getCurriculum, getTopicArticles, type ArticleCard } from '@/lib/content'
-import { learningModules, summarizeModule } from '@/lib/modules'
-import type { TopicSlug } from '@/lib/topics'
+import { getArticles, getCurriculum, getTopicArticles, type ArticleCard } from '@/content/lessons'
+import { learningModules, summarizeModule } from '@/content/modules'
+import type { TopicSlug } from '@/content/topics'
 
 export function approvedArticleIds(
   sources: readonly { id: string; revision: string }[],

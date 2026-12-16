@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { InlineQuiz } from '@/features/assessment/inline-quiz'
-import { ModuleContentNavigator } from '@/components/module-content-navigator'
-import { LearningHeader } from '@/components/module-context-nav'
-import type { VisualizerData } from '@/lib/modules'
+import { ModuleContentNavigator } from '@/features/learning-navigation/module-content-navigator'
+import { LearningHeader } from '@/features/learning-navigation/module-context-nav'
+import type { VisualizerData } from '@/content/modules'
 
 export function VisualizerWorkspace({ title, module, navigatorModules, questionsByLesson, lessonId = module.articleId, children }: VisualizerData & {
   title: string

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { PracticeModulePage } from '@/components/practice-module-page'
-import { practiceReferences } from '@/components/practice-references.server'
+import { PracticeModulePage } from '@/features/practice/practice-module-page'
+import { practiceReferences } from '@/features/practice/practice-references.server'
 import { CachingFormulas } from '@/features/simulations/caching/lesson/caching-formulas'
-import { publicCatalog } from '@/lib/publication'
+import { publicCatalog } from '@/content/catalog'
 import { sitePath } from '@/lib/site'
 
 export function generateStaticParams() {

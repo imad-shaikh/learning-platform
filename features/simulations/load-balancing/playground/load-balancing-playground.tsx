@@ -2,12 +2,12 @@
 
 import { browserProgressStorage } from '@/features/assessment/progress-storage'
 import { useEffect, useMemo, useState } from 'react'
-import { SimulationFlow, SimulationMetrics, SimulationStage } from '@/components/simulation-stage'
-import stageStyles from '../../../../components/simulation-stage.module.css'
+import { SimulationFlow, SimulationMetrics, SimulationStage } from '@/features/playground/simulation-stage'
+import stageStyles from '../../../playground/simulation-stage.module.css'
 import styles from './load-balancing-playground.module.css'
-import { VisualizerWorkspace } from '@/components/visualizer-workspace'
+import { VisualizerWorkspace } from '@/features/playground/visualizer-workspace'
 import { loadBalancingChallenge } from '@/content/challenges/load-balancing'
-import type { VisualizerData } from '@/lib/modules'
+import type { VisualizerData } from '@/content/modules'
 import {
   createSimulation,
   stepSimulation,

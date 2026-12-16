@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getModuleByArticleId, getModulesForTopic, learningModules } from '@/lib/modules'
+import { getModuleByArticleId, getModulesForTopic, learningModules } from '@/content/modules'
 
 describe('learning module registry', () => {
   it('connects the load-balancing article to its reusable experiences', () => {

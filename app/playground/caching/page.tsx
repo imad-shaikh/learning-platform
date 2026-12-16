@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CachingPlayground } from '@/features/simulations/caching/playground/caching-playground'
-import { visualizerData } from '@/lib/modules'
-import { publicCatalog } from '@/lib/publication'
+import { visualizerData } from '@/content/modules'
+import { publicCatalog } from '@/content/catalog'
 import { sitePath } from '@/lib/site'
 
 const module = publicCatalog.module('caching')

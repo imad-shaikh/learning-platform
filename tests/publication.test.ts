@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { approvedLessons } from '@/content/publication'
 import { articleSources } from '@/content/manifest'
-import { approvedArticleIds, approvedFormulaLessons } from '@/lib/publication'
+import { approvedArticleIds, approvedFormulaLessons } from '@/content/catalog'
 
 describe('lesson publication', () => {
   it('requires an explicit approval with evidence for the exact source revision', () => {

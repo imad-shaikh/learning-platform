@@ -25,7 +25,7 @@ Use [released Caching](../../../docs/learning/caching-reference.md) for Learn an
 
 ## Connect the surfaces
 
-- Let `content/manifest.ts` discover the lesson. Extend the existing entry in `lib/modules.ts` for an established module. Add a single entry for a genuinely new set of linked experiences.
+- Let `content/manifest.ts` discover the lesson. Extend the existing entry in `content/modules.ts` for an established module. Add a single entry for a genuinely new set of linked experiences.
 - Keep established lesson paths, question IDs, and progress keys. Use the existing contextual navigators, Playground routes, and Practice infrastructure.
 - Surface registry limitations if an independently useful piece cannot be linked through the existing model. Keep the links limited to available experiences.
 

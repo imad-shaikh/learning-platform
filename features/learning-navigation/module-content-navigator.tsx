@@ -3,11 +3,11 @@
 import { ChevronDown } from '@/components/control-icons'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { topics } from '@/lib/topics'
+import { topics } from '@/content/topics'
 import { loadModuleProgress, questionProgress, type ModuleProgress } from '@/features/assessment/progress'
 import { browserProgressStorage, subscribeBrowserProgress } from '@/features/assessment/progress-storage'
-import type { LearningModuleLink, LearningModuleSummary } from '@/lib/modules'
-import practiceStyles from './practice-library.module.css'
+import type { LearningModuleLink, LearningModuleSummary } from '@/content/modules'
+import practiceStyles from './practice-navigation.module.css'
 
 type NavigatorKind = 'visualizer' | 'practice'
 

@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { LearnLibrary } from '@/components/learn-library'
-import styles from '@/components/learn-layout.module.css'
+import { LearnLibrary } from '@/features/learn/learn-library'
+import styles from '@/features/learn/learn-layout.module.css'
 import { SiteHeader } from '@/components/site-header'
-import { publicCatalog } from '@/lib/publication'
-import { getTopic } from '@/lib/topics'
+import { publicCatalog } from '@/content/catalog'
+import { getTopic } from '@/content/topics'
 import { sitePath } from '@/lib/site'
 
 export function generateStaticParams() {

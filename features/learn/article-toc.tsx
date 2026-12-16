@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, type KeyboardEventHandler } from 'react'
-import type { ArticleHeading } from '@/lib/content'
+import type { ArticleHeading } from '@/content/lessons'
 import styles from './learn-layout.module.css'
 
 export function ArticleToc({ headings, panelId, open, close, onKeyDown }: {

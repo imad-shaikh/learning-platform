@@ -3,9 +3,9 @@
 import Link from 'next/link'
 import { Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { TopicExplorer, rememberLearnBrowse } from '@/components/topic-explorer'
-import type { ArticleCard, getCurriculum } from '@/lib/content'
-import { getTopic, learnTopicHref, topicLabel, type Topic } from '@/lib/topics'
+import { TopicExplorer, rememberLearnBrowse } from '@/features/learn/topic-explorer'
+import type { ArticleCard, getCurriculum } from '@/content/lessons'
+import { getTopic, learnTopicHref, topicLabel, type Topic } from '@/content/topics'
 import styles from './learn-layout.module.css'
 
 function SearchLocation({ restore }: { restore: (query: string) => void }) {

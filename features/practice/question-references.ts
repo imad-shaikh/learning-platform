@@ -1,6 +1,6 @@
 import type { ReviewQuestion } from '@/content/questions/types'
-import { getArticle, getArticleSection, type Article } from '@/lib/content'
-import type { LearningModule } from '@/lib/modules'
+import { getArticle, getArticleSection, type Article } from '@/content/lessons'
+import type { LearningModule } from '@/content/modules'
 
 export interface QuestionReference {
   articleId: string

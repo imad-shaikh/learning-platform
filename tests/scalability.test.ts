@@ -4,7 +4,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { discoverArticleSources } from '@/content/manifest'
 import { gradeAnswer } from '@/content/questions/types'
-import { getModuleByArticleId } from '@/lib/modules'
+import { getModuleByArticleId } from '@/content/modules'
 import { allQuestionsAttempted, emptyProgress, moduleIsComplete, recordQuestionResult } from '@/features/assessment/progress'
 
 describe('additive content workflow', () => {

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { LoadBalancingPlayground } from '@/features/simulations/load-balancing/playground/load-balancing-playground'
-import { visualizerData } from '@/lib/modules'
-import { publicCatalog } from '@/lib/publication'
+import { visualizerData } from '@/content/modules'
+import { publicCatalog } from '@/content/catalog'
 import { sitePath } from '@/lib/site'
 
 const module = publicCatalog.module('load-balancing')
