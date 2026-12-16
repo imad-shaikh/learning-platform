@@ -142,6 +142,12 @@ export function HomeStack() {
       return
     }
 
+    // Only one path drives the card transforms. Keep the scroll handler for
+    // focus, button travel and the visible layer on every browser.
+    const nativeMotion = track && CSS.supports('animation-timeline: scroll(root block)') &&
+      CSS.supports('animation-range: -75% 25%')
+    if (nativeMotion) element.setAttribute('data-scroll-driven', '')
+
     let frame = 0
     let range = getRange()
     let pending: number | null = null
@@ -172,7 +178,7 @@ export function HomeStack() {
         else schedule()
       }
       const progress = clamp(position / range * stackSize)
-      element.style.setProperty('--stack-progress', String(progress))
+      if (!nativeMotion) element.style.setProperty('--stack-progress', String(progress))
       const next = Math.round(progress)
 
       if (next !== currentLayer.current) {
@@ -254,6 +260,7 @@ export function HomeStack() {
         window.removeEventListener('touchmove', cancelMobileMove)
         window.removeEventListener('wheel', cancelMobileMove)
       }
+      element.removeAttribute('data-scroll-driven')
       element.style.removeProperty('--stack-progress')
     }
   }, [mode])

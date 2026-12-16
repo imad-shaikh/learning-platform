@@ -440,8 +440,30 @@
   .shell[data-stack-scroll='mobile'] .controls { margin-top: var(--stack-control-gap); }
   .shell[data-stack-scroll='mobile'] .layer { --drift-x: 0%; --drift-z: 0deg; }
 
+  /* Shift one four-stop timeline per card. Three stops bring it forward,
+     then the last stop lifts it out. Swipe and button travel share this path. */
+  .layers[data-scroll-driven] .layer {
+    animation: stack-travel linear both;
+    animation-timeline: scroll(root block);
+    animation-range: calc((var(--layer-index) - 3) * 25%) calc((var(--layer-index) + 1) * 25%);
+  }
+
   /* Native panning cancels the click on a drag and keeps pinch zoom available. */
   .shell[data-stack-scroll='mobile'] :is(.interactive, .treeShowcase, .action, .controlGroup) { touch-action: manipulation; }
+}
+
+@keyframes stack-travel {
+  0% {
+    transform: translateY(calc(3 * var(--stack-layer-offset))) translateX(15px) rotateX(0deg) scale(.904);
+    opacity: 1;
+  }
+  75% { transform: translateY(0%) translateX(0px) rotateX(0deg) scale(1); }
+  /* Match the fallback fade over the last 35% of the departing card's travel. */
+  91.25% { opacity: 1; }
+  100% {
+    transform: translateY(-112%) translateX(0px) rotateX(16deg) scale(1);
+    opacity: 0;
+  }
 }
 
 @media (max-width: 360px) {
