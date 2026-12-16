@@ -3,6 +3,7 @@ const wordmark = ['stk', 'wise'] as const
 export const brand = {
   name: wordmark.join(''),
   wordmark,
+  iconPath: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/icon.svg`,
   title: 'Learn computer science by doing.',
   description: 'Learn computer science through clear explanations, interactive simulations, and hands-on practice.',
   nav: [
