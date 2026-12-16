@@ -17,6 +17,17 @@ const stackSize = layers.length
 const digits = Array.from({ length: stackSize + 1 }, (_, digit) => digit)
 const clamp = (value: number) => Math.max(0, Math.min(stackSize, value))
 const scrollRange = () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+const showDiagnostics = process.env.NEXT_PUBLIC_STACK_DIAGNOSTICS === '1'
+
+type StackMode = 'flow' | 'desktop' | 'mobile'
+
+type StackDiagnostics = {
+  layout: string
+  visual: string
+  usableHeight: number
+  reducedMotion: boolean
+  fallback: string
+}
 
 function StackLayer({ index, inactive, children }: { index: number; inactive: boolean; children: ReactNode }) {
   const id = layers[index]
@@ -52,32 +63,95 @@ function PillarCopy({
 }
 
 export function HomeStack() {
-  const [sticky, setSticky] = useState(false)
+  const [mode, setMode] = useState<StackMode>('flow')
+  const [diagnostics, setDiagnostics] = useState<StackDiagnostics | null>(null)
+  const sticky = mode !== 'flow'
   const [active, setActive] = useState(0)
   const remaining = stackSize - active
   const surface = useRef<HTMLDivElement>(null)
+  const mobileViewport = useRef<HTMLDivElement>(null)
+  const snapTrack = useRef<HTMLDivElement>(null)
   const popButton = useRef<HTMLButtonElement>(null)
   const pushButton = useRef<HTMLButtonElement>(null)
   const currentLayer = useRef(0)
+  const previousMode = useRef(mode)
+  const mobileMove = useRef<{ schedule: () => void; cancel: () => void } | null>(null)
 
   useEffect(() => {
-    const canStick = window.matchMedia('(min-width: 320px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)')
+    const narrow = window.matchMedia('(max-width: 760px)')
+    const portrait = window.matchMedia('(orientation: portrait)')
+    const desktopFit = window.matchMedia('(min-height: 760px)')
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const queries = [narrow, portrait, desktopFit, reducedMotion]
+
     function configure() {
-      setSticky(canStick.matches)
+      const fallback = reducedMotion.matches ? 'Reduced motion is enabled'
+        : narrow.matches && !portrait.matches ? 'Landscape viewport'
+        : !narrow.matches && !desktopFit.matches ? 'Desktop viewport is shorter than 760px'
+        : ''
+      setMode(fallback ? 'flow' : narrow.matches ? 'mobile' : 'desktop')
+
+      if (showDiagnostics) {
+        const visual = window.visualViewport
+        setDiagnostics({
+          layout: `${window.innerWidth} × ${window.innerHeight}`,
+          visual: visual ? `${Math.round(visual.width)} × ${Math.round(visual.height)}` : 'Unavailable',
+          usableHeight: mobileViewport.current!.offsetHeight,
+          reducedMotion: reducedMotion.matches,
+          fallback: fallback || 'None',
+        })
+      }
     }
     configure()
-    canStick.addEventListener('change', configure)
-    return () => canStick.removeEventListener('change', configure)
+    queries.forEach(query => query.addEventListener('change', configure))
+    const observer = showDiagnostics ? new ResizeObserver(configure) : null
+    if (observer) {
+      observer.observe(mobileViewport.current!)
+      window.addEventListener('resize', configure)
+      window.visualViewport?.addEventListener('resize', configure)
+    }
+    return () => {
+      observer?.disconnect()
+      if (observer) {
+        window.removeEventListener('resize', configure)
+        window.visualViewport?.removeEventListener('resize', configure)
+      }
+      queries.forEach(query => query.removeEventListener('change', configure))
+    }
   }, [])
 
   useEffect(() => {
-    if (!sticky) return
     const element = surface.current!
+    const track = mode === 'mobile' ? snapTrack.current! : null
+    const getRange = () => track?.offsetHeight || scrollRange()
+    const previous = previousMode.current
+    previousMode.current = mode
+
+    if (mode === 'flow') {
+      if (previous === 'mobile' && currentLayer.current) {
+        const card = element.children[currentLayer.current]
+        const focused = document.activeElement
+        if (focused && card?.contains(focused)) {
+          focused.scrollIntoView({ block: 'center' })
+        } else {
+          card?.scrollIntoView({ block: 'start' })
+        }
+      }
+      return
+    }
+
     let frame = 0
-    let range = scrollRange()
+    let range = getRange()
+    const focusedLayer = Array.from(element.children).findIndex(card => card.contains(document.activeElement))
+
+    if (mode === 'mobile' && (focusedLayer >= 0 || currentLayer.current > 0)) {
+      const restored = focusedLayer >= 0 ? focusedLayer : currentLayer.current
+      window.scrollTo({ top: range * restored / stackSize, behavior: 'instant' })
+    }
 
     function update() {
       frame = 0
+      if (track && !track.offsetHeight) return
       const progress = clamp(window.scrollY / range * stackSize)
       element.style.setProperty('--stack-progress', String(progress))
       const next = Math.round(progress)
@@ -98,31 +172,79 @@ export function HomeStack() {
       if (!frame) frame = requestAnimationFrame(update)
     }
 
+    function onScroll() {
+      schedule()
+      if (track) mobileMove.current?.schedule()
+    }
+
+    function cancelMobileMove() {
+      mobileMove.current?.cancel()
+    }
+
     function resize() {
-      range = scrollRange()
+      range = getRange()
       schedule()
     }
 
     update()
-    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', resize)
+    window.visualViewport?.addEventListener('resize', resize)
+    if (track) {
+      window.addEventListener('touchstart', cancelMobileMove, { passive: true })
+      window.addEventListener('wheel', cancelMobileMove, { passive: true })
+    }
     return () => {
       cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', resize)
+      window.visualViewport?.removeEventListener('resize', resize)
+      if (track) {
+        cancelMobileMove()
+        window.removeEventListener('touchstart', cancelMobileMove)
+        window.removeEventListener('wheel', cancelMobileMove)
+      }
       element.style.removeProperty('--stack-progress')
     }
-  }, [sticky])
+  }, [mode])
 
   function move(offset: number) {
     const destination = clamp(active + offset)
     if (destination !== active) {
-      window.scrollTo({ top: scrollRange() * destination / stackSize, behavior: 'smooth' })
+      const track = snapTrack.current
+      const target = () => (track?.offsetHeight || scrollRange()) * destination / stackSize
+      if (track) {
+        mobileMove.current?.cancel()
+        let timer: number
+        const cancel = () => {
+          window.clearTimeout(timer)
+          mobileMove.current = null
+        }
+        const schedule = () => {
+          window.clearTimeout(timer)
+          timer = window.setTimeout(() => {
+            cancel()
+            // An interrupted native smooth scroll can stop a few pixels short of its snap point.
+            if (Math.abs(window.scrollY - target()) > 1) {
+              window.scrollTo({ top: target(), behavior: 'instant' })
+            }
+          }, 160)
+        }
+        mobileMove.current = { schedule, cancel }
+        schedule()
+      }
+      window.scrollTo({ top: target(), behavior: 'smooth' })
     }
   }
 
   return (
-    <div className={styles.shell} id="home" data-stack-mode={sticky ? 'sticky' : 'flow'}>
+    <div className={styles.shell} id="home" data-stack-mode={sticky ? 'sticky' : 'flow'} data-stack-scroll={mode} data-stack-diagnostics={showDiagnostics || undefined}>
+      {showDiagnostics && <div ref={mobileViewport} className={styles.mobileViewport} aria-hidden="true" />}
+      {mode === 'mobile' && (
+        <div ref={snapTrack} className={styles.snapTrack} aria-hidden="true">
+          {digits.map(digit => <span key={digit} style={{ top: `${digit / stackSize * 100}%` }} />)}
+        </div>
+      )}
       <Link prefetch={false} className={styles.skip} href="/learn">Skip introduction and browse lessons</Link>
       <header className={styles.header}>
         <a className={styles.brand} href="#home" aria-label={`${brand.name} home`}><StackMark /><BrandWordmark /></a>
@@ -171,7 +293,7 @@ export function HomeStack() {
               <PillarCopy index={2} title="See the logic in action." action="Open the playground">
                 Run algorithms and simulations, change inputs, and see how different choices change the result.
               </PillarCopy>
-              <div className={styles.object}><PathfindingHeroDemo /></div>
+              <div className={`${styles.object} ${styles.interactive}`}><PathfindingHeroDemo /></div>
             </StackLayer>
             <StackLayer index={3} inactive={sticky && active !== 3}>
               <PillarCopy index={3} title="Test your understanding." action="Open practice">
@@ -187,19 +309,36 @@ export function HomeStack() {
 
           {sticky && (
             <div className={styles.controls}>
-              <p className={styles.scrollHint} aria-hidden="true"><b>↓</b> Pop · ↑ Push</p>
+              <p className={styles.scrollHint} aria-hidden="true">{mode === 'mobile'
+                ? <><b>↑</b> Pop · ↓ Push</>
+                : <><b>↓</b> Pop · ↑ Push</>}</p>
               <div className={styles.controlGroup}>
                 <button ref={pushButton} type="button" className={styles.secondary} aria-label="Push previous layer back" aria-disabled={active === 0} onClick={() => move(-1)}>
-                  stk.push() ↑
+                  stk.push() {mode === 'mobile' ? '↓' : '↑'}
                 </button>
                 <button ref={popButton} type="button" className={styles.secondary} aria-label={active === 3 ? 'Pop final layer' : 'Pop current layer'} aria-disabled={active === stackSize} onClick={() => move(1)}>
-                  stk.pop() ↓
+                  stk.pop() {mode === 'mobile' ? '↑' : '↓'}
                 </button>
               </div>
             </div>
           )}
         </div>
       </main>
+      {showDiagnostics && (
+        <details className={styles.diagnostics}>
+          <summary>Stack diagnostics · {diagnostics ? mode : 'Waiting for JavaScript'}</summary>
+          {diagnostics ? (
+            <div>
+              <div>Layout viewport {diagnostics.layout} CSS px</div>
+              <div>Visual viewport {diagnostics.visual}{diagnostics.visual !== 'Unavailable' && ' CSS px'}</div>
+              <div>Small viewport height after safe-area insets {diagnostics.usableHeight} CSS px</div>
+              <div>Reduced motion {diagnostics.reducedMotion ? 'reduce' : 'no-preference'}</div>
+              <div>Stack mode {mode}</div>
+              <div>Fallback {diagnostics.fallback}</div>
+            </div>
+          ) : <div>Fallback Document flow until homepage JavaScript starts.</div>}
+        </details>
+      )}
     </div>
   )
 }

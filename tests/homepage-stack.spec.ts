@@ -6,6 +6,8 @@ const counter = (page: Page, count: number) => page.getByText(`len(stk) = ${coun
 const emptyAnnouncement = (page: Page) => page.getByRole('status').filter({ hasText: /^Stack empty$/ })
 const pop = (page: Page) => page.getByRole('button', { name: /^Pop (current|final) layer$/ })
 const push = (page: Page) => page.getByRole('button', { name: 'Push previous layer back' })
+const progress = (page: Page) => page.locator('#welcome').locator('..').evaluate(el =>
+  Number(el.style.getPropertyValue('--stack-progress')))
 
 async function openStack(page: Page, width = 1280, height = 900) {
   await page.setViewportSize({ width, height })
@@ -71,10 +73,6 @@ test('the stack digit reverses with scrolling and settles on the actual count', 
   await expect(reel).toHaveCSS('transition-property', 'transform')
   await expect.poll(position).toBe(-4 * lineHeight)
 
-  await page.evaluate(async () => {
-    window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * .075)
-    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
-  })
   expect(await readout.evaluate((element) => {
     const box = element.getBoundingClientRect()
     return element.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
@@ -191,7 +189,156 @@ test('homepage examples use real interactions and link to the libraries', async 
   }
 })
 
-test('reduced motion and short viewports expose all four cards in document order', async ({ page }) => {
+for (const [width, height] of [[320, 480], [375, 568], [375, 667], [390, 700], [430, 932]]) {
+  test(`mobile stack fits every card at ${width} × ${height}`, async ({ page }) => {
+    await openStack(page, width, height)
+    await page.evaluate(() => document.fonts.ready)
+    const [backCard, controls] = await Promise.all([page.locator('#practice').boundingBox(), push(page).boundingBox()])
+    expect(backCard!.y + backCard!.height + 11).toBeLessThan(controls!.y)
+    for (const index of [0, 1, 2, 3, 4]) {
+      await scrollToLayer(page, index)
+      await expect(push(page)).toBeInViewport({ ratio: 1 })
+      await expect(pop(page)).toBeInViewport({ ratio: 1 })
+      if (index === 4) break
+      const card = page.getByRole('article')
+      if (index === 3) await card.getByRole('button', { name: 'B. 9' }).click()
+      expect(await card.evaluate(element => {
+        const card = element.getBoundingClientRect()
+        return [...element.querySelectorAll('h1, h2, a, button, select, [role="img"], [role="status"]')].every(child => {
+          const box = child.getBoundingClientRect()
+          return box.left >= card.left - 1 && box.right <= card.right + 1 &&
+            box.top >= card.top - 1 && box.bottom <= card.bottom + 1
+        })
+      })).toBe(true)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  })
+}
+
+test('mobile buttons and native scrolling resolve to the same boundaries', async ({ page }) => {
+  await openStack(page, 390, 700)
+  await expect(push(page)).toBeDisabled()
+  const settle = async (index: number) => {
+    await expect.poll(async () => Math.abs(await progress(page) - index)).toBeLessThan(.02)
+    await expect(counter(page, 4 - index)).toBeVisible()
+  }
+  await pop(page).click()
+  await expect(counter(page, 3)).toBeVisible()
+  await push(page).click()
+  await settle(0)
+
+  // Native snap aligns a scroll ending between cards. Buttons use the same stops.
+  await page.evaluate(() => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * .2))
+  await settle(1)
+  for (const index of [2, 3, 4]) {
+    await pop(page).click()
+    await settle(index)
+  }
+  await expect(pop(page)).toBeDisabled()
+  for (const index of [3, 2, 1, 0]) {
+    await push(page).click()
+    await settle(index)
+  }
+})
+
+test('short portrait mobile runs BFS, DFS and A* and keeps results inside the card', async ({ page }) => {
+  await openStack(page, 320, 480)
+  await scrollToLayer(page, 2)
+  const card = page.getByRole('article')
+  const algorithm = card.getByRole('combobox', { name: 'Pathfinding algorithm' })
+  for (const [value, name] of [['bfs', 'BFS'], ['dfs', 'DFS'], ['a-star', 'A*']]) {
+    await algorithm.selectOption(value)
+    await card.getByRole('button', { name: `Run ${name}`, exact: true }).click()
+    await expect(card.getByText(`${name} is exploring the grid.`)).toBeVisible()
+    await expect(card.locator('[data-state="visited"]').first()).toBeVisible()
+    await expect(card.getByLabel('Pathfinding results')).toBeInViewport({ ratio: .99, timeout: 10000 })
+    await expect(card.getByText(/Found a path through/)).toBeVisible()
+    await expect(counter(page, 2)).toBeVisible()
+    await card.getByRole('button', { name: 'Reset' }).click()
+    await expect(card.locator('[data-state="visited"], [data-state="path"]')).toHaveCount(0)
+  }
+  const wall = card.locator('[data-cell="0:3"]')
+  await expect(wall).toHaveAttribute('data-state', 'wall')
+  await card.getByRole('button', { name: 'New maze' }).click()
+  await expect(wall).not.toHaveAttribute('data-state', 'wall')
+})
+
+test('landscape uses flow and returning to short portrait restores the current card', async ({ page }) => {
+  await openStack(page, 390, 700)
+  await scrollToLayer(page, 3)
+  const answer = page.getByRole('button', { name: 'C. 12' })
+  await answer.click()
+  await answer.focus()
+  await page.setViewportSize({ width: 844, height: 390 })
+  await expect(page.getByRole('article')).toHaveCount(4)
+  await expect(answer).toBeInViewport()
+  await expect(answer).toBeFocused()
+  await page.setViewportSize({ width: 320, height: 568 })
+  await expect(counter(page, 1)).toBeVisible()
+  await expect(page.getByText(/^Correct\./)).toBeInViewport()
+  await expect(page.getByRole('article')).toHaveCount(1)
+  await expect(pop(page)).toBeInViewport({ ratio: 1 })
+  await expect(answer).toBeFocused()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
+
+test('portrait viewport changes around the old cutoff preserve the active card and controls', async ({ page }) => {
+  await openStack(page, 375, 680)
+  await scrollToLayer(page, 3)
+  const answer = page.getByRole('button', { name: 'C. 12' })
+  await answer.click()
+  await answer.focus()
+  for (const height of [600, 568, 680]) {
+    await page.setViewportSize({ width: 375, height })
+    await page.evaluate(() => window.visualViewport?.dispatchEvent(new Event('resize')))
+    await expect(counter(page, 1)).toBeVisible()
+    await expect(answer).toBeFocused()
+    await expect(page.getByText(/^Correct\./)).toBeInViewport({ ratio: 1 })
+    await expect(pop(page)).toBeInViewport({ ratio: 1 })
+    await expect(push(page)).toBeInViewport({ ratio: 1 })
+  }
+})
+
+test('touch swipes pop and push, while a grid drag leaves the stack in place', async ({ browserName, browser, baseURL }) => {
+  test.skip(browserName !== 'chromium', 'Playwright exposes trusted touch drags through Chromium CDP')
+  const context = await browser.newContext({ baseURL, viewport: { width: 375, height: 568 }, hasTouch: true, isMobile: true })
+  try {
+    const page = await context.newPage()
+    await page.goto('./')
+    await expect(counter(page, 4)).toBeVisible()
+    const cdp = await context.newCDPSession(page)
+    async function swipe(x: number, from: number, to: number) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: from }] })
+      for (let step = 1; step <= 10; step++) {
+        const y = from + (to - from) * step / 10
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] })
+      }
+      // Keep the finger down at the end of the drag to separate swipe distance from fling velocity.
+      await page.waitForTimeout(120)
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    }
+    await swipe(8, 405, 175)
+    await expect(counter(page, 3)).toBeVisible()
+    await expect.poll(async () => Math.abs(await progress(page) - 1)).toBeLessThan(.02)
+    await swipe(8, 175, 405)
+    await expect(counter(page, 4)).toBeVisible()
+    await expect.poll(() => progress(page)).toBe(0)
+    await pop(page).tap()
+    await expect(counter(page, 3)).toBeVisible()
+    await expect.poll(async () => Math.abs(await progress(page) - 1)).toBeLessThan(.02)
+    await pop(page).tap()
+    await expect(counter(page, 2)).toBeVisible()
+    await expect.poll(async () => Math.abs(await progress(page) - 2)).toBeLessThan(.02)
+    const grid = (await page.getByRole('grid').boundingBox())!
+    await swipe(grid.x + grid.width / 2, grid.y + grid.height - 10, grid.y + 10)
+    expect(await page.evaluate(() => Math.abs(scrollY - (document.documentElement.scrollHeight - innerHeight) / 2))).toBeLessThan(2)
+    await expect(counter(page, 2)).toBeVisible()
+  } finally {
+    await context.close()
+  }
+})
+
+test('reduced motion exposes all four cards even on a short portrait viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
@@ -202,7 +349,6 @@ test('reduced motion and short viewports expose all four cards in document order
   const feedback = page.getByText(/^Not quite/)
   await expect(feedback).toHaveCSS('animation-name', 'none')
   await page.setViewportSize({ width: 320, height: 600 })
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect(page.locator('[data-stack-mode="flow"]')).toBeVisible()
   const end = page.getByText('[ ]', { exact: true })
   await end.scrollIntoViewIfNeeded()
@@ -211,9 +357,30 @@ test('reduced motion and short viewports expose all four cards in document order
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
+test('preview reports viewport dimensions and the motion fallback', async ({ page }) => {
+  test.skip(process.env.NEXT_PUBLIC_STACK_DIAGNOSTICS !== '1', 'Diagnostics are enabled only in preview builds')
+  await openStack(page, 320, 480)
+  await page.getByText('Stack diagnostics · mobile').click()
+  await expect(page.getByText('Layout viewport 320 × 480 CSS px')).toBeVisible()
+  await expect(page.getByText('Small viewport height after safe-area insets 480 CSS px')).toBeVisible()
+  await expect(page.getByText('Fallback None')).toBeVisible()
+  // Browser chrome can change the visual viewport without changing the layout viewport.
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!
+    Object.defineProperty(viewport, 'height', { configurable: true, value: 450 })
+    viewport.dispatchEvent(new Event('resize'))
+  })
+  await expect(page.getByText('Visual viewport 320 × 450 CSS px')).toBeVisible()
+  await expect(page.getByText('Stack diagnostics · mobile')).toBeVisible()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.getByText('Stack diagnostics · flow')).toBeVisible()
+  await expect(page.getByText('Reduced motion reduce')).toBeVisible()
+  await expect(page.getByText('Fallback Reduced motion is enabled')).toBeVisible()
+})
 
-test('showcase animates the same nodes and edges, then pauses on an inactive card', async ({ page }) => {
-  await openStack(page)
+
+test('showcase animates the same nodes and edges, then pauses on an inactive mobile card', async ({ page }) => {
+  await openStack(page, 390, 700)
   await scrollToLayer(page, 1)
   const nodes = page.locator('#learn [data-tree-node]')
   const edges = page.getByRole('button', { name: 'Advance tree' }).locator('line')
@@ -227,6 +394,10 @@ test('showcase animates the same nodes and edges, then pauses on an inactive car
   await expect.poll(pose, { timeout: 6000 }).not.toEqual(initialPose)
   await expect.poll(connectors).not.toEqual(initialConnectors)
   expect(await identity()).toEqual(initialIds)
+  const beforeManual = await pose()
+  await page.getByRole('button', { name: 'Advance tree' }).click()
+  await expect.poll(pose).not.toEqual(beforeManual)
+  await expect(counter(page, 3)).toBeVisible()
 
   await scrollToLayer(page, 2)
   const paused = await pose()
@@ -241,7 +412,7 @@ test('the showcase advances discretely when motion is reduced', async ({ page })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
   await expect(page.locator('[data-stack-mode]')).toHaveAttribute('data-stack-mode', 'flow')
-  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+  await expect(page.locator('[data-stack-mode]')).toHaveCSS('color-scheme', 'dark')
   const root = page.locator('#learn [data-tree-node]').filter({ hasText: /^40$/ })
   const initial = await root.getAttribute('transform')
   await page.getByRole('button', { name: 'Advance tree' }).click()
