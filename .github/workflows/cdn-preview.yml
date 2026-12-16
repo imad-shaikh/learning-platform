@@ -1,0 +1,44 @@
+name: Publish the isolated compiled preview
+on:
+  push:
+    branches: [codex/mobile-home-stack-preview]
+    paths: [.github/workflows/cdn-preview.yml]
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /imad-shaikh/learning-platform/codex-mobile-home-export
+          STKWISE_INCLUDE_DRAFTS: "0"
+      - name: Publish only the approved static export on a dedicated branch
+        run: |
+          stamp=$(git rev-parse HEAD)
+          git switch --orphan codex-mobile-home-export
+          cp -R out/. .
+          rm -rf out .next node_modules
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git commit -m "Static preview built from $stamp"
+          git push origin HEAD:codex-mobile-home-export
+          url=https://raw.githack.com/imad-shaikh/learning-platform/codex-mobile-home-export/index.html
+          echo "$url"
+          curl -fSs --retry 3 --retry-delay 4 "$url" -o "$RUNNER_TEMP/stkwise-cdn.html"
+          if cmp -s "$RUNNER_TEMP/stkwise-cdn.html" index.html; then
+            echo 'CDN returned the exported homepage.'
+          else
+            python3 -c "from pathlib import Path; import os; print((Path(os.environ['RUNNER_TEMP']) / 'stkwise-cdn.html').read_text()[:1000])"
+          fi
