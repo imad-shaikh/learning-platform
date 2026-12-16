@@ -9,8 +9,12 @@ Follow [AGENTS.md](../../../AGENTS.md) and the [question-bank contribution workf
 
 ## Quality gate and compact scope
 
-- Follow [the quality gate](../../../docs/content-quality.md). Audit existing keys, distractors, explanations and references before expansion. Read only the related lesson, schema, nearest bank and targeted tests.
+- Follow [the quality gate](../../../docs/learning/quality.md). Audit existing keys, distractors, explanations and references before expansion. Read only the related lesson, schema, nearest bank and targeted tests.
 - Use the task card's objectives, conventions and verified example. Independently derive every answer; check ambiguity, actual reference anchors, and whether a learner can reason from the lesson. A lower-cost author may draft routine items; require separate verification and escalate uncertainty. No quantity quota.
+
+## Current review gate
+
+Practice consolidation is next, not a finalized visual reference. Audit Caching against the [released module](../../../docs/learning/caching-reference.md) and actual shared assessment/schema before proposing changes. Independently solve exact final wording; check every answer/distractor, assumptions, units, precision, aliases, hints and feedback. Distinguish recall, application, reasoning and transfer; map objective coverage rather than imposing a quota. Do not invent unsupported answer types or grading; propose separately and preserve existing semantics. No new bank or publication until scoped review is approved.
 
 ## Start with the learning objective
 

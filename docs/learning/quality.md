@@ -1,14 +1,29 @@
 # Content quality and authoring workflow
 
-**Decision (2026-12-12):** Pause new educational content expansion after V3. The curriculum is a backlog, not a publishing quota. First audit the existing material, validate its examples and simulations, obtain independent learner feedback, and pilot a low-context authoring workflow. No content or infrastructure change is implied by this record.
+**Current policy:** Publish only reviewed content. Caching Learn and Experiment are released; Practice and cross-subject validation remain. See [NOW](../../NOW.md) and [WORKLOG](../../WORKLOG.md).
 
 ## Public publication policy — approved lessons only
 
-User decision: the real website should contain only lessons explicitly approved by the user. The caching reference prototype is the first approved instructional design (lesson 019); implementation and release checks remain outstanding. All other 24 legacy lessons are unapproved under this new policy, regardless of earlier technical or visual approvals. Keep their source, engines, banks, IDs and history for review. Do not infer approval from a passing test, an approved layout, or a previous deployment.
+User decision: the real website should contain only lessons explicitly approved by the user. Caching (lesson 019) is released under the approved-only registry. All other 24 legacy lessons remain unapproved under this policy, regardless of earlier technical or visual approvals. Keep their source, engines, banks, IDs and history for review. Do not infer approval from a passing test, an approved layout, or a previous deployment.
 
-Implement a small, fail-closed publication registry with explicit approved lesson identity and content revision/evidence. Separate approval to implement a prototype from approval of material that materially differs from it. The production build must derive public catalog, search, topic counts/order, breadcrumbs, recommendations, sitemap and lesson exports from the approved set. Do not emit unapproved prose in public pages, static data or client payloads, including contextual reference excerpts. Prefer a neutral unavailable page or a deliberate redirect for legacy URLs rather than rendering old lessons; preserve stable IDs and saved progress without clearing storage. No deletion or history rewrite. The public GitHub repository is not private; this is a website publication gate, not a confidentiality mechanism.
+Maintain the fail-closed publication registry with explicit approved lesson identity and content revision/evidence. Separate approval to implement a prototype from approval of material that materially differs from it. The production build must derive public catalog, search, topic counts/order, breadcrumbs, recommendations, sitemap and lesson exports from the approved set. Do not emit unapproved prose in public pages, static data or client payloads, including contextual reference excerpts. Prefer a neutral unavailable page or a deliberate redirect for legacy URLs rather than rendering old lessons; preserve stable IDs and saved progress without clearing storage. No deletion or history rewrite. The public GitHub repository is not private; this is a website publication gate, not a confidentiality mechanism.
 
-For the first approved-only release, ship the verified caching reference implementation and keep unfinished linked learning modules out of public discovery until their instructional material is approved. Existing standalone simulations may be retained only where they do not expose unapproved lesson content or dead links; keep their code and independent tests regardless. Reconcile the public export, homepage, Playground and Practice links, empty topic states and cross-surface progress. Local development/test fixtures may expose drafts separately; do not publish draft routes or payloads. Test that a newly added unapproved lesson is absent by default, that old direct links cannot reveal its text, and that approval does not break route or progress compatibility. Do not use a client-only visibility filter.
+**Get the revision after review.** Use `getArticleSource(lessonId)?.revision` from [the manifest](../../content/manifest.ts). The manifest hashes the raw source and, when present, the serialized lesson formula records. A file-only SHA-256 omits those records. For a local lookup, create a temporary `tests/print-revision.test.ts`:
+
+```ts
+import { it } from 'vitest'
+import { getArticleSource } from '@/content/manifest'
+
+it('prints the reviewed lesson revision', () => {
+  const source = getArticleSource('019') // Replace with the reviewed lesson ID.
+  if (!source) throw new Error('Unknown lesson ID')
+  console.log(source.revision)
+})
+```
+
+Run `pnpm exec vitest run tests/print-revision.test.ts` and remove the temporary test. Record the exact digest and approval evidence in [the registry](../../content/publication.ts). Run `pnpm exec vitest run tests/publication.test.ts` and verify the approved export.
+
+Keep unfinished linked learning modules out of public discovery until their instructional material is approved. Existing standalone simulations may be retained only where they do not expose unapproved lesson content or dead links; keep their code and independent tests regardless. Reconcile the public export, homepage, Playground and Practice links, empty topic states and cross-surface progress. Local development/test fixtures may expose drafts separately; do not publish draft routes or payloads. Test that a newly added unapproved lesson is absent by default, that old direct links cannot reveal its text, and that approval does not break route or progress compatibility. Do not use a client-only visibility filter.
 
 ### Publication and payload checkpoint
 
@@ -32,13 +47,12 @@ Remaining scaling costs: Learn renders and serializes its search catalog. Practi
 
 ## Gates before expansion
 
-1. Finish and visually approve the V3 workspaces. Preserve the shared header, static hosting, existing content IDs and progress. Use a stable review candidate for testing; no unfinished redesign on main.
-2. Inventory all existing lessons, question banks, figures, snippets and examples from the registry and manifest. Record per-item status (unchecked, pass, needs correction, blocked), source/expected result and evidence. Begin with the four linked lessons (caching, load balancing, BST, AVL); then cover all other lessons. Check each factual claim, prerequisite, code/trace result, diagram label, source/license and reference anchor. Prioritize incorrect or misleading content, broken examples and missing teaching steps. Missing evidence is not a pass.
-3. Validate the existing three Playground modules and homepage demonstrations: deterministic replay, independent expected results, engine invariants, limits, failure states and UI agreement. See the matrix below. Check all question keys, distractors, explanations, reference alignment and saved progress. Use existing tests plus narrowly scoped missing cases; passing CI alone is not educational validation.
-4. Establish a reference lesson format from learning objectives, not from the legacy prose. Classify existing lessons as retain, revise, rewrite, consolidate or archive. Caching is the first proposed pilot; AVL is a technical reference, not a certification of instructional quality. Preserve stable routes, IDs, references, provenance and compatible progress; plan explicit migration/redirects for any approved consolidation or archive. Do not delete the catalog or mass rewrite it.
-5. Conduct an independent first-use session on the exact candidate. Ask the learner to discover a topic, read an explanation, predict and run an experiment, answer questions, request help and return to the lesson, and resume after reload. Let them explore without coaching; record where they hesitate, what they misunderstand, what they expected and whether they can explain the concept afterwards. Include a mobile pass if feasible. Avoid recording personal information; obtain consent for any recording. One friend is a qualitative pilot, not broad usability validation. Provide a reachable preview or supervised local session; localhost on the developer's device is not a public URL. Keep current production stable; user approves any public preview deployment. Classify findings as blocking, important or minor, fix blocking issues, retest affected journeys.
-6. Pilot the updated skills on one revised existing lesson and, only when the audit and learner review permit, one approved new lesson. Measure context loaded, model/effort, number of review passes, actual usage if available, and quality findings. Revise skills based on evidence; do not claim token savings before measuring. Require independent correctness review for the pilot.
-7. Resume small approved batches only after the user reviews the audit, pilot and feedback. Prefer prerequisite order and link existing material instead of duplicating it. No mass generation, no unreviewed publishing.
+The [roadmap](../../WORKLOG.md) owns milestone ordering. For each scoped reference or content change:
+
+1. Inventory affected lesson, bank, figures, examples and engine; record expected result, observed result and pass/needs-correction/blocked status. Technical approval is not instructional approval.
+2. Apply relevant skills; verify technical claims, examples, every answer, source/license, anchor and engine invariant. Use targeted checks and rendered review; CI alone is not educational validation.
+3. Obtain first-use learner feedback when feasible: discover, read, predict, experiment, answer, navigate back and resume without coaching. Record confusion and blocking issues; one friend is qualitative evidence, not broad efficacy. Use a reachable approved preview and consent for recording.
+4. Pilot compact authoring on approved drafts. Track model/effort, context, actual usage if available, corrections and review rounds. Require independent correctness review. No bulk generation or automatic publication.
 
 ## Lesson contract
 
@@ -46,7 +60,7 @@ Teach an observable skill, not a news item or personal blog narrative. Start wit
 
 ## Instructional design pilot
 
-Use backward design: define an observable outcome, design an independent transfer task that demonstrates it, then plan the explanation and guided practice. Use the [approved flexible sequence](instructional-primitives-review.md#approved-instructional-sequence): motivation → intuition → explanation → prediction → worked example → experiment where useful → independent exercise → retrieval. Check prerequisites where necessary. Gradually remove guidance; do not reveal an answer before a learner has a reasonable chance to reason. Keep a reference excerpt readable without running a client animation. Distinguish attempted/correct progress from demonstrated mastery. Spaced review and interleaving are future features, not prerequisites to publish a pilot.
+Use backward design: define an observable outcome, design an independent transfer task that demonstrates it, then plan the explanation and guided practice. Use the [approved flexible sequence](instructional-primitives.md#approved-instructional-sequence): motivation → intuition → explanation → prediction → worked example → experiment where useful → independent exercise → retrieval. Check prerequisites where necessary. Gradually remove guidance; do not reveal an answer before a learner has a reasonable chance to reason. Keep a reference excerpt readable without running a client animation. Distinguish attempted/correct progress from demonstrated mastery. Spaced review and interleaving are future features, not prerequisites to publish a pilot.
 
 ### References and design implications
 
@@ -58,9 +72,9 @@ Use backward design: define an observable outcome, design an independent transfe
 
 When motion clarifies a process, write a small sequence of purposeful scenes (initial state, action, state change, consequence). Ask for a prediction before revealing a key change, use concise captions, allow step/pause/replay/reset, offer a static text equivalent, and respect reduced motion. Reuse LessonAnimation and deterministic engine frames where suitable; keep full configurable experiments in Playground. Do not require a slide player, autoplay, animation, or narration for every lesson. Use static diagrams when clearer. No new framework or custom animation engine for the pilot.
 
-Use an original recurring scenario in related systems lessons (e.g., a small online shop whose traffic grows); state assumptions, connect prior concepts, and distinguish simplified simulation from real implementation. Avoid forcing the same story on unrelated math/algorithm topics. Use short curriculum titles and observable objectives rather than blog hooks. Difficulty and prerequisite labels may be useful; estimate duration only with reasonable evidence. Follow the [lesson authoring convention](../.agents/skills/stackwise-lesson/SKILL.md#write-and-illustrate) for internal source records and visible credit required by asset licenses.
+Use an original recurring scenario in related systems lessons (e.g., a small online shop whose traffic grows); state assumptions, connect prior concepts, and distinguish simplified simulation from real implementation. Avoid forcing the same story on unrelated math/algorithm topics. Use short curriculum titles and observable objectives rather than blog hooks. Difficulty and prerequisite labels may be useful; estimate duration only with reasonable evidence. Follow the [lesson authoring convention](../../.agents/skills/stackwise-lesson/SKILL.md#plan-and-verify-content) for internal source records and visible credit required by asset licenses.
 
-Pilot one existing caching lesson rebuilt from scratch: independently trace a novel LRU request sequence and calculate hit rate/latency; derive and verify answers before authoring. Include a worked sequence, guided prediction, a relevant experiment and an unfamiliar independent task with plausible misconceptions. Align canonical question anchors and IDs; do not change meaning of saved question IDs silently. Review actual rendered interactions and obtain first-use feedback, then retest with a different problem and, if practical, delayed recall. Compare usability and understanding qualitatively; do not infer broad efficacy from one friend. Later consider BST and linear transformations reference lessons only with approval. Track author model/effort, scoped context, usage if available and review findings; no mass generation before pilot approval.
+The [Caching reference](caching-reference.md) establishes Learn and Experiment. Practice review is next. BST and linear transformations are proposed cross-subject exemplars. Use unfamiliar transfer tasks, preserve IDs/anchors, and distinguish attempts from mastery.
 
 ## Existing example and simulation audit matrix
 
@@ -68,7 +82,7 @@ See the [linked learning experiences audit](content-audit.md) for the first-pass
 
 | Experience | Minimum evidence |
 | --- | --- |
-| Caching | Cold miss, repeated hit, LRU recency and eviction at capacity, capacity changes/reset, latency and metric calculations; distinguish TTL/invalidation in the lesson from what the simulator actually implements. |
+| Caching | All 16 strategy/policy combinations, cold miss/hit, eviction and metrics, acknowledgment order, completed workload replay, cancellation/reset, 60-operation bound and modeled limitations; TTL/invalidation are conceptual. |
 | Load balancing | Routing strategy and tie-break, fixed-clock deterministic replay, queue/capacity saturation, failure/recovery, throughput/latency and reset; compare UI counts and trace to engine. |
 | BST | Empty, duplicate, missing key, deletion leaf/one-child/two-child/root, skew, traversals, predecessor/successor/min/max, size limit and challenge feedback. Check ordering after every completed operation. |
 | AVL | LL/RR/LR/RL insertions, balanced-child deletion, cascading rebalances, cached heights and node identities, transient vs finished states, mode change, playback/cancellation; compare all completed trees against sorted unique keys and balance invariants. |

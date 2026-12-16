@@ -1,6 +1,6 @@
 # Instructional primitives and simulation performance — planning review
 
-Reviewed source at 5d71a2ece8feebc9ee22e56619a7635589e8d7ec. The shared assessment is on main. This review records approved authoring guidance alongside proposals for future instructional components and profiling. The current publication candidate is tracked in [NOW.md](../NOW.md).
+Reviewed source at 5d71a2ece8feebc9ee22e56619a7635589e8d7ec. The shared assessment is on main. This review records approved authoring guidance alongside proposals for future instructional components and profiling. The current publication candidate is tracked in [NOW.md](../../NOW.md).
 
 ## Performance findings (source inspection, not profiling)
 
@@ -15,7 +15,7 @@ After current publication/data payload measurements, run targeted production-exp
 
 ## Educational implementation checkpoint
 
-The [caching publication candidate](caching-reference-pilot.md) uses an engine-backed lesson adapter for prediction, worked examples, and a lesson-local typed transfer exercise. The shared Assessment still provides multiple-choice grading, saved progress, and retries. Sitewide authoring primitives, shared numeric and ordered grading, spaced review, and learner outcomes remain future work.
+The [caching publication candidate](caching-reference.md) uses an engine-backed lesson adapter for prediction, worked examples, and a lesson-local typed transfer exercise. The shared Assessment still provides multiple-choice grading, saved progress, and retries. Sitewide authoring primitives, shared numeric and ordered grading, spaced review, and learner outcomes remain future work.
 
 Research anchor: Dunlosky et al. (2013), https://doi.org/10.1177/1529100612453266 — practice testing and distributed practice high utility; self-explanation and elaborative interrogation moderate utility, evidence more limited. Design prompts to elicit thought/retrieval, not merely highlight text. Existing research/teaching notes remain authoritative; use direct sources as needed.
 
@@ -32,7 +32,7 @@ User endorsed this flexible learning sequence on 2026-12-13. Make it the default
 7. Independent exercise: apply the concept to an unfamiliar input with less guidance.
 8. Retrieval: reinforce the concept, provide corrective feedback, and revisit later when practical.
 
-Design the independent transfer task and solve it before drafting (backward design). Check prerequisites where necessary. Use optional hints, accessible static equivalents, misconception-specific feedback and spaced review where appropriate; omit interactions that do not improve instruction. A small mathematical example may combine several stages; a definition does not need a simulator. Do not create a separate renderer for each stage. The endorsed sequence is not approval of every proposed component design or unreviewed lesson. The [content quality guide](content-quality.md#instructional-design-pilot) owns the authoring workflow.
+Design the independent transfer task and solve it before drafting (backward design). Check prerequisites where necessary. Use optional hints, accessible static equivalents, misconception-specific feedback and spaced review where appropriate; omit interactions that do not improve instruction. A small mathematical example may combine several stages; a definition does not need a simulator. Do not create a separate renderer for each stage. The endorsed sequence is not approval of every proposed component design or unreviewed lesson. The [content quality guide](quality.md#instructional-design-pilot) owns the authoring workflow.
 
 ## Proposed minimal reusable authoring vocabulary
 

@@ -9,11 +9,13 @@ Follow [AGENTS.md](../../../AGENTS.md) and the [module contribution workflow](..
 
 ## Scope and quality gate
 
-- Read [Content quality and authoring workflow](../../../docs/content-quality.md) before authoring. Expansion is paused until the existing material audit, learner feedback and pilot are reviewed. The roadmap is not authorization to publish.
+- Read [Content quality and authoring workflow](../../../docs/learning/quality.md) before authoring. Expansion is paused until the existing material audit, learner feedback and pilot are reviewed. The roadmap is not authorization to publish.
 - Accept a compact task card (objective, prerequisites, stable IDs, example/expected result, sources, scope, tests). Load only the relevant specialist and nearest exemplar. Use a lower-cost available model at Low/Medium for routine scoped drafting; escalate uncertain reasoning and require independent correctness review. Do not delegate small tasks unnecessarily.
 - Prefer one existing lesson revision for the first pilot. Only add a new lesson after approval; not every lesson needs a complete module.
 
 ## Coordinate the approved scope
+
+Use [released Caching](../../../docs/learning/caching-reference.md) for Learn and Experiment. Practice remains under review. Validate reuse against BST and a mathematical example before expansion; do not claim the three-surface generation workflow is finalized.
 
 - Establish shared, observable learning objectives and one or two reproducible examples. Agree on terminology and assumptions across the lesson, engine, and questions.
 - Read the relevant specialist when its work begins. Use [stackwise-lesson](../stackwise-lesson/SKILL.md) for the article, [stackwise-engine](../stackwise-engine/SKILL.md) for the rules and frames, [stackwise-visualizer](../stackwise-visualizer/SKILL.md) for the interaction, and [stackwise-practice](../stackwise-practice/SKILL.md) for the bank and progress.
