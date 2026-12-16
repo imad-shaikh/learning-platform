@@ -3,7 +3,7 @@
   --stack-ink: var(--foreground);
   --stack-muted: var(--muted-foreground);
   --stack-description: #c1c5c7;
-  --stack-accent: #ffca63;
+  --stack-accent: var(--primary);
   --stack-accent-text: var(--stack-accent);
   --stack-accent-hover: #ffde94;
   --stack-highlight: var(--focus-ring);
@@ -167,7 +167,6 @@
   letter-spacing: -.1em;
 }
 
-.layer h1 em { color: var(--stack-accent-text); font-style: normal; }
 .intro { max-width: 470px; margin-top: 25px; font-size: clamp(20px, 2.6vw, 37px); line-height: 1.1; letter-spacing: -.035em; font-weight: 600; }
 .description { max-width: 440px; margin-top: 15px; color: var(--stack-description); font-size: clamp(14px, 1.55vw, 17px); }
 .kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; color: var(--stack-accent-text); font: 12px var(--font-technical); letter-spacing: .07em; }

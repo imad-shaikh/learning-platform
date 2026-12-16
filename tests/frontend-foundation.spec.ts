@@ -105,3 +105,29 @@ test('a curriculum row has one native link that works from its description and k
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(new URL(href!, page.url()).href)
 })
+
+test('navigation shares the favicon stack mark and split wordmark', async ({ page, request }) => {
+  for (const path of ['./', './learn/', './playground/', './practice/', lesson, formulas]) {
+    await page.goto(path)
+    const home = page.getByRole('link', { name: 'stkwise home' })
+    const accent = home.locator('.brand-wordmark-accent')
+    await expect(home).toHaveText('stkwise')
+    await expect(accent).toHaveText('wise')
+    await expect(accent).toHaveCSS('color', 'rgb(255, 202, 99)')
+    const mark = home.locator('svg use')
+    await expect.poll(() => mark.evaluate((element: SVGUseElement) => element.getBBox().width)).toBe(32)
+    const icon = await mark.getAttribute('href')
+    const iconUrl = new URL(icon!, page.url())
+    expect(iconUrl.origin).toBe(new URL(page.url()).origin)
+    expect(iconUrl.hash).toBe('#stack-mark')
+    const favicon = page.locator('link[rel="icon"]').first()
+    expect(new URL((await favicon.getAttribute('href'))!, page.url()).pathname).toBe(iconUrl.pathname)
+  }
+  const icon = await request.get('./icon.svg')
+  expect(icon.ok()).toBe(true)
+  expect(await icon.text()).toContain('id="stack-mark"')
+
+  await page.getByRole('button', { name: 'Toggle color theme' }).click()
+  await expect(page.getByRole('link', { name: 'stkwise home' }).locator('.brand-wordmark-accent'))
+    .toHaveCSS('color', 'rgb(129, 83, 0)')
+})

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { PathfindingHeroDemo } from '@/components/pathfinding-hero-demo'
 import { PrimaryNavigation } from '@/components/primary-navigation'
+import { BrandWordmark } from '@/components/brand-wordmark'
 import { StackMark } from '@/components/stack-mark'
 import { brand } from '@/lib/brand'
 import { StackQuestion } from './stack-examples'
@@ -124,7 +125,7 @@ export function HomeStack() {
     <div className={styles.shell} id="home" data-stack-mode={sticky ? 'sticky' : 'flow'}>
       <Link prefetch={false} className={styles.skip} href="/learn">Skip introduction and browse lessons</Link>
       <header className={styles.header}>
-        <a className={styles.brand} href="#home" aria-label={`${brand.name} home`}><StackMark />{brand.name}</a>
+        <a className={styles.brand} href="#home" aria-label={`${brand.name} home`}><StackMark /><BrandWordmark /></a>
         <PrimaryNavigation className={styles.navigation} />
       </header>
 
@@ -154,7 +155,7 @@ export function HomeStack() {
           <div className={styles.layers} ref={surface}>
             <StackLayer index={0} inactive={sticky && active !== 0}>
               <div>
-                <h1 id="welcome-title">{brand.wordmark[0]}<em>{brand.wordmark[1]}</em></h1>
+                <h1 id="welcome-title"><BrandWordmark /></h1>
                 <p className={styles.intro}>Learn the stack.</p>
                 <p className={styles.description}>From algorithms to systems, networking, and AI. Learn the ideas, run experiments, and test yourself.</p>
               </div>
