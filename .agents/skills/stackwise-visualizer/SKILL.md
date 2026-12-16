@@ -32,6 +32,8 @@ Follow [AGENTS.md](../../../AGENTS.md). Start with the existing engine contract 
 - Inspect desktop and narrow mobile renders in light and dark modes. Check actual clipping and overflow during operations, including with shared navigation open and closed. Use the engine's real frames for animation checks.
 - Verify keyboard focus and operation of controls, labels and live feedback, and reduced motion. Review affected visual differences against the static export before updating baselines.
 
+For the homepage, exercise taps and trusted vertical drags starting on controls, the grid and quiz. Check rapid reversals, limits and swipe interruptions against the final position and counter. Profile geometry reads and frame work on the same viewport before and after a change. Verify Safari toolbar changes and perceived smoothness separately on a phone.
+
 Report the tested interactions and representative rendered states, including limits of any checks.
 
 Use Caching V8 as the request-workstation reference. Keep the actor topology stable per mode and Normal as the default playback speed. Place model qualifications in accessible information disclosures. For routine generation, supply the accepted reference, engine contract, one expected trace, and the target responsive states. Compare captured active, paused and completed renders before accepting visual baselines.

@@ -34,7 +34,7 @@ Only durable decisions and their rationale belong here. Current status is in [NO
 
 ## Homepage stack
 
-The approved prototype uses a homepage-only four-layer stack with native reversible scroll and direct navigation to the three libraries. The stack ends empty. Homepage examples emphasize visual exploration and direct interaction. The linked libraries carry the instructional detail. Short viewports and reduced motion use document flow. The homepage stack was released separately from the internal-page V3 work.
+The approved prototype uses a homepage-only four-layer stack with native reversible scroll and direct navigation to the three libraries. The stack ends empty. Homepage examples emphasize visual exploration and direct interaction. The linked libraries carry the instructional detail. Portrait phones use native vertical scrolling and snap points. Keep browser panning and pinch zoom available over controls. A burst of button presses updates one bounded destination, while scroll progress determines the visible card, counter and focus. A drag supersedes the pending destination. Measure travel on track resize, outside the scroll loop. Reduced motion, narrow landscape and short desktop windows use document flow.
 
 ## Caching experiment V8
 

@@ -219,6 +219,10 @@ test('mobile buttons and native scrolling resolve to the same boundaries', async
   await openStack(page, 390, 700)
   await expect(push(page)).toBeDisabled()
   const settle = async (index: number) => {
+    // A near-zero transform can still have one button frame queued. Wait for
+    // native snapping to resume before starting the next independent scroll.
+    await expect(page.locator('[data-moving]')).toHaveCount(0)
+    await expect(page.locator('html')).toHaveCSS('scroll-snap-type', 'y mandatory')
     await expect.poll(async () => Math.abs(await progress(page) - index)).toBeLessThan(.02)
     await expect(counter(page, 4 - index)).toBeVisible()
   }
@@ -299,7 +303,37 @@ test('portrait viewport changes around the old cutoff preserve the active card a
   }
 })
 
-test('touch swipes pop and push, while a grid drag leaves the stack in place', async ({ browserName, browser, baseURL }) => {
+test('mobile input bursts accumulate, reverse and clamp independently of animation progress', async ({ page }) => {
+  await openStack(page, 375, 568)
+  async function burst(commands: string, expected: number) {
+    await page.evaluate(sequence => {
+      for (const command of sequence) {
+        const label = command === '+' ? 'Pop' : 'Push'
+        document.querySelector<HTMLButtonElement>(`button[aria-label^="${label}"]`)!.click()
+      }
+    }, commands)
+    await expect.poll(async () => Math.abs(await progress(page) - expected)).toBeLessThan(.01)
+    await expect(counter(page, 4 - expected)).toBeVisible()
+  }
+  await burst('++', 2)
+  await burst('----', 0)
+  await burst('++-', 1)
+  await burst('-+++', 3)
+  await burst('---++++++', 4)
+  await expect(pop(page)).toBeDisabled()
+  await burst('-----', 0)
+  await expect(push(page)).toBeDisabled()
+  await page.evaluate(() => {
+    const button = document.querySelector<HTMLButtonElement>('button[aria-label^="Pop"]')!
+    button.click()
+    button.click()
+    button.click()
+  })
+  await expect.poll(() => progress(page)).toBeGreaterThan(.1)
+  await burst('--', 1)
+})
+
+test('touch swipes navigate over controls and demos without firing clicks', async ({ browserName, browser, baseURL }) => {
   test.skip(browserName !== 'chromium', 'Playwright exposes trusted touch drags through Chromium CDP')
   const context = await browser.newContext({ baseURL, viewport: { width: 375, height: 568 }, hasTouch: true, isMobile: true })
   try {
@@ -317,7 +351,8 @@ test('touch swipes pop and push, while a grid drag leaves the stack in place', a
       await page.waitForTimeout(120)
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     }
-    await swipe(8, 405, 175)
+    const control = (await push(page).boundingBox())!
+    await swipe(control.x + 20, control.y + 15, control.y - 150)
     await expect(counter(page, 3)).toBeVisible()
     await expect.poll(async () => Math.abs(await progress(page) - 1)).toBeLessThan(.02)
     await swipe(8, 175, 405)
@@ -329,10 +364,20 @@ test('touch swipes pop and push, while a grid drag leaves the stack in place', a
     await pop(page).tap()
     await expect(counter(page, 2)).toBeVisible()
     await expect.poll(async () => Math.abs(await progress(page) - 2)).toBeLessThan(.02)
-    const grid = (await page.getByRole('grid').boundingBox())!
-    await swipe(grid.x + grid.width / 2, grid.y + grid.height - 10, grid.y + 10)
-    expect(await page.evaluate(() => Math.abs(scrollY - (document.documentElement.scrollHeight - innerHeight) / 2))).toBeLessThan(2)
-    await expect(counter(page, 2)).toBeVisible()
+    const cell = page.locator('[data-cell="0:3"]')
+    const grid = (await cell.boundingBox())!
+    await swipe(grid.x + 5, grid.y + 5, grid.y - 155)
+    await expect.poll(async () => Math.abs(await progress(page) - 3)).toBeLessThan(.02)
+    await expect(cell).toHaveAttribute('data-state', 'wall')
+    const answer = page.getByRole('button', { name: 'C. 12' })
+    const quiz = (await answer.boundingBox())!
+    await swipe(quiz.x + 12, quiz.y + 15, quiz.y - 150)
+    await expect(counter(page, 0)).toBeVisible()
+    await expect(page.locator('#practice [aria-pressed="true"]')).toHaveCount(0)
+    await push(page).tap()
+    await expect.poll(async () => Math.abs(await progress(page) - 3)).toBeLessThan(.02)
+    await answer.tap()
+    await expect(page.getByText(/^Correct\./)).toBeVisible()
   } finally {
     await context.close()
   }
