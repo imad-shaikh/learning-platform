@@ -11,7 +11,7 @@ import {
   searchBst,
   type BstNode,
   type BstTree,
-} from '@/lib/binary-search-tree/tree'
+} from '@/features/simulations/binary-search-trees/engine/tree'
 
 const values = (node: BstNode | null): number[] => node ? [node.value, ...values(node.left), ...values(node.right)] : []
 

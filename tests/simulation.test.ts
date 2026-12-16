@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createSimulation, runSimulation, stepSimulation, type SimulationConfig } from '@/lib/load-balancing/simulation'
+import { createSimulation, runSimulation, stepSimulation, type SimulationConfig } from '@/features/simulations/load-balancing/engine/simulation'
 
 const config = (overrides: Partial<SimulationConfig> = {}): SimulationConfig => ({
   arrivalRatePerSecond: 30,

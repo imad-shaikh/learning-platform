@@ -1,4 +1,4 @@
-import type { BstOperation } from '@/lib/binary-search-tree/tree'
+import type { BstOperation } from '@/features/simulations/binary-search-trees/engine/tree'
 
 export const operationLabels: Record<BstOperation, string> = {
   insert: 'Insert',

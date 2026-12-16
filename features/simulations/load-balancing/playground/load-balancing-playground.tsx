@@ -3,7 +3,7 @@
 import { browserProgressStorage } from '@/lib/progress-storage'
 import { useEffect, useMemo, useState } from 'react'
 import { SimulationFlow, SimulationMetrics, SimulationStage } from '@/components/simulation-stage'
-import stageStyles from './simulation-stage.module.css'
+import stageStyles from '../../../../components/simulation-stage.module.css'
 import styles from './load-balancing-playground.module.css'
 import { VisualizerWorkspace } from '@/components/visualizer-workspace'
 import { loadBalancingChallenge } from '@/content/challenges/load-balancing'
@@ -14,7 +14,7 @@ import {
   type RoutingStrategy,
   type SimulationConfig,
   type SimulationState,
-} from '@/lib/load-balancing/simulation'
+} from '@/features/simulations/load-balancing/engine/simulation'
 import { emptyProgress, loadProgress, saveProgress } from '@/lib/progress'
 
 const SIMULATION_STEP_MS = 100

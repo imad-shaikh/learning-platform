@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { createDemoGrid, findPath, pointKeyForTest, toggleWall, type PathfindingAlgorithm, type PathfindingGrid, type Point } from '@/lib/pathfinding/grid'
+import { createDemoGrid, findPath, pointKeyForTest, toggleWall, type PathfindingAlgorithm, type PathfindingGrid, type Point } from '@/features/simulations/pathfinding/engine/grid'
 import styles from './pathfinding-hero-demo.module.css'
 
 const initialWalls = ['0:3', '1:3', '1:6', '1:7', '2:7', '3:4', '3:5', '3:6', '4:2', '4:3', '4:6', '5:2', '5:6', '6:2']

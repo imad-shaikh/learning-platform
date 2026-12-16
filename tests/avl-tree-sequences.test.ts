@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createAvl, deleteAvl, emptyAvl, insertAvl, type AvlNode, type AvlTree } from '@/lib/binary-search-tree/avl'
+import { createAvl, deleteAvl, emptyAvl, insertAvl, type AvlNode, type AvlTree } from '@/features/simulations/binary-search-trees/engine/avl'
 
 type Operation = { kind: 'insert' | 'delete'; value: number }
 

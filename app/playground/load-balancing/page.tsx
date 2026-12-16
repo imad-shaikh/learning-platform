@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { LoadBalancingPlayground } from '@/components/load-balancing-playground'
+import { LoadBalancingPlayground } from '@/features/simulations/load-balancing/playground/load-balancing-playground'
 import { visualizerData } from '@/lib/modules'
 import { publicCatalog } from '@/lib/publication'
 import { sitePath } from '@/lib/site'

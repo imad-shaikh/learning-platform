@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { avlBalanceFactor, type AvlNode } from '@/lib/binary-search-tree/avl'
-import { getInsertionSlots, type BstDirection, type BstNode, type BstTree } from '@/lib/binary-search-tree/tree'
+import { avlBalanceFactor, type AvlNode } from '@/features/simulations/binary-search-trees/engine/avl'
+import { getInsertionSlots, type BstDirection, type BstNode, type BstTree } from '@/features/simulations/binary-search-trees/engine/tree'
 
 const canvasArrowOffsets = {
   ArrowLeft: [-40, 0],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createDemoGrid, findPath, toggleWall } from '@/lib/pathfinding/grid'
+import { createDemoGrid, findPath, toggleWall } from '@/features/simulations/pathfinding/engine/grid'
 
 describe('pathfinding engine', () => {
   it('finds a deterministic shortest path around walls', () => {
