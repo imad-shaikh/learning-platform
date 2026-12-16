@@ -95,7 +95,13 @@ export function HomeStack() {
 
     if (mode === 'flow') {
       if (previous === 'mobile' && currentLayer.current) {
-        element.children[currentLayer.current]?.scrollIntoView({ block: 'start' })
+        const card = element.children[currentLayer.current]
+        const focused = document.activeElement
+        if (focused && card?.contains(focused)) {
+          focused.scrollIntoView({ block: 'center' })
+        } else {
+          card?.scrollIntoView({ block: 'start' })
+        }
       }
       return
     }
@@ -111,6 +117,8 @@ export function HomeStack() {
 
     function update() {
       frame = 0
+      // A resize can invalidate mobile geometry before React commits flow mode.
+      if (track && (!track.offsetHeight || mobileViewport.current!.offsetHeight < 640)) return
       const progress = clamp(window.scrollY / range * stackSize)
       element.style.setProperty('--stack-progress', String(progress))
       const next = Math.round(progress)

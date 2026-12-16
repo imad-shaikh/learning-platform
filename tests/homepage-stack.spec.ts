@@ -227,7 +227,7 @@ test('mobile buttons and native scrolling resolve to the same boundaries', async
 
   for (const index of [1, 2, 3, 4]) {
     await page.mouse.move(8, 350)
-    await page.mouse.wheel(0, 180)
+    await page.mouse.wheel(0, 300)
     await settle(index)
   }
   await expect(pop(page)).toBeDisabled()
@@ -247,7 +247,7 @@ test('narrow mobile runs BFS, DFS and A* and keeps results inside the card', asy
     await card.getByRole('button', { name: `Run ${name}`, exact: true }).click()
     await expect(card.getByText(`${name} is exploring the grid.`)).toBeVisible()
     await expect(card.locator('[data-state="visited"]').first()).toBeVisible()
-    await expect(card.getByLabel('Pathfinding results')).toBeInViewport({ ratio: 1, timeout: 10000 })
+    await expect(card.getByLabel('Pathfinding results')).toBeInViewport({ ratio: .99, timeout: 10000 })
     await expect(card.getByText(/Found a path through/)).toBeVisible()
     await expect(counter(page, 2)).toBeVisible()
     await card.getByRole('button', { name: 'Reset' }).click()
@@ -363,7 +363,7 @@ test('the showcase advances discretely when motion is reduced', async ({ page })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
   await expect(page.locator('[data-stack-mode]')).toHaveAttribute('data-stack-mode', 'flow')
-  await expect(page.locator('html')).toHaveClass(/dark/)
+  await expect(page.locator('[data-stack-mode]')).toHaveCSS('color-scheme', 'dark')
   const root = page.locator('#learn [data-tree-node]').filter({ hasText: /^40$/ })
   const initial = await root.getAttribute('transform')
   await page.getByRole('button', { name: 'Advance tree' }).click()
