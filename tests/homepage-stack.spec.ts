@@ -191,6 +191,8 @@ for (const [width, height] of [[375, 667], [390, 700], [430, 932]]) {
   test(`mobile stack fits every card at ${width} × ${height}`, async ({ page }) => {
     await openStack(page, width, height)
     await page.evaluate(() => document.fonts.ready)
+    const [backCard, controls] = await Promise.all([page.locator('#practice').boundingBox(), push(page).boundingBox()])
+    expect(backCard!.y + backCard!.height + 11).toBeLessThan(controls!.y)
     for (const index of [0, 1, 2, 3, 4]) {
       await scrollToLayer(page, index)
       await expect(push(page)).toBeInViewport({ ratio: 1 })
@@ -299,10 +301,16 @@ test('touch swipes pop and push, while a grid drag leaves the stack in place', a
     await expect(counter(page, 3)).toBeVisible()
     await swipe(8, 175, 405)
     await expect(counter(page, 4)).toBeVisible()
-    await scrollToLayer(page, 2)
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+    await pop(page).click()
+    await expect(counter(page, 3)).toBeVisible()
+    await pop(page).click()
+    await expect(counter(page, 2)).toBeVisible()
+    const midpointDistance = () => page.evaluate(() => Math.abs(scrollY - (document.documentElement.scrollHeight - innerHeight) / 2))
+    await expect.poll(midpointDistance).toBeLessThan(2)
     const grid = (await page.getByRole('grid').boundingBox())!
     await swipe(grid.x + grid.width / 2, grid.y + grid.height - 10, grid.y + 10)
-    expect(await page.evaluate(() => Math.abs(scrollY - (document.documentElement.scrollHeight - innerHeight) / 2))).toBeLessThan(2)
+    expect(await midpointDistance()).toBeLessThan(2)
     await expect(counter(page, 2)).toBeVisible()
   } finally {
     await context.close()
