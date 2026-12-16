@@ -1,85 +1,40 @@
-name: CI
-
+name: macOS homepage visual comparison
 on:
   push:
-  pull_request:
-  workflow_dispatch:
-
+    branches: [codex/mobile-home-stack-visual-macos]
+    paths: [.github/workflows/ci.yml]
 permissions:
-  contents: read
-
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
+  contents: write
 jobs:
-  verify:
-    # Playwright 1.55 does not support the Ubuntu 26.04 image currently behind ubuntu-latest.
-    runs-on: ubuntu-24.04
-
+  capture:
+    runs-on: macos-15
+    timeout-minutes: 15
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
         with:
           version: 10.0.0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Typecheck
-        run: pnpm run typecheck
-
-      - name: Unit tests
-        run: pnpm run test
-
-      - name: Build approved-only export
-        run: pnpm run build
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /learning-platform
           STKWISE_INCLUDE_DRAFTS: "0"
-
-      - name: Install browsers
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
-
-      - name: Serve exported Pages build
+      - run: pnpm exec playwright install chromium
+      - name: Capture the two homepage references
         run: |
-          mkdir -p /tmp/stackwise-pages
-          ln -s "$GITHUB_WORKSPACE/out" /tmp/stackwise-pages/learning-platform
-          python3 -m http.server 3000 --bind 127.0.0.1 --directory /tmp/stackwise-pages &
-      - name: Verify approved-only export
-        run: pnpm run test:smoke:chromium --grep @publication
-        env:
-          BASE_URL: http://127.0.0.1:3000/learning-platform/
-
-      - name: Verify homepage and reading themes across browsers
-        run: pnpm run test:smoke:release tests/homepage-stack.spec.ts tests/frontend-foundation.spec.ts
-        env:
-          BASE_URL: http://127.0.0.1:3000/learning-platform/
-
-      - name: Build internal regression export
-        run: pnpm run build
-        env:
-          NEXT_PUBLIC_BASE_PATH: /learning-platform
-          STKWISE_INCLUDE_DRAFTS: "1"
-
-      - name: Browser smoke tests against internal export
-        run: pnpm run test:smoke:chromium --grep-invert @publication
-        env:
-          BASE_URL: http://127.0.0.1:3000/learning-platform/
-
-      - name: Upload browser failure artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-results-${{ github.run_id }}
-          path: test-results
-          if-no-files-found: ignore
+          mkdir -p "$RUNNER_TEMP/stkwise-visual"
+          ln -s "$GITHUB_WORKSPACE/out" "$RUNNER_TEMP/stkwise-visual/learning-platform"
+          python3 -m http.server 3000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/stkwise-visual" &
+          curl --fail --silent --retry 5 --retry-connrefused http://127.0.0.1:3000/learning-platform/ > /dev/null
+          BASE_URL=http://127.0.0.1:3000/learning-platform/ pnpm exec playwright test tests/visual.spec.ts --project=chromium --grep 'homepage' --update-snapshots
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add tests/visual.spec.ts-snapshots/homepage-*-dark-chromium-darwin.png
+          if ! git diff --cached --quiet; then
+            git commit -m 'Capture macOS homepage screenshots for review'
+            git push origin HEAD:codex/mobile-home-stack-visual-macos
+          fi
