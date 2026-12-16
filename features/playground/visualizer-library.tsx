@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ArrowUpRight } from '@/components/control-icons'
-import type { LearningModuleLink } from '@/lib/modules'
-import { getTopic } from '@/lib/topics'
+import type { LearningModuleLink } from '@/content/modules'
+import { getTopic } from '@/content/topics'
 import styles from './visualizer-library.module.css'
 
 const diagrams: Partial<Record<string, ReactNode>> = {

@@ -1,6 +1,6 @@
 import { articleSources, type ArticleId, type AssetProvenance } from '@/content/manifest'
-import { getArticleIllustration } from '@/lib/article-illustrations'
-import { topics, topicsForTags, type TopicSlug } from '@/lib/topics'
+import { getArticleIllustration } from '@/content/article-illustrations'
+import { topics, topicsForTags, type TopicSlug } from '@/content/topics'
 
 export type ArticleMeta = {
   id: ArticleId

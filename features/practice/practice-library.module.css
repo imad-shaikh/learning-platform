@@ -22,20 +22,6 @@
 .resume a { flex: none; }
 
 .groups { border-top: 1px solid var(--border); }
-.group { border-bottom: 1px solid var(--border); }
-.group > summary, .navigatorGroup > summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  list-style: none;
-  font-weight: 650;
-}
-.group > summary { min-height: 44px; }
-.group > summary::-webkit-details-marker, .navigatorGroup > summary::-webkit-details-marker { display: none; }
-.group > summary svg, .navigatorGroup > summary svg { rotate: -90deg; color: var(--muted-foreground); }
-.group[open] > summary svg, .navigatorGroup[open] > summary svg { rotate: 0deg; }
-.group > summary small, .navigatorGroup > summary small { margin-left: auto; color: var(--muted-foreground); font-size: 12px; font-weight: 450; }
 .rows { border-top: 1px solid var(--border); }
 
 .row {
@@ -58,13 +44,6 @@
 .progress progress::-moz-progress-bar { background: var(--primary); }
 .action { display: inline-flex; align-items: center; justify-self: end; gap: 5px; color: var(--primary); font-size: 13px; font-weight: 650; white-space: nowrap; }
 .action:hover { text-decoration: underline; text-underline-offset: 3px; }
-
-.navigator { padding-top: 24px; }
-.navigatorGroup { border-bottom: 1px solid var(--border); }
-.navigatorGroup > summary { padding: 9px 2px; color: var(--muted-foreground); font-size: 12px; }
-.navigatorGroup > div { padding-bottom: 7px; }
-.navigatorGroup a { padding: 7px 8px; font-size: 12px; }
-.navigatorGroup a small { font-size: 10px; }
 
 @media (max-width: 580px) {
   .library { padding-top: 24px; }

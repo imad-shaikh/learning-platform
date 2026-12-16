@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { topics } from '@/lib/topics'
-import { getTopicArticles } from '@/lib/content'
+import { topics } from '@/content/topics'
+import { getTopicArticles } from '@/content/lessons'
 
 describe('topic taxonomy', () => {
   it('contains the foundation topics and the populated DSA category', () => {

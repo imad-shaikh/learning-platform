@@ -2,11 +2,11 @@
 
 import Link from 'next/link'
 import { Assessment } from '@/features/assessment/assessment'
-import { ModuleContentNavigator } from '@/components/module-content-navigator'
-import { LearningHeader } from '@/components/module-context-nav'
-import { PracticeReference, type PracticeReferences } from '@/components/practice-reference'
+import { ModuleContentNavigator } from '@/features/learning-navigation/module-content-navigator'
+import { LearningHeader } from '@/features/learning-navigation/module-context-nav'
+import { PracticeReference, type PracticeReferences } from '@/features/practice/practice-reference'
 import type { ReviewQuestion } from '@/content/questions/types'
-import type { LearningModuleSummary } from '@/lib/modules'
+import type { LearningModuleSummary } from '@/content/modules'
 import { useQuizSession } from '@/features/assessment/use-quiz-session'
 import styles from './practice-workspace.module.css'
 

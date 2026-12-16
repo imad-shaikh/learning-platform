@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { useEffect, useId, useState } from 'react'
-import type { ArticleMeta, getCurriculum } from '@/lib/content'
-import { getTopic, learnTopicHref, topicLabel, topics, type TopicSlug } from '@/lib/topics'
+import type { ArticleMeta, getCurriculum } from '@/content/lessons'
+import { getTopic, learnTopicHref, topicLabel, topics, type TopicSlug } from '@/content/topics'
 import styles from './learn-layout.module.css'
 
 type LessonLink = Pick<ArticleMeta, 'id' | 'title' | 'topics'>

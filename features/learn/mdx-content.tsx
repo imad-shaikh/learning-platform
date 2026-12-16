@@ -1,5 +1,5 @@
 import { assetPath } from '@/lib/asset-path'
-import { getArticleHeadings, slugifyHeading } from '@/lib/content'
+import { getArticleHeadings, slugifyHeading } from '@/content/lessons'
 import { sitePath } from '@/lib/site'
 import { LessonActivity, LessonSolution, LessonWorkedExample } from './lesson-insets'
 import type { ComponentProps, ComponentType, ReactNode } from 'react'

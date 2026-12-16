@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { binarySearchTreeQuestions } from '@/content/questions/binary-search-trees'
-import { questionsForLesson, binarySearchTreeModule } from '@/lib/modules'
+import { questionsForLesson, binarySearchTreeModule } from '@/content/modules'
 import { cachingQuestions as questions } from '@/content/questions/caching'
 import { emptyProgress, recordQuestionResult } from '@/features/assessment/progress'
 import { beginIncorrectReview, selectQuizAnswer, startQuizSession, submitQuizAnswer } from '@/features/assessment/quiz-session'

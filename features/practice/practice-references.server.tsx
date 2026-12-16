@@ -1,9 +1,9 @@
 import type { ComponentProps } from 'react'
-import { MdxContent } from '@/components/mdx-content'
-import type { PracticeReferences } from '@/components/practice-reference'
-import type { LearningModule } from '@/lib/modules'
-import { publicCatalog } from '@/lib/publication'
-import { resolveQuestionReference } from '@/lib/question-references'
+import { MdxContent } from '@/features/learn/mdx-content'
+import type { PracticeReferences } from '@/features/practice/practice-reference'
+import type { LearningModule } from '@/content/modules'
+import { publicCatalog } from '@/content/catalog'
+import { resolveQuestionReference } from '@/features/practice/question-references'
 
 /** Supply only rendered excerpts and navigation metadata to the client. */
 export function practiceReferences(

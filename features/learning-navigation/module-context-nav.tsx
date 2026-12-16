@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { SiteHeader } from '@/components/site-header'
-import { ModuleReviewCount } from '@/components/module-review-count'
-import type { LearningModuleSummary } from '@/lib/modules'
-import { getTopic, learnTopicHref } from '@/lib/topics'
+import { ModuleReviewCount } from '@/features/learning-navigation/module-review-count'
+import type { LearningModuleSummary } from '@/content/modules'
+import { getTopic, learnTopicHref } from '@/content/topics'
 import styles from './module-context-nav.module.css'
 
 const modeIcons = {

@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { articleIds, articleSources } from '@/content/manifest'
-import { getArticle, getArticleBySlug, getArticleHeadings, getArticles, getCurriculum, getTopicArticles, splitArticleReferences } from '@/lib/content'
+import { getArticle, getArticleBySlug, getArticleHeadings, getArticles, getCurriculum, getTopicArticles, splitArticleReferences } from '@/content/lessons'
 
 describe('content manifest', () => {
   it('discovers every descriptive article file without a manual inventory', () => {

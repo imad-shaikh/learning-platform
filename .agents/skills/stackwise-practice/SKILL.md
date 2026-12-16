@@ -26,7 +26,7 @@ Practice consolidation is next, not a finalized visual reference. Audit Caching 
 
 ## Keep the bank compatible
 
-- Preserve existing question IDs, option IDs, and grading unless the authorized change requires a correction. Append new items with unique stable IDs. Use `lessonId` when a bank already links a companion lesson in `lib/modules.ts`.
+- Preserve existing question IDs, option IDs, and grading unless the authorized change requires a correction. Append new items with unique stable IDs. Use `lessonId` when a bank already links a companion lesson in `content/modules.ts`.
 - Reuse `features/assessment/assessment.tsx`, `features/assessment/use-quiz-session.ts`, and the storage schema in `features/assessment/progress.ts`. Keep one bank and its existing module ID when extending material associated with that module.
 - Verify that saved answers and challenge progress survive expansion. Learners who completed the earlier bank should resume at the first unanswered new question. Check unfinished and completed attempts rather than clearing storage to get a passing test.
 

@@ -1,8 +1,8 @@
 import Link from 'next/link'
-import { LessonFormula } from '@/components/lesson-formulas'
-import styles from '@/components/lesson-formulas.module.css'
+import { LessonFormula } from '@/features/learn/lesson-formulas'
+import styles from '@/features/learn/lesson-formulas.module.css'
 import { lessonFormulas } from '@/content/formulas'
-import { learnTopicFormulaHref } from '@/lib/topics'
+import { learnTopicFormulaHref } from '@/content/topics'
 
 const cachingFormulas = lessonFormulas.filter(({ lessonId }) => lessonId === '019')
 

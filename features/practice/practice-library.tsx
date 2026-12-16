@@ -5,8 +5,9 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, ChevronDown } from '@/components/control-icons'
 import { loadModuleProgress, questionProgress, type ModuleProgress } from '@/features/assessment/progress'
-import type { LearningModuleSummary } from '@/lib/modules'
-import { topics, topicLabel } from '@/lib/topics'
+import type { LearningModuleSummary } from '@/content/modules'
+import { topics, topicLabel } from '@/content/topics'
+import navigationStyles from '../learning-navigation/practice-navigation.module.css'
 import styles from './practice-library.module.css'
 
 export function PracticeLibrary({ modules }: { modules: LearningModuleSummary[] }) {
@@ -66,7 +67,7 @@ export function PracticeLibrary({ modules }: { modules: LearningModuleSummary[] 
         {groups.length === 0 && <p className="empty-state">No question banks match that search.</p>}
         <div className={styles.groups}>
           {groups.map(({ topic, rows: banks }) => (
-            <details className={styles.group} key={topic.slug} open>
+            <details className={navigationStyles.group} key={topic.slug} open>
               <summary><ChevronDown /><span>{topic.label}</span><small>{banks.length} {banks.length === 1 ? 'bank' : 'banks'}</small></summary>
               <div className={styles.rows}>
                 {banks.map(({ module, attempted, correct, total, action }) => (

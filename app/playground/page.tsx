@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { SiteHeader } from '@/components/site-header'
-import { VisualizerLibrary } from '@/components/visualizer-library'
-import { publicCatalog } from '@/lib/publication'
+import { VisualizerLibrary } from '@/features/playground/visualizer-library'
+import { publicCatalog } from '@/content/catalog'
 import { sitePath } from '@/lib/site'
 
 export const metadata: Metadata = {

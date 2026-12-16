@@ -3,7 +3,7 @@ import { cachingQuestions } from '@/content/questions/caching'
 import { binarySearchTreeQuestions } from '@/content/questions/binary-search-trees'
 import type { ReviewQuestion } from '@/content/questions/types'
 import type { ArticleId } from '@/content/manifest'
-import type { TopicSlug } from '@/lib/topics'
+import type { TopicSlug } from '@/content/topics'
 
 export interface LearningModule {
   id: string

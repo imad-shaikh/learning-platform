@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useState, type CSSProperties } from 'react'
-import { VisualizerWorkspace } from '@/components/visualizer-workspace'
-import type { VisualizerData } from '@/lib/modules'
+import { VisualizerWorkspace } from '@/features/playground/visualizer-workspace'
+import type { VisualizerData } from '@/content/modules'
 import { cachePolicies, MAX_CACHE_CAPACITY, type CachePolicy } from '../engine/cache'
 import {
   cacheKeys, compareCachePolicies, createExperiment, isWriteStrategy,
