@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
-import { HomeStack } from '@/components/homepage/home-stack'
-import { brand } from '@/lib/brand'
-import { sitePath } from '@/lib/site'
+import { HomeStack } from '@/features/home/home-stack'
+import { brand } from '@/shared/site/brand'
+import { sitePath } from '@/shared/site/site'
 
 export const metadata: Metadata = {
   title: { absolute: `${brand.name} — ${brand.title}` },

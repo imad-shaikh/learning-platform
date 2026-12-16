@@ -31,7 +31,7 @@ Use [released Caching](../../../docs/learning/caching-reference.md) for Learn an
 
 ## Verify the journey
 
-- Check discovery, search and topic membership, metadata, saved progress, and direct URLs on the static export. Use `tests/modules.test.ts` and the closest module journey in `tests/smoke.spec.ts` as references.
+- Check discovery, search and topic membership, metadata, saved progress, and direct URLs on the static export. Use `tests/unit/modules.test.ts` and the closest module journey in `tests/browser/smoke.spec.ts` as references.
 - Exercise the connected lesson, experiment, and Practice flow in a real browser. Check the example agrees across all three and the learner can navigate back to the relevant experience.
 - Combine the specialist findings for correctness, accessibility, responsive states, and progress compatibility. Run the release checks in AGENTS.md.
 

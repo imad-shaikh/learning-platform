@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import { LearnLibrary } from '@/features/learn/learn-library'
-import { SiteHeader } from '@/components/site-header'
+import { SiteHeader } from '@/shared/site/site-header'
 import { publicCatalog } from '@/content/catalog'
 import styles from '@/features/learn/learn-layout.module.css'
-import { sitePath } from '@/lib/site'
+import { sitePath } from '@/shared/site/site'
 
 export const metadata: Metadata = {
   title: 'Learn',

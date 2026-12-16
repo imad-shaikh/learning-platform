@@ -1,7 +1,7 @@
-import { requestCacheItem } from './helpers/cache-experiment'
-import { articleIds } from '../content/manifest'
+import { requestCacheItem } from '../helpers/cache-experiment'
+import { articleIds } from '../../content/manifest'
 import { expect, test } from '@playwright/test'
-import { binarySearchTreeQuestions } from '../content/questions/binary-search-trees'
+import { binarySearchTreeQuestions } from '../../content/questions/binary-search-trees'
 
 test('core product navigation is available', async ({ page }) => {
   await page.goto('./')

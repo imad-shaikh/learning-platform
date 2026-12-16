@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown } from '@/components/control-icons'
+import { ChevronDown } from '@/shared/ui/control-icons'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { topics } from '@/content/topics'

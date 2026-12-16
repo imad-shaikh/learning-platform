@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { ArrowUpRight } from '@/components/control-icons'
+import { ArrowUpRight } from '@/shared/ui/control-icons'
 import { cachingLruExample, traceCache } from './lesson-trace'
 import styles from './caching-insets.module.css'
 

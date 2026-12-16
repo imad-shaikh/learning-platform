@@ -1,9 +1,9 @@
 import Link from 'next/link'
-import { brand, type BrandSection } from '@/lib/brand'
-import { PrimaryNavigation } from '@/components/primary-navigation'
-import { BrandWordmark } from '@/components/brand-wordmark'
-import { StackMark } from '@/components/stack-mark'
-import { ThemeToggle } from '@/components/theme-toggle'
+import { brand, type BrandSection } from '@/shared/site/brand'
+import { PrimaryNavigation } from '@/shared/site/primary-navigation'
+import { BrandWordmark } from '@/shared/site/brand-wordmark'
+import { StackMark } from '@/shared/site/stack-mark'
+import { ThemeToggle } from '@/shared/site/theme-toggle'
 
 export function SiteHeader({ active, sectionHome, reading }: { active: BrandSection; sectionHome?: boolean; reading?: boolean }) {
   return (

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { publicCatalog } from '@/content/catalog'
-import { sitePath } from '@/lib/site'
+import { sitePath } from '@/shared/site/site'
 import { learnTopicFormulaHref, learnTopicHref } from '@/content/topics'
 
 export const dynamic = 'force-static'

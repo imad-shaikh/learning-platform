@@ -8,7 +8,7 @@ User decision: the real website should contain only lessons explicitly approved 
 
 Maintain the fail-closed publication registry with explicit approved lesson identity and content revision/evidence. Separate approval to implement a prototype from approval of material that materially differs from it. The production build must derive public catalog, search, topic counts/order, breadcrumbs, recommendations, sitemap and lesson exports from the approved set. Do not emit unapproved prose in public pages, static data or client payloads, including contextual reference excerpts. Prefer a neutral unavailable page or a deliberate redirect for legacy URLs rather than rendering old lessons; preserve stable IDs and saved progress without clearing storage. No deletion or history rewrite. The public GitHub repository is not private; this is a website publication gate, not a confidentiality mechanism.
 
-**Get the revision after review.** Use `getArticleSource(lessonId)?.revision` from [the manifest](../../content/manifest.ts). The manifest hashes the raw source and, when present, the serialized lesson formula records. A file-only SHA-256 omits those records. For a local lookup, create a temporary `tests/print-revision.test.ts`:
+**Get the revision after review.** Use `getArticleSource(lessonId)?.revision` from [the manifest](../../content/manifest.ts). The manifest hashes the raw source and, when present, the serialized lesson formula records. A file-only SHA-256 omits those records. For a local lookup, create a temporary `tests/unit/print-revision.test.ts`:
 
 ```ts
 import { it } from 'vitest'
@@ -21,7 +21,7 @@ it('prints the reviewed lesson revision', () => {
 })
 ```
 
-Run `pnpm exec vitest run tests/print-revision.test.ts` and remove the temporary test. Record the exact digest and approval evidence in [the registry](../../content/publication.ts). Run `pnpm exec vitest run tests/publication.test.ts` and verify the approved export.
+Run `pnpm exec vitest run tests/unit/print-revision.test.ts` and remove the temporary test. Record the exact digest and approval evidence in [the registry](../../content/publication.ts). Run `pnpm exec vitest run tests/unit/publication.test.ts` and verify the approved export.
 
 Keep unfinished linked learning modules out of public discovery until their instructional material is approved. Existing standalone simulations may be retained only where they do not expose unapproved lesson content or dead links; keep their code and independent tests regardless. Reconcile the public export, homepage, Playground and Practice links, empty topic states and cross-surface progress. Local development/test fixtures may expose drafts separately; do not publish draft routes or payloads. Test that a newly added unapproved lesson is absent by default, that old direct links cannot reveal its text, and that approval does not break route or progress compatibility. Do not use a client-only visibility filter.
 

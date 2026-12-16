@@ -1,4 +1,4 @@
-import { requestCacheItem } from './helpers/cache-experiment'
+import { requestCacheItem } from '../helpers/cache-experiment'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const workstationRoutes = [

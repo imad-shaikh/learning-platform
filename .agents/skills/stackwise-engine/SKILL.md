@@ -29,8 +29,8 @@ Follow [AGENTS.md](../../../AGENTS.md). Work at the TypeScript engine boundary a
 ## Prove correctness
 
 - Take [Matt Pocock's behavior-focused testing approach](https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md) one case at a time where useful. Assert the observable result and invariants at the engine boundary.
-- Start with a reproducible trace and representative edge cases. Cover repeated updates and deterministic replay. Use a simple independent oracle when practical, as `tests/avl-tree-sequences.test.ts` does with a sorted set.
-- Choose relevant tests such as `tests/avl-tree.test.ts`, `tests/caching.test.ts`, or `tests/simulation.test.ts`. Check frame consistency as well as final state. Separate the algorithm's time and space bounds from the cost of capturing a teaching trace.
+- Start with a reproducible trace and representative edge cases. Cover repeated updates and deterministic replay. Use a simple independent oracle when practical, as `tests/unit/avl-tree-sequences.test.ts` does with a sorted set.
+- Choose relevant tests such as `tests/unit/avl-tree.test.ts`, `tests/unit/caching.test.ts`, or `tests/unit/simulation.test.ts`. Check frame consistency as well as final state. Separate the algorithm's time and space bounds from the cost of capturing a teaching trace.
 
 Report the engine contract, tests and references, and any frame assumptions a visualizer will need.
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { cachingQuestions } from '../content/questions/caching'
+import { cachingQuestions } from '../../content/questions/caching'
 
 const surfaces = [
   ['Learn', './learn/019/'],

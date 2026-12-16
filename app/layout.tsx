@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
-import { brand } from '@/lib/brand'
-import { sitePath, siteUrl } from '@/lib/site'
-import { defaultTheme, themeInitializationScript } from '@/lib/theme'
+import { brand } from '@/shared/site/brand'
+import { sitePath, siteUrl } from '@/shared/site/site'
+import { defaultTheme, themeInitializationScript } from '@/shared/site/theme'
 import './globals.css'
 
 export const metadata: Metadata = {

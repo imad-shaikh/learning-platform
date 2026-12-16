@@ -1,4 +1,4 @@
-import { requestCacheItem } from './helpers/cache-experiment'
+import { requestCacheItem } from '../helpers/cache-experiment'
 import { expect, test, type Page } from '@playwright/test'
 
 const widths = [320, 390, 768, 1024, 1280, 1440, 1920]

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { createContext, useContext, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { ArticleToc } from '@/features/learn/article-toc'
-import { ChevronDown, ListIcon } from '@/components/control-icons'
+import { ChevronDown, ListIcon } from '@/shared/ui/control-icons'
 import { learnBrowseHref, readLearnBrowse } from '@/features/learn/topic-explorer'
 import type { ArticleHeading, ArticleMeta } from '@/content/lessons'
 import { learnTopicFormulaHref, type Topic, type TopicSlug } from '@/content/topics'

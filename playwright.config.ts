@@ -9,7 +9,7 @@ const sharedUse = {
 }
 
 export default defineConfig({
-  testDir: './tests',
+  testDir: './tests/browser',
   testMatch: '**/*.spec.ts',
   use: sharedUse,
   projects: [

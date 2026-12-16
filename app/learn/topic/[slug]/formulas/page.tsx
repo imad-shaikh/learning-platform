@@ -6,10 +6,10 @@ import { notFound } from 'next/navigation'
 import { LessonFormula } from '@/features/learn/lesson-formulas'
 import styles from '@/features/learn/lesson-formulas.module.css'
 import layout from '@/features/learn/learn-layout.module.css'
-import { SiteHeader } from '@/components/site-header'
+import { SiteHeader } from '@/shared/site/site-header'
 import { publicCatalog } from '@/content/catalog'
 import { getTopic, learnTopicFormulaHref, learnTopicHref } from '@/content/topics'
-import { sitePath } from '@/lib/site'
+import { sitePath } from '@/shared/site/site'
 
 export function generateStaticParams() {
   return publicCatalog.formulaTopicSlugs.map((slug) => ({ slug }))

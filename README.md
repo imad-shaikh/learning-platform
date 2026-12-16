@@ -7,10 +7,12 @@ For project documentation and authoring skills, see the [documentation map](docs
 ## Architecture
 
 - Next.js, React, TypeScript, Tailwind CSS, and Markdown/MDX. The application is a static export with browser-local progress.
-- `content/manifest.ts` discovers and validates authoring sources. `content/catalog.ts` drives public routes, discovery, sitemap, and contextual references from revision approvals in `content/publication.ts`. The draft catalog stays available to authors and regression tests. Topic and brand configuration live in `content/topics.ts` and `lib/brand.ts`.
+- `content/manifest.ts` discovers and validates authoring sources. `content/catalog.ts` drives public routes, discovery, sitemap, and contextual references from revision approvals in `content/publication.ts`. The draft catalog stays available to authors and regression tests. Topic and brand configuration live in `content/topics.ts` and `shared/site/brand.ts`.
 - `content/modules.ts` connects lessons, visualizers, and question banks. Navigation receives module summaries and stable IDs for saved progress. Each workspace receives its active question set. Simulation engines and their domain-specific views live under `features/simulations/`. The homepage owns the pathfinding demo and consumes its pure grid engine. Question banks live under `content/questions/`.
 - Shared semantic tokens live in `app/globals.css`. The application uses a dark shell. The root layout initializes the saved reading theme before paint for lessons and Formula Reference. The homepage layers retain their own layout and illustration styles.
 - `features/learning-navigation/module-context-nav.tsx` provides the sticky concept switcher above each learning workspace. `features/playground/visualizer-workspace.tsx` provides the shared Playground layout. `features/assessment/` owns grading, quiz UI and browser progress shared by Learn, Playground and Practice. Practice lesson references render from canonical sections through the server-side MDX pipeline.
+- `app/` owns route entry points. `features/home/` owns the homepage demos. `shared/` owns site infrastructure and reusable UI primitives. See [dependency boundaries](docs/engineering/decisions.md#feature-boundaries).
+- Vitest tests live in `tests/unit/`. Playwright specs and their visual baselines live in `tests/browser/`. Shared browser fixtures live in `tests/helpers/`.
 - GitHub Actions and Pages are independent of the personal website. Pages builds `out/` from `main` for `/learning-platform/`. Canonicals, sitemap, and robots configuration are generated statically.
 
 ## Setup and checks
@@ -31,7 +33,7 @@ Serve either static export under `/learning-platform/` and set `BASE_URL` to tha
 
 | Export | Build | Browser checks |
 | --- | --- | --- |
-| Approved-only | `NEXT_PUBLIC_BASE_PATH=/learning-platform pnpm run build` | `pnpm run test:smoke:release tests/publication.spec.ts tests/homepage-stack.spec.ts tests/frontend-foundation.spec.ts` |
+| Approved-only | `NEXT_PUBLIC_BASE_PATH=/learning-platform pnpm run build` | `pnpm run test:smoke:release tests/browser/publication.spec.ts tests/browser/homepage-stack.spec.ts tests/browser/frontend-foundation.spec.ts` |
 | Internal draft regression | `STKWISE_INCLUDE_DRAFTS=1 NEXT_PUBLIC_BASE_PATH=/learning-platform pnpm run build` | `pnpm run test:smoke:release --grep-invert @publication` |
 
 Use the approved-only suite with the deployed URL to verify Pages. CI checks approved publication and draft regressions in Chromium. The approved homepage and reading checks also run in Firefox and WebKit. Pages verification exercises the approved export across browsers. Chromium visual baselines are platform-specific. Failures retain screenshots, video, and traces.

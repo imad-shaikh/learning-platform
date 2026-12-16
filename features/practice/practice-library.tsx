@@ -3,7 +3,7 @@
 import { browserProgressStorage } from '@/features/assessment/progress-storage'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, ChevronDown } from '@/components/control-icons'
+import { ArrowUpRight, ChevronDown } from '@/shared/ui/control-icons'
 import { loadModuleProgress, questionProgress, type ModuleProgress } from '@/features/assessment/progress'
 import type { LearningModuleSummary } from '@/content/modules'
 import { topics, topicLabel } from '@/content/topics'

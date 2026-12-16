@@ -1,6 +1,6 @@
 'use client'
 
-import { currentReadingTheme, setReadingTheme } from '@/lib/theme'
+import { currentReadingTheme, setReadingTheme } from '@/shared/site/theme'
 
 export function ThemeToggle() {
   function toggleTheme() {
