@@ -28,3 +28,21 @@ Use actual bank data when auditing Practice. Do not treat these examples as veri
 ## Design references
 
 Final standalone prototypes: `stkwise-caching-design-reference-v3.html` and `stkwise-caching-experiment-v8.html`. Store only these accepted HTML files under `docs/learning/references/` when available. The released implementation and final user-requested polish take precedence; never copy prototype JavaScript into the production engine.
+
+## Learn V3 authoring conventions
+
+Preserve the accepted lesson, not a fixed template for other subjects.
+
+- Serif reading text, sans-serif UI, existing tokens, restrained tables and bounded reading measure. Avoid decorative cards, visible dates, forced headings and learner-facing reference sections; retain source metadata and required visible asset credits.
+- Use unboxed display equations and significant substitutions. Define symbols, units and domains adjacent to them; distinguish ratios from percentages. Reuse stable-ID records in `content/formulas.ts` for displayed lesson formulas, final Formula Review and topic Formula Reference (grouped by lesson and original anchor, with return navigation). The current renderer handles fraction-oriented expressions, not arbitrary math; unsupported notation needs a separate approved extension.
+- Shared `LessonWorkedExample` (neutral numbered examples), `LessonSolution` and `LessonActivity` live in `features/learn/lesson-insets.tsx`. Use descriptive subordinate titles excluded from TOC, unboxed or restrained examples, and Consider/Question labels only where helpful. The Caching strategy, formula and transfer adapters under `features/simulations/caching/lesson/` are registered at specific route entry points; inspect the actual MDX mapping before reuse. Shared `LessonAnimation` owns playback, not the calculation. Use `InlineQuestion` for useful short checks; preserve retry, feedback, focus and progress. Reserve red/green plus text for answer outcomes. For substantial activities align inputs and feedback in two columns when appropriate, one on narrow screens.
+- Label actor, direction, ownership and state. Selectable strategy traces use accurate fixed starting states; pseudocode disclosure where needed. Keep broader adjustable experiments in Playground. Distinguish conceptual behavior from simulated behavior, and playback from simulated time. Place a prominent clickable actual experiment preview near the relevant concepts.
+- Keep topic rail, TOC hierarchy and anchors; examples stay out of TOC. Large screens use three columns, 701–1100px retain topic rail with collapsed Contents overlay, mobile uses collapsed navigation; muted right-aligned borderless Contents trigger. These are existing Learn presentation conventions, not instructions to redesign the shell.
+
+## Experiment V8 conventions
+
+Use the released request workstation as a reference. Read the [engine contract](../engineering/decisions.md#caching-experiment-v8); verify all 16 combinations, acknowledged stages and correct actor topology/direction.
+
+- Keep the visualization primary, nodes stable, configuration choices independent when semantics allow, and labels/values and fields aligned. Show essential outcome, stage feedback and warnings; put supplementary assumptions in accessible information disclosures, not repeated text explaining obvious controls.
+- Slow/Normal/Fast (Normal default) affect presentation only. Compare exact completed workloads with only the intended variable changed, without modifying active state. Hide stale results. Preserve reset/cancel and bounded workloads; test real active, paused and completed renders.
+- Reset uses the standard counterclockwise SVG arrow with text. Info tooltips open on hover/focus, click pins/unpins, outside click or Escape dismisses without moving focus. For new domains use only the controls and states that serve the learning objective.

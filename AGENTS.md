@@ -21,11 +21,12 @@ Start with the task and NOW.md for active scope. The table is a reading budget, 
 
 | Task | Read first (in addition to global rules) |
 | --- | --- |
-| Audit/revise/add a lesson | [Lesson skill](.agents/skills/stackwise-lesson/SKILL.md); [content quality gate](docs/learning/quality.md); closest verified lesson and manifest |
+| Isolated lesson drafting or review | [Lesson skill](.agents/skills/stackwise-lesson/SKILL.md); [content quality gate](docs/learning/quality.md); closest verified lesson and manifest |
 | Question bank or quiz content | [Practice skill](.agents/skills/stackwise-practice/SKILL.md); quality gate; related lesson, question schema and nearest bank |
 | Algorithm or engine correctness | [Engine skill](.agents/skills/stackwise-engine/SKILL.md); specific engine and matching unit tests |
-| Simulator UI or playback | [Visualizer skill](.agents/skills/stackwise-visualizer/SKILL.md); relevant workspace, engine contract and browser tests |
-| Complete learning module | [Content skill](.agents/skills/stackwise-content/SKILL.md); only needed specialist skills; module registry |
+| Embedded instructional animation or diagram | [Animation skill](.agents/skills/stackwise-animation/SKILL.md); nearest trace, renderer and browser tests |
+| Configurable Playground experiment | [Visualizer skill](.agents/skills/stackwise-visualizer/SKILL.md); relevant workspace, engine contract and browser tests |
+| Substantive lesson or module authoring, multiple linked deliverables | [Content skill](.agents/skills/stackwise-content/SKILL.md); only needed specialists |
 | Shared UI or navigation | Relevant components/styles, existing design decisions and matching visual/browser tests; approved prototype for substantial redesign |
 | Setup, CI, deployment | [README](README.md), relevant workflow/config and exact candidate evidence |
 | Architecture or future planning | [decisions](docs/engineering/decisions.md), relevant [backlog](WORKLOG.md); [games roadmap](docs/roadmap/games.md) only for future games/networking |

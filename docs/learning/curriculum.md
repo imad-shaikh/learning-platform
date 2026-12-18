@@ -1,5 +1,9 @@
 # Curriculum review — unpublished planning
-Reviewed against main 8772763aebdda1ed61760bb979c41a51fa2ea803. This is a structural triage of all 25 source files (metadata, headings, full short articles and opening excerpts of longer material). It is not an independent factual/asset-license audit or user approval. Under the approved-only publication policy, only the new caching design has user approval; implementation is ongoing. All other content stays unpublished until approved. Preserve original source, IDs, banks, engines and history; no removal or release changes in this branch. Cross-reference the instructional design and publication policy on chatgpt/instructional-design-pilot; integrate only after coordinating with the active Codex branch.
+Reviewed against main 8772763aebdda1ed61760bb979c41a51fa2ea803. This is a structural triage of all 25 source files (metadata, headings, full short articles and opening excerpts of longer material). It is not an independent factual/asset-license audit or user approval. Under the approved-only publication policy, Caching Learn V3 and Experiment V8 are released; other lessons stay unpublished until approved. Preserve original source, IDs, banks, engines and history. Practice consolidation and the following cross-subject plans remain future work.
+
+## Approved curriculum direction (implementation deferred)
+
+Subject → Course → optional Unit → Lesson. Each lesson has one canonical curriculum home; tags and prerequisite relationships are separate and may cross courses or subjects. For example, Mathematics contains Linear Algebra and Probability as separate courses. Record intended placement when planning content; continue using the current topic/manifest schema until a separate approved migration. Do not duplicate lessons, change public routes or reorganize data to implement this plan during authoring. Textbook selection and complete coverage/order review remain a future Curriculum milestone.
 
 ## Textbook-led curriculum planning (user direction, 2026-12-14)
 
@@ -51,7 +55,7 @@ Actions are proposals, not publishing decisions. Rewrite means author from objec
 2. Linear transformations (new math pilot): prerequisites 2D vectors, coordinate addition/scaling. Outcome: predict transformed basis vectors and calculate transformed vector, explain geometric effect. Worked A=[[2,1],[0,1]], v=(2,1), Av=(5,1); novel B=[[1,0],[1,2]], v=(3,-1), Bv=(3,1). Use original visual grid with learner-controlled prediction; no full Playground or new math framework required for initial design. Verify prerequisite readiness; do not publish until user approves.
 3. Load balancing (existing engine): connected online shop traffic scenario; predict round robin, compare active/queued/dropped requests under fixed capacity, explain routing vs processing. Reuse audited engine fixtures in docs/learning/content-audit.md, make explicit time assumptions, distinguish active request proxy from actual least-connections. Scope simple routing before overload/failure. Exact worked and transfer fixtures require independent verification against current engine before prototype.
 
-Suggested order: caching implementation (active), BST prototype, linear transformations prototype, load balancing prototype. This exercises systems, algorithms and mathematics without broad expansion. Learner feedback can change the order.
+Suggested order after Caching and Practice review: BST prototype, linear transformations prototype, load balancing prototype. This exercises systems, algorithms and mathematics without broad expansion. Learner feedback can change the order.
 
 ## Assessment standards to apply during pilots
 - One observable outcome per small instructional unit; design a novel transfer task and solve it before drafting.
