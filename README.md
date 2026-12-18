@@ -40,9 +40,9 @@ Use the approved-only suite with the deployed URL to verify Pages. CI checks app
 
 ## Contributing learning material
 
-Use a development branch and check [NOW.md](NOW.md) for active scope.
+Use a development branch and check [NOW.md](NOW.md) for active scope. Start substantive lesson/module work with the [content coordinator](.agents/skills/stackwise-content/SKILL.md); load only needed specialists. The steps below describe available surfaces, not mandatory deliverables for every lesson.
 
 1. **Article** — Add `content/articles/<slug>.md` or `.mdx` with `title`, `description`, `pubDate`, and `tags`. Preserve existing numeric `internalName` values and public URLs. A new article may specify a unique kebab-case `id` or use the filename slug by default. Add `heroImage`, `sources`, and `assetProvenance` as applicable. Draft discovery supplies the authoring route and metadata automatically. After review, record explicit evidence and the manifest-computed revision digest in `content/publication.ts` to publish that exact revision. See the [publication policy](docs/learning/quality.md#public-publication-policy--approved-lessons-only).
 2. **Question bank** — Export `ReviewQuestion[]` from `content/questions/<module-id>.ts` and link it to the lesson in one `content/modules.ts` entry. The generic Practice route supplies grading and progress.
 3. **Visualizer** — Add a tested pure engine with its feature, a Playground route using the shared workspace, and the simulator URL to that same registry entry.
-4. **Complete module** — Combine the three pieces, then verify related navigation, technical accuracy, accessibility, responsive behavior, and saved progress. The BST reference module needed one registry entry and one visualizer route. A topic-taxonomy edit is only needed for a new subject.
+4. **Complete module** — Combine the three pieces, then verify related navigation, technical accuracy, accessibility, responsive behavior, and saved progress. The BST reference module needed one registry entry and one visualizer route. Use the current topic taxonomy; the [approved hierarchical curriculum direction](docs/learning/curriculum.md#approved-curriculum-direction-implementation-deferred) is a separate migration milestone.
