@@ -1,0 +1,107 @@
+import { expect, test, type Page } from '@playwright/test'
+import { cachingPracticeQuestions } from '../../content/questions/caching-pilot'
+import { cachingBlueprint } from '../../content/questions/caching-blueprint'
+import type { PracticeQuestion } from '../../content/questions/types'
+
+test.skip(process.env.STKWISE_CACHING_PRACTICE_PILOT !== '1', 'The Caching bank is available in pilot builds only.')
+
+async function answer(page: Page, question: PracticeQuestion, correct: boolean) {
+  if (question.kind === 'choice') {
+    const option = question.options.find(({ id }) => (id === question.correctOptionId) === correct)!
+    await page.getByRole('button', { name: option.id.toUpperCase() + ' ' + option.label, exact: true }).press('Space')
+  } else if (question.kind === 'numeric') {
+    for (const field of question.fields) {
+      await page.getByLabel(`${field.label} (${field.unit})`, { exact: true }).fill(String(field.value + (correct ? 0 : 1)))
+    }
+  } else {
+    const tokens = correct ? question.expected : [...question.expected].reverse()
+    for (const token of tokens) await page.getByRole('button', { name: 'Place ' + token, exact: true }).press('Space')
+  }
+  await page.getByRole('button', { name: 'Check answer', exact: true }).press('Space')
+  await expect(page.getByText(correct ? 'Correct.' : 'Not quite.', { exact: true })).toBeVisible()
+}
+
+for (const score of [7, 8]) {
+  test(`qualifying result at ${score}/10 preserves the Learn milestone and resumes checked questions`, async ({ page }) => {
+    await page.goto('learn/019/')
+    await page.getByRole('button', { name: 'Mark Learn complete' }).click()
+    await expect(page.getByText('Learn complete. Finish Practice to complete the lesson.')).toBeVisible()
+    await page.getByRole('link', { name: 'Go to Practice' }).click()
+    await page.getByRole('button', { name: 'Start practice', exact: true }).click()
+    for (const [index, family] of cachingBlueprint.families.entries()) {
+      const item = cachingPracticeQuestions.find(({ family: candidate }) => candidate === family)!
+      await expect(page.getByRole('heading', { name: item.title })).toBeFocused()
+      if (index === 0) {
+        await page.getByText('Concept reference', { exact: true }).click()
+        await expect(page.getByRole('link', { name: 'Read this section in Learn' })).toHaveAttribute('href', /#cache-aside-reads$/)
+      }
+      await answer(page, item, index < score)
+      if (index === 0) {
+        await page.reload()
+        await page.getByRole('button', { name: 'Resume practice' }).click()
+        await expect(page.getByText('Correct.', { exact: true })).toBeVisible()
+      }
+      if (index < 9) await page.getByRole('button', { name: 'Next question' }).press('Space')
+    }
+    await page.getByRole('button', { name: 'View results' }).press('Space')
+    await expect(page.getByRole('heading', { name: 'Qualifying practice results' })).toBeVisible()
+    await expect(page.getByText(`${score} / 10 correct`)).toBeVisible()
+    if (score === 8) {
+      await page.getByRole('button', { name: 'Practice overview' }).click()
+      await expect(page.getByText('Lesson finished', { exact: true })).toBeVisible()
+      await page.getByRole('link', { name: 'Open lesson' }).click()
+      await expect(page.getByText('Lesson finished.', { exact: true })).toBeVisible()
+    } else {
+      await page.getByRole('button', { name: 'Review missed', exact: true }).click()
+      await expect(page.getByText('Review missed · Question 1 of 3')).toBeVisible()
+      await page.getByRole('button', { name: 'Practice overview' }).click()
+      await expect(page.getByText('Practice incomplete', { exact: true })).toBeVisible()
+    }
+  })
+}
+
+test('timed cancellation preserves untimed input and expiry submits without awarding completion', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.clock.install()
+  await page.goto('practice/caching/')
+  await page.getByRole('button', { name: 'Start practice', exact: true }).click()
+  await page.getByRole('button', { name: 'B Read-through', exact: true }).click()
+  await page.getByRole('button', { name: 'Practice overview' }).click()
+  await page.getByLabel('Time limit').selectOption('4')
+  await page.getByRole('button', { name: 'Start timed' }).click()
+  await expect(page.getByRole('timer')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Check answer' })).toHaveCount(0)
+  const timedChoice = page.getByRole('group', { name: /what happens on a cache hit/i }).getByRole('button').first()
+  await timedChoice.press('Space')
+
+  page.once('dialog', (dialog) => dialog.dismiss())
+  await page.getByRole('button', { name: 'Cancel timed assessment' }).click()
+  await expect(page.getByRole('timer')).toBeVisible()
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Cancel timed assessment' }).click()
+  await expect(page.getByText('0 of 51 questions attempted')).toBeVisible()
+  await page.getByRole('button', { name: 'Resume practice' }).click()
+  await expect(page.getByRole('button', { name: 'B Read-through', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Practice overview' }).click()
+  await page.getByRole('button', { name: 'Start timed' }).click()
+  await timedChoice.press('Space')
+  await page.clock.fastForward(241_000)
+  await expect(page.getByRole('heading', { name: 'Timed assessment results' })).toBeVisible()
+  await expect(page.getByText('1 / 6 correct')).toBeVisible()
+  await page.getByRole('button', { name: 'Practice overview' }).click()
+  await expect(page.getByText('Practice incomplete', { exact: true })).toBeVisible()
+  await expect(page.getByText('1 of 51 questions attempted')).toBeVisible()
+  expect(await page.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
+test('blocked storage retains checks in the document and reports the limitation', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => { throw new DOMException('Storage blocked', 'QuotaExceededError') }
+  })
+  await page.goto('practice/caching/')
+  await page.getByRole('button', { name: 'Start practice', exact: true }).click()
+  await answer(page, cachingPracticeQuestions[6], true)
+  await expect(page.getByText(/Browser storage is unavailable/)).toBeVisible()
+  await page.getByRole('button', { name: 'Practice overview' }).click()
+  await expect(page.getByText('1 of 51 questions attempted')).toBeVisible()
+})

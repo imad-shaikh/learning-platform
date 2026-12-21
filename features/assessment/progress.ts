@@ -1,13 +1,25 @@
-import type { ReviewQuestion } from '@/content/questions/types'
+import { isPracticeAnswer, type PracticeAnswer, type ReviewQuestion } from '@/content/questions/types'
+import { readPracticeDraft, type PracticeDraft } from './practice-draft'
 
 export interface QuestionResult {
   attempted: true
   correct: boolean
 }
 
+export interface CheckedAnswer {
+  questionId: string
+  answer: PracticeAnswer
+  correct: boolean
+  checkedAt: number
+}
+
 export interface ModuleProgress {
   questionResults: Record<string, QuestionResult>
   challengeComplete: boolean
+  practicePassed?: true
+  learnComplete?: true
+  practiceDraft?: PracticeDraft
+  answerHistory?: CheckedAnswer[]
 }
 
 export type LoadBalancingProgress = ModuleProgress
@@ -45,7 +57,15 @@ const parseProgress = (raw: string | null): ModuleProgress => {
       }
     }
 
+    const practiceDraft = readPracticeDraft(parsed.practiceDraft)
+    const answerHistory = Array.isArray(parsed.answerHistory) ? parsed.answerHistory.filter((entry) =>
+      isRecord(entry) && typeof entry.questionId === 'string' && isPracticeAnswer(entry.answer) &&
+      typeof entry.correct === 'boolean' && Number.isFinite(entry.checkedAt)) : undefined
     return {
+      ...(practiceDraft && { practiceDraft }),
+      ...(answerHistory?.length && { answerHistory }),
+      ...(parsed.practicePassed === true && { practicePassed: true }),
+      ...(parsed.learnComplete === true && { learnComplete: true }),
       questionResults,
       challengeComplete: parsed.challengeComplete === true,
     }
@@ -68,8 +88,11 @@ export const loadProgress = (storage?: Pick<Storage, 'getItem'>): LoadBalancingP
 
 export const saveProgress = (progress: LoadBalancingProgress, storage?: Pick<Storage, 'setItem'>) => saveModuleProgress('load-balancing', progress, storage)
 
-export const recordQuestionResult = (progress: ModuleProgress, questionId: string, correct: boolean): ModuleProgress => ({
+export const recordQuestionResult = (
+  progress: ModuleProgress, questionId: string, correct: boolean, answer?: PracticeAnswer, checkedAt = Date.now(),
+): ModuleProgress => ({
   ...progress,
+  ...(answer !== undefined && { answerHistory: [...(progress.answerHistory ?? []), { questionId, answer, correct, checkedAt }] }),
   questionResults: {
     ...progress.questionResults,
     [questionId]: { attempted: true, correct },

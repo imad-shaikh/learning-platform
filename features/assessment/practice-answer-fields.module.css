@@ -1,0 +1,8 @@
+.fields, .positions, .tokens { display: flex; flex-wrap: wrap; gap: 10px; }
+.fields { min-width: 0; border: 0; padding: 0; margin: 16px 0; }
+.number { flex: 1 1 155px; display: grid; gap: 6px; min-width: 0; }
+.number input { width: 100%; color: inherit; min-height: 44px; padding: 7px 12px; border: 1px solid var(--control-border); border-radius: 6px; background: var(--surface); }
+.positions { width: 100%; padding: 0; margin: 0 0 4px; list-style: none; }
+.positions li { flex: 1 1 88px; display: grid; padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.positions span { color: var(--muted-foreground); font-size: 13px; }
+.tokens button[aria-pressed="true"] { border-color: var(--primary); background: var(--surface-accent); }

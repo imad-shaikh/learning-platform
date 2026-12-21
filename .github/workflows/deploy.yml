@@ -47,6 +47,7 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           STKWISE_INCLUDE_DRAFTS: "0"
+          STKWISE_CACHING_PRACTICE_PILOT: "0"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

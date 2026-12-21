@@ -4,6 +4,8 @@ import { PracticeModulePage } from '@/features/practice/practice-module-page'
 import { practiceReferences } from '@/features/practice/practice-references.server'
 import { CachingFormulas } from '@/features/simulations/caching/lesson/caching-formulas'
 import { publicCatalog } from '@/content/catalog'
+import { summarizeModule } from '@/content/modules'
+import { cachingPilotEnabled } from '@/features/practice/caching-pilot-enabled'
 import { sitePath } from '@/shared/site/site'
 
 export function generateStaticParams() {
@@ -27,8 +29,19 @@ export default async function PracticeModuleRoute({ params }: { params: Promise<
   const module = publicCatalog.module(moduleId)
   if (!module?.questions.length) notFound()
 
-  const references = practiceReferences(module, {
+  const examples = {
     '019': { CachingFormulas: () => <CachingFormulas canonical={false} /> },
-  })
+  }
+  if (cachingPilotEnabled && moduleId === 'caching') {
+    const [{ cachingPracticeQuestions }, { cachingBlueprint }, { PracticePilot }] = await Promise.all([
+      import('@/content/questions/caching-pilot'),
+      import('@/content/questions/caching-blueprint'),
+      import('@/features/practice/practice-pilot'),
+    ])
+    return <PracticePilot module={summarizeModule(module)} navigatorModules={publicCatalog.navigators}
+      bank={cachingPracticeQuestions} blueprint={cachingBlueprint}
+      references={practiceReferences(module, examples, cachingPracticeQuestions, true)} />
+  }
+  const references = practiceReferences(module, examples)
   return <PracticeModulePage module={module} references={references} />
 }

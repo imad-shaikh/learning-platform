@@ -1,18 +1,18 @@
 ---
 name: stackwise-practice
-description: Audit or author scoped assessment questions against an approved lesson and current shared grading schema; preserve saved progress.
+description: Audit, author, and verify objective-aligned assessment banks and question families. Preserve shared grading, references, and progress.
 ---
 
-# Stackwise practice
+# Stackwise Practice
 
-Follow [AGENTS](../../../AGENTS.md). **Inputs:** Authorized bank/lesson scope, learning objectives and prerequisites, exact source sections, verified examples, current question IDs and references.
+Follow [AGENTS](../../../AGENTS.md), [NOW](../../../NOW.md), and the [learning quality gate](../../../docs/learning/quality.md). Start from authorized scope, lesson objectives and prerequisites, sources, existing IDs, and the current grading and reference contracts.
 
-**Current status:** Practice consolidation and bank/UI approval are future milestones. Use the current schema and shared assessment; the Caching bank is an audit target, not an approved generation exemplar. No new banks or publication without scoped approval.
+1. **Inspect.** Read the lesson, [question schema](../../../content/questions/types.ts), closest approved bank, relevant engine, and targeted tests. Audit the exact prompts, options, explanations, and anchors. Map recall, application, reasoning, and unfamiliar transfer to objectives.
+2. **Research.** Read relevant textbook exercises, university problem sets, and authoritative supplements. Record sections, claims, exercise patterns, and reuse terms. Write original questions and explanations. Adapt a specific exercise only with compatible permission and required attribution.
+3. **Design.** Define observable evidence for each objective, a representative qualifying blueprint, and meaningful families. A family measures the same skill with changed inputs, conditions, or context that require fresh reasoning. Choose quantities for coverage and replayability. Use selected options, numerical fields, or constrained ordering only when supported and justified.
+4. **Author.** State units, conventions, ties, precision, and assumptions. Use self-contained inputs, plausible distractors, and explanations that show the reasoning. Use verified engines for bounded cases where they fit. Freeze checked items and stable IDs before publication.
+5. **Verify.** Independently solve every final item. Check distractors, accepted alternatives, boundaries, explanation, anchors, and meaningful variation. Obtain separate correctness review. Cross-check deterministic traces with an independent derivation or fixture and with the relevant production engine.
+6. **Integrate.** Preserve module, question, and option identity, answer meaning, and saved evidence. Append stable variant IDs. Reuse [shared assessment](../../../features/assessment/). Keep qualifying completion, unique-question coverage, and family-level mastery estimate distinct. Keep untested and incorrect distinct. Test selection, timed submission and cancellation, resume, old progress, keyboard, mobile, and shared surfaces.
+7. **Deliver.** Record the objective and family map, qualifying blueprint, sources and terms, exact reviewed revision, verification, and blockers. Keep unapproved items outside public exports. Escalate unsupported grading, ambiguity, incompatible reuse terms, or a migration that invalidates saved progress.
 
-1. Inspect lesson, `content/questions/types.ts`, nearest bank (`content/questions/caching.ts` for operational outcomes or `binary-search-trees.ts` for traces), [quality](../../../docs/learning/quality.md) and relevant tests. Map existing items to objectives; identify gaps, duplicates, incorrect keys or unsupported anchors before expanding.
-2. Independently solve exact question wording, including the transfer task, using sources/hand traces or verified engine fixtures. Check assumptions, units, conventions and precision. Write original self-contained prompts with one defensible answer and explanations that address plausible misconceptions; verify every distractor. Do not invent facts or unsupported grading.
-3. Select question difficulty and type based on evidence of learning, not quotas. **Pilot proposals:** map recall, application, reasoning and unfamiliar transfer; optional hints and richer answer types only where useful. Current shared bank supports selected option IDs, not generic typed/numeric/ordered answers. Lesson-local Caching activity is not shared grading. Defer new schemas, scoring, spaced review and mastery claims until approved.
-4. Preserve existing stable question/option IDs, lesson references, module IDs and progress semantics. Append unique IDs for authorized additions; do not silently reuse a changed question's identity. Use `features/assessment/` shared assessment/session/progress and existing domain renderers if supported; do not fork assessment per subject.
-5. Independently review all answers and explanations. Check `tests/unit/questions.test.ts`, `progress.test.ts`, `question-references.test.ts` and closest browser assessment/learning flow. Exercise correct/incorrect feedback, completion, refresh/resume for existing and newly added items, and reference navigation. If shared UI changes are separately authorized, verify all Learn/Playground/Practice consumers, mobile and keyboard.
-
-**Deliver:** Audited item IDs/objective map, verified answers and distractors, draft corrections, schema/anchor/progress checks, results and unresolved decisions for Practice milestone. Escalate ambiguity, unsupported grading, or changes that invalidate saved answers.
+The [Caching Practice review](../../../docs/learning/caching-practice.md) documents the current pilot schema, bank, verification, and local preview.

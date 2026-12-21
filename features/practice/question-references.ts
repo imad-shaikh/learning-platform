@@ -14,7 +14,7 @@ export interface QuestionReference {
 }
 
 /** Server-side resolver: the article manifest reads the local filesystem at build time. */
-export function resolveQuestionReference(module: LearningModule, question: ReviewQuestion, findArticle: (id: string) => Article | undefined = getArticle): QuestionReference | undefined {
+export function resolveQuestionReference(module: LearningModule, question: Pick<ReviewQuestion, 'id' | 'lessonId' | 'reference'>, findArticle: (id: string) => Article | undefined = getArticle): QuestionReference | undefined {
   if (!question.reference) return undefined
   const articleId = question.lessonId ?? module.articleId
   if (articleId !== module.articleId && articleId !== module.companionLesson?.articleId) return undefined

@@ -10,17 +10,18 @@ export type PracticeReferences = {
 }
 
 export function PracticeReference({
-  section, note,
+  section, note, compact = false,
 }: {
   section: PracticeReferences['sections'][string]
   note?: string
+  compact?: boolean
 }) {
   return (
     <details className={styles.reference}>
-      <summary>Lesson reference</summary>
+      <summary>{compact ? "Concept reference" : "Lesson reference"}</summary>
       <div className={styles.content}>
         <h3>{section.title}</h3>
-        {section.excerpt}
+        {!compact && section.excerpt}
         {note && <p className={styles.note}>{note}</p>}
         <Link prefetch={false} href={section.href} className="text-link">Read this section in Learn</Link>
       </div>

@@ -10,7 +10,7 @@ import { topics, topicLabel } from '@/content/topics'
 import navigationStyles from '../learning-navigation/practice-navigation.module.css'
 import styles from './practice-library.module.css'
 
-export function PracticeLibrary({ modules }: { modules: LearningModuleSummary[] }) {
+export function PracticeLibrary({ modules, pilotModuleId }: { modules: LearningModuleSummary[]; pilotModuleId?: string }) {
   const [progressByModule, setProgressByModule] = useState<Record<string, ModuleProgress>>({})
   const [query, setQuery] = useState('')
 
@@ -32,10 +32,15 @@ export function PracticeLibrary({ modules }: { modules: LearningModuleSummary[] 
   const rows = modules.map((module) => {
     const { attempted, correct } = questionProgress(progressByModule[module.id], module.questionIds)
     const total = module.questionIds.length
-    const action = attempted === 0 ? 'Start review' : attempted === total ? 'Review again' : 'Continue review'
-    return { module, total, attempted, correct, action }
+    const consolidated = module.id === pilotModuleId
+    const progress = progressByModule[module.id]
+    const active = Boolean(progress?.practiceDraft && !progress.practiceDraft.finished)
+    const complete = progress?.practicePassed === true
+    const action = consolidated ? active ? 'Resume practice' : complete ? 'Continue practice' : 'Open practice' :
+      attempted === 0 ? 'Start review' : attempted === total ? 'Review again' : 'Continue review'
+    return { module, total, attempted, correct, action, consolidated, complete, resume: consolidated ? active : attempted > 0 && attempted < total }
   })
-  const resume = rows.find(({ attempted, total }) => attempted > 0 && attempted < total)
+  const resume = rows.find((row) => row.resume)
   const normalized = query.trim().toLowerCase()
   const filtered = rows.filter(({ module }) => [module.title, ...module.topicSlugs.map(topicLabel)].join(' ').toLowerCase().includes(normalized))
   const groups = topics.map((topic) => ({
@@ -70,15 +75,17 @@ export function PracticeLibrary({ modules }: { modules: LearningModuleSummary[] 
             <details className={navigationStyles.group} key={topic.slug} open>
               <summary><ChevronDown /><span>{topic.label}</span><small>{banks.length} {banks.length === 1 ? 'bank' : 'banks'}</small></summary>
               <div className={styles.rows}>
-                {banks.map(({ module, attempted, correct, total, action }) => (
+                {banks.map(({ module, attempted, correct, total, action, consolidated, complete }) => (
                   <article className={styles.row} key={module.id}>
                     <div className={styles.copy}>
                       <h3>{module.title}</h3>
                       <p>{total} questions <span aria-hidden="true">·</span> <Link prefetch={false} href={`/learn/${module.articleId}`}>Read lesson</Link></p>
                     </div>
                     <div className={styles.progress}>
-                      <progress aria-label={`${module.title} questions attempted`} value={attempted} max={total} />
-                      <span>{attempted ? `${attempted}/${total} attempted · ${correct} correct` : 'Not started'}</span>
+                      {consolidated ? <span>{complete ? 'Practice complete · ' : ''}{attempted}/{total} questions attempted</span> : <>
+                        <progress aria-label={`${module.title} questions attempted`} value={attempted} max={total} />
+                        <span>{attempted ? `${attempted}/${total} attempted · ${correct} correct` : 'Not started'}</span>
+                      </>}
                     </div>
                     <Link prefetch={false} href={module.practiceHref} className={styles.action}>{action} <ArrowUpRight /></Link>
                   </article>

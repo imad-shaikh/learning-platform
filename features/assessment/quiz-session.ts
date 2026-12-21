@@ -40,7 +40,7 @@ export function submitQuizAnswer(
   const { correct } = gradeAnswer(question, session.selectedOption)
   return {
     ...session,
-    progress: recordQuestionResult(latestProgress, question.id, correct),
+    progress: recordQuestionResult(latestProgress, question.id, correct, session.selectedOption),
     submitted: true,
   }
 }

@@ -18,6 +18,7 @@ type Props = {
   current: ModuleSurface
   lessonId?: string
   topicLink?: ReactNode
+  showReviewCount?: boolean
 }
 
 export function LearningHeader(props: Props) {
@@ -30,7 +31,7 @@ export function LearningHeader(props: Props) {
   )
 }
 
-function ModuleContextNav({ module, current, lessonId = module.articleId, topicLink }: Props) {
+function ModuleContextNav({ module, current, lessonId = module.articleId, topicLink, showReviewCount = true }: Props) {
   const companion = module.companionLesson
   const onCompanion = companion?.articleId === lessonId
   const title = onCompanion ? companion.title : module.title
@@ -61,7 +62,7 @@ function ModuleContextNav({ module, current, lessonId = module.articleId, topicL
             {onCompanion ? 'BST lesson' : companion.label}
           </Link>
         )}
-        <ModuleReviewCount moduleId={module.id} questionIds={module.questionIds} />
+        {showReviewCount && <ModuleReviewCount moduleId={module.id} questionIds={module.questionIds} />}
       </div>
     </div>
   )
