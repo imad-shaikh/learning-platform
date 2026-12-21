@@ -19,6 +19,7 @@ export interface ModuleProgress {
   practicePassed?: true
   learnComplete?: true
   practiceDraft?: PracticeDraft
+  practiceReviewDraft?: PracticeDraft
   answerHistory?: CheckedAnswer[]
 }
 
@@ -58,11 +59,13 @@ const parseProgress = (raw: string | null): ModuleProgress => {
     }
 
     const practiceDraft = readPracticeDraft(parsed.practiceDraft)
+    const practiceReviewDraft = readPracticeDraft(parsed.practiceReviewDraft)
     const answerHistory = Array.isArray(parsed.answerHistory) ? parsed.answerHistory.filter((entry) =>
       isRecord(entry) && typeof entry.questionId === 'string' && isPracticeAnswer(entry.answer) &&
       typeof entry.correct === 'boolean' && Number.isFinite(entry.checkedAt)) : undefined
     return {
-      ...(practiceDraft && { practiceDraft }),
+      ...(practiceDraft && practiceDraft.mode !== 'review' && { practiceDraft }),
+      ...(practiceReviewDraft?.mode === 'review' && { practiceReviewDraft }),
       ...(answerHistory?.length && { answerHistory }),
       ...(parsed.practicePassed === true && { practicePassed: true }),
       ...(parsed.learnComplete === true && { learnComplete: true }),

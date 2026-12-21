@@ -68,7 +68,10 @@ describe('Caching practice pilot', () => {
     expect(lessonIsFinished(read({ ...legacy, learnComplete: true }), true)).toBe(false)
     expect(lessonIsFinished(read({ ...legacy, learnComplete: true, practicePassed: true }), true)).toBe(true)
     const draft = startPractice('active', 'qualifying', ids)
-    expect(read({ ...legacy, practiceDraft: draft }).practiceDraft).toEqual(draft)
+    const review = startPractice('review', 'review', [ids[0]])
+    const both = read({ ...legacy, practiceDraft: draft, practiceReviewDraft: review })
+    expect(both.practiceDraft).toEqual(draft)
+    expect(both.practiceReviewDraft).toEqual(review)
   })
 
   it('accepts decimal tolerance and a valid ordered construction', () => {

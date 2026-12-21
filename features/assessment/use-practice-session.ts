@@ -12,7 +12,7 @@ type LocalSession = { draft: PracticeDraft; deadline?: number }
 export function usePracticeSession(moduleId: string, bank: readonly PracticeQuestion[], blueprint: PracticeBlueprint) {
   const [progress, setProgress] = useState(emptyProgress)
   const [ready, setReady] = useState(false)
-  const [showDraft, setShowDraft] = useState(false)
+  const [draftKey, setDraftKey] = useState<'practiceDraft' | 'practiceReviewDraft'>()
   const [local, setLocal] = useState<LocalSession>()
   const latestLocal = useRef<LocalSession>(undefined)
   function updateLocal(next?: LocalSession) {
@@ -20,9 +20,12 @@ export function usePracticeSession(moduleId: string, bank: readonly PracticeQues
     setLocal(next)
   }
   const storage = browserProgressStorage()
-  const savedDraft = progress.practiceDraft?.queue.every((id) => bank.some((question) => question.id === id))
-    ? progress.practiceDraft : undefined
-  const draft = local?.draft ?? (showDraft ? savedDraft : undefined)
+  function matchingDraft(saved?: PracticeDraft) {
+    return saved?.queue.every((id) => bank.some((question) => question.id === id)) ? saved : undefined
+  }
+  const savedDraft = matchingDraft(progress.practiceDraft)
+  const savedReview = matchingDraft(progress.practiceReviewDraft)
+  const draft = local?.draft ?? (draftKey ? matchingDraft(progress[draftKey]) : undefined)
   const deadline = local?.deadline
 
   useEffect(() => {
@@ -39,19 +42,22 @@ export function usePracticeSession(moduleId: string, bank: readonly PracticeQues
 
   function start(mode: PracticeMode, minutes = 0) {
     const current = loadModuleProgress(moduleId, storage)
-    if ((mode === 'qualifying' || mode === 'standard') && current.practiceDraft && !current.practiceDraft.finished &&
-        current.practiceDraft.queue.every((id) => bank.some((question) => question.id === id))) {
-      setShowDraft(true)
+    const key = mode === 'review' ? 'practiceReviewDraft' : 'practiceDraft'
+    const saved = matchingDraft(current[key])
+    if (mode !== 'timed' && saved && !saved.finished) {
+      updateLocal()
+      setDraftKey(key)
       return
     }
     const queue = selectPracticeQuestions(bank, current, blueprint, mode)
     if (!queue.length) return
     const next = startPractice(crypto.randomUUID(), mode, queue)
-    if (mode === 'review' || mode === 'timed') {
-      updateLocal({ draft: next, deadline: mode === 'timed' ? Date.now() + minutes * 60_000 : undefined })
+    if (mode === 'timed') {
+      updateLocal({ draft: next, deadline: Date.now() + minutes * 60_000 })
     } else {
-      save({ ...current, practiceDraft: next })
-      setShowDraft(true)
+      updateLocal()
+      save({ ...current, [key]: next })
+      setDraftKey(key)
     }
   }
 
@@ -59,14 +65,14 @@ export function usePracticeSession(moduleId: string, bank: readonly PracticeQues
     if (!draft) return
     const current = loadModuleProgress(moduleId, storage)
     const activeLocal = latestLocal.current
-    const active = activeLocal?.draft ?? current.practiceDraft
+    const active = activeLocal?.draft ?? (draftKey ? current[draftKey] : undefined)
     if (!active || active.id !== draft.id || active.finished) return
     const next = update(active, current)
     if (activeLocal) {
       updateLocal({ ...activeLocal, draft: next.draft })
       if (current !== next.progress) save(next.progress)
-    } else {
-      save({ ...next.progress, practiceDraft: next.draft })
+    } else if (draftKey) {
+      save({ ...next.progress, [draftKey]: next.draft })
     }
   }
 
@@ -100,12 +106,12 @@ export function usePracticeSession(moduleId: string, bank: readonly PracticeQues
 
   function overview() {
     updateLocal()
-    setShowDraft(false)
+    setDraftKey(undefined)
   }
 
   return {
-    ready, progress, draft, savedDraft, deadline, start, answer, move, check, finish, overview,
-    resume: () => setShowDraft(true),
+    ready, progress, draft, savedDraft, savedReview, deadline, start, answer, move, check, finish, overview,
+    resume: () => setDraftKey('practiceDraft'),
     unsaved: storage?.hasUnsaved(moduleProgressKey(moduleId)) ?? false,
   }
 }

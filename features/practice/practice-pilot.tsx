@@ -140,6 +140,7 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
   const score = draft?.queue.filter((id) => draft.checked[id] === true).length ?? 0
   const checkedCount = Object.keys(draft?.checked ?? {}).length
   const primaryDraft = session.savedDraft
+  const activeReview = session.savedReview && !session.savedReview.finished
   const primaryMode = progress.practicePassed ? 'standard' : 'qualifying'
   const currentReference = question && references.questions[question.id]
   const section = currentReference && references.sections[currentReference.section]
@@ -189,8 +190,11 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
 
                 <section className={styles.modes} aria-label="Other practice modes">
                   <div className={styles.mode}>
-                    <div><h2>Review missed</h2><p>{missed ? missed + ' families to revisit' : 'Missed families will appear after you check answers.'}</p></div>
-                    <button type="button" className={secondary} disabled={!session.ready || !missed} onClick={() => session.start('review')}>Review</button>
+                    <div><h2>Review missed</h2><p>{activeReview ? 'Continue your saved review.' : missed ? missed + ' families to revisit' :
+                      'Missed families will appear after you check answers.'}</p></div>
+                    <button type="button" className={secondary} disabled={!session.ready || (!missed && !activeReview)} onClick={() => session.start('review')}>
+                      {activeReview ? 'Resume review' : 'Review'}
+                    </button>
                   </div>
                   <div className={styles.mode}>
                     <div><h2>Timed assessment</h2><p>{blueprint.timedSize} mixed questions. Feedback after submission.</p></div>
@@ -252,7 +256,7 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
               {draft.mode === 'qualifying' && <p>{score >= blueprint.passingScore ? 'Practice complete.' :
                 `The qualifying score is ${blueprint.passingScore} correct. Review misses or try a new qualifying set.`}</p>}
               <div className={styles.actions}>
-                {missed > 0 && <button type="button" className={secondary} onClick={() => session.start('review')}>Review missed</button>}
+                {(missed > 0 || activeReview) && <button type="button" className={secondary} onClick={() => session.start('review')}>Review missed</button>}
                 {draft.mode === 'qualifying' && !progress.practicePassed &&
                   <button type="button" className="button button-primary" onClick={() => session.start('qualifying')}>Try a new set</button>}
               </div>

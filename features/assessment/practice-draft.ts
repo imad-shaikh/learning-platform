@@ -15,7 +15,7 @@ export interface PracticeDraft {
 export function readPracticeDraft(value: unknown): PracticeDraft | undefined {
   if (typeof value !== 'object' || value === null) return
   const draft = value as Partial<PracticeDraft>
-  if (typeof draft.id !== 'string' || (draft.mode !== 'qualifying' && draft.mode !== 'standard') ||
+  if (typeof draft.id !== 'string' || (draft.mode !== 'qualifying' && draft.mode !== 'standard' && draft.mode !== 'review') ||
       !Array.isArray(draft.queue) || !draft.queue.length || !draft.queue.every((id) => typeof id === 'string') ||
       new Set(draft.queue).size !== draft.queue.length ||
       typeof draft.index !== 'number' || !Number.isInteger(draft.index) || draft.index < 0 || draft.index >= draft.queue.length ||

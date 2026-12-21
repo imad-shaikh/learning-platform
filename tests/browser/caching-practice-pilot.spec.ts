@@ -54,7 +54,14 @@ for (const score of [7, 8]) {
     } else {
       await page.getByRole('button', { name: 'Review missed', exact: true }).click()
       await expect(page.getByText('Review missed · Question 1 of 3')).toBeVisible()
+      const firstMiss = cachingPracticeQuestions.find(({ family }) => family === cachingBlueprint.families[7])!
+      await answer(page, firstMiss, true)
+      await page.getByRole('button', { name: 'Next question' }).click()
+      await page.reload()
+      await page.getByRole('button', { name: 'Resume review' }).click()
+      await expect(page.getByText('Review missed · Question 2 of 3')).toBeVisible()
       await page.getByRole('button', { name: 'Practice overview' }).click()
+      await expect(page.getByRole('button', { name: 'Last practice results' })).toBeVisible()
       await expect(page.getByText('Practice incomplete', { exact: true })).toBeVisible()
     }
   })
