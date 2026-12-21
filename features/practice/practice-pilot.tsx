@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { hasPracticeAnswer, type PracticeQuestion } from '@/content/questions/types'
 import type { LearningModuleSummary } from '@/content/modules'
 import { describePracticeAnswer, expectedPracticeAnswer, PracticeAnswerFields } from '@/features/assessment/practice-answer-fields'
@@ -21,6 +21,7 @@ const names = {
 }
 
 const secondary = 'button button-secondary'
+const cancelPrompt = 'Cancel the timed assessment? Unsubmitted answers will be discarded.'
 
 export function PracticePilot({ module, navigatorModules, bank, blueprint, references }: {
   module: LearningModuleSummary
@@ -33,8 +34,14 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
   const { progress, draft, deadline } = session
   const [minutes, setMinutes] = useState(8)
   const [now, setNow] = useState(0)
+  const [pendingBack, setPendingBack] = useState(false)
+  const backDialog = useRef<HTMLDialogElement>(null)
+  const allowBack = useRef(false)
+  const traversalDelta = useRef(-1)
   const finish = useRef(session.finish)
   finish.current = session.finish
+  const exit = useRef(session.overview)
+  exit.current = session.overview
   const heading = useRef<HTMLHeadingElement>(null)
   const nextAction = useRef<HTMLButtonElement>(null)
   const priorLocation = useRef('')
@@ -56,7 +63,7 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
     priorChecked.current = questionChecked
   }, [location, questionChecked])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!activeTimed || !deadline) return
     function tick() {
       const time = Date.now()
@@ -69,23 +76,48 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
       event.preventDefault()
       event.returnValue = ''
     }
-    const traverse = (event: Event) => {
-      const navigation = event as Event & { navigationType?: string; canIntercept?: boolean }
-      if (!navigation.cancelable || !navigation.canIntercept || navigation.navigationType !== 'traverse') return
-      if (!window.confirm('Cancel the timed assessment? Unsubmitted answers will be discarded.')) event.preventDefault()
+    const timedUrl = window.location.href
+    const timedEntry = window.history.state
+    const traverse = (event: PopStateEvent) => {
+      if (allowBack.current) {
+        allowBack.current = false
+        exit.current()
+        return
+      }
+      // Restore the timed entry before the app router handles the traversal.
+      event.stopImmediatePropagation()
+      window.history.pushState(timedEntry, '', timedUrl)
+      traversalDelta.current = -1
+      setPendingBack(true)
     }
-    const navigation = (window as Window & { navigation?: EventTarget }).navigation
-    navigation?.addEventListener('navigate', traverse)
+    const navigation = (window as Window & {
+      navigation?: EventTarget & { currentEntry?: { index: number } }
+    }).navigation
+    const interceptTraverse = (event: Event) => {
+      const entry = event as Event & { navigationType?: string; destination?: { sameDocument: boolean; index: number } }
+      if (allowBack.current || !entry.cancelable || entry.navigationType !== 'traverse' || !entry.destination?.sameDocument) return
+      entry.preventDefault()
+      traversalDelta.current = entry.destination.index - (navigation?.currentEntry?.index ?? entry.destination.index + 1)
+      setPendingBack(true)
+    }
+    navigation?.addEventListener('navigate', interceptTraverse)
+    window.addEventListener('popstate', traverse, true)
     window.addEventListener('beforeunload', warn)
     return () => {
       window.clearInterval(timer)
-      navigation?.removeEventListener('navigate', traverse)
+      navigation?.removeEventListener('navigate', interceptTraverse)
+      window.removeEventListener('popstate', traverse, true)
       window.removeEventListener('beforeunload', warn)
     }
   }, [activeTimed, deadline])
 
+  useEffect(() => {
+    if (activeTimed && pendingBack) backDialog.current?.showModal()
+    else if (!activeTimed && pendingBack) setPendingBack(false)
+  }, [activeTimed, pendingBack])
+
   function leave() {
-    if (!activeTimed || window.confirm('Cancel the timed assessment? Unsubmitted answers will be discarded.')) {
+    if (!activeTimed || window.confirm(cancelPrompt)) {
       session.overview()
     }
   }
@@ -94,7 +126,7 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
     if (!activeTimed || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null
     if (!anchor || anchor.getAttribute('target') === '_blank') return
-    if (!window.confirm('Cancel the timed assessment? Unsubmitted answers will be discarded.')) {
+    if (!window.confirm(cancelPrompt)) {
       event.preventDefault()
       event.stopPropagation()
       return
@@ -118,6 +150,19 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
 
   return <div className="page-shell" onClickCapture={confirmNavigation}>
     <LearningHeader module={pilotModule} current="Practice" showReviewCount={false} />
+    {activeTimed && pendingBack && <dialog ref={backDialog} className={styles.confirm} aria-labelledby="timed-back-title"
+      onCancel={() => setPendingBack(false)}>
+      <h2 id="timed-back-title">Cancel timed assessment?</h2>
+      <p>Unsubmitted answers will be discarded.</p>
+      <div className={styles.actions}>
+        <button type="button" className={secondary} onClick={() => setPendingBack(false)}>Keep working</button>
+        <button type="button" className="button button-primary" onClick={() => {
+          allowBack.current = true
+          setPendingBack(false)
+          window.history.go(traversalDelta.current)
+        }}>Discard and leave</button>
+      </div>
+    </dialog>}
     <main className={workspace.page}>
       <div className={workspace.layout}>
         <ModuleContentNavigator modules={navigatorModules.map((item) => item.id === module.id ? pilotModule : item)} currentModuleId={module.id} kind="practice" />
