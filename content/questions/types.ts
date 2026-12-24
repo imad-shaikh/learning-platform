@@ -19,7 +19,7 @@ export const gradeAnswer = (question: ReviewQuestion, optionId: string) => ({
 type PracticePrompt = Pick<ReviewQuestion, 'id' | 'lessonId' | 'reference' | 'prompt' | 'explanation'> & {
   family: string
   title: string
-  context?: string
+  facts?: ReadonlyArray<readonly [label: string, value: string]>
   workload?: string[]
 }
 

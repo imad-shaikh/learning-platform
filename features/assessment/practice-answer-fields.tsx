@@ -44,7 +44,9 @@ export function PracticeAnswerFields({ question, answer, checked, onAnswer }: {
         <ol className={fields.positions}>
           {question.positions.map((position, index) => <li key={index}>
             <span>{position}</span>
-            <strong>{values[index] ?? 'Empty'}</strong>
+            {values[index] ? <strong>{values[index]}</strong> : <span className={fields.empty}>
+              <span aria-hidden="true">—</span><span className="sr-only">Unfilled</span>
+            </span>}
           </li>)}
         </ol>
         <div className={fields.tokens}>
@@ -54,14 +56,14 @@ export function PracticeAnswerFields({ question, answer, checked, onAnswer }: {
             onClick={() => onAnswer(values.includes(token) ? values.filter((value) => value !== token) : [...values, token])}>
             {token}
           </button>)}
-          <button type="button" className="button button-secondary" disabled={!values.length} onClick={() => onAnswer([])}>Clear order</button>
+          <button type="button" className={fields.clear} disabled={!values.length} onClick={() => onAnswer([])}>Clear</button>
         </div>
       </>}
     </fieldset>
     <div role="status" className={submitted ? styles.feedback : undefined} data-outcome={submitted ? (checked ? 'correct' : 'incorrect') : undefined}>
       {submitted && <>
         <strong>{checked ? 'Correct.' : 'Not quite.'}</strong>
-        {!checked && <span>Expected answer: {describePracticeAnswer(question, expectedPracticeAnswer(question))}</span>}
+        {!checked && <span><b>Correct answer</b> · {describePracticeAnswer(question, expectedPracticeAnswer(question))}</span>}
         <span>{question.explanation}</span>
       </>}
     </div>

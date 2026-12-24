@@ -14,14 +14,23 @@ import workspace from './practice-workspace.module.css'
 import styles from './practice-pilot.module.css'
 
 const names = {
-  qualifying: 'Qualifying practice',
-  standard: 'Practice session',
+  qualifying: 'Practice',
+  standard: 'Practice',
   review: 'Review missed',
   timed: 'Timed assessment',
 }
 
 const secondary = 'button button-secondary'
 const cancelPrompt = 'Cancel the timed assessment? Unsubmitted answers will be discarded.'
+
+function QuestionContext({ question }: { question: PracticeQuestion }) {
+  return <>
+    {question.facts && <dl className={styles.facts}>
+      {question.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>}
+    {question.workload && <p className={styles.workload}>Requests <code>{question.workload.join(' → ')}</code></p>}
+  </>
+}
 
 export function PracticePilot({ module, navigatorModules, bank, blueprint, references }: {
   module: LearningModuleSummary
@@ -43,6 +52,7 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
   const exit = useRef(session.overview)
   exit.current = session.overview
   const heading = useRef<HTMLHeadingElement>(null)
+  const overviewLink = useRef<HTMLAnchorElement>(null)
   const nextAction = useRef<HTMLButtonElement>(null)
   const priorLocation = useRef('')
   const priorChecked = useRef(false)
@@ -116,16 +126,10 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
     else if (!activeTimed && pendingBack) setPendingBack(false)
   }, [activeTimed, pendingBack])
 
-  function leave() {
-    if (!activeTimed || window.confirm(cancelPrompt)) {
-      session.overview()
-    }
-  }
-
   function confirmNavigation(event: MouseEvent<HTMLDivElement>) {
     if (!activeTimed || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null
-    if (!anchor || anchor.getAttribute('target') === '_blank') return
+    if (!anchor || anchor === overviewLink.current || anchor.getAttribute('target') === '_blank') return
     if (!window.confirm(cancelPrompt)) {
       event.preventDefault()
       event.stopPropagation()
@@ -147,10 +151,10 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
   const visibleDraft = draft && (draft.finished || question)
   const nextIndex = draft && (draft.index < draft.queue.length - 1 ? draft.index + 1 :
     !activeTimed ? draft.queue.findIndex((id) => !Object.hasOwn(draft.checked, id)) : -1)
-  const pilotModule = { ...module, questionIds: bank.map(({ id }) => id) }
+
 
   return <div className="page-shell" onClickCapture={confirmNavigation}>
-    <LearningHeader module={pilotModule} current="Practice" showReviewCount={false} />
+    <LearningHeader module={module} current="Practice" showReviewCount={false} />
     {activeTimed && pendingBack && <dialog ref={backDialog} className={styles.confirm} aria-labelledby="timed-back-title"
       onCancel={() => setPendingBack(false)}>
       <h2 id="timed-back-title">Cancel timed assessment?</h2>
@@ -166,20 +170,19 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
     </dialog>}
     <main className={workspace.page}>
       <div className={workspace.layout}>
-        <ModuleContentNavigator modules={navigatorModules.map((item) => item.id === module.id ? pilotModule : item)} currentModuleId={module.id} kind="practice" />
+        <ModuleContentNavigator modules={navigatorModules} currentModuleId={module.id} kind="practice" compact />
         <div className={styles.column}>
           {session.unsaved && <p role="status" className={styles.notice}>Browser storage is unavailable. Progress is kept only while this page is open.</p>}
           {!visibleDraft ? <>
             <header className={styles.intro}>
               <h1 tabIndex={-1} ref={heading}>Caching practice</h1>
-              <p>Trace cache behavior, compare policies, and reason about performance and freshness.</p>
             </header>
             <div className={styles.overview}>
               <div>
                 <section className={styles.primary} aria-labelledby="primary-practice">
                   <h2 id="primary-practice">{progress.practicePassed ? 'Continue practicing' : 'Initial practice'}</h2>
-                  <p>{progress.practicePassed ? standardSize + ' questions from distinct families, with new questions first.' :
-                    `${blueprint.families.length} untimed questions. Check every answer and get at least ${blueprint.passingScore} correct to complete Practice.`}</p>
+                  <p>{progress.practicePassed ? standardSize + ' questions in this set.' :
+                    `Check all ${blueprint.families.length} questions and get ${blueprint.passingScore} or more correct to complete Practice.`}</p>
                   <button type="button" className="button button-primary" disabled={!session.ready}
                     onClick={() => primaryDraft && !primaryDraft.finished ? session.resume() : session.start(primaryMode)}>
                     {primaryDraft && !primaryDraft.finished ? 'Resume practice' : progress.practicePassed ? 'Start practice' :
@@ -190,8 +193,7 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
 
                 <section className={styles.modes} aria-label="Other practice modes">
                   <div className={styles.mode}>
-                    <div><h2>Review missed</h2><p>{activeReview ? 'Continue your saved review.' : missed ? missed + ' families to revisit' :
-                      'Missed families will appear after you check answers.'}</p></div>
+                    <div><h2>Review missed</h2>{missed > 0 && <p>{missed} to revisit</p>}</div>
                     <button type="button" className={secondary} disabled={!session.ready || (!missed && !activeReview)} onClick={() => session.start('review')}>
                       {activeReview ? 'Resume review' : 'Review'}
                     </button>
@@ -220,7 +222,6 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
                   <summary>How it’s calculated</summary>
                   <p>The latest checked result per family earns one point if correct. Divide by all {evidence.families} families. Unassessed families earn no points. Practice completion uses the qualifying session score.</p>
                 </details>
-                <p className={styles.coverage}>{evidence.attempted} of {bank.length} questions attempted</p>
                 <ul className={styles.status}>
                   <li>Learn {progress.learnComplete ? 'complete' : 'incomplete'}</li>
                   <li>Practice {progress.practicePassed ? 'complete' : 'incomplete'}</li>
@@ -239,13 +240,24 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
                           <p>{describePracticeAnswer(item, entry.answer)}</p></details>
                       </li>
                     })}
-                  </ol> : <p>New checked answers will appear here. Earlier attempts may only have a saved result.</p>}
+                  </ol> : <p>No saved answers yet.</p>}
+                  <p className={styles.coverage}>{evidence.attempted} of {bank.length} questions attempted</p>
                 </details>
               </aside>
             </div>
           </> : <>
             <div className={styles.sessionTop}>
-              <button type="button" className={secondary} onClick={leave}>{activeTimed ? 'Cancel timed assessment' : 'Practice overview'}</button>
+              <Link ref={overviewLink} href={module.practiceHref} prefetch={false} className={styles.back} onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                event.preventDefault()
+                if (!activeTimed || window.confirm(cancelPrompt)) session.overview()
+              }}>
+                <svg className="control-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                  strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m7 4-4 4 4 4M3 8h10" />
+                </svg>
+                Caching practice
+              </Link>
               {activeTimed && <span role="timer" className={styles.timer} aria-label="Time remaining">
                 {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}
               </span>}
@@ -254,7 +266,7 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
               <h1 tabIndex={-1} ref={heading}>{names[draft.mode]} results</h1>
               <p className={styles.metric}>{score} / {draft.queue.length} correct</p>
               {draft.mode === 'qualifying' && <p>{score >= blueprint.passingScore ? 'Practice complete.' :
-                `The qualifying score is ${blueprint.passingScore} correct. Review misses or try a new qualifying set.`}</p>}
+                `Get at least ${blueprint.passingScore} correct to complete Practice.`}</p>}
               <div className={styles.actions}>
                 {(missed > 0 || activeReview) && <button type="button" className={secondary} onClick={() => session.start('review')}>Review missed</button>}
                 {draft.mode === 'qualifying' && !progress.practicePassed &&
@@ -268,10 +280,11 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
                   const answer = draft.answers[id]
                   return <li key={id}><details>
                     <summary>{item.title} <span>{checked === undefined ? 'Unanswered' : checked ? 'Correct' : 'Incorrect'}</span></summary>
-                    <p>{item.prompt}</p>
-                    {answer !== undefined && <p>Your answer: {describePracticeAnswer(item, answer)}</p>}
-                    <p>Expected answer: {describePracticeAnswer(item, expectedPracticeAnswer(item))}</p>
-                    <p>{item.explanation}</p>
+                    <p className={styles.prompt}>{item.prompt}</p>
+                    <QuestionContext question={item} />
+                    {answer !== undefined && <p><strong>Your answer</strong> · {describePracticeAnswer(item, answer)}</p>}
+                    <p><strong>Correct answer</strong> · {describePracticeAnswer(item, expectedPracticeAnswer(item))}</p>
+                    <p className={styles.explanation}>{item.explanation}</p>
                   </details></li>
                 })}
               </ol>
@@ -280,22 +293,24 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
                 <p className={styles.position}>{names[draft.mode]} · Question {draft.index + 1} of {draft.queue.length}</p>
                 <h1 id="practice-question" tabIndex={-1} ref={heading}>{question.title}</h1>
                 <p id="practice-prompt" className={styles.prompt}>{question.prompt}</p>
-                {question.context && <p className={styles.context}>{question.context}</p>}
-                {question.workload && <p className={styles.workload}>Requests <code>{question.workload.join(' → ')}</code></p>}
+                <QuestionContext question={question} />
                 <PracticeAnswerFields key={question.id} question={question} answer={draft.answers[question.id]}
                   checked={draft.checked[question.id]} onAnswer={(answer) => session.answer(question.id, answer)} />
                 <div className={styles.questionActions}>
-                  {!activeTimed && !Object.hasOwn(draft.checked, question.id) && <button type="button" className="button button-primary"
-                    disabled={!hasPracticeAnswer(question, draft.answers[question.id])} onClick={session.check}>Check answer</button>}
-                  {!activeTimed && checkedCount === draft.queue.length ? <button type="button" className="button button-primary"
-                    ref={nextAction} onClick={session.finish}>View results</button> : nextIndex !== undefined && nextIndex >= 0 && nextIndex !== draft.index &&
-                    <button ref={nextAction} type="button" className={secondary} onClick={() => session.move(nextIndex)}>Next question</button>}
-                  {draft.index > 0 && <button type="button" className={secondary} onClick={() => session.move(draft.index - 1)}>Previous</button>}
-                  {!activeTimed && section && <PracticeReference compact key={question.id} section={section} note={currentReference?.note} />}
+                  <button type="button" className={secondary} disabled={draft.index === 0}
+                    onClick={() => session.move(draft.index - 1)}>Previous</button>
+                  {!activeTimed && !questionChecked ? <button type="button" className="button button-primary"
+                    disabled={!hasPracticeAnswer(question, draft.answers[question.id])} onClick={session.check}>Check answer</button> :
+                    !activeTimed && checkedCount === draft.queue.length ? <button type="button" className="button button-primary"
+                      ref={nextAction} onClick={session.finish}>View results</button> :
+                      <button ref={nextAction} type="button" className="button button-primary"
+                        disabled={nextIndex === undefined || nextIndex < 0} onClick={() => nextIndex !== undefined && session.move(nextIndex)}>
+                        Next question
+                      </button>}
                 </div>
+                {!activeTimed && section && <PracticeReference compact key={question.id} section={section} note={currentReference?.note} />}
               </section>
               <aside className={styles.navigator} aria-label="Session progress">
-                <h2>Session progress</h2>
                 <p>{activeTimed ? draft.queue.filter((id) => {
                   const item = questionById.get(id)
                   return item && hasPracticeAnswer(item, draft.answers[id])

@@ -58,6 +58,28 @@ describe('Caching practice pilot', () => {
     expect(new Set(questions.map(({ kind }) => kind)).size).toBe(3)
   })
 
+  it('exhausts the bank without repeating a seen question while unseen questions remain', () => {
+    const familyById = new Map(bank.map(({ id, family }) => [id, family]))
+    const seen = new Set<string>()
+    let progress: ModuleProgress = { ...emptyProgress(), practicePassed: true }
+    while (seen.size < bank.length) {
+      const queue = selectPracticeQuestions(bank, progress, blueprint, 'standard')
+      expect(queue.length).toBeGreaterThan(0)
+      expect(queue.length).toBeLessThanOrEqual(blueprint.standardSize)
+      expect(new Set(queue.map((id) => familyById.get(id))).size).toBe(queue.length)
+      for (const id of queue) {
+        expect(seen.has(id)).toBe(false)
+        seen.add(id)
+        progress = recordQuestionResult(progress, id, false)
+      }
+    }
+    expect(seen.size).toBe(bank.length)
+    const repeated = selectPracticeQuestions(bank, progress, blueprint, 'standard')
+    expect(repeated).toHaveLength(10)
+    expect(repeated.every((id) => seen.has(id))).toBe(true)
+    expect(progress.practicePassed).toBe(true)
+  })
+
   it('loads legacy progress without inferring answers or qualifying passes', () => {
     const legacy = { ...attempted(bank.slice(0, 6)), challengeComplete: true }
     const read = (value: ModuleProgress) => loadModuleProgress('caching', { getItem: () => JSON.stringify(value) })
@@ -117,10 +139,12 @@ describe('Caching practice pilot', () => {
     const trace = (workload: string[], capacity: number, policy: CachePolicy) => workload.reduce(requestCache,
       createCache({ items: [...new Set(workload)], capacity, policy, cacheLatencyMs: 1, databaseLatencyMs: 2 }))
     for (const question of bank.filter((item) => item.workload)) {
-      const { workload, context, family } = question
+      const { workload, facts, family } = question
+      const assumptions = new Map(facts)
+      const count = (label: string) => Number.parseInt(assumptions.get(label) ?? '', 10)
       const sequence = workload!
       if (question.kind === 'order') {
-        const capacity = Number(context?.match(/capacity(?: —)? (\d+)/i)?.[1])
+        const capacity = count('Capacity')
         if (family === 'policy-compare') {
           const outcomes = (['FIFO', 'LRU', 'LFU'] as const).map((policy) => ({ policy, hits: trace(sequence, capacity, policy).metrics.hits }))
           expect(outcomes.sort((a, b) => b.hits - a.hits).map(({ policy }) => policy), question.id).toEqual(question.expected)
@@ -131,8 +155,8 @@ describe('Caching practice pilot', () => {
           expect(ordered.map(({ key }) => key), question.id).toEqual(question.expected)
         }
       } else if (question.kind === 'numeric') {
-        const capacities = [...(context ?? '').matchAll(/(?:Cache A|Cache B|cache B)(?: holds| —) (\d+)/g)].map((match) => Number(match[1]))
-        expect(capacities).toHaveLength(2)
+        const capacities = [count('Cache A'), count('Cache B')]
+        expect(capacities.every((capacity) => capacity > 0), question.id).toBe(true)
         const results = capacities.map((capacity) => (100 * trace(sequence, capacity, 'LRU').metrics.hitRate).toFixed(2))
         expect(gradePracticeAnswer(question, results), question.id).toBe(true)
       }

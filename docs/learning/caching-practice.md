@@ -32,3 +32,11 @@ The V5 handoff and HTML provided original draft wording and workflows. The imple
 - [Redis key eviction](https://redis.io/docs/latest/develop/reference/eviction/) provides practical policy context. [OSTEP homework simulators](https://pages.cs.wisc.edu/~remzi/OSTEP/Homework/homework.html) provide an authoring pattern for deterministic variants. No external exercise wording, code, or visual assets are included.
 
 Independent review solved the 30 choice keys and flagged unclear scan capacity, a TTL overstatement, two overly similar variants, and a mismatch between latency prompts and the fields graded. The draft incorporates those corrections. [Unit verification](../../tests/unit/practice-session.test.ts) checks reference anchors, migration, grading, selection, completion, and keys against the production cache engine and separately derived arithmetic. [Browser verification](../../tests/browser/caching-practice-pilot.spec.ts) covers the 7/10 and 8/10 flows, keyboard, resume, timed discard, browser Back and expiry, storage fallback, Learn completion, and phone layout. Learner review and approval of the exact revision are pending.
+
+## Final UX review
+
+The pilot uses the V5 back control, Previous and Check/Next positions, compact question facts, and a keyboard-accessible Review concept disclosure. Timed assessments hide that disclosure. The bank-attempt count appears in Answer history, while the Practice milestone follows the session score.
+
+Separate reviewers rechecked all 30 choice items and all 21 numerical and ordered items. The numerical review used exact arithmetic and an independent timestamp/counter trace, then rechecked the converted facts. The choice review confirmed each key and explanation after clarifying full-cache capacity, removing answer cues from draft titles and prompts, and making the scan options parallel. The canonical six questions, stable IDs, and grading keys carry forward.
+
+The final checks include an 8/10 pass followed by another incorrect answer, persistence through refresh, family diversity through bank exhaustion, and timed submission, expiration, and cancellation. The review candidate remains gated from public exports pending final approval.

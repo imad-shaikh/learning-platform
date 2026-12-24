@@ -6,3 +6,7 @@
 .positions li { flex: 1 1 88px; display: grid; padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
 .positions span { color: var(--muted-foreground); font-size: 13px; }
 .tokens button[aria-pressed="true"] { border-color: var(--primary); background: var(--surface-accent); }
+.positions .empty { font-size: inherit; }
+.clear { min-height: 44px; padding: 0 8px; color: var(--muted-foreground); font-size: 13px; }
+.clear:hover:not(:disabled) { color: var(--foreground); text-decoration: underline; text-underline-offset: .16em; }
+.clear:disabled { opacity: .55; }
