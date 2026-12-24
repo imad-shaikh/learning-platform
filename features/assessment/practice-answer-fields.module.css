@@ -1,0 +1,15 @@
+.fields, .positions, .tokens { display: flex; flex-wrap: wrap; gap: 10px; }
+.fields { min-width: 0; border: 0; padding: 0; margin: 16px 0; }
+.number { flex: 1 1 155px; display: grid; gap: 6px; min-width: 0; }
+.number input { width: 100%; color: inherit; min-height: 44px; padding: 7px 12px; border: 1px solid var(--control-border); border-radius: 6px; background: var(--surface); }
+.positions { width: 100%; padding: 0; margin: 0 0 4px; list-style: none; }
+.positions li { flex: 1 1 88px; min-width: 0; }
+.slot { display: grid; justify-items: start; align-content: center; width: 100%; height: 100%; min-height: 62px; text-align: start; padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+button.slot { cursor: pointer; border-color: var(--control-border); }
+button.slot:hover { border-color: var(--muted-foreground); }
+.positions span { color: var(--muted-foreground); font-size: 13px; }
+.positions .empty { font-size: inherit; }
+.clear { min-height: 44px; padding: 0 8px; color: var(--muted-foreground); font-size: 13px; }
+.clear:hover:not(:disabled) { color: var(--foreground); text-decoration: underline; text-underline-offset: .16em; }
+.clear:disabled { opacity: .55; }
+.tokens button[aria-pressed="true"] { border-color: var(--primary); background: var(--surface-accent); }

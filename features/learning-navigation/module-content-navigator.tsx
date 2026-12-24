@@ -13,6 +13,7 @@ type NavigatorKind = 'visualizer' | 'practice'
 
 type ModuleContentNavigatorProps = {
   currentModuleId: string
+  compact?: boolean
 } & ({ kind: 'visualizer'; modules: LearningModuleLink[] } | { kind: 'practice'; modules: LearningModuleSummary[] })
 
 const preferenceKey = (kind: NavigatorKind) => `stackwise:${kind}-navigator-collapsed`
@@ -30,7 +31,7 @@ function itemDescription(module: LearningModuleLink | LearningModuleSummary, pro
   return `${attempted} of ${module.questionIds.length} · ${correct} correct · Continue`
 }
 
-export function ModuleContentNavigator({ modules, currentModuleId, kind }: ModuleContentNavigatorProps) {
+export function ModuleContentNavigator({ modules, currentModuleId, kind, compact = false }: ModuleContentNavigatorProps) {
   const availableModules = useMemo(() => modules.filter((module) => hrefFor(module, kind)), [kind, modules])
   const currentModule = availableModules.find((module) => module.id === currentModuleId) ?? availableModules[0]
   const [query, setQuery] = useState('')
@@ -135,7 +136,7 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
                   className={active ? 'content-navigator-item content-navigator-item-active' : 'content-navigator-item'}
                   aria-current={active ? 'page' : undefined} onClick={mobile ? () => setMobileOpen(false) : undefined}>
                   <span>{module.title}</span>
-                  {kind === 'practice' && <small>{itemDescription(module, progressByModule[module.id])}</small>}
+                  {kind === 'practice' && !compact && <small>{itemDescription(module, progressByModule[module.id])}</small>}
                 </Link>
               )
             })}
@@ -145,7 +146,7 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
           const expanded = Boolean(query.trim()) || group.modules.some((module) => module.id === currentModuleId)
           return (
             <details className={practiceStyles.navigatorGroup} key={group.slug} open={expanded}>
-              <summary><ChevronDown /><span>{group.label}</span><small>{group.modules.length}</small></summary>
+              <summary><ChevronDown /><span>{group.label}</span>{!compact && <small>{group.modules.length}</small>}</summary>
               {items}
             </details>
           )
@@ -171,7 +172,7 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
         ) : (
           <>
             <div className="content-navigator-heading">
-              <div>{kind === 'practice' ? <span className="eyebrow">Browse</span> : null}<h2>{kind === 'visualizer' ? 'Visualizers' : 'Question banks'}</h2></div>
+              <div>{kind === 'practice' && !compact && <span className="eyebrow">Browse</span>}<h2>{kind === 'visualizer' ? 'Visualizers' : 'Question banks'}</h2></div>
               <button type="button" className="content-navigator-collapse" onClick={() => setCollapsed(true)} aria-label={`Collapse ${kind} navigator`} aria-expanded={true}>‹</button>
             </div>
             <label className="content-navigator-search">
@@ -185,13 +186,13 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind }: Modul
 
       <div className="content-navigator-mobile">
         <button ref={mobileTriggerRef} type="button" className="content-navigator-mobile-trigger" onClick={() => setMobileOpen(true)} aria-expanded={mobileOpen} aria-haspopup="dialog">
-          {kind === 'visualizer' ? <strong>Switch visualizer</strong> : <span><span className="eyebrow">Question bank</span><strong>{currentModule?.title ?? 'Choose one'}</strong></span>}
+          {kind === 'visualizer' ? <strong>Switch visualizer</strong> : <span>{!compact && <span className="eyebrow">Question bank</span>}<strong>{currentModule?.title ?? 'Choose one'}</strong></span>}
           <ChevronDown />
         </button>
         {mobileOpen ? (
           <div className="content-navigator-drawer-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setMobileOpen(false) }}>
             <section ref={mobileDrawerRef} className="content-navigator-drawer" role="dialog" aria-modal="true" aria-label={kind === 'visualizer' ? 'Choose a visualizer' : 'Choose a question bank'}>
-              <div className="content-navigator-heading"><div><span className="eyebrow">Browse</span><h2>{kind === 'visualizer' ? 'Visualizers' : 'Question banks'}</h2></div><button type="button" className="content-navigator-close" onClick={() => setMobileOpen(false)} aria-label="Close navigator">×</button></div>
+              <div className="content-navigator-heading"><div>{!compact && <span className="eyebrow">Browse</span>}<h2>{kind === 'visualizer' ? 'Visualizers' : 'Question banks'}</h2></div><button type="button" className="content-navigator-close" onClick={() => setMobileOpen(false)} aria-label="Close navigator">×</button></div>
               <label className="content-navigator-search"><span className="sr-only">Search {kind === 'visualizer' ? 'visualizers' : 'question banks'}</span><input ref={mobileSearchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={kind === 'visualizer' ? 'Search visualizers' : 'Search question banks'} type="search" /></label>
               {renderItems(true)}
             </section>

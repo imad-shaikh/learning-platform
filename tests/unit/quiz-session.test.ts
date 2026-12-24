@@ -36,7 +36,10 @@ describe('shared quiz session transitions', () => {
     const selected = selectQuizAnswer(startQuizSession(questions, emptyProgress()), questions, first.correctOptionId)
     const latest = { ...recordQuestionResult(emptyProgress(), second.id, false), challengeComplete: true }
     const submitted = submitQuizAnswer(selected, questions, latest)
-    expect(submitted.progress).toEqual(recordQuestionResult(latest, first.id, true))
+    expect(submitted.progress).toEqual({
+      ...recordQuestionResult(latest, first.id, true),
+      answerHistory: [{ questionId: first.id, correct: true, answer: first.correctOptionId, checkedAt: expect.any(Number) }],
+    })
     expect(advanceQuizSession(submitted, questions).questionId).toBe(questions[2].id)
   })
 

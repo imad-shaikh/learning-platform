@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { SiteHeader } from '@/shared/site/site-header'
 import { PracticeLibrary } from '@/features/practice/practice-library'
 import { publicCatalog } from '@/content/catalog'
+import { cachingPilotEnabled } from '@/features/practice/caching-pilot-enabled'
 import { sitePath } from '@/shared/site/site'
 
 export const metadata: Metadata = {
@@ -10,11 +11,15 @@ export const metadata: Metadata = {
   alternates: { canonical: sitePath('/practice/') },
 }
 
-export default function PracticePage() {
+export default async function PracticePage() {
+  const pilot = cachingPilotEnabled ? await import('@/content/questions/caching-pilot') : undefined
+  const modules = pilot ? publicCatalog.navigators.map((module) => module.id === 'caching'
+    ? { ...module, questionIds: pilot.cachingPracticeQuestions.map(({ id }) => id) }
+    : module) : publicCatalog.navigators
   return (
     <div className="page-shell">
       <SiteHeader active="Practice" sectionHome />
-      <main className="learning-library"><PracticeLibrary modules={publicCatalog.navigators} /></main>
+      <main className="learning-library"><PracticeLibrary modules={modules} pilotModuleId={pilot ? 'caching' : undefined} /></main>
     </div>
   )
 }
