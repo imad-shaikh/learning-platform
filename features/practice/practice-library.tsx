@@ -56,7 +56,7 @@ export function PracticeLibrary({ modules, pilotModuleId }: { modules: LearningM
       </header>
       {resume && (
         <aside className={styles.resume} aria-labelledby="resume-practice">
-          <div><h2 id="resume-practice">Resume {resume.module.title.toLowerCase()}</h2><p>{resume.attempted} of {resume.total} questions attempted</p></div>
+          <div><h2 id="resume-practice">Resume {resume.module.title.toLowerCase()}</h2>{!resume.consolidated && <p>{resume.attempted} of {resume.total} questions attempted</p>}</div>
           <Link prefetch={false} href={resume.module.practiceHref} className="button button-primary">Resume practice <ArrowUpRight /></Link>
         </aside>
       )}
@@ -79,10 +79,10 @@ export function PracticeLibrary({ modules, pilotModuleId }: { modules: LearningM
                   <article className={styles.row} key={module.id}>
                     <div className={styles.copy}>
                       <h3>{module.title}</h3>
-                      <p>{total} questions <span aria-hidden="true">·</span> <Link prefetch={false} href={`/learn/${module.articleId}`}>Read lesson</Link></p>
+                      <p>{!consolidated && <>{total} questions <span aria-hidden="true">·</span> </>}<Link prefetch={false} href={`/learn/${module.articleId}`}>Read lesson</Link></p>
                     </div>
                     <div className={styles.progress}>
-                      {consolidated ? <span>{complete ? 'Practice complete · ' : ''}{attempted}/{total} questions attempted</span> : <>
+                      {consolidated ? <span>{complete ? 'Practice complete' : ''}</span> : <>
                         <progress aria-label={`${module.title} questions attempted`} value={attempted} max={total} />
                         <span>{attempted ? `${attempted}/${total} attempted · ${correct} correct` : 'Not started'}</span>
                       </>}

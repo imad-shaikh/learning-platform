@@ -35,7 +35,7 @@ Independent review solved the 30 choice keys and flagged unclear scan capacity, 
 
 ## Final UX review
 
-The pilot uses the V5 back control, Previous and Check/Next positions, compact question facts, and a keyboard-accessible Review concept disclosure. Timed assessments hide that disclosure. The bank-attempt count appears in Answer history, while the Practice milestone follows the session score.
+The pilot uses the V5 back control, Previous and Check/Next positions, compact question facts, and a keyboard-accessible Review concept disclosure. Timed assessments hide that disclosure. The overview and library show the saved Practice milestone. The question navigator shows position and outcomes, and Answer history uses the same question, answer, and explanation layout as session results.
 
 Separate reviewers rechecked all 30 choice items and all 21 numerical and ordered items. The numerical review used exact arithmetic and an independent timestamp/counter trace, then rechecked the converted facts. The choice review confirmed each key and explanation after clarifying full-cache capacity, removing answer cues from draft titles and prompts, and making the scan options parallel. The canonical six questions, stable IDs, and grading keys carry forward.
 

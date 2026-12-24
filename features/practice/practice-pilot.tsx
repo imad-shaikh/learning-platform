@@ -2,10 +2,10 @@
 
 import Link from 'next/link'
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
-import { hasPracticeAnswer, type PracticeQuestion } from '@/content/questions/types'
+import { hasPracticeAnswer, type PracticeAnswer, type PracticeQuestion } from '@/content/questions/types'
 import type { LearningModuleSummary } from '@/content/modules'
 import { describePracticeAnswer, expectedPracticeAnswer, PracticeAnswerFields } from '@/features/assessment/practice-answer-fields'
-import { lessonIsFinished, practiceEvidence, selectPracticeQuestions, type PracticeBlueprint } from '@/features/assessment/practice-session'
+import { practiceEvidence, type PracticeBlueprint } from '@/features/assessment/practice-session'
 import { usePracticeSession } from '@/features/assessment/use-practice-session'
 import { LearningHeader } from '@/features/learning-navigation/module-context-nav'
 import { ModuleContentNavigator } from '@/features/learning-navigation/module-content-navigator'
@@ -30,6 +30,39 @@ function QuestionContext({ question }: { question: PracticeQuestion }) {
     </dl>}
     {question.workload && <p className={styles.workload}>Requests <code>{question.workload.join(' → ')}</code></p>}
   </>
+}
+
+function AnswerReview({ question, answer, correct, checkedAt }: {
+  question: PracticeQuestion
+  answer?: PracticeAnswer
+  correct?: boolean
+  checkedAt?: number
+}) {
+  const selected = answer === undefined ? '' : describePracticeAnswer(question, answer)
+  const expected = describePracticeAnswer(question, expectedPracticeAnswer(question))
+  const outcome = correct === undefined ? 'unanswered' : correct ? 'correct' : 'incorrect'
+  const matches = selected === expected
+  return <li>
+    <details className={styles.reviewEntry}>
+      <summary>
+        <span>{question.prompt}</span>
+        <span className={styles.outcome} data-outcome={outcome}>
+          {correct === undefined ? 'Unanswered' : correct ? 'Correct' : 'Incorrect'}
+        </span>
+      </summary>
+      <QuestionContext question={question} />
+      <dl className={styles.reviewAnswers}>
+        {selected && <div data-outcome={outcome}>
+          <dt>{matches ? 'Your answer · Correct answer' : 'Your answer'}</dt><dd>{selected}</dd>
+        </div>}
+        {!matches && <div data-outcome="correct"><dt>Correct answer</dt><dd>{expected}</dd></div>}
+      </dl>
+      <p className={styles.explanation}>{question.explanation}</p>
+      {checkedAt !== undefined && <p className={styles.reviewDate}>
+        {new Date(checkedAt).toLocaleString()}
+      </p>}
+    </details>
+  </li>
 }
 
 export function PracticePilot({ module, navigatorModules, bank, blueprint, references }: {
@@ -140,7 +173,8 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
 
   const evidence = practiceEvidence(bank, progress)
   const missed = [...evidence.latest.values()].filter(({ correct }) => !correct).length
-  const standardSize = selectPracticeQuestions(bank, progress, blueprint, 'standard').length
+  const history = (progress.answerHistory ?? []).filter(({ questionId }) => questionById.has(questionId)).reverse()
+  const repeatPractice = progress.practicePassed && (draft?.mode === 'qualifying' || draft?.mode === 'standard')
   const score = draft?.queue.filter((id) => draft.checked[id] === true).length ?? 0
   const checkedCount = Object.keys(draft?.checked ?? {}).length
   const primaryDraft = session.savedDraft
@@ -179,71 +213,63 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
             </header>
             <div className={styles.overview}>
               <div>
-                <section className={styles.primary} aria-labelledby="primary-practice">
-                  <h2 id="primary-practice">{progress.practicePassed ? 'Continue practicing' : 'Initial practice'}</h2>
-                  <p>{progress.practicePassed ? standardSize + ' questions in this set.' :
-                    `Check all ${blueprint.families.length} questions and get ${blueprint.passingScore} or more correct to complete Practice.`}</p>
-                  <button type="button" className="button button-primary" disabled={!session.ready}
-                    onClick={() => primaryDraft && !primaryDraft.finished ? session.resume() : session.start(primaryMode)}>
-                    {primaryDraft && !primaryDraft.finished ? 'Resume practice' : progress.practicePassed ? 'Start practice' :
-                      primaryDraft?.finished ? 'Try a new set' : 'Start practice'}
-                  </button>
-                  {primaryDraft?.finished && <button type="button" className={secondary} onClick={session.resume}>Last practice results</button>}
+                <section className={styles.primary} aria-label="Practice">
+                  <p className={progress.practicePassed ? styles.complete : undefined}>
+                    {progress.practicePassed ? 'Practice complete' :
+                      `Check all ${blueprint.families.length} questions. Get ${blueprint.passingScore} or more correct to pass.`}
+                  </p>
+                  <div className={styles.actions}>
+                    <button type="button" className="button button-primary" disabled={!session.ready}
+                      onClick={() => primaryDraft && !primaryDraft.finished ? session.resume() : session.start(primaryMode)}>
+                      {primaryDraft && !primaryDraft.finished ? 'Resume practice' : progress.practicePassed ? 'Practice again' :
+                        primaryDraft?.finished ? 'Try a new set' : 'Start practice'}
+                    </button>
+                    {primaryDraft?.finished && <button type="button" className={secondary} onClick={session.resume}>Last practice results</button>}
+                  </div>
                 </section>
 
                 <section className={styles.modes} aria-label="Other practice modes">
-                  <div className={styles.mode}>
-                    <div><h2>Review missed</h2>{missed > 0 && <p>{missed} to revisit</p>}</div>
-                    <button type="button" className={secondary} disabled={!session.ready || (!missed && !activeReview)} onClick={() => session.start('review')}>
-                      {activeReview ? 'Resume review' : 'Review'}
-                    </button>
-                  </div>
-                  <div className={styles.mode}>
-                    <div><h2>Timed assessment</h2><p>{blueprint.timedSize} mixed questions. Feedback after submission.</p></div>
-                    <div className={styles.actions}>
-                      <label className={styles.duration}>Time limit
-                        <select value={minutes} onChange={(event) => setMinutes(Number(event.target.value))}>
-                          {[4, 6, 8, 10, 15].map((value) => <option key={value} value={value}>{value} min</option>)}
-                        </select>
-                      </label>
-                      <button type="button" className={secondary} disabled={!session.ready} onClick={() => {
-                        setNow(Date.now())
-                        session.start('timed', minutes)
-                      }}>Start timed</button>
-                    </div>
+                  <button type="button" className={secondary} disabled={!session.ready || (!missed && !activeReview)} onClick={() => session.start('review')}>
+                    {activeReview ? 'Resume review' : 'Review missed'}
+                  </button>
+                  <div className={styles.actions}>
+                    <button type="button" className={secondary} disabled={!session.ready} onClick={() => {
+                      setNow(Date.now())
+                      session.start('timed', minutes)
+                    }}>Start timed assessment</button>
+                    <select className={styles.duration} aria-label="Time limit" value={minutes} onChange={(event) => setMinutes(Number(event.target.value))}>
+                      {[4, 6, 8, 10, 15].map((value) => <option key={value} value={value}>{value} min</option>)}
+                    </select>
                   </div>
                 </section>
               </div>
-              <aside className={styles.evidence} aria-label="Learning progress">
-                <h2>Mastery estimate</h2>
+              <aside className={styles.evidence} aria-label="Mastery estimate">
+                <div className={styles.evidenceHeading}>
+                  <h2>Mastery estimate</h2>
+                  <details className={styles.info} onKeyDown={(event) => {
+                    if (event.key === 'Escape' && event.currentTarget.open) {
+                      event.currentTarget.open = false
+                      event.currentTarget.querySelector('summary')?.focus()
+                    }
+                  }}>
+                    <summary aria-label="How mastery is estimated">
+                      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                        <circle cx="10" cy="10" r="8" /><path d="M10 9v5m0-8h.01" strokeLinecap="round" />
+                      </svg>
+                    </summary>
+                    <p>The latest answer in each family earns one point if correct. Divide by all {evidence.families} families.</p>
+                  </details>
+                </div>
                 <p className={styles.metric}>{Math.round(100 * evidence.correct / evidence.families)}%</p>
                 <p>{evidence.latest.size} of {evidence.families} families assessed</p>
-                <details>
-                  <summary>How it’s calculated</summary>
-                  <p>The latest checked result per family earns one point if correct. Divide by all {evidence.families} families. Unassessed families earn no points. Practice completion uses the qualifying session score.</p>
-                </details>
-                <ul className={styles.status}>
-                  <li>Learn {progress.learnComplete ? 'complete' : 'incomplete'}</li>
-                  <li>Practice {progress.practicePassed ? 'complete' : 'incomplete'}</li>
-                  {lessonIsFinished(progress, true) && <li>Lesson finished</li>}
-                </ul>
-                <Link className="text-link" prefetch={false} href={`/learn/${module.articleId}`}>Open lesson</Link>
-                <details className={styles.history}>
-                  <summary>Answer history</summary>
-                  {progress.answerHistory?.length ? <ol>
-                    {[...progress.answerHistory].reverse().filter(({ questionId }) => questionById.has(questionId)).map((entry, index) => {
-                      const item = questionById.get(entry.questionId)!
-                      return <li key={index}>
-                        <strong>{item.title}</strong>
-                        <span>{entry.correct ? 'Correct' : 'Incorrect'} · {new Date(entry.checkedAt).toLocaleString()}</span>
-                        <details><summary>View answer</summary><p>{item.prompt}</p>
-                          <p>{describePracticeAnswer(item, entry.answer)}</p></details>
-                      </li>
-                    })}
-                  </ol> : <p>No saved answers yet.</p>}
-                  <p className={styles.coverage}>{evidence.attempted} of {bank.length} questions attempted</p>
-                </details>
               </aside>
+              <details className={styles.history} aria-label="Answer history">
+                <summary>Answer history</summary>
+                {history.length ? <ol className={styles.resultList}>
+                  {history.map((entry, index) => <AnswerReview key={index} question={questionById.get(entry.questionId)!}
+                    answer={entry.answer} correct={entry.correct} checkedAt={entry.checkedAt} />)}
+                </ol> : <p>No saved answers yet.</p>}
+              </details>
             </div>
           </> : <>
             <div className={styles.sessionTop}>
@@ -268,6 +294,7 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
               {draft.mode === 'qualifying' && <p>{score >= blueprint.passingScore ? 'Practice complete.' :
                 `Get at least ${blueprint.passingScore} correct to complete Practice.`}</p>}
               <div className={styles.actions}>
+                {repeatPractice && <button type="button" className="button button-primary" onClick={() => session.start('standard')}>Practice again</button>}
                 {(missed > 0 || activeReview) && <button type="button" className={secondary} onClick={() => session.start('review')}>Review missed</button>}
                 {draft.mode === 'qualifying' && !progress.practicePassed &&
                   <button type="button" className="button button-primary" onClick={() => session.start('qualifying')}>Try a new set</button>}
@@ -276,23 +303,32 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
                 {draft.queue.map((id) => {
                   const item = questionById.get(id)
                   if (!item) return null
-                  const checked = draft.checked[id]
-                  const answer = draft.answers[id]
-                  return <li key={id}><details>
-                    <summary>{item.title} <span>{checked === undefined ? 'Unanswered' : checked ? 'Correct' : 'Incorrect'}</span></summary>
-                    <p className={styles.prompt}>{item.prompt}</p>
-                    <QuestionContext question={item} />
-                    {answer !== undefined && <p><strong>Your answer</strong> · {describePracticeAnswer(item, answer)}</p>}
-                    <p><strong>Correct answer</strong> · {describePracticeAnswer(item, expectedPracticeAnswer(item))}</p>
-                    <p className={styles.explanation}>{item.explanation}</p>
-                  </details></li>
+                  return <AnswerReview key={id} question={item} answer={draft.answers[id]} correct={draft.checked[id]} />
                 })}
               </ol>
             </section> : question && <div className={styles.session}>
-              <section key={question.id} className={styles.question} aria-labelledby="practice-question">
-                <p className={styles.position}>{names[draft.mode]} · Question {draft.index + 1} of {draft.queue.length}</p>
-                <h1 id="practice-question" tabIndex={-1} ref={heading}>{question.title}</h1>
-                <p id="practice-prompt" className={styles.prompt}>{question.prompt}</p>
+              <nav className={styles.navigator} aria-label="Questions">
+                <div className={styles.steps} data-short={draft.queue.length <= 6}>
+                  {draft.queue.map((id, index) => {
+                    const checked = draft.checked[id]
+                    const item = questionById.get(id)
+                    const answered = item && hasPracticeAnswer(item, draft.answers[id])
+                    const mark = checked === undefined ? answered ? 'Answered' : 'Unanswered' : checked ? 'Correct' : 'Incorrect'
+                    return <button type="button" key={id} aria-current={index === draft.index ? 'step' : undefined}
+                      aria-label={`Question ${index + 1}, ${mark.toLowerCase()}`} data-mark={mark}
+                      onClick={() => session.move(index)}>
+                      {index + 1}
+                      {mark !== 'Unanswered' && <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                        strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+                        {mark === 'Answered' ? <circle cx="8" cy="8" r="2.5" fill="currentColor" stroke="none" /> :
+                          <path d={checked ? 'm3 8 3 3 7-7' : 'm4 4 8 8m0-8-8 8'} />}
+                      </svg>}
+                    </button>
+                  })}
+                </div>
+              </nav>
+              <section key={question.id} className={styles.question} aria-labelledby="practice-prompt">
+                <h1 id="practice-prompt" tabIndex={-1} ref={heading} className={styles.questionPrompt}>{question.prompt}</h1>
                 <QuestionContext question={question} />
                 <PracticeAnswerFields question={question} answer={draft.answers[question.id]}
                   checked={draft.checked[question.id]} onAnswer={(answer) => session.answer(question.id, answer)} />
@@ -308,27 +344,12 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
                         Next question
                       </button>}
                 </div>
-                {!activeTimed && section && <PracticeReference compact section={section} note={currentReference?.note} />}
+                {activeTimed ? <div className={styles.submit}>
+                  <button type="button" className={secondary} onClick={() => {
+                    if (window.confirm('Submit the timed assessment and view feedback?')) session.finish()
+                  }}>Submit assessment</button>
+                </div> : section && <PracticeReference compact section={section} note={currentReference?.note} />}
               </section>
-              <aside className={styles.navigator} aria-label="Session progress">
-                <p>{activeTimed ? draft.queue.filter((id) => {
-                  const item = questionById.get(id)
-                  return item && hasPracticeAnswer(item, draft.answers[id])
-                }).length + ' answered' : checkedCount + ' checked'} of {draft.queue.length}</p>
-                <div className={styles.steps}>
-                  {draft.queue.map((id, index) => {
-                    const checked = draft.checked[id]
-                    const item = questionById.get(id)
-                    const mark = checked === undefined ? item && hasPracticeAnswer(item, draft.answers[id]) ? 'Answered' : 'Unanswered' : checked ? 'Correct' : 'Incorrect'
-                    return <button type="button" key={id} aria-current={index === draft.index ? 'step' : undefined}
-                      aria-label={`Question ${index + 1}, ${mark.toLowerCase()}`} data-mark={mark}
-                      onClick={() => session.move(index)}>{index + 1}</button>
-                  })}
-                </div>
-                {activeTimed && <button type="button" className="button button-primary" onClick={() => {
-                  if (window.confirm('Submit the timed assessment and view feedback?')) session.finish()
-                }}>Submit assessment</button>}
-              </aside>
             </div>}
           </>}
         </div>

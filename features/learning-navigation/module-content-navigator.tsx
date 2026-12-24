@@ -146,7 +146,7 @@ export function ModuleContentNavigator({ modules, currentModuleId, kind, compact
           const expanded = Boolean(query.trim()) || group.modules.some((module) => module.id === currentModuleId)
           return (
             <details className={practiceStyles.navigatorGroup} key={group.slug} open={expanded}>
-              <summary><ChevronDown /><span>{group.label}</span><small>{group.modules.length}</small></summary>
+              <summary><ChevronDown /><span>{group.label}</span>{!compact && <small>{group.modules.length}</small>}</summary>
               {items}
             </details>
           )
