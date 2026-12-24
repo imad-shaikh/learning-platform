@@ -28,8 +28,8 @@
 .column .position { font-size: 13px; margin: 0 0 8px; }
 .column .prompt { margin: 16px 0 12px; font-size: 17px; }
 .facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   margin: 12px 0;
   gap: 1px;
   overflow: hidden;
@@ -37,7 +37,7 @@
   border-radius: 6px;
   background: var(--border);
 }
-.facts > div { padding: 8px 12px; background: var(--surface); }
+.facts > div { flex: 1 1 110px; padding: 8px 12px; background: var(--surface); }
 .facts dt { color: var(--muted-foreground); font-size: 12px; }
 .facts dd { margin: 1px 0 0; font-size: 13px; font-weight: 600; }
 .column .workload { padding: 10px 12px; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; }

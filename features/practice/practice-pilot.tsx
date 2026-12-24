@@ -289,12 +289,12 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
                 })}
               </ol>
             </section> : question && <div className={styles.session}>
-              <section className={styles.question} aria-labelledby="practice-question">
+              <section key={question.id} className={styles.question} aria-labelledby="practice-question">
                 <p className={styles.position}>{names[draft.mode]} · Question {draft.index + 1} of {draft.queue.length}</p>
                 <h1 id="practice-question" tabIndex={-1} ref={heading}>{question.title}</h1>
                 <p id="practice-prompt" className={styles.prompt}>{question.prompt}</p>
                 <QuestionContext question={question} />
-                <PracticeAnswerFields key={question.id} question={question} answer={draft.answers[question.id]}
+                <PracticeAnswerFields question={question} answer={draft.answers[question.id]}
                   checked={draft.checked[question.id]} onAnswer={(answer) => session.answer(question.id, answer)} />
                 <div className={styles.questionActions}>
                   <button type="button" className={secondary} disabled={draft.index === 0}
@@ -308,7 +308,7 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
                         Next question
                       </button>}
                 </div>
-                {!activeTimed && section && <PracticeReference compact key={question.id} section={section} note={currentReference?.note} />}
+                {!activeTimed && section && <PracticeReference compact section={section} note={currentReference?.note} />}
               </section>
               <aside className={styles.navigator} aria-label="Session progress">
                 <p>{activeTimed ? draft.queue.filter((id) => {
