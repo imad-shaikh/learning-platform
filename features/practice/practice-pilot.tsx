@@ -318,11 +318,6 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
                       aria-label={`Question ${index + 1}, ${mark.toLowerCase()}`} data-mark={mark}
                       onClick={() => session.move(index)}>
                       {index + 1}
-                      {mark !== 'Unanswered' && <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-                        strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-                        {mark === 'Answered' ? <circle cx="8" cy="8" r="2.5" fill="currentColor" stroke="none" /> :
-                          <path d={checked ? 'm3 8 3 3 7-7' : 'm4 4 8 8m0-8-8 8'} />}
-                      </svg>}
                     </button>
                   })}
                 </div>

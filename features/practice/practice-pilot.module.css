@@ -74,7 +74,6 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 3px;
   min-height: 44px;
   padding: 0 3px;
   background: var(--surface);
@@ -85,9 +84,9 @@
 }
 .steps button[aria-current] { scale: 1.06; border-color: var(--muted-foreground); background: var(--surface-strong); font-weight: 700; }
 .steps button:focus-visible { z-index: 1; }
-.steps button[data-mark="Correct"] svg, .outcome[data-outcome="correct"] { color: var(--success); }
-.steps button[data-mark="Incorrect"] svg, .outcome[data-outcome="incorrect"] { color: var(--assessment-incorrect); }
-.steps button[data-mark="Answered"] svg { color: var(--primary); }
+.steps button[data-mark="Correct"], .outcome[data-outcome="correct"] { color: var(--success); }
+.steps button[data-mark="Incorrect"], .outcome[data-outcome="incorrect"] { color: var(--assessment-incorrect); }
+.steps button[data-mark="Answered"] { background: var(--surface-accent); }
 .results { max-width: 720px; }
 .results .actions { margin: 16px 0; }
 .resultList { list-style: none; padding: 0; margin: 10px 0 0; }

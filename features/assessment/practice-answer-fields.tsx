@@ -60,8 +60,6 @@ export function PracticeAnswerFields({ question, answer, checked, onAnswer }: {
                   onAnswer(values.filter((_, slot) => slot !== index))
                 }}>
                 <span>{position}</span><strong>{value}</strong>
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-                  strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" /></svg>
               </button> : <div className={fields.slot}>
                 <span>{position}</span>
                 {value ? <strong>{value}</strong> : <span className={fields.empty}>
