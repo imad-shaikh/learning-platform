@@ -110,10 +110,12 @@ export function BstTreeDiagram({ tree, activeNodeId, visitedNodeIds, challenge, 
           <svg className={`bst-tree-canvas${rotationPivotId ? ' bst-tree-canvas-rotating' : ''}`} viewBox={`0 0 ${layout.width} ${layout.height}`}
             width={Math.floor(layout.width * scale)} height={Math.floor(layout.height * scale)}
             aria-label={`${showBalance ? 'AVL tree' : 'Binary search tree'} with ${tree.nodeCount} nodes`}>
-            <g key={rotationPivotId ?? 'edges'} aria-hidden="true" className="bst-tree-edges">
+            {/* Edges keyed by the stable parent-child pair so an edge animates its endpoints instead of being
+               torn down and rebuilt when the tree reshapes. */}
+            <g aria-hidden="true" className="bst-tree-edges">
               {layout.positions.flatMap(({ node, x, y }) => [node.left, node.right].map((child) => {
                 const target = child && layout.byId.get(child.id)
-                return target ? <line key={target.node.id} x1={x} y1={y} x2={target.x} y2={target.y} /> : null
+                return target ? <line key={`${node.id}-${target.node.id}`} x1={x} y1={y} x2={target.x} y2={target.y} /> : null
               }))}
             </g>
             {layout.positions.map(({ node, x, y, width: nodeWidth }) => {
@@ -122,18 +124,18 @@ export function BstTreeDiagram({ tree, activeNodeId, visitedNodeIds, challenge, 
               const radius = layout.diameter / 2
               const balance = showBalance && isAvlNode(node) ? { height: node.height, factor: avlBalanceFactor(node) } : null
               const rotatingPivot = rotationPivotId === node.id
-              const originX = showBalance ? 0 : x
-              const originY = showBalance ? 0 : y
               const label = `Node ${node.value}${balance ? `, height ${balance.height}, balance factor ${balance.factor}` : ''}`
+              // Every node — BST and AVL — is positioned by a transform on its group so a coordinate change
+              // animates (CSS transition) instead of jumping. Shapes draw at the local origin.
               return (
                 <g key={node.id} ref={active ? activeNode : undefined} data-node-id={node.id}
-                  style={showBalance ? { transform: `translate(${x}px, ${y}px)` } : undefined}
+                  style={{ transform: `translate(${x}px, ${y}px)` }}
                   className={`bst-node${active ? ' bst-node-active' : ''}${visited ? ' bst-node-visited' : ''}${rotatingPivot ? ' bst-node-rotating-pivot' : ''}${balance && Math.abs(balance.factor) > 1 ? ' bst-node-unbalanced' : ''}`}
                   aria-label={`${label}${active ? ', current step' : ''}${rotatingPivot ? ', rotation pivot' : ''}`} role="img">
                   <title>{balance ? label : node.value}</title>
-                  <rect x={originX - nodeWidth / 2} y={originY - radius} width={nodeWidth} height={layout.diameter} rx={radius} />
-                  <text x={originX} y={originY - (balance ? 6 : 0)} textAnchor="middle" dominantBaseline="central">{node.value}</text>
-                  {balance ? <text className="bst-node-metadata" x={originX} y={originY + 7} textAnchor="middle" dominantBaseline="central" aria-hidden="true">{balance.height} · {balance.factor}</text> : null}
+                  <rect x={-nodeWidth / 2} y={-radius} width={nodeWidth} height={layout.diameter} rx={radius} />
+                  <text x={0} y={balance ? -6 : 0} textAnchor="middle" dominantBaseline="central">{node.value}</text>
+                  {balance ? <text className="bst-node-metadata" x={0} y={7} textAnchor="middle" dominantBaseline="central" aria-hidden="true">{balance.height} · {balance.factor}</text> : null}
                 </g>
               )
             })}

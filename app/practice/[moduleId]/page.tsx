@@ -29,8 +29,20 @@ export default async function PracticeModuleRoute({ params }: { params: Promise<
   const module = publicCatalog.module(moduleId)
   if (!module?.questions.length) notFound()
 
+  const bstTrace = moduleId === 'binary-search-trees'
+    ? await import('@/features/simulations/binary-search-trees/lesson/bst-lesson-trace')
+    : null
   const examples = {
     '019': { CachingFormulas: () => <CachingFormulas canonical={false} /> },
+    ...(bstTrace ? {
+      'binary-search-trees': {
+        BstOrderingTrace: bstTrace.BstOrderingTrace,
+        BstSearchInsertTrace: bstTrace.BstSearchInsertTrace,
+        BstDeletionTrace: bstTrace.BstDeletionTrace,
+        BstTraversalTrace: bstTrace.BstTraversalTrace,
+        BstShapeTrace: bstTrace.BstShapeTrace,
+      },
+    } : {}),
   }
   if (cachingPracticeEnabled && moduleId === 'caching') {
     const [{ cachingPracticeQuestions }, { cachingBlueprint }, { PracticePilot }] = await Promise.all([

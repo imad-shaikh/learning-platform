@@ -53,11 +53,23 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
   }))
   const isCaching = id === '019'
   const isAvl = id === 'avl-trees'
+  const isBst = id === 'binary-search-trees'
   const examples: ComponentProps<typeof MdxContent>['examples'] = isAvl
     ? { AvlRotationExample: (await import('@/features/simulations/binary-search-trees/lesson/avl-rotation-example')).AvlRotationExample }
-    : isCaching
-      ? { CachingLessonExample: (await import('@/features/simulations/caching/lesson/caching-lesson-example')).CachingLessonExample, CachingSimulatorPreview, CachingEvictionSteps, CachingLessonIllustration, CachingFormulas }
-      : undefined
+    : isBst
+      ? await (async () => {
+          const trace = await import('@/features/simulations/binary-search-trees/lesson/bst-lesson-trace')
+          return {
+            BstOrderingTrace: trace.BstOrderingTrace,
+            BstSearchInsertTrace: trace.BstSearchInsertTrace,
+            BstDeletionTrace: trace.BstDeletionTrace,
+            BstTraversalTrace: trace.BstTraversalTrace,
+            BstShapeTrace: trace.BstShapeTrace,
+          }
+        })()
+      : isCaching
+        ? { CachingLessonExample: (await import('@/features/simulations/caching/lesson/caching-lesson-example')).CachingLessonExample, CachingSimulatorPreview, CachingEvictionSteps, CachingLessonIllustration, CachingFormulas }
+        : undefined
 
   return (
     <div className={`page-shell ${styles.shell}`} data-reading-surface>

@@ -27,6 +27,8 @@ Consider a tree with 50 at the root, 30 on the left, and 70 on the right. A sear
 
 The rule applies to whole subtrees, not only immediate children. Every value below 30 must be less than 50, and every value below 70 must be greater than 50. This is why a local-looking insertion decision preserves a global invariant.
 
+<BstOrderingTrace />
+
 This module uses a unique-value policy: inserting a value already present in the tree leaves the tree unchanged. The Playground checks capacity before insertion and requires unique keys when loading a list. Other BST implementations may consistently place duplicates on one side or store a count, but the policy must be explicit.
 
 ## Insertion and search
@@ -42,6 +44,8 @@ function search(node: Node | null, target: number): Node | null {
 
 An empty tree is a valid starting state: its first inserted value becomes the root. A missing child during search means the value is absent. Neither case requires scanning unrelated branches.
 
+<BstSearchInsertTrace />
+
 ## Deletion has three cases
 
 Deleting a leaf is the smallest case: remove the parent’s link to it. If the node has one child, connect that child to the deleted node’s parent. Both changes preserve the values on each side of the parent.
@@ -49,6 +53,8 @@ Deleting a leaf is the smallest case: remove the parent’s link to it. If the n
 The two-child case needs more care. Replace the deleted value with its inorder successor—the smallest value in its right subtree—then remove that successor from its original position. The animation shows the copy before the unlink. The repeated key is temporary, and strict ordering returns when the unlink is complete. The successor has no left child, so its own deletion is reduced to the leaf or one-child case.
 
 Deleting the root follows the same rules. The root reference changes when the root has zero or one child; with two children, the root keeps its node position while its value is replaced by the successor’s value.
+
+<BstDeletionTrace />
 
 ## Traversals reveal different views
 
@@ -78,6 +84,10 @@ Use this tree for the examples below. The extra 45 is the right child of 40:
 
 Starting with `[50]`, removing 50 and adding its children gives `[30, 70]`. Removing 30 and adding 20 then 40 gives `[70, 20, 40]`. Continuing in the same way visits `50, 30, 70, 20, 40, 60, 80, 45`. An empty tree produces an empty traversal.
 
+The animation below steps through all four orders on one tree. Watch where each order places the node relative to its subtrees.
+
+<BstTraversalTrace />
+
 The traversal visits each of the n nodes once, so it takes O(n) time. The queue can contain nodes from two adjacent levels, so it uses O(w) auxiliary space, where w is the maximum width of any level. Collecting all output values takes O(n) additional space. The visualizer processes one level at a time in the same order and records snapshots to show the visits. Copying the full tree for each visit adds quadratic time and storage to that recording. The traversal itself still takes linear time.
 
 ## Minimum and maximum
@@ -97,6 +107,8 @@ The visualizer requires a present key for these operations. A present minimum ha
 The height of a tree—not only its node count—controls the cost of a comparison-based operation. A roughly balanced tree with n nodes has height close to log₂ n, so search, insertion, and deletion are typically O(log n). Traversing every node is always O(n).
 
 If values arrive in sorted order and the tree does not rebalance itself, each new value may become the next node in a one-sided chain. The height becomes O(n), and search, insertion, and deletion degrade to O(n). The structure still works correctly; it simply no longer provides the hoped-for height advantage.
+
+<BstShapeTrace />
 
 Balanced search trees such as AVL trees and red-black trees add rules and rotations to keep height bounded. A plain BST is valuable because it makes the ordering invariant and the cost of shape visible before those balancing mechanisms are introduced.
 
