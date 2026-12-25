@@ -1,6 +1,6 @@
 'use client'
 
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { LessonAnimation } from '@/shared/ui/lesson-animation'
 import {
   createBst,
@@ -12,7 +12,7 @@ import {
 import {
   framesFromSteps,
   layoutTraceTree,
-  TRACE_VIEWBOX,
+  NODE_RADIUS,
   type TraceFrame,
 } from './bst-trace-layout'
 import styles from './bst-lesson-trace.module.css'
@@ -20,16 +20,18 @@ import styles from './bst-lesson-trace.module.css'
 function TraceTree({ frame }: { frame: TraceFrame }) {
   const id = useId()
   const { layout, activeId, visitedIds, invalidId } = frame
+  const { viewBox } = layout
   const description = layout.positions.length
     ? `Tree with ${layout.positions.length} ${layout.positions.length === 1 ? 'node' : 'nodes'}.`
     : 'The tree is empty.'
   return (
-    <svg className={styles.tree} viewBox={`0 0 ${TRACE_VIEWBOX.width} ${TRACE_VIEWBOX.height}`} role="img"
-      aria-labelledby={`${id}-title`} aria-describedby={`${id}-desc`}>
+    <svg className={styles.tree} viewBox={`0 0 ${viewBox.width} ${viewBox.height}`}
+      style={{ aspectRatio: `${viewBox.width} / ${viewBox.height}` }} role="img"
+      aria-labelledby={`${id}-title`} aria-describedby={`${id}-desc`} preserveAspectRatio="xMidYMid meet">
       <title id={`${id}-title`}>Binary search tree step</title>
       <desc id={`${id}-desc`}>{description}</desc>
       {layout.positions.length === 0
-        ? <text className={styles.emptyLabel} x={TRACE_VIEWBOX.width / 2} y={TRACE_VIEWBOX.height / 2} textAnchor="middle" dominantBaseline="central">empty tree</text>
+        ? <text className={styles.emptyLabel} x={viewBox.width / 2} y={viewBox.height / 2} textAnchor="middle" dominantBaseline="central">empty tree</text>
         : null}
       <g aria-hidden="true" className={styles.edges}>
         {layout.edges.map((edge) => (
@@ -44,7 +46,7 @@ function TraceTree({ frame }: { frame: TraceFrame }) {
           .filter(Boolean).join(' ')
         return (
           <g key={node.id} className={className} style={{ transform: `translate(${x}px, ${y}px)` }} data-node-id={node.id}>
-            <circle r="17" />
+            <circle r={NODE_RADIUS} />
             <text textAnchor="middle" dominantBaseline="central">{node.value}</text>
           </g>
         )
@@ -74,6 +76,32 @@ function BstTrace({ title, frames, testId }: { title: string; frames: readonly [
   )
 }
 
+// A tabbed selector following the Caching policy-comparison pattern. Selecting a variant remounts its
+// LessonAnimation (via key), so each variant has independent playback that starts from its own first frame.
+type Variant = { id: string; label: string; title: string; testId: string; frames: readonly [TraceFrame, ...TraceFrame[]] }
+
+function VariantSelector({ group, label, variants }: { group: string; label: string; variants: readonly [Variant, ...Variant[]] }) {
+  const [activeId, setActiveId] = useState(variants[0].id)
+  const active = variants.find((variant) => variant.id === activeId) ?? variants[0]
+  const tablist = useId()
+  return (
+    <div className={styles.selector} data-testid={`${group}-selector`}>
+      <div className={styles.tabs} role="tablist" aria-label={label}>
+        {variants.map((variant) => (
+          <button key={variant.id} type="button" role="tab" id={`${tablist}-${variant.id}`}
+            aria-selected={variant.id === activeId}
+            className={variant.id === activeId ? `${styles.tab} ${styles.tabActive}` : styles.tab}
+            onClick={() => setActiveId(variant.id)}>{variant.label}</button>
+        ))}
+      </div>
+      <div role="tabpanel" aria-labelledby={`${tablist}-${active.id}`}>
+        {/* key resets playback to the first frame when the variant changes */}
+        <BstTrace key={active.id} title={active.title} frames={active.frames} testId={active.testId} />
+      </div>
+    </div>
+  )
+}
+
 // --- Frame builders, each reusing the deterministic engine ------------------------------------------------
 
 function openingFrame(tree: BstTree, label: string, caption: string, overrides: Partial<TraceFrame> = {}): TraceFrame {
@@ -83,27 +111,7 @@ function openingFrame(tree: BstTree, label: string, caption: string, overrides: 
 function operationFrames(seed: readonly number[], operation: BstOperation, value: number | undefined, opening: TraceFrame): [TraceFrame, ...TraceFrame[]] {
   const tree = createBst(seed)
   const plan = planBstOperation(tree, operation, value)
-  const frames = framesFromSteps(plan.steps, opening)
-  return frames as [TraceFrame, ...TraceFrame[]]
-}
-
-// 1. Global ordering and an invalid subtree placement.
-export function BstOrderingTrace() {
-  const valid = createBst([50, 30, 70, 40, 60])
-  // A deliberately invalid tree: 20 sits in 50's RIGHT subtree even though 20 < 50. Built by hand because the
-  // engine never produces an invariant violation.
-  const invalid = (() => {
-    const base = createBst([50, 70])
-    const right = base.root!.right!
-    right.left = { id: 'bad', value: 20, left: null, right: null }
-    return { ...base, nodeCount: 3 }
-  })()
-  const frames: [TraceFrame, ...TraceFrame[]] = [
-    openingFrame(valid, 'Valid tree', 'Every value left of a node is smaller; every value right is larger. The rule holds for whole subtrees, not only direct children.'),
-    { ...openingFrame(valid, 'Check a subtree', 'Under 50, the left subtree holds 30, 40 — all below 50. The right subtree holds 60, 70 — all above 50.'), visitedIds: new Set(valid.root ? collectIds(valid) : []) },
-    openingFrame(invalid, 'Invalid placement', 'Here 20 was placed in 50’s right subtree. Its parent 70 is larger, so the local link looks fine, but 20 is smaller than the ancestor 50. The global invariant fails.', { invalidId: 'bad', activeId: 'bad' }),
-  ]
-  return <BstTrace title="Ordering across whole subtrees" frames={frames} testId="bst-trace-ordering" />
+  return framesFromSteps(plan.steps, opening) as [TraceFrame, ...TraceFrame[]]
 }
 
 function collectIds(tree: BstTree): string[] {
@@ -113,75 +121,96 @@ function collectIds(tree: BstTree): string[] {
   return ids
 }
 
-// 2. Search then insertion on the same tree.
+// 1. Global ordering and an invalid subtree placement. (Single trace, no variants.)
+export function BstOrderingTrace() {
+  const valid = createBst([50, 30, 70, 40, 60])
+  // A deliberately invalid tree: 20 sits in 50's right subtree even though 20 < 50. Built by hand because the
+  // engine never produces an invariant violation.
+  const invalid = (() => {
+    const base = createBst([50, 70])
+    const right = base.root!.right!
+    right.left = { id: 'bad', value: 20, left: null, right: null }
+    return { ...base, nodeCount: 3 }
+  })()
+  const frames: [TraceFrame, ...TraceFrame[]] = [
+    openingFrame(valid, 'Valid tree', 'Every value left of a node is smaller, and every value to the right is larger. The rule covers whole subtrees, not only direct children.'),
+    { ...openingFrame(valid, 'Check a subtree', 'Below 50, the left subtree holds 30 and 40, both under 50. The right subtree holds 60 and 70, both above 50.'), visitedIds: new Set(collectIds(valid)) },
+    openingFrame(invalid, 'Invalid placement', 'Here 20 sits in the right subtree of 50. Its parent 70 is larger, so the local link looks valid, but 20 is smaller than the ancestor 50, so the ordering invariant fails.', { invalidId: 'bad', activeId: 'bad' }),
+  ]
+  return <BstTrace title="Ordering across whole subtrees" frames={frames} testId="bst-trace-ordering" />
+}
+
+// 2. Search then insertion on the same tree. (Single trace.)
 export function BstSearchInsertTrace() {
   const seed = [50, 30, 70, 20, 40, 60]
-  const searchOpen = openingFrame(createBst(seed), 'Search 65', 'Follow one comparison path from the root. Each step discards a whole subtree.')
-  const search = operationFrames(seed, 'search', 65, searchOpen)
-  const insertOpen = openingFrame(createBst(seed), 'Insert 65', '65 was absent, so insertion reuses the same path and adds a node at the first empty link.')
-  const insert = operationFrames(seed, 'insert', 65, insertOpen)
+  const search = operationFrames(seed, 'search', 65, openingFrame(createBst(seed), 'Search 65', 'Follow one comparison path from the root. Each step rules out a whole subtree.'))
+  const insert = operationFrames(seed, 'insert', 65, openingFrame(createBst(seed), 'Insert 65', '65 was absent, so insertion reuses the same path and adds a node at the first empty link.'))
   const frames = [...search, ...insert.slice(1)] as [TraceFrame, ...TraceFrame[]]
   return <BstTrace title="Search, then insert along the same path" frames={frames} testId="bst-trace-search-insert" />
 }
 
-// 3. All three deletion cases.
+// 3. Deletion as THREE selectable cases. Seed chosen so each case is accurate:
+//    delete 20 = leaf; delete 60 = one child (right child 65); delete 50 = two children.
 export function BstDeletionTrace() {
   const seed = [50, 30, 70, 20, 40, 60, 80, 65]
-  const leaf = operationFrames(seed, 'delete', 20, openingFrame(createBst(seed), 'Delete leaf 20', 'A leaf has no children. Clear the parent link and the tree stays ordered.'))
-  const oneChild = operationFrames(seed, 'delete', 70, openingFrame(createBst(seed), 'Delete 70 (one child side)', 'Node 70 has a right subtree; its child takes its place. (60 is 70’s only left-side value here.)'))
-  const twoChild = operationFrames(seed, 'delete', 50, openingFrame(createBst(seed), 'Delete 50 (two children)', 'Copy the inorder successor — the smallest value in the right subtree — then remove that successor’s original node.'))
-  const divider = (label: string, caption: string, seedValues: readonly number[]): TraceFrame =>
-    openingFrame(createBst(seedValues), label, caption)
-  const frames = [
-    divider('Case 1 · leaf', 'Delete 20, a leaf.', seed), ...leaf.slice(1),
-    divider('Case 2 · one child', 'Delete 70, which has one child subtree.', seed), ...oneChild.slice(1),
-    divider('Case 3 · two children', 'Delete 50, which has two children.', seed), ...twoChild.slice(1),
-  ] as [TraceFrame, ...TraceFrame[]]
-  return <BstTrace title="Deletion: leaf, one child, two children" frames={frames} testId="bst-trace-deletion" />
+  const variants: [Variant, ...Variant[]] = [
+    {
+      id: 'leaf', label: 'Leaf', title: 'Delete a leaf', testId: 'bst-trace-delete-leaf',
+      frames: operationFrames(seed, 'delete', 20, openingFrame(createBst(seed), 'Delete leaf 20', '20 has no children. Clearing its parent link removes it and the tree stays ordered.')),
+    },
+    {
+      id: 'one-child', label: 'One child', title: 'Delete a node with one child', testId: 'bst-trace-delete-one',
+      frames: operationFrames(seed, 'delete', 60, openingFrame(createBst(seed), 'Delete 60', '60 has a single child, 65. That child takes 60’s place, keeping every value on the correct side.')),
+    },
+    {
+      id: 'two-children', label: 'Two children', title: 'Delete a node with two children', testId: 'bst-trace-delete-two',
+      frames: operationFrames(seed, 'delete', 50, openingFrame(createBst(seed), 'Delete 50', 'Copy the inorder successor, the smallest value in the right subtree, then remove the successor from its original position.')),
+    },
+  ]
+  return <VariantSelector group="bst-deletion" label="Deletion case" variants={variants} />
 }
 
-// 4. Four traversal orders on one tree.
+// 4. Four selectable traversal orders on one tree.
 export function BstTraversalTrace() {
   const seed = [50, 30, 70, 20, 40, 60, 80]
-  const build = (order: BstOperation, label: string, caption: string) =>
-    operationFrames(seed, order, undefined, openingFrame(createBst(seed), label, caption)).slice(1)
-  const frames = [
-    openingFrame(createBst(seed), 'Inorder', 'Left, node, right. For a BST this reads the values in sorted order.'),
-    ...build('inorder', 'Inorder', 'Visiting left before each node yields sorted output.'),
-    openingFrame(createBst(seed), 'Preorder', 'Node, left, right. The parent is recorded before its descendants.'),
-    ...build('preorder', 'Preorder', 'Each node is visited before its subtrees.'),
-    openingFrame(createBst(seed), 'Postorder', 'Left, right, node. Descendants are processed before their parent.'),
-    ...build('postorder', 'Postorder', 'Each node is visited after both subtrees.'),
-    openingFrame(createBst(seed), 'Level-order', 'A FIFO queue visits the tree one level at a time, left to right.'),
-    ...build('level-order', 'Level-order', 'Nodes are visited by depth, children queued left before right.'),
-  ] as [TraceFrame, ...TraceFrame[]]
-  return <BstTrace title="Four traversal orders" frames={frames} testId="bst-trace-traversals" />
+  const variant = (id: string, label: string, order: BstOperation, caption: string): Variant => ({
+    id, label, title: `${label} traversal`, testId: `bst-trace-${id}`,
+    frames: operationFrames(seed, order, undefined, openingFrame(createBst(seed), `${label} traversal`, caption)),
+  })
+  const variants: [Variant, ...Variant[]] = [
+    variant('inorder', 'Inorder', 'inorder', 'Left, node, right. For a BST this reads the values in sorted order.'),
+    variant('preorder', 'Preorder', 'preorder', 'Node, left, right. A parent is recorded before its descendants.'),
+    variant('postorder', 'Postorder', 'postorder', 'Left, right, node. Descendants are processed before their parent.'),
+    variant('level-order', 'Level-order', 'level-order', 'A FIFO queue visits the tree one level at a time, left to right.'),
+  ]
+  return <VariantSelector group="bst-traversal" label="Traversal order" variants={variants} />
 }
 
-// 5. Balanced vs skewed construction from the same values in different insertion orders.
+// 5. Balanced vs skewed construction as two selectable builds from the same values.
 export function BstShapeTrace() {
-  const balancedOrder = [50, 30, 70, 20, 40, 60, 80]
-  const skewedOrder = [20, 30, 40, 50, 60, 70, 80]
-  const buildSequence = (order: readonly number[], prefix: string): TraceFrame[] => {
+  const build = (order: readonly number[], kind: 'balanced' | 'skewed'): [TraceFrame, ...TraceFrame[]] => {
     let tree = emptyBst()
     const frames: TraceFrame[] = []
     order.forEach((value, index) => {
       tree = planBstOperation(tree, 'insert', value).finalTree
       frames.push({
-        id: `${prefix}-${index}`,
-        label: index === 0 ? `${prefix === 'bal' ? 'Balanced' : 'Skewed'} · insert ${value}` : `insert ${value}`,
+        id: `${kind}-${index}`,
+        label: index === 0 ? `Insert ${value}` : `Insert ${value}`,
         caption: index === order.length - 1
-          ? `${prefix === 'bal' ? 'Inserting near the median keeps height low (3 here).' : 'Sorted input makes each node the next in a one-sided chain (height 7).'}`
+          ? (kind === 'balanced' ? 'Inserting near the median keeps the height low, 3 here.' : 'Sorted input makes each node the next link in a one-sided chain, height 7.')
           : `Added ${value}.`,
         layout: layoutTraceTree(tree),
         activeId: lastInsertedId(tree, value),
         visitedIds: new Set(),
       })
     })
-    return frames
+    return frames as [TraceFrame, ...TraceFrame[]]
   }
-  const frames = [...buildSequence(balancedOrder, 'bal'), ...buildSequence(skewedOrder, 'skew')] as [TraceFrame, ...TraceFrame[]]
-  return <BstTrace title="Balanced versus skewed construction" frames={frames} testId="bst-trace-shape" />
+  const variants: [Variant, ...Variant[]] = [
+    { id: 'balanced', label: 'Balanced', title: 'Balanced construction', testId: 'bst-trace-balanced', frames: build([50, 30, 70, 20, 40, 60, 80], 'balanced') },
+    { id: 'skewed', label: 'Skewed', title: 'Skewed construction', testId: 'bst-trace-skewed', frames: build([20, 30, 40, 50, 60, 70, 80], 'skewed') },
+  ]
+  return <VariantSelector group="bst-shape" label="Tree shape" variants={variants} />
 }
 
 function lastInsertedId(tree: BstTree, value: number): string | null {

@@ -1,17 +1,21 @@
 import type { BstNode, BstStep, BstTree } from '@/features/simulations/binary-search-trees/engine/tree'
 
-// Shared geometry for the embedded lesson traces. The playground diagram owns its own responsive layout;
-// these figures use a fixed viewBox so the SVG scales with its container while keeping stable node positions.
-export const TRACE_VIEWBOX = { width: 420, height: 210 } as const
-const ROW_GAP = 52
-const ORIGIN_Y = 30
+// Shared geometry for the embedded lesson traces. Each frame carries its own viewBox so a deep (skewed) tree
+// gets a taller canvas instead of clipping. Nodes and edges are derived from one position map so they always
+// share the same coordinates and move together.
+const ROW_GAP = 48
+const ORIGIN_Y = 28
+const PADDING_X = 30
+const NODE_RADIUS = 16
+export const TRACE_WIDTH = 420
 
 export type TracePosition = { node: BstNode; x: number; y: number; depth: number }
 export type TraceEdge = { id: string; parentId: string; childId: string; x1: number; y1: number; x2: number; y2: number }
-export type TraceLayout = { positions: TracePosition[]; byId: Map<string, TracePosition>; edges: TraceEdge[] }
+export type TraceViewBox = { width: number; height: number }
+export type TraceLayout = { positions: TracePosition[]; byId: Map<string, TracePosition>; edges: TraceEdge[]; viewBox: TraceViewBox }
 
-// Inorder index gives each node a horizontal slot; depth gives the row. This matches the playground's
-// left-to-right ordering so a learner sees the same shape in the lesson and the Playground.
+// Inorder index gives each node a horizontal slot; depth gives the row. Matches the playground's left-to-right
+// order so the lesson and the Playground show the same shape.
 export function layoutTraceTree(tree: BstTree): TraceLayout {
   const ordered: { node: BstNode; depth: number }[] = []
   const visit = (node: BstNode | null, depth: number) => {
@@ -23,13 +27,13 @@ export function layoutTraceTree(tree: BstTree): TraceLayout {
   visit(tree.root, 0)
 
   const count = ordered.length
-  const { width } = TRACE_VIEWBOX
-  const padding = 34
-  const span = width - padding * 2
+  const maxDepth = ordered.reduce((max, item) => Math.max(max, item.depth), 0)
+  const height = ORIGIN_Y * 2 + maxDepth * ROW_GAP
+  const span = TRACE_WIDTH - PADDING_X * 2
   const positions: TracePosition[] = ordered.map((item, index) => ({
     node: item.node,
     depth: item.depth,
-    x: count > 1 ? padding + (index / (count - 1)) * span : width / 2,
+    x: count > 1 ? PADDING_X + (index / (count - 1)) * span : TRACE_WIDTH / 2,
     y: ORIGIN_Y + item.depth * ROW_GAP,
   }))
   const byId = new Map(positions.map((item) => [item.node.id, item]))
@@ -41,8 +45,10 @@ export function layoutTraceTree(tree: BstTree): TraceLayout {
       return [{ id: `${node.id}-${target.node.id}`, parentId: node.id, childId: target.node.id, x1: x, y1: y, x2: target.x, y2: target.y }]
     }),
   )
-  return { positions, byId, edges }
+  return { positions, byId, edges, viewBox: { width: TRACE_WIDTH, height: Math.max(height, ORIGIN_Y * 2 + ROW_GAP) } }
 }
+
+export { NODE_RADIUS }
 
 export type TraceFrame = {
   id: string
@@ -55,8 +61,8 @@ export type TraceFrame = {
   collected?: number[]
 }
 
-// Turn an engine operation's steps into playable frames. Each step already carries a snapshot tree, so the
-// layout is recomputed per frame and nodes keep their identities across frames for smooth transitions.
+// Turn an engine operation's steps into playable frames. Each step carries a snapshot tree; nodes keep their
+// identities across frames so a reshape animates instead of snapping.
 export function framesFromSteps(steps: readonly BstStep[], opening: TraceFrame): TraceFrame[] {
   const frames: TraceFrame[] = [opening]
   const visited = new Set<string>(opening.visitedIds)

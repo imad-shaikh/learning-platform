@@ -1,9 +1,41 @@
-.figure {
+.selector {
   margin: 22px 0 18px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted-foreground);
+  font: 600 13px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.tab:hover { color: var(--foreground); }
+.tabActive { border-bottom-color: var(--primary); color: var(--foreground); }
+.tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+
+/* A standalone trace (no variants) keeps its own framed card; inside a selector the figure sits flush. */
+.figure {
+  margin: 0;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
   padding: 14px clamp(12px, 3%, 18px);
+}
+
+.selector .figure {
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
 }
 
 .stage {
@@ -15,14 +47,14 @@
   display: block;
   width: 100%;
   height: auto;
-  min-height: 150px;
-  max-height: 240px;
+  max-height: 320px;
+  margin-inline: auto;
 }
 
 .edges line {
   stroke: var(--muted-foreground);
   stroke-width: 1.6;
-  opacity: .62;
+  opacity: .6;
 }
 
 .node circle {
@@ -67,8 +99,17 @@
   margin-right: 4px;
 }
 
-/* Smooth structural motion, matching the playground. Nodes glide to new coordinates; edges follow endpoints. */
+/* Coherent structural motion: nodes and edges share one duration and easing, so an edge stays attached to its
+   endpoints as a node moves. Edges animate their endpoints (x1/y1/x2/y2) with the same curve as the node
+   transform. Disabled entirely under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .node { transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
-  .edges line { transition: x1 .4s cubic-bezier(.2, .8, .2, 1), y1 .4s cubic-bezier(.2, .8, .2, 1), x2 .4s cubic-bezier(.2, .8, .2, 1), y2 .4s cubic-bezier(.2, .8, .2, 1), opacity .4s ease; }
+  .node { transition: transform .45s cubic-bezier(.33, 0, .2, 1); }
+  .edges line {
+    transition:
+      x1 .45s cubic-bezier(.33, 0, .2, 1),
+      y1 .45s cubic-bezier(.33, 0, .2, 1),
+      x2 .45s cubic-bezier(.33, 0, .2, 1),
+      y2 .45s cubic-bezier(.33, 0, .2, 1),
+      opacity .3s ease;
+  }
 }

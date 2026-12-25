@@ -46,13 +46,22 @@
 .bst-node .bst-node-metadata { font-size: 10px; font-weight: 500; }
 .bst-node-unbalanced rect, .bst-node-rotating-pivot rect { stroke: var(--primary); stroke-width: 2; }
 .bst-node-rotating-pivot rect { stroke-dasharray: 3 2; }
-/* Structural motion: every node glides to its new coordinates and edges follow their endpoints, so an insert,
-   delete or rotation reshapes the tree coherently instead of snapping. A new node fades and scales in. */
+/* Coherent structural motion. Nodes and edges share one duration and easing curve, so a connecting edge stays
+   attached to its endpoints as a node moves instead of drifting on its own. New nodes and edges fade in; the
+   whole group reshapes with the same timing used by the embedded lesson traces. Disabled under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .bst-node { transition: transform .32s cubic-bezier(.2, .8, .2, 1); }
-  .bst-tree-edges line { transition: x1 .32s cubic-bezier(.2, .8, .2, 1), y1 .32s cubic-bezier(.2, .8, .2, 1), x2 .32s cubic-bezier(.2, .8, .2, 1), y2 .32s cubic-bezier(.2, .8, .2, 1), opacity .32s ease; }
-  .bst-node { animation: bst-node-enter .32s cubic-bezier(.2, .8, .2, 1); }
+  .bst-node { transition: transform .45s cubic-bezier(.33, 0, .2, 1); animation: bst-node-enter .45s cubic-bezier(.33, 0, .2, 1); }
+  .bst-tree-edges line {
+    transition:
+      x1 .45s cubic-bezier(.33, 0, .2, 1),
+      y1 .45s cubic-bezier(.33, 0, .2, 1),
+      x2 .45s cubic-bezier(.33, 0, .2, 1),
+      y2 .45s cubic-bezier(.33, 0, .2, 1),
+      opacity .3s ease;
+    animation: bst-edge-enter .45s ease;
+  }
   @keyframes bst-node-enter { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes bst-edge-enter { from { opacity: 0; } to { opacity: .65; } }
 }
 .bst-empty { display: grid; min-height: 160px; margin: 0; padding: 16px; place-content: center; text-align: center; color: var(--muted-foreground); font-size: 13px; }
 .bst-tree-status { overflow-wrap: anywhere; }
