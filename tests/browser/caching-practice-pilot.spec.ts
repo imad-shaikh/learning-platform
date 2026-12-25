@@ -3,7 +3,7 @@ import { cachingPracticeQuestions } from '../../content/questions/caching-pilot'
 import { cachingBlueprint } from '../../content/questions/caching-blueprint'
 import type { PracticeQuestion } from '../../content/questions/types'
 
-test.skip(process.env.STKWISE_CACHING_PRACTICE_PILOT !== '1', 'The Caching bank is available in pilot builds only.')
+test.skip(process.env.STKWISE_TEST_CACHING_PRACTICE !== '1', 'This suite targets the approved-only Caching Practice export.')
 
 async function answer(page: Page, question: PracticeQuestion, correct: boolean) {
   if (question.kind === 'choice') {

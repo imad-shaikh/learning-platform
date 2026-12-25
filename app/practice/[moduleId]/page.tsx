@@ -5,7 +5,7 @@ import { practiceReferences } from '@/features/practice/practice-references.serv
 import { CachingFormulas } from '@/features/simulations/caching/lesson/caching-formulas'
 import { publicCatalog } from '@/content/catalog'
 import { summarizeModule } from '@/content/modules'
-import { cachingPilotEnabled } from '@/features/practice/caching-pilot-enabled'
+import { cachingPracticeEnabled } from '@/features/practice/caching-practice-enabled'
 import { sitePath } from '@/shared/site/site'
 
 export function generateStaticParams() {
@@ -32,7 +32,7 @@ export default async function PracticeModuleRoute({ params }: { params: Promise<
   const examples = {
     '019': { CachingFormulas: () => <CachingFormulas canonical={false} /> },
   }
-  if (cachingPilotEnabled && moduleId === 'caching') {
+  if (cachingPracticeEnabled && moduleId === 'caching') {
     const [{ cachingPracticeQuestions }, { cachingBlueprint }, { PracticePilot }] = await Promise.all([
       import('@/content/questions/caching-pilot'),
       import('@/content/questions/caching-blueprint'),

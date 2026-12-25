@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { SiteHeader } from '@/shared/site/site-header'
 import { PracticeLibrary } from '@/features/practice/practice-library'
 import { publicCatalog } from '@/content/catalog'
-import { cachingPilotEnabled } from '@/features/practice/caching-pilot-enabled'
+import { cachingPracticeEnabled } from '@/features/practice/caching-practice-enabled'
 import { sitePath } from '@/shared/site/site'
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 }
 
 export default async function PracticePage() {
-  const pilot = cachingPilotEnabled ? await import('@/content/questions/caching-pilot') : undefined
+  const pilot = cachingPracticeEnabled ? await import('@/content/questions/caching-pilot') : undefined
   const modules = pilot ? publicCatalog.navigators.map((module) => module.id === 'caching'
     ? { ...module, questionIds: pilot.cachingPracticeQuestions.map(({ id }) => id) }
     : module) : publicCatalog.navigators
