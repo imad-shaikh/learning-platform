@@ -5,7 +5,7 @@ Caching is the approved reference across Learn, Experiment, and Practice. Each s
 - Learn: [release c2c72e2](https://github.com/imad-shaikh/learning-platform/commit/c2c72e21d6972d591a92422d8f15f50472d21df5), [CI](https://github.com/imad-shaikh/learning-platform/actions/runs/49401643681), [Pages](https://github.com/imad-shaikh/learning-platform/actions/runs/49401643722).
 - Experiment: [release e64e307](https://github.com/imad-shaikh/learning-platform/commit/e64e307aa31a3ed09e0e6fec22ce791579ef0503), [CI](https://github.com/imad-shaikh/learning-platform/actions/runs/49453630629), [Pages](https://github.com/imad-shaikh/learning-platform/actions/runs/49453630735). The recorded release verification covered 24 public checks across three browsers. First-use learner feedback remains future work.
 
-- Practice: [approved revision 57b3c5f](https://github.com/imad-shaikh/learning-platform/commit/57b3c5fd12cda54a5a4d303c7d1a607fda8726c8) and [reference bank, session contract, and checks](caching-practice.md).
+- Practice: [release 0c5ef33](https://github.com/imad-shaikh/learning-platform/commit/0c5ef339d77dc2be3e16c4d6874f952ee74f81c6), [Pages and public verification](https://github.com/imad-shaikh/learning-platform/actions/runs/51840727776), and [reference bank and session contract](caching-practice.md).
 
 ## Reference paths
 
