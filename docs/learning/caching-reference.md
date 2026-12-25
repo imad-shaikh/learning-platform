@@ -1,9 +1,11 @@
 # Caching — approved reference module
 
-Learn V3 and Experiment V8 are released. Practice is connected but its question-generation and presentation standards are the next milestone. Use the released implementation at `e64e307` as the durable reference.
+Caching is the approved reference across Learn, Experiment, and Practice. Each surface has its own release and verification record.
 
 - Learn: [release c2c72e2](https://github.com/imad-shaikh/learning-platform/commit/c2c72e21d6972d591a92422d8f15f50472d21df5), [CI](https://github.com/imad-shaikh/learning-platform/actions/runs/49401643681), [Pages](https://github.com/imad-shaikh/learning-platform/actions/runs/49401643722).
 - Experiment: [release e64e307](https://github.com/imad-shaikh/learning-platform/commit/e64e307aa31a3ed09e0e6fec22ce791579ef0503), [CI](https://github.com/imad-shaikh/learning-platform/actions/runs/49453630629), [Pages](https://github.com/imad-shaikh/learning-platform/actions/runs/49453630735). The recorded release verification covered 24 public checks across three browsers. First-use learner feedback remains future work.
+
+- Practice: [approved revision 57b3c5f](https://github.com/imad-shaikh/learning-platform/commit/57b3c5fd12cda54a5a4d303c7d1a607fda8726c8) and [reference bank, session contract, and checks](caching-practice.md).
 
 ## Reference paths
 
@@ -23,7 +25,7 @@ Exact LRU, initially empty, 5 ms hit and 80 ms total miss:
 - Transfer task X,Y,Z,Y,X at capacity 2: final [X,Y], 20%, 2 evictions, 65 ms.
 - A stale cache can return $20 after a database update to $25. TTL/invalidation are conceptual, not simulated.
 
-Use actual bank data when auditing Practice. Do not treat these examples as verification of the existing bank. Sources: [Microsoft cache-aside](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside), [Redis eviction](https://redis.io/docs/latest/develop/reference/eviction/) (Redis approximates exact LRU). Keep source metadata internally and required credit near reused assets.
+Audit exact items using the [approved Practice bank and verification record](caching-practice.md). Sources: [Microsoft cache-aside](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside), [Redis eviction](https://redis.io/docs/latest/develop/reference/eviction/) (Redis approximates exact LRU). Keep source metadata internally and required credit near reused assets.
 
 ## Design references
 

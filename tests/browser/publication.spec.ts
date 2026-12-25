@@ -37,6 +37,11 @@ test.describe('approved publication @publication', () => {
     await expect(page.getByRole('region', { name: 'Simulation workspace' })).toHaveCount(0)
     await expect(page.getByRole('region', { name: 'Check your understanding' })).toHaveCount(0)
 
+    // A result saved by the released six-item quiz should survive promotion.
+    await page.evaluate(() => localStorage.setItem('stackwise:caching-progress', JSON.stringify({
+      questionResults: { 'caching-first-check': { attempted: true, correct: true } },
+      challengeComplete: false,
+    })))
     await page.goto('./playground/')
     await expect(page.getByRole('link', { name: /Open visualizer:/ })).toHaveCount(1)
     await page.getByRole('link', { name: 'Open visualizer: Caching' }).click()
@@ -44,15 +49,19 @@ test.describe('approved publication @publication', () => {
     await page.getByRole('navigation', { name: 'Caching module navigation' }).getByRole('link', { name: 'Practice' }).click()
     await expect(page).toHaveURL(/\/practice\/caching\/$/)
 
-    const choice = page.getByRole('button', { name: /^A The value is served from the cache/ })
-    await choice.click()
+    await expect(page.getByRole('heading', { name: 'Caching practice' })).toBeVisible()
+    await expect(page.getByText('1 of 20 families assessed')).toBeVisible()
+    await expect(page.getByText('Practice complete', { exact: true })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Start practice', exact: true }).click()
+    await page.getByRole('button', { name: 'B Read-through', exact: true }).click()
     await page.getByRole('button', { name: 'Check answer' }).click()
-    await expect(page.getByRole('status')).toContainText('Correct.')
-    await page.getByText('Lesson reference', { exact: true }).click()
+    await expect(page.getByText('Correct.', { exact: true })).toBeVisible()
+    await page.getByText('Review concept', { exact: true }).click()
     await page.getByRole('link', { name: 'Read this section in Learn' }).click()
     await expect(page).toHaveURL(/\/learn\/019\/#cache-aside-reads$/)
     await page.goBack()
-    await expect(page.getByRole('img', { name: /^1 of 6 questions attempted · 1 correct/ })).toBeVisible()
+    await page.getByRole('button', { name: 'Resume practice' }).click()
+    await expect(page.getByText('Correct.', { exact: true })).toBeVisible()
 
     await page.goto('./practice/')
     await expect(page.getByRole('status')).toHaveText('1 shown')

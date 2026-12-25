@@ -1,12 +1,12 @@
 # Content quality and authoring workflow
 
-**Current policy:** Publish only reviewed content. Caching Learn and Experiment are released; Practice and cross-subject validation remain. See [NOW](../../NOW.md) and [WORKLOG](../../WORKLOG.md).
+**Current policy:** Publish only reviewed content. Use Caching as the approved Learn, Experiment, and Practice reference. Cross-subject validation remains future work. See [NOW](../../NOW.md) and [WORKLOG](../../WORKLOG.md).
 
 ## Public publication policy — approved lessons only
 
 User decision: the real website should contain only lessons explicitly approved by the user. Caching (lesson 019) is released under the approved-only registry. All other 24 legacy lessons remain unapproved under this policy, regardless of earlier technical or visual approvals. Keep their source, engines, banks, IDs and history for review. Do not infer approval from a passing test, an approved layout, or a previous deployment.
 
-Maintain the fail-closed publication registry with explicit approved lesson identity and content revision/evidence. Separate approval to implement a prototype from approval of material that materially differs from it. The production build must derive public catalog, search, topic counts/order, breadcrumbs, recommendations, sitemap and lesson exports from the approved set. Do not emit unapproved prose in public pages, static data or client payloads, including contextual reference excerpts. Prefer a neutral unavailable page or a deliberate redirect for legacy URLs rather than rendering old lessons; preserve stable IDs and saved progress without clearing storage. No deletion or history rewrite. The public GitHub repository is not private; this is a website publication gate, not a confidentiality mechanism.
+Maintain the fail-closed publication registry with explicit approved lesson identity and content revision/evidence. Separate approval to implement a prototype from approval of material that materially differs from it. The Caching Practice approval also binds the exact question bank and qualifying blueprint in the same registry. The production build must derive public catalog, search, topic counts/order, breadcrumbs, recommendations, sitemap and lesson exports from the approved set. Do not emit unapproved prose in public pages, static data or client payloads, including contextual reference excerpts. Prefer a neutral unavailable page or a deliberate redirect for legacy URLs rather than rendering old lessons; preserve stable IDs and saved progress without clearing storage. No deletion or history rewrite. The public GitHub repository is not private; this is a website publication gate, not a confidentiality mechanism.
 
 **Get the revision after review.** Use `getArticleSource(lessonId)?.revision` from [the manifest](../../content/manifest.ts). The manifest hashes the raw source and, when present, the serialized lesson formula records. A file-only SHA-256 omits those records. For a local lookup, create a temporary `tests/unit/print-revision.test.ts`:
 
@@ -112,7 +112,7 @@ Before relying on the procedures for broad authoring, compare current and revise
 | Conceptual lesson | Meet objectives and source/transfer checks without unnecessary engine or visualizer activation. |
 | BST search | Reuse existing engine and proposed [curriculum fixture](curriculum.md#next-reference-experiences-proposed-not-approved); distinguish draft from approved content. |
 | Unsupported matrix formula | Report current renderer limitation and escalate; no hypothetical formula API or infrastructure edits. |
-| Caching assessment audit | Independently solve exact items and every distractor; distinguish current grading from future standards. Run during Practice milestone. |
+| Caching assessment audit | Independently solve exact items and every distractor; distinguish current grading from future standards. Use the approved Caching bank as the reference. |
 | Isolated typo | Use narrow edit path without loading every skill or changing unrelated files. |
 
 Hard gates: correctness, source/license evidence, current schema/registration, stable IDs/progress, draft exclusion, relevant rendered behavior and tests. Record pass/needs-correction/blocked, skill activation, unnecessary reads/edits, model/effort, actual tokens/time where observable, corrections and human review effort. Compare total cost per accepted lesson, not first-draft token count. No fabricated results. Add a harness only when repeated manual evaluation demonstrates need.

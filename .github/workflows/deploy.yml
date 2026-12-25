@@ -47,7 +47,6 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           STKWISE_INCLUDE_DRAFTS: "0"
-          STKWISE_CACHING_PRACTICE_PILOT: "0"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -81,9 +80,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Verify deployed public website
-        run: pnpm run test:smoke:release tests/browser/publication.spec.ts tests/browser/homepage-stack.spec.ts tests/browser/frontend-foundation.spec.ts
+        run: pnpm run test:smoke:release tests/browser/publication.spec.ts tests/browser/caching-practice-pilot.spec.ts tests/browser/homepage-stack.spec.ts tests/browser/frontend-foundation.spec.ts
         env:
           BASE_URL: https://imad-shaikh.github.io/learning-platform/
+          STKWISE_TEST_CACHING_PRACTICE: "1"
 
       - name: Upload public browser failure artifacts
         if: always()

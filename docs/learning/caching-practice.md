@@ -1,18 +1,18 @@
-# Caching Practice review
+# Caching Practice reference
 
-Run `STKWISE_CACHING_PRACTICE_PILOT=1 pnpm dev` and open `/practice/caching/`. Production and the standard regression export use the six existing questions. Only the explicit server-side pilot build can serialize the expanded bank. User approval of the exact revision is required for publication.
+[Approved revision `57b3c5f`](https://github.com/imad-shaikh/learning-platform/commit/57b3c5fd12cda54a5a4d303c7d1a607fda8726c8). Run `pnpm dev` and open `/practice/caching/`. Production uses the approved Caching lesson and the exact Practice bank and blueprint recorded in [the publication registry](../../content/publication.ts). The internal draft export retains the original quiz for shared regression tests.
 
 ## Sessions and storage
 
 The [blueprint](../../content/questions/caching-blueprint.ts) fixes 10 families and an 8-correct qualifying threshold. Users check all 10 answers in the same qualifying session. Practice completion stays recorded. Standard sessions prefer unseen items, then unassessed families, latest misses, and older evidence. A short unseen tail stays short. Timed assessment uses six distinct families with choice, numeric, and constructed responses. It records checked answers on submission or expiry. Review targets the latest missed item in each family.
 
-The [module progress record](../../features/assessment/progress.ts) preserves `questionResults`, `challengeComplete`, and the existing key. It adds optional Learn and Practice milestones, separate untimed Practice and missed-review drafts, and history entries for newly checked answers. Older results carry no invented answer or timestamp. Any historical completion derived from challenge plus attempts can still be verified against the original six IDs. It does not establish a qualifying pass. The released Learn page had no persisted completion action, so the preview adds an explicit action at the end of the Caching lesson. A finished lesson requires Learn and its required Practice. Experiment is optional.
+The [module progress record](../../features/assessment/progress.ts) preserves `questionResults`, `challengeComplete`, and the existing key. It adds optional Learn and Practice milestones, separate untimed Practice and missed-review drafts, and history entries for newly checked answers. Older results carry no invented answer or timestamp. Any historical completion derived from challenge plus attempts can still be verified against the original six IDs. It does not establish a qualifying pass. The released Learn page had no persisted completion action, so Practice consolidation adds an explicit action at the end of the Caching lesson. A finished lesson requires Learn and its required Practice. Experiment is optional.
 
 Each family contributes its latest checked result to the mastery estimate. The denominator is all families and assessed count is shown separately. Coverage counts unique attempted questions. Neither measure is a completion gate or a validated proficiency measure.
 
-## Draft bank
+## Approved bank
 
-The [review bank](../../content/questions/caching-pilot.ts) freezes 51 original and legacy questions across 20 families. The six released items come directly from [the canonical bank](../../content/questions/caching.ts), preserving prompts, options, keys, and IDs.
+The [approved bank](../../content/questions/caching-pilot.ts) freezes 51 original and legacy questions across 20 families. The six released items come directly from [the canonical bank](../../content/questions/caching.ts), preserving prompts, options, keys, and IDs.
 
 | Objective | Qualifying families in blueprint order | Additional families |
 | --- | --- | --- |
@@ -31,12 +31,12 @@ The V5 handoff and HTML provided original draft wording and workflows. The imple
 - [Cornell CS 3410 cache replacement notes](https://www.cs.cornell.edu/courses/cs3410/2026sp/notes/caches.html) support FIFO and LRU ordering rules. The lesson uses equal-slot application caches.
 - [Redis key eviction](https://redis.io/docs/latest/develop/reference/eviction/) provides practical policy context. [OSTEP homework simulators](https://pages.cs.wisc.edu/~remzi/OSTEP/Homework/homework.html) provide an authoring pattern for deterministic variants. No external exercise wording, code, or visual assets are included.
 
-Independent review solved the 30 choice keys and flagged unclear scan capacity, a TTL overstatement, two overly similar variants, and a mismatch between latency prompts and the fields graded. The draft incorporates those corrections. [Unit verification](../../tests/unit/practice-session.test.ts) checks reference anchors, migration, grading, selection, completion, and keys against the production cache engine and separately derived arithmetic. [Browser verification](../../tests/browser/caching-practice-pilot.spec.ts) covers the 7/10 and 8/10 flows, keyboard, resume, timed discard, browser Back and expiry, storage fallback, Learn completion, and phone layout. Learner review and approval of the exact revision are pending.
+Independent review solved the 30 choice keys and flagged unclear scan capacity, a TTL overstatement, two overly similar variants, and a mismatch between latency prompts and the fields graded. The approved bank incorporates those corrections. [Unit verification](../../tests/unit/practice-session.test.ts) checks reference anchors, migration, grading, selection, completion, and keys against the production cache engine and separately derived arithmetic. [Browser verification](../../tests/browser/caching-practice-pilot.spec.ts) covers the 7/10 and 8/10 flows, keyboard, resume, timed discard, browser Back and expiry, storage fallback, Learn completion, and phone layout.
 
-## Final UX review
+## Interface reference
 
-The pilot uses the V5 back control, Previous and Check/Next positions, compact question facts, and a keyboard-accessible Review concept disclosure. Timed assessments hide that disclosure. The overview and library show the saved Practice milestone. The question navigator shows position and outcomes, and Answer history uses the same question, answer, and explanation layout as session results.
+Practice uses the V5 back control, Previous and Check/Next positions, compact question facts, and a keyboard-accessible Review concept disclosure. Timed assessments hide that disclosure. The overview and library show the saved Practice milestone. The question navigator shows position and outcomes, and Answer history uses the same question, answer, and explanation layout as session results.
 
 Separate reviewers rechecked all 30 choice items and all 21 numerical and ordered items. The numerical review used exact arithmetic and an independent timestamp/counter trace, then rechecked the converted facts. The choice review confirmed each key and explanation after clarifying full-cache capacity, removing answer cues from draft titles and prompts, and making the scan options parallel. The canonical six questions, stable IDs, and grading keys carry forward.
 
-The final checks include an 8/10 pass followed by another incorrect answer, persistence through refresh, family diversity through bank exhaustion, and timed submission, expiration, and cancellation. The review candidate remains gated from public exports pending final approval.
+The final checks include an 8/10 pass followed by another incorrect answer, persistence through refresh, family diversity through bank exhaustion, and timed submission, expiration, and cancellation.

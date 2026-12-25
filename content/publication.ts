@@ -7,3 +7,8 @@ export const approvedLessons: Readonly<Record<string, LessonApproval>> = {
     evidence: 'User-approved Caching Learn V3 and rendered refinements, released in c2c72e2. See docs/learning/caching-reference.md.',
   },
 }
+
+export const approvedCachingPractice: LessonApproval = {
+  revision: '3dc085c5cfcc2806c9fbf5bcc2f334f081cf4adfa813e08d8ee9455afebdc78c',
+  evidence: 'User-approved Caching Practice reference at 57b3c5f. See docs/learning/caching-practice.md.',
+}

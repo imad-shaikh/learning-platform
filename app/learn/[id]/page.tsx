@@ -16,7 +16,7 @@ import { publicCatalog } from '@/content/catalog'
 import { getTopic } from '@/content/topics'
 import { sitePath } from '@/shared/site/site'
 
-import { cachingPilotEnabled } from '@/features/practice/caching-pilot-enabled'
+import { cachingPracticeEnabled } from '@/features/practice/caching-practice-enabled'
 import { LearnCompletion } from '@/features/learn/learn-completion'
 
 const checkHeading = { id: 'check-your-understanding', title: 'Check your understanding', level: 2 } as const
@@ -79,7 +79,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
             {!isAvl && !isCaching && article.heroImage && <img data-lesson-illustration className={`lesson-image ${styles.lessonImage}`} src={assetPath(article.heroImage)} alt={`${article.title} illustration`} />}
             <MdxContent source={body} examples={examples} />
             {module && <InlineQuiz moduleId={module.id} practiceHref={module.practiceHref} questions={questions} lessonId={id} surface="lesson" anchorId={checkHeading.id} />}
-            {isCaching && cachingPilotEnabled && module && <LearnCompletion moduleId={module.id} practiceHref={module.practiceHref} />}
+            {isCaching && cachingPracticeEnabled && module && <LearnCompletion moduleId={module.id} practiceHref={module.practiceHref} />}
             <LessonNeighbors />
           </article>
         </main>
