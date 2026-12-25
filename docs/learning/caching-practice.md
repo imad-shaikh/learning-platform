@@ -1,5 +1,7 @@
 # Caching Practice reference
 
+[Live Caching Practice](https://imad-shaikh.github.io/learning-platform/practice/caching/) was released in [PR #33](https://github.com/imad-shaikh/learning-platform/pull/33) at `0c5ef33`. [Pages public verification](https://github.com/imad-shaikh/learning-platform/actions/runs/51840727776) passed.
+
 [Approved revision `57b3c5f`](https://github.com/imad-shaikh/learning-platform/commit/57b3c5fd12cda54a5a4d303c7d1a607fda8726c8). Run `pnpm dev` and open `/practice/caching/`. Production uses the approved Caching lesson and the exact Practice bank and blueprint recorded in [the publication registry](../../content/publication.ts). The internal draft export retains the original quiz for shared regression tests.
 
 ## Sessions and storage
