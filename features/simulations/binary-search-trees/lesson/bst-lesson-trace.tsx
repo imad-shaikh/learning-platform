@@ -121,6 +121,54 @@ function collectIds(tree: BstTree): string[] {
   return ids
 }
 
+// A static, non-playback diagram: one tree with two neighbor relationships highlighted. Used to explain the
+// predecessor/successor subtree and ancestor cases compactly, without a step-through.
+export function BstNeighborDiagram() {
+  const id = useId()
+  // 45 is the right child of 40; 60 is a leaf under 70. So predecessor(50)=45 (subtree max) and
+  // successor(60)=70 (nearest larger ancestor).
+  const tree = (() => {
+    const base = createBst([50, 30, 70, 20, 40, 60, 80])
+    const forty = (function find(n: BstTree['root']): BstTree['root'] { return n ? (n.value === 40 ? n : find(n.left) ?? find(n.right)) : null })(base.root)
+    forty!.right = { id: 'n45', value: 45, left: null, right: null }
+    return { ...base, nodeCount: base.nodeCount + 1 }
+  })()
+  const layout = layoutTraceTree(tree)
+  const highlight: Record<string, 'predecessor' | 'successor' | 'target'> = {}
+  for (const { node } of layout.positions) {
+    if (node.value === 50) highlight[node.id] = 'target'
+    if (node.value === 45) highlight[node.id] = 'predecessor'
+    if (node.value === 60) highlight[node.id] = 'target'
+    if (node.value === 70) highlight[node.id] = 'successor'
+  }
+  const { viewBox } = layout
+  return (
+    <figure className={styles.diagram} data-testid="bst-neighbor-diagram">
+      <svg className={styles.tree} viewBox={`0 0 ${viewBox.width} ${viewBox.height}`}
+        style={{ aspectRatio: `${viewBox.width} / ${viewBox.height}` }} role="img" aria-labelledby={`${id}-t`}>
+        <title id={`${id}-t`}>Predecessor 45 of 50 lies in its left subtree; successor 70 of 60 is an ancestor.</title>
+        <g aria-hidden="true" className={styles.edges}>
+          {layout.edges.map((edge) => <line key={edge.id} x1={edge.x1} y1={edge.y1} x2={edge.x2} y2={edge.y2} />)}
+        </g>
+        {layout.positions.map(({ node, x, y }) => {
+          const role = highlight[node.id]
+          const className = [styles.node, role === 'target' && styles.nodeActive, role === 'predecessor' && styles.nodePredecessor, role === 'successor' && styles.nodeSuccessor].filter(Boolean).join(' ')
+          return (
+            <g key={node.id} className={className} style={{ transform: `translate(${x}px, ${y}px)` }}>
+              <circle r={NODE_RADIUS} />
+              <text textAnchor="middle" dominantBaseline="central">{node.value}</text>
+            </g>
+          )
+        })}
+      </svg>
+      <figcaption className={styles.diagramCaption}>
+        <span><strong className={styles.predecessorKey}>Subtree case:</strong> 50 has a left subtree, so its predecessor is that subtree's maximum, 45.</span>
+        <span><strong className={styles.successorKey}>Ancestor case:</strong> 60 has no right child, so its successor is the nearest ancestor reached by turning left, 70.</span>
+      </figcaption>
+    </figure>
+  )
+}
+
 // 1. Global ordering and an invalid subtree placement. (Single trace, no variants.)
 export function BstOrderingTrace() {
   const valid = createBst([50, 30, 70, 40, 60])

@@ -41,6 +41,7 @@ export default async function PracticeModuleRoute({ params }: { params: Promise<
         BstDeletionTrace: bstTrace.BstDeletionTrace,
         BstTraversalTrace: bstTrace.BstTraversalTrace,
         BstShapeTrace: bstTrace.BstShapeTrace,
+        BstNeighborDiagram: bstTrace.BstNeighborDiagram,
       },
     } : {}),
   }

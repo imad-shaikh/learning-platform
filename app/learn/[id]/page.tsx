@@ -65,6 +65,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
             BstDeletionTrace: trace.BstDeletionTrace,
             BstTraversalTrace: trace.BstTraversalTrace,
             BstShapeTrace: trace.BstShapeTrace,
+            BstNeighborDiagram: trace.BstNeighborDiagram,
           }
         })()
       : isCaching

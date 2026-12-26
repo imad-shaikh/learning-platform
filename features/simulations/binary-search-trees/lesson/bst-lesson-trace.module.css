@@ -78,6 +78,32 @@
 .nodeInvalid circle { fill: var(--surface-accent); stroke: var(--assessment-incorrect); stroke-width: 2.4; stroke-dasharray: 4 2; }
 .nodeInvalid text { fill: var(--assessment-incorrect); }
 
+/* Static neighbor diagram: predecessor (left-subtree) and successor (ancestor) relationships. */
+.nodePredecessor circle { fill: var(--surface-accent); stroke: var(--primary); stroke-width: 2.4; }
+.nodePredecessor text { fill: var(--foreground); }
+.nodeSuccessor circle { fill: var(--surface-accent); stroke: var(--success); stroke-width: 2.4; }
+.nodeSuccessor text { fill: var(--foreground); }
+
+.diagram {
+  margin: 18px 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  padding: 14px clamp(12px, 3%, 18px);
+}
+
+.diagramCaption {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.diagramCaption strong { color: var(--foreground); }
+.predecessorKey { color: var(--primary); }
+.successorKey { color: var(--success); }
+
 .emptyLabel {
   fill: var(--muted-foreground);
   font-family: var(--font-technical);

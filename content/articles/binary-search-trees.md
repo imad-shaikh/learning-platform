@@ -16,23 +16,17 @@ assetProvenance:
   attribution: "Stackwise"
 ---
 
-A binary search tree (BST) stores values in a shape that makes each comparison useful. For every node, values in the left subtree are smaller and values in the right subtree are larger. That ordering is an invariant: every operation must preserve it.
-
-The structure is simple enough to draw, but its performance depends on its shape. A balanced tree keeps even its longest search path short. A tree built from already sorted input can collapse into a chain and lose that advantage.
+A binary search tree (BST) is a binary tree with an ordering invariant: for every node, all keys in its left subtree are smaller and all keys in its right subtree are larger. Every operation must preserve it.
 
 ## The Ordering Invariant
 
-Consider a tree with 50 at the root, 30 on the left, and 70 on the right. A search for 42 compares with 50, moves left, then compares with 30 and moves right. Every comparison eliminates a subtree that cannot contain the value.
-
-The rule applies to whole subtrees, not only immediate children. Every value below 30 must be less than 50, and every value below 70 must be greater than 50. This is why a local-looking insertion decision preserves a global invariant.
+The invariant constrains whole subtrees, not just immediate children: every key under 30 is below 50, and every key under 70 is above 50. A search exploits this. Searching 42 in a tree rooted at 50 compares with 50, moves left to 30, then moves right, discarding a whole subtree at each step.
 
 <BstOrderingTrace />
 
-This module uses a unique-value policy: inserting a value already present in the tree leaves the tree unchanged. The Playground checks capacity before insertion and requires unique keys when loading a list. Other implementations place duplicates consistently on one side or store a count, but the policy must be explicit.
-
 ## Insertion and Search
 
-Insertion and search follow the same comparison path. Start at the root. If the target equals the current value, the operation is done. If it is smaller, continue to the left child; if it is larger, continue to the right child. Insertion creates a node at the first empty child link.
+Search and insertion share one comparison path: at each node go left if the target is smaller, right if larger, and stop on a match. Search returns the matching node or fails at a missing child. Insertion places the new key at that first empty link; into an empty tree it becomes the root.
 
 ```ts
 function search(node: Node | null, target: number): Node | null {
@@ -41,59 +35,60 @@ function search(node: Node | null, target: number): Node | null {
 }
 ```
 
-An empty tree is a valid starting state: its first inserted value becomes the root. A missing child during search means the value is absent. Neither case requires scanning unrelated branches.
+This module ignores duplicates: inserting an existing key leaves the tree unchanged. Step through a search and the insertion that reuses its path:
 
 <BstSearchInsertTrace />
 
 ## Deletion
 
-Deletion has three cases. Deleting a leaf is the smallest: remove the parent’s link to it. If the node has one child, connect that child to the deleted node’s parent. Both changes preserve the values on each side of the parent.
+Deletion has three cases, by the number of children of the node being removed:
 
-The two-child case needs more care. Replace the deleted value with its inorder successor, the smallest value in its right subtree, then remove that successor from its original position. The copy happens before the unlink, so the repeated key is temporary and strict ordering returns once the unlink completes. The successor has no left child, so its own deletion reduces to the leaf or one-child case.
+- **Leaf:** clear the parent's link to it.
+- **One child:** connect that child to the parent in the node's place.
+- **Two children:** copy the inorder successor (the smallest key in the right subtree) into the node, then delete that successor. The successor has no left child, so its removal is a leaf or one-child case.
 
-Deleting the root follows the same rules. The root reference changes when the root has zero or one child; with two children, the root keeps its node position while its value is replaced by the successor’s value.
+Deleting the root is the same; with zero or one child the root reference changes, with two children the root keeps its position and takes the successor's value. Step through each case:
 
 <BstDeletionTrace />
 
 ## Tree Traversals
 
-The three depth-first traversals differ only in when they visit the current node:
+The three depth-first orders differ only in when a node is visited relative to its subtrees:
 
-- Inorder visits left, node, right. For a BST with unique values, it produces sorted values.
-- Preorder visits node, left, right. It records a parent before its descendants.
-- Postorder visits left, right, node. It processes descendants before their parent.
+| Order | Visit sequence | Yields | Typical use |
+| --- | --- | --- | --- |
+| Inorder | left, node, right | sorted keys (for a BST) | read keys in order |
+| Preorder | node, left, right | parent before descendants | serialize structure |
+| Postorder | left, right, node | descendants before parent | free or evaluate a subtree |
 
-Each order suits a different job. Inorder is a natural sorted readout. Preorder serializes a tree while preserving parent-before-child structure. Postorder processes children before a parent is removed.
-
-Level-order traversal, the breadth-first order, visits every node one level at a time. A first-in, first-out (FIFO) queue keeps the frontier in that order: enqueue the root, then repeatedly remove the front node, visit it, and enqueue its left child before its right child. Children join behind nodes already waiting, so each level completes before the next, and left-before-right fixes the order within a level.
-
-Select an order below and step through it. Watch where each order visits a node relative to its subtrees.
+Level-order (breadth-first) visits one level at a time using a FIFO queue: enqueue the root, then repeatedly dequeue a node, visit it, and enqueue its left child before its right. Select an order and step through it:
 
 <BstTraversalTrace />
 
-Every traversal visits each of the n nodes once, so it runs in O(n) time. A depth-first traversal uses O(h) stack space for a tree of height h; level-order uses O(w) queue space, where w is the widest level. Collecting the output adds O(n) space.
+Every traversal is O(n) time. Depth-first uses O(h) stack space for height h; level-order uses O(w) queue space for the widest level w.
 
 ## Minimum and Maximum
 
-The BST ordering invariant gives a direct route to either extreme. Follow left-child links from the root to find the minimum. Follow right-child links to find the maximum. In the example, these paths end at 20 and 80. Each lookup takes O(h) time for a tree of height h and O(1) working space when performed iteratively. An empty tree has neither a minimum nor a maximum.
+The minimum is the leftmost node, reached by following left links from the root; the maximum is the rightmost. Each is an O(h) walk. An empty tree has neither.
 
 ## Predecessor and Successor
 
-The inorder predecessor of a key is the greatest key smaller than it; its successor is the least key greater than it. These are neighbors in sorted order. First locate the key and confirm it exists. For a present node with a left subtree, its predecessor is the maximum of that subtree (follow right links); with a right subtree, its successor is the minimum of that subtree (follow left links). For 50, those subtree routes give predecessor 45 and successor 60.
+A key's inorder predecessor is the next-smaller key and its successor the next-larger. Each has two cases, by whether the relevant subtree exists:
 
-If the relevant subtree is empty, use a candidate from the search path. When searching for a successor, save the current node each time the search turns left. Its key is larger than the target, and later candidates are closer. For a predecessor, save the node each time the search turns right. The search for 60 saves 70 when turning left from it. Since 60 has no right child, its successor is 70. Likewise, 40 has no left child and its predecessor is 30. The search and any descent into a child subtree take O(h) time together.
+- **Subtree case:** the successor of a node with a right subtree is that subtree's minimum; the predecessor of a node with a left subtree is that subtree's maximum.
+- **Ancestor case:** with no such subtree, the successor is the nearest ancestor reached by turning left on the search path (the predecessor, by turning right).
 
-The visualizer requires a present key for these operations. A present minimum has no predecessor, and a present maximum has no successor. For an absent query, a *floor* or *ceiling* operation answers a related question by returning the greatest key at most the query or the least key at least the query, when one exists.
+<BstNeighborDiagram />
+
+Both cases are O(h). The minimum has no predecessor and the maximum no successor.
 
 ## Time Complexity
 
-A tree's height, not its node count, controls the cost of a comparison-based operation. A roughly balanced tree with n nodes has height close to log₂ n, so search, insertion, and deletion run in O(log n). Traversing every node is always O(n).
-
-If values arrive in sorted order and the tree does not rebalance itself, each new value becomes the next node in a one-sided chain. The height grows to O(n), and search, insertion, and deletion degrade to O(n). The structure still works; it no longer provides the height advantage. Select each build below to compare the two shapes from the same seven values.
+Search, insertion, and deletion each cost O(h) for a tree of height h. Height depends on insertion order: a balanced tree of n keys has height ~log₂ n, giving O(log n); sorted input produces a one-sided chain of height n, degrading these operations to O(n). Traversal is always O(n). The same seven keys build either shape:
 
 <BstShapeTrace />
 
-Balanced search trees such as AVL trees and red-black trees add rotations to keep the height bounded. A plain BST is worth studying first because it makes the ordering invariant and the cost of shape visible before those balancing mechanisms.
+AVL and red-black trees add rotations to bound the height at O(log n). A plain BST comes first because it makes the ordering invariant and the cost of shape visible before balancing is introduced.
 
 ## Practice
 
