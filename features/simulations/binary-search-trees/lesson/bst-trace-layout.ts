@@ -62,8 +62,9 @@ export type TraceFrame = {
 }
 
 // Turn an engine operation's steps into playable frames. Each step carries a snapshot tree; nodes keep their
-// identities across frames so a reshape animates instead of snapping.
-export function framesFromSteps(steps: readonly BstStep[], opening: TraceFrame): TraceFrame[] {
+// identities across frames so a reshape animates instead of snapping. `idPrefix` keeps frame ids unique when
+// several step runs are concatenated into one trace (e.g. search then insert).
+export function framesFromSteps(steps: readonly BstStep[], opening: TraceFrame, idPrefix = ''): TraceFrame[] {
   const frames: TraceFrame[] = [opening]
   const visited = new Set<string>(opening.visitedIds)
   const collected: number[] = [...(opening.collected ?? [])]
@@ -71,7 +72,7 @@ export function framesFromSteps(steps: readonly BstStep[], opening: TraceFrame):
     if (step.nodeId) visited.add(step.nodeId)
     if (step.kind === 'visit' && step.value !== undefined) collected.push(step.value)
     frames.push({
-      id: `step-${index}`,
+      id: `${idPrefix}step-${index}`,
       label: captionLabel(step),
       caption: step.message,
       layout: layoutTraceTree(step.tree),
@@ -81,6 +82,20 @@ export function framesFromSteps(steps: readonly BstStep[], opening: TraceFrame):
     })
   })
   return frames
+}
+
+// Finalize a frame sequence for playback: give every frame a unique, position-based id (so React keys never
+// collide even when two step runs are concatenated) and pin one viewBox — the max width and height across the
+// sequence — onto every frame, so the canvas never resizes between steps.
+export function stabilizeFrames(frames: readonly TraceFrame[]): [TraceFrame, ...TraceFrame[]] {
+  const width = Math.max(...frames.map((frame) => frame.layout.viewBox.width))
+  const height = Math.max(...frames.map((frame) => frame.layout.viewBox.height))
+  const stable = frames.map((frame, index) => ({
+    ...frame,
+    id: `frame-${index}`,
+    layout: { ...frame.layout, viewBox: { width, height } },
+  }))
+  return stable as [TraceFrame, ...TraceFrame[]]
 }
 
 function captionLabel(step: BstStep): string {

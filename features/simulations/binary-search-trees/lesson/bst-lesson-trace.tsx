@@ -12,6 +12,7 @@ import {
 import {
   framesFromSteps,
   layoutTraceTree,
+  stabilizeFrames,
   NODE_RADIUS,
   type TraceFrame,
 } from './bst-trace-layout'
@@ -111,7 +112,7 @@ function openingFrame(tree: BstTree, label: string, caption: string, overrides: 
 function operationFrames(seed: readonly number[], operation: BstOperation, value: number | undefined, opening: TraceFrame): [TraceFrame, ...TraceFrame[]] {
   const tree = createBst(seed)
   const plan = planBstOperation(tree, operation, value)
-  return framesFromSteps(plan.steps, opening) as [TraceFrame, ...TraceFrame[]]
+  return stabilizeFrames(framesFromSteps(plan.steps, opening))
 }
 
 function collectIds(tree: BstTree): string[] {
@@ -180,20 +181,24 @@ export function BstOrderingTrace() {
     right.left = { id: 'bad', value: 20, left: null, right: null }
     return { ...base, nodeCount: 3 }
   })()
-  const frames: [TraceFrame, ...TraceFrame[]] = [
+  const frames = stabilizeFrames([
     openingFrame(valid, 'Valid tree', 'Every value left of a node is smaller, and every value to the right is larger. The rule covers whole subtrees, not only direct children.'),
     { ...openingFrame(valid, 'Check a subtree', 'Below 50, the left subtree holds 30 and 40, both under 50. The right subtree holds 60 and 70, both above 50.'), visitedIds: new Set(collectIds(valid)) },
     openingFrame(invalid, 'Invalid placement', 'Here 20 sits in the right subtree of 50. Its parent 70 is larger, so the local link looks valid, but 20 is smaller than the ancestor 50, so the ordering invariant fails.', { invalidId: 'bad', activeId: 'bad' }),
-  ]
+  ])
   return <BstTrace title="Ordering across whole subtrees" frames={frames} testId="bst-trace-ordering" />
 }
 
 // 2. Search then insertion on the same tree. (Single trace.)
 export function BstSearchInsertTrace() {
   const seed = [50, 30, 70, 20, 40, 60]
-  const search = operationFrames(seed, 'search', 65, openingFrame(createBst(seed), 'Search 65', 'Follow one comparison path from the root. Each step rules out a whole subtree.'))
-  const insert = operationFrames(seed, 'insert', 65, openingFrame(createBst(seed), 'Insert 65', '65 was absent, so insertion reuses the same path and adds a node at the first empty link.'))
-  const frames = [...search, ...insert.slice(1)] as [TraceFrame, ...TraceFrame[]]
+  // Build both runs as raw frames with distinct id prefixes, then stabilize the concatenation once so ids are
+  // unique and the viewBox is fixed across the whole sequence.
+  const search = framesFromSteps(planBstOperation(createBst(seed), 'search', 65).steps,
+    openingFrame(createBst(seed), 'Search 65', 'Follow one comparison path from the root. Each step rules out a whole subtree.'), 'search-')
+  const insert = framesFromSteps(planBstOperation(createBst(seed), 'insert', 65).steps,
+    openingFrame(createBst(seed), 'Insert 65', '65 was absent, so insertion reuses the same path and adds a node at the first empty link.'), 'insert-')
+  const frames = stabilizeFrames([...search, ...insert.slice(1)])
   return <BstTrace title="Search, then insert along the same path" frames={frames} testId="bst-trace-search-insert" />
 }
 
@@ -252,7 +257,7 @@ export function BstShapeTrace() {
         visitedIds: new Set(),
       })
     })
-    return frames as [TraceFrame, ...TraceFrame[]]
+    return stabilizeFrames(frames)
   }
   const variants: [Variant, ...Variant[]] = [
     { id: 'balanced', label: 'Balanced', title: 'Balanced construction', testId: 'bst-trace-balanced', frames: build([50, 30, 70, 20, 40, 60, 80], 'balanced') },

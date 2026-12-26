@@ -10,13 +10,9 @@ sources:
   - "https://algs4.cs.princeton.edu/32bst/LevelOrder.java.html"
   - "https://opendatastructures.org/ods-python/6_2_BinarySearchTree_Unbala.html"
   - "https://www.cse.iitb.ac.in/~akg/courses/2025-ds/lec-06-bst.pdf#page=24"
-assetProvenance:
-  source: "Original Stackwise illustration"
-  license: "Original work"
-  attribution: "Stackwise"
 ---
 
-A binary search tree (BST) is a binary tree with an ordering invariant: for every node, all keys in its left subtree are smaller and all keys in its right subtree are larger. Every operation must preserve it.
+A binary search tree (BST) is a binary tree with an ordering invariant: for every node, all keys in its left subtree are smaller and all keys in its right subtree are larger.
 
 ## The Ordering Invariant
 
