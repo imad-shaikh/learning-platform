@@ -67,7 +67,7 @@ const richMembers: PracticeQuestion[] = [
     reference: { sectionId: 'insertion-trace-a-double-rotation' },
     explanation: 'A rotation changes shape but not ordering. Inorder stays 10, 20, 30, with 20 at the root.',
     kind: 'order',
-    tokens: ['10', '20', '30'],
+    tokens: ['30', '10', '20'],
     positions: ['First', 'Second', 'Third'],
     expected: ['10', '20', '30'],
   },

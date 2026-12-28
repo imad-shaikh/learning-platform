@@ -15,18 +15,21 @@ export interface LearningModule {
   practiceHref: string
   simulationLabel?: string
   practiceLabel: string
-  companionLesson?: { articleId: ArticleId; title: string; label: string; simulationHref: string }
+  companionLesson?: { articleId: ArticleId; title: string; label: string; simulationHref: string; practiceHref: string }
   questions: ReviewQuestion[]
 }
 
 export type LearningModuleLink = Omit<LearningModule, 'questions'>
-export type LearningModuleSummary = LearningModuleLink & { questionIds: string[] }
+export type LearningModuleSummary = LearningModuleLink & { questionIds: string[] } & { lessonPractice?: Record<string, LessonPractice> }
 
 export type VisualizerData = {
   module: LearningModuleSummary
   navigatorModules: LearningModuleLink[]
   questionsByLesson: Record<ArticleId, ReviewQuestion[]>
 }
+
+/** Where one lesson's answers are stored and counted. `scored` lessons have their own approved assessment. */
+export type LessonPractice = { assessmentId: string; questionIds: string[]; scored: boolean }
 
 export function summarizeModule({ questions, ...module }: LearningModule): LearningModuleSummary {
   return { ...module, questionIds: questions.map(({ id }) => id) }
@@ -76,7 +79,7 @@ export const learningModules: LearningModule[] = [
     practiceHref: '/practice/binary-search-trees',
     simulationLabel: 'Open the tree visualizer',
     practiceLabel: 'Review the questions',
-    companionLesson: { articleId: 'avl-trees', title: 'AVL Trees', label: 'AVL lesson', simulationHref: '/playground/binary-search-trees/?tree=avl' },
+    companionLesson: { articleId: 'avl-trees', title: 'AVL Trees', label: 'AVL lesson', simulationHref: '/playground/binary-search-trees/?tree=avl', practiceHref: '/practice/binary-search-trees/?lesson=avl-trees' },
     questions: binarySearchTreeQuestions,
   },
 ]

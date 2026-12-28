@@ -75,7 +75,7 @@ AVL nodes in Stackwise cache their height so checking a balance factor takes con
 
 Open the [shared visualizer in AVL mode](../../playground/binary-search-trees/?tree=avl), pick a rotation preset, and predict which node moves up before pressing **Run insert**. Pause and step through any double rotation. Switch to **Standard BST** and run the same insertion again. Switching modes reloads the starting values, so you can compare the same sequence.
 
-Use the [shared tree question bank](../../practice/binary-search-trees/) to trace rotations and deletions. If you completed the BST questions earlier, the review resumes at the first unanswered AVL question.
+Use [AVL practice](../../practice/binary-search-trees/?lesson=avl-trees) to trace rotations and deletions. It is tracked separately from BST practice.
 
 ## Sources
 

@@ -10,14 +10,22 @@ import { topics, topicLabel } from '@/content/topics'
 import navigationStyles from '../learning-navigation/practice-navigation.module.css'
 import styles from './practice-library.module.css'
 
-export function PracticeLibrary({ modules, pilotModuleId }: { modules: LearningModuleSummary[]; pilotModuleId?: string }) {
+type LessonAssessment = { id: string; title: string; href: string }
+
+export function PracticeLibrary({ modules, pilotModuleId, lessonAssessments }: {
+  modules: LearningModuleSummary[]
+  pilotModuleId?: string
+  // Modules scored per lesson. Each id is its own progress key.
+  lessonAssessments?: Record<string, LessonAssessment[]>
+}) {
   const [progressByModule, setProgressByModule] = useState<Record<string, ModuleProgress>>({})
   const [query, setQuery] = useState('')
 
   useEffect(() => {
     function readProgress() {
       try {
-        setProgressByModule(Object.fromEntries(modules.map((module) => [module.id, loadModuleProgress(module.id, browserProgressStorage())])))
+        const ids = [...modules.map(({ id }) => id), ...Object.values(lessonAssessments ?? {}).flat().map(({ id }) => id)]
+        setProgressByModule(Object.fromEntries(ids.map((id) => [id, loadModuleProgress(id, browserProgressStorage())])))
       } catch {}
     }
     readProgress()
@@ -27,18 +35,25 @@ export function PracticeLibrary({ modules, pilotModuleId }: { modules: LearningM
       window.removeEventListener('pageshow', readProgress)
       window.removeEventListener('storage', readProgress)
     }
-  }, [modules])
+  }, [modules, lessonAssessments])
 
   const rows = modules.map((module) => {
     const { attempted, correct } = questionProgress(progressByModule[module.id], module.questionIds)
     const total = module.questionIds.length
-    const consolidated = module.id === pilotModuleId
-    const progress = progressByModule[module.id]
-    const active = Boolean(progress?.practiceDraft && !progress.practiceDraft.finished)
-    const complete = progress?.practicePassed === true
+    const lessons = lessonAssessments?.[module.id]
+    const consolidated = module.id === pilotModuleId || Boolean(lessons)
+    const scopes = lessons ?? [{ id: module.id, title: '', href: module.practiceHref }]
+    const activeScope = scopes.find(({ id }) => {
+      const draft = progressByModule[id]?.practiceDraft
+      return draft && !draft.finished
+    })
+    const active = Boolean(activeScope)
+    const passed = scopes.filter(({ id }) => progressByModule[id]?.practicePassed === true)
+    const complete = passed.length > 0
+    const href = activeScope?.href ?? module.practiceHref
     const action = consolidated ? active ? 'Resume practice' : complete ? 'Continue practice' : 'Open practice' :
       attempted === 0 ? 'Start review' : attempted === total ? 'Review again' : 'Continue review'
-    return { module, total, attempted, correct, action, consolidated, complete, resume: consolidated ? active : attempted > 0 && attempted < total }
+    return { module, total, attempted, correct, action, consolidated, passed, href, resume: consolidated ? active : attempted > 0 && attempted < total }
   })
   const resume = rows.find((row) => row.resume)
   const normalized = query.trim().toLowerCase()
@@ -57,7 +72,7 @@ export function PracticeLibrary({ modules, pilotModuleId }: { modules: LearningM
       {resume && (
         <aside className={styles.resume} aria-labelledby="resume-practice">
           <div><h2 id="resume-practice">Resume {resume.module.title.toLowerCase()}</h2>{!resume.consolidated && <p>{resume.attempted} of {resume.total} questions attempted</p>}</div>
-          <Link prefetch={false} href={resume.module.practiceHref} className="button button-primary">Resume practice <ArrowUpRight /></Link>
+          <Link prefetch={false} href={resume.href} className="button button-primary">Resume practice <ArrowUpRight /></Link>
         </aside>
       )}
       <section aria-labelledby="practice-list-title">
@@ -75,19 +90,19 @@ export function PracticeLibrary({ modules, pilotModuleId }: { modules: LearningM
             <details className={navigationStyles.group} key={topic.slug} open>
               <summary><ChevronDown /><span>{topic.label}</span><small>{banks.length} {banks.length === 1 ? 'bank' : 'banks'}</small></summary>
               <div className={styles.rows}>
-                {banks.map(({ module, attempted, correct, total, action, consolidated, complete }) => (
+                {banks.map(({ module, attempted, correct, total, action, consolidated, passed, href }) => (
                   <article className={styles.row} key={module.id}>
                     <div className={styles.copy}>
                       <h3>{module.title}</h3>
                       <p>{!consolidated && <>{total} questions <span aria-hidden="true">·</span> </>}<Link prefetch={false} href={`/learn/${module.articleId}`}>Read lesson</Link></p>
                     </div>
                     <div className={styles.progress}>
-                      {consolidated ? <span>{complete ? 'Practice complete' : ''}</span> : <>
+                      {consolidated ? passed.map(({ id, title }) => <span key={id}>{title && `${title}: `}Practice complete</span>) : <>
                         <progress aria-label={`${module.title} questions attempted`} value={attempted} max={total} />
                         <span>{attempted ? `${attempted}/${total} attempted · ${correct} correct` : 'Not started'}</span>
                       </>}
                     </div>
-                    <Link prefetch={false} href={module.practiceHref} className={styles.action}>{action} <ArrowUpRight /></Link>
+                    <Link prefetch={false} href={href} className={styles.action}>{action} <ArrowUpRight /></Link>
                   </article>
                 ))}
               </div>

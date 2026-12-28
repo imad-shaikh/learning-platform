@@ -77,10 +77,37 @@ const parseProgress = (raw: string | null): ModuleProgress => {
   }
 }
 
+// AVL answers were saved in the shared tree module before AVL had its own assessment. Copy them on read and leave
+// the source untouched. Only these choice questions carry over; pass and completion flags do not. Listed here so
+// client bundles do not include unpublished question content (a unit test keeps the list in step with the banks).
+export const carriedQuestionIds = [
+  'avl-balance-factor-sign', 'avl-height-and-duplicates', 'avl-rr-insertion', 'avl-ll-insertion',
+  'avl-double-rotation-cases', 'avl-rotation-preserves-order', 'avl-delete-heavy-child-zero',
+  'avl-delete-multiple-ancestors', 'avl-vs-bst-complexity',
+]
+export const carriedOptionIds = ['A', 'B', 'C', 'D']
+
+const withCarriedAnswers = (moduleId: string, own: ModuleProgress, storage: Pick<Storage, 'getItem'>): ModuleProgress => {
+  if (moduleId !== 'avl-trees') return own
+  const old = parseProgress(storage.getItem(moduleProgressKey('binary-search-trees')))
+  const carried = Object.entries(old.questionResults).filter(([id]) => carriedQuestionIds.includes(id))
+  const oldHistory = (old.answerHistory ?? []).filter(({ questionId, answer }) =>
+    carriedQuestionIds.includes(questionId) && typeof answer === 'string' && carriedOptionIds.includes(answer))
+  if (!carried.length && !oldHistory.length) return own
+  const history = new Map([...oldHistory, ...(own.answerHistory ?? [])]
+    .map((entry) => [`${entry.questionId}:${entry.checkedAt}`, entry]))
+  return {
+    ...own,
+    questionResults: { ...Object.fromEntries(carried), ...own.questionResults },
+    ...(history.size && { answerHistory: [...history.values()].sort((a, b) => a.checkedAt - b.checkedAt) }),
+  }
+}
+
 export const loadModuleProgress = (moduleId: string, storage?: Pick<Storage, 'getItem'>): ModuleProgress => {
   if (!storage) return emptyProgress()
   const keys = [moduleProgressKey(moduleId), ...legacyKeysFor(moduleId)]
-  return parseProgress(keys.reduce<string | null>((value, key) => value ?? storage.getItem(key), null))
+  const own = parseProgress(keys.reduce<string | null>((value, key) => value ?? storage.getItem(key), null))
+  return withCarriedAnswers(moduleId, own, storage)
 }
 
 export const saveModuleProgress = (moduleId: string, progress: ModuleProgress, storage?: Pick<Storage, 'setItem'>) => {

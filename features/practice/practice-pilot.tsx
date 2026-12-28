@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { hasPracticeAnswer, type PracticeAnswer, type PracticeQuestion } from '@/content/questions/types'
 import type { LearningModuleSummary } from '@/content/modules'
 import { describePracticeAnswer, expectedPracticeAnswer, PracticeAnswerFields } from '@/features/assessment/practice-answer-fields'
@@ -65,7 +65,7 @@ function AnswerReview({ question, answer, correct, checkedAt }: {
   </li>
 }
 
-export function PracticePilot({ module, navigatorModules, bank, blueprint, references, assessmentId }: {
+export function PracticePilot({ module, navigatorModules, bank, blueprint, references, assessmentId, title = `${module.title} practice`, switcher }: {
   module: LearningModuleSummary
   navigatorModules: LearningModuleSummary[]
   bank: PracticeQuestion[]
@@ -74,6 +74,9 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
   // Storage scope for this assessment. Defaults to the module id; a per-lesson bank passes its lesson id so
   // each lesson keeps separate progress and a separate pass flag.
   assessmentId?: string
+  title?: string
+  // Shown on the overview only, so switching assessments cannot discard an open session.
+  switcher?: ReactNode
 }) {
   const session = usePracticeSession(module.id, bank, blueprint, assessmentId ?? module.id)
   const { progress, draft, deadline } = session
@@ -191,7 +194,7 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
 
 
   return <div className="page-shell" onClickCapture={confirmNavigation}>
-    <LearningHeader module={module} current="Practice" showReviewCount={false} />
+    <LearningHeader module={module} current="Practice" lessonId={assessmentId} showReviewCount={false} />
     {activeTimed && pendingBack && <dialog ref={backDialog} className={styles.confirm} aria-labelledby="timed-back-title"
       onCancel={() => setPendingBack(false)}>
       <h2 id="timed-back-title">Cancel timed assessment?</h2>
@@ -211,8 +214,9 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
         <div className={styles.column}>
           {session.unsaved && <p role="status" className={styles.notice}>Browser storage is unavailable. Progress is kept only while this page is open.</p>}
           {!visibleDraft ? <>
+            {switcher}
             <header className={styles.intro}>
-              <h1 tabIndex={-1} ref={heading}>Caching practice</h1>
+              <h1 tabIndex={-1} ref={heading}>{title}</h1>
             </header>
             <div className={styles.overview}>
               <div>
@@ -285,7 +289,7 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
                   strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="m7 4-4 4 4 4M3 8h10" />
                 </svg>
-                Caching practice
+                {title}
               </Link>
               {activeTimed && <span role="timer" className={styles.timer} aria-label="Time remaining">
                 {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}

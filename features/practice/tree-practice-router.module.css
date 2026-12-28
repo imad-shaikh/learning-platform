@@ -1,7 +1,3 @@
-.router {
-  display: contents;
-}
-
 .lessonTabs {
   display: flex;
   flex-wrap: wrap;

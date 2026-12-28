@@ -9,6 +9,7 @@ export function VisualizerWorkspace({ title, module, navigatorModules, questions
   lessonId?: string
   children: ReactNode
 }) {
+  const practice = module.lessonPractice?.[lessonId]
   return (
     <div className="page-shell visualizer-page-shell">
       <LearningHeader module={module} current="Experiment" lessonId={lessonId} />
@@ -21,7 +22,8 @@ export function VisualizerWorkspace({ title, module, navigatorModules, questions
             </header>
             {children}
             <div className="visualizer-assessment">
-              <InlineQuiz moduleId={module.id} practiceHref={module.practiceHref}
+              <InlineQuiz moduleId={practice?.assessmentId ?? module.id}
+                practiceHref={module.companionLesson?.articleId === lessonId ? module.companionLesson.practiceHref : module.practiceHref}
                 questions={questionsByLesson[lessonId] ?? []} lessonId={lessonId} surface="visualizer" />
             </div>
           </section>
