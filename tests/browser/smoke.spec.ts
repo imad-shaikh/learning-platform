@@ -282,7 +282,7 @@ test('the AVL lesson connects to the shared visualizer and extends completed BST
   await expect(page.locator('.bst-tree-status[aria-live]')).toHaveText('Inserted 20. Balanced with 2 rotations.')
 
   await navigation.getByRole('link', { name: 'Practice', exact: true }).click()
-  await expect(page).toHaveURL(/\/practice\/binary-search-trees\/$/)
+  await expect(page).toHaveURL(/\/practice\/binary-search-trees\/\?lesson=avl-trees$/)
   await expect(page.getByRole('heading', { name: avlQuestions[0].prompt })).toBeVisible()
   await expect(navigation.getByRole('link', { name: 'Learn', exact: true })).toHaveAttribute('href', /\/learn\/avl-trees\/$/)
   await expect(navigation.getByRole('link', { name: 'Experiment', exact: true })).toHaveAttribute('href', /\/playground\/binary-search-trees\/\?tree=avl$/)
