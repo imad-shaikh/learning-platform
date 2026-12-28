@@ -16,7 +16,7 @@ export type TraceLayout = { positions: TracePosition[]; byId: Map<string, TraceP
 
 // Inorder index gives each node a horizontal slot; depth gives the row. Matches the playground's left-to-right
 // order so the lesson and the Playground show the same shape.
-export function layoutTraceTree(tree: BstTree): TraceLayout {
+export function layoutTraceTree(tree: BstTree, width = TRACE_WIDTH): TraceLayout {
   const ordered: { node: BstNode; depth: number }[] = []
   const visit = (node: BstNode | null, depth: number) => {
     if (!node) return
@@ -29,11 +29,11 @@ export function layoutTraceTree(tree: BstTree): TraceLayout {
   const count = ordered.length
   const maxDepth = ordered.reduce((max, item) => Math.max(max, item.depth), 0)
   const height = ORIGIN_Y * 2 + maxDepth * ROW_GAP
-  const span = TRACE_WIDTH - PADDING_X * 2
+  const span = width - PADDING_X * 2
   const positions: TracePosition[] = ordered.map((item, index) => ({
     node: item.node,
     depth: item.depth,
-    x: count > 1 ? PADDING_X + (index / (count - 1)) * span : TRACE_WIDTH / 2,
+    x: count > 1 ? PADDING_X + (index / (count - 1)) * span : width / 2,
     y: ORIGIN_Y + item.depth * ROW_GAP,
   }))
   const byId = new Map(positions.map((item) => [item.node.id, item]))
@@ -45,7 +45,7 @@ export function layoutTraceTree(tree: BstTree): TraceLayout {
       return [{ id: `${node.id}-${target.node.id}`, parentId: node.id, childId: target.node.id, x1: x, y1: y, x2: target.x, y2: target.y }]
     }),
   )
-  return { positions, byId, edges, viewBox: { width: TRACE_WIDTH, height: Math.max(height, ORIGIN_Y * 2 + ROW_GAP) } }
+  return { positions, byId, edges, viewBox: { width, height: Math.max(height, ORIGIN_Y * 2 + ROW_GAP) } }
 }
 
 export { NODE_RADIUS }

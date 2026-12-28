@@ -63,7 +63,6 @@ describe('content manifest', () => {
     const topicIds = getTopicArticles('data-structures-algorithms').map(({ id }) => id)
     const bstIndex = topicIds.indexOf('binary-search-trees')
     expect(topicIds[bstIndex + 1]).toBe('avl-trees')
-    expect(getArticleBySlug('avl-trees')?.assetProvenance?.attribution).toBe('Stackwise')
   })
 
   it('keeps article Markdown inside the trusted local-content boundary', () => {

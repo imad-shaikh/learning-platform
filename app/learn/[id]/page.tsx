@@ -59,7 +59,12 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
   const isAvl = id === 'avl-trees'
   const isBst = id === 'binary-search-trees'
   const examples: ComponentProps<typeof MdxContent>['examples'] = isAvl
-    ? { AvlRotationExample: (await import('@/features/simulations/binary-search-trees/lesson/avl-rotation-example')).AvlRotationExample }
+    ? {
+        AvlRotationExample: (await import('@/features/simulations/binary-search-trees/lesson/avl-rotation-example')).AvlRotationExample,
+        AvlDeletionTrace: (await import('@/features/simulations/binary-search-trees/lesson/avl-deletion-trace')).AvlDeletionTrace,
+        AvlRightRotationDiagram: (await import('@/features/simulations/binary-search-trees/lesson/avl-rotation-diagrams')).AvlRightRotationDiagram,
+        AvlDoubleRotationDiagram: (await import('@/features/simulations/binary-search-trees/lesson/avl-rotation-diagrams')).AvlDoubleRotationDiagram,
+      }
     : isBst
       ? await (async () => {
           const trace = await import('@/features/simulations/binary-search-trees/lesson/bst-lesson-trace')
@@ -89,11 +94,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
               <h1>{isAvl ? 'AVL Trees' : article.title}</h1>
               <p className={styles.lede}>{isAvl ? 'Keep a binary search tree balanced with rotations.' : article.description}</p>
             </header>
-            {isAvl && <div className={styles.objective}>
-              <strong>Learning goal</strong>
-              <p>Calculate balance factors, predict a rotation and explain why it preserves ordering.</p>
-            </div>}
-            {!isAvl && !isCaching && article.heroImage && <img data-lesson-illustration className={`lesson-image ${styles.lessonImage}`} src={assetPath(article.heroImage)} alt={`${article.title} illustration`} />}
+            {!isAvl && !isBst && !isCaching && article.heroImage && <img data-lesson-illustration className={`lesson-image ${styles.lessonImage}`} src={assetPath(article.heroImage)} alt={`${article.title} illustration`} />}
             <MdxContent source={body} examples={examples} />
             {module && <InlineQuiz moduleId={lessonPractice?.assessmentId ?? module.id} practiceHref={practiceHref!} questions={questions} lessonId={id} surface="lesson" anchorId={checkHeading.id} />}
             {isCaching && cachingPracticeEnabled && module && <LearnCompletion moduleId={module.id} practiceHref={module.practiceHref} />}

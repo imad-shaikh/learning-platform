@@ -1,6 +1,6 @@
 ---
 id: "binary-search-trees"
-title: "Binary Search Trees: Ordering, Operations, and Tradeoffs"
+title: "Binary Search Trees"
 description: "Understand how binary search trees organize values, support updates, and trade speed for shape."
 pubDate: "December 9 2026"
 learningOrder: 1
@@ -16,7 +16,7 @@ A binary search tree (BST) is a binary tree with an ordering invariant: for ever
 
 ## The Ordering Invariant
 
-The invariant constrains whole subtrees, not just immediate children: every key under 30 is below 50, and every key under 70 is above 50. A search exploits this. Searching 42 in a tree rooted at 50 compares with 50, moves left to 30, then moves right, discarding a whole subtree at each step.
+The invariant covers whole subtrees. With root 50 and children 30 and 70, every key under 30 is below 50 and every key under 70 is above 50. Searching this tree for 42 moves left at 50, then right at 30, and discards a subtree at each step.
 
 <BstOrderingTrace />
 
@@ -25,13 +25,22 @@ The invariant constrains whole subtrees, not just immediate children: every key 
 Search and insertion share one comparison path: at each node go left if the target is smaller, right if larger, and stop on a match. Search returns the matching node or fails at a missing child. Insertion places the new key at that first empty link; into an empty tree it becomes the root.
 
 ```ts
-function search(node: Node | null, target: number): Node | null {
-  if (!node || node.value === target) return node
-  return search(target < node.value ? node.left : node.right, target)
+function search(
+  node: Node | null,
+  key: number,
+): Node | null {
+  if (!node) return null
+  if (node.value === key) {
+    return node
+  }
+  const next = key < node.value
+    ? node.left
+    : node.right
+  return search(next, key)
 }
 ```
 
-This module ignores duplicates: inserting an existing key leaves the tree unchanged. Step through a search and the insertion that reuses its path:
+Duplicate keys are ignored.
 
 <BstSearchInsertTrace />
 
@@ -43,7 +52,7 @@ Deletion has three cases, by the number of children of the node being removed:
 - **One child:** connect that child to the parent in the node's place.
 - **Two children:** copy the inorder successor (the smallest key in the right subtree) into the node, then delete that successor. The successor has no left child, so its removal is a leaf or one-child case.
 
-Deleting the root is the same; with zero or one child the root reference changes, with two children the root keeps its position and takes the successor's value. Step through each case:
+The root follows the same rules.
 
 <BstDeletionTrace />
 
@@ -57,7 +66,7 @@ The three depth-first orders differ only in when a node is visited relative to i
 | Preorder | node, left, right | parent before descendants | serialize structure |
 | Postorder | left, right, node | descendants before parent | free or evaluate a subtree |
 
-Level-order (breadth-first) visits one level at a time using a FIFO queue: enqueue the root, then repeatedly dequeue a node, visit it, and enqueue its left child before its right. Select an order and step through it:
+Level-order (breadth-first) visits one level at a time using a FIFO queue: enqueue the root, then repeatedly dequeue a node, visit it, and enqueue its left child before its right.
 
 <BstTraversalTrace />
 
@@ -84,11 +93,7 @@ Search, insertion, and deletion each cost O(h) for a tree of height h. Height de
 
 <BstShapeTrace />
 
-AVL and red-black trees add rotations to bound the height at O(log n). A plain BST comes first because it makes the ordering invariant and the cost of shape visible before balancing is introduced.
-
-## Practice
-
-In the [BST visualizer](../../playground/binary-search-trees/), load `50, 30, 70, 20, 40, 60, 80, 45`. Predict the level-order traversal, the predecessor of 50, and the successor of 60, then step through each operation. The [review questions](../../practice/binary-search-trees/) check your reasoning about the search paths and their costs.
+AVL and red-black trees add rotations to bound the height at O(log n).
 
 ## Sources
 

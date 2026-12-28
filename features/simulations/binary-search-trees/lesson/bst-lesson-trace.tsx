@@ -18,18 +18,18 @@ import {
 } from './bst-trace-layout'
 import styles from './bst-lesson-trace.module.css'
 
-function TraceTree({ frame }: { frame: TraceFrame }) {
+export function TraceTree({ frame, title = 'Binary search tree step', description: detail }: { frame: TraceFrame; title?: string; description?: string }) {
   const id = useId()
   const { layout, activeId, visitedIds, invalidId } = frame
   const { viewBox } = layout
-  const description = layout.positions.length
+  const description = detail ?? (layout.positions.length
     ? `Tree with ${layout.positions.length} ${layout.positions.length === 1 ? 'node' : 'nodes'}.`
-    : 'The tree is empty.'
+    : 'The tree is empty.')
   return (
     <svg className={styles.tree} viewBox={`0 0 ${viewBox.width} ${viewBox.height}`}
       style={{ aspectRatio: `${viewBox.width} / ${viewBox.height}` }} role="img"
       aria-labelledby={`${id}-title`} aria-describedby={`${id}-desc`} preserveAspectRatio="xMidYMid meet">
-      <title id={`${id}-title`}>Binary search tree step</title>
+      <title id={`${id}-title`}>{title}</title>
       <desc id={`${id}-desc`}>{description}</desc>
       {layout.positions.length === 0
         ? <text className={styles.emptyLabel} x={viewBox.width / 2} y={viewBox.height / 2} textAnchor="middle" dominantBaseline="central">empty tree</text>
@@ -79,9 +79,9 @@ function BstTrace({ title, frames, testId }: { title: string; frames: readonly [
 
 // A tabbed selector following the Caching policy-comparison pattern. Selecting a variant remounts its
 // LessonAnimation (via key), so each variant has independent playback that starts from its own first frame.
-type Variant = { id: string; label: string; title: string; testId: string; frames: readonly [TraceFrame, ...TraceFrame[]] }
+export type Variant = { id: string; label: string; title: string; testId: string; frames: readonly [TraceFrame, ...TraceFrame[]] }
 
-function VariantSelector({ group, label, variants }: { group: string; label: string; variants: readonly [Variant, ...Variant[]] }) {
+export function VariantSelector({ group, label, variants }: { group: string; label: string; variants: readonly [Variant, ...Variant[]] }) {
   const [activeId, setActiveId] = useState(variants[0].id)
   const active = variants.find((variant) => variant.id === activeId) ?? variants[0]
   const tablist = useId()

@@ -42,7 +42,7 @@ for (const lesson of [{ query: '', size: 5 }, { query: '?lesson=avl-trees', size
 
 test('the AVL lesson Practice links open the AVL assessment', async ({ page }) => {
   for (const link of [
-    () => page.getByRole('link', { name: 'AVL practice', exact: true }),
+    () => page.getByRole('link', { name: 'Continue in Practice', exact: true }),
     () => page.getByRole('navigation', { name: 'Binary search trees module navigation' }).getByRole('link', { name: 'Practice', exact: true }),
   ]) {
     await page.goto('learn/avl-trees/')

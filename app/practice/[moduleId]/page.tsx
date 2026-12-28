@@ -44,6 +44,12 @@ export default async function PracticeModuleRoute({ params }: { params: Promise<
         BstShapeTrace: bstTrace.BstShapeTrace,
         BstNeighborDiagram: bstTrace.BstNeighborDiagram,
       },
+      'avl-trees': {
+        AvlRotationExample: (await import('@/features/simulations/binary-search-trees/lesson/avl-rotation-example')).AvlRotationExample,
+        AvlDeletionTrace: (await import('@/features/simulations/binary-search-trees/lesson/avl-deletion-trace')).AvlDeletionTrace,
+        AvlRightRotationDiagram: (await import('@/features/simulations/binary-search-trees/lesson/avl-rotation-diagrams')).AvlRightRotationDiagram,
+        AvlDoubleRotationDiagram: (await import('@/features/simulations/binary-search-trees/lesson/avl-rotation-diagrams')).AvlDoubleRotationDiagram,
+      },
     } : {}),
   }
   if (cachingPracticeEnabled && moduleId === 'caching') {
