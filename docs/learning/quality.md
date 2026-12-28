@@ -74,6 +74,22 @@ These apply to every lesson, animation and module. They are authoring rules, not
 - **Rendered inspection of intermediate and final states.** Passing correctness tests does not establish that an animation is smooth or complete. Inspect each variant's active, intermediate and final frames, plus backward stepping and reset, in narrow and wide layouts and both reading themes, confirming no node or edge is clipped.
 - **Responsive, accessible presentation and explicit publication approval.** Verify keyboard, accessible names and reduced motion. Keep new or changed lessons unpublished until the user approves the exact revision, and confirm the public export still exposes only approved lessons; a local review preview may expose named candidates without surfacing every draft.
 
+## Pre-delivery lesson check (mandatory)
+
+Run this on the rendered lesson before every handoff. Fix each failure first, or report it as open.
+
+| Area | Pass condition |
+| --- | --- |
+| Headings | Titles and section names are short academic terms. No hooks or subtitles. |
+| Prose | Direct and plain. No filler, meta commentary or narrated instructions. |
+| Density | Every paragraph teaches something. Comparisons use a table or list. |
+| Visuals | Each figure teaches, follows both themes and uses an existing renderer. Playback only for procedures. |
+| Examples | Values are introduced before use. Procedures are step-through traces with short observations. |
+| Navigation | No paragraphs promoting Playground or Practice. Anchors and question `sectionId`s resolve. |
+| Consistency | Titles, terms, units and section order match the sibling and approved lessons. |
+| Correctness | Claims, values and complexity are checked against the engine or a cited source. |
+| Responsiveness | At 320px and 390px: no page, code, table or figure overflow, and figure text stays readable. |
+
 ## Instructional design pilot
 
 Use backward design: define an observable outcome, design an independent transfer task that demonstrates it, then plan the explanation and guided practice. Use the [approved flexible sequence](instructional-primitives.md#approved-instructional-sequence): motivation → intuition → explanation → prediction → worked example → experiment where useful → independent exercise → retrieval. Check prerequisites where necessary. Gradually remove guidance; do not reveal an answer before a learner has a reasonable chance to reason. Keep a reference excerpt readable without running a client animation. Distinguish attempted/correct progress from demonstrated mastery. Spaced review and interleaving are future features, not prerequisites to publish a pilot.
