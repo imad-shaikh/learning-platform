@@ -65,14 +65,17 @@ function AnswerReview({ question, answer, correct, checkedAt }: {
   </li>
 }
 
-export function PracticePilot({ module, navigatorModules, bank, blueprint, references }: {
+export function PracticePilot({ module, navigatorModules, bank, blueprint, references, assessmentId }: {
   module: LearningModuleSummary
   navigatorModules: LearningModuleSummary[]
   bank: PracticeQuestion[]
   blueprint: PracticeBlueprint
   references: PracticeReferences
+  // Storage scope for this assessment. Defaults to the module id; a per-lesson bank passes its lesson id so
+  // each lesson keeps separate progress and a separate pass flag.
+  assessmentId?: string
 }) {
-  const session = usePracticeSession(module.id, bank, blueprint)
+  const session = usePracticeSession(module.id, bank, blueprint, assessmentId ?? module.id)
   const { progress, draft, deadline } = session
   const [minutes, setMinutes] = useState(8)
   const [now, setNow] = useState(0)

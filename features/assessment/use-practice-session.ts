@@ -9,7 +9,10 @@ import { checkPracticeAnswers, finishPractice, selectPracticeQuestions, startPra
 
 type LocalSession = { draft: PracticeDraft; deadline?: number }
 
-export function usePracticeSession(moduleId: string, bank: readonly PracticeQuestion[], blueprint: PracticeBlueprint) {
+// `assessmentId` is the storage scope for one assessment. It defaults to the moduleId, preserving existing
+// single-assessment modules, but a module with per-lesson banks passes each lesson's id so BST and AVL keep
+// separate drafts, mastery evidence and pass flags under their own progress keys.
+export function usePracticeSession(moduleId: string, bank: readonly PracticeQuestion[], blueprint: PracticeBlueprint, assessmentId: string = moduleId) {
   const [progress, setProgress] = useState(emptyProgress)
   const [ready, setReady] = useState(false)
   const [draftKey, setDraftKey] = useState<'practiceDraft' | 'practiceReviewDraft'>()
@@ -29,19 +32,19 @@ export function usePracticeSession(moduleId: string, bank: readonly PracticeQues
   const deadline = local?.deadline
 
   useEffect(() => {
-    const read = () => setProgress(loadModuleProgress(moduleId, browserProgressStorage()))
+    const read = () => setProgress(loadModuleProgress(assessmentId, browserProgressStorage()))
     read()
     setReady(true)
     return subscribeBrowserProgress(read)
-  }, [moduleId])
+  }, [assessmentId])
 
   function save(next: ModuleProgress) {
-    saveModuleProgress(moduleId, next, storage)
+    saveModuleProgress(assessmentId, next, storage)
     setProgress(next)
   }
 
   function start(mode: PracticeMode, minutes = 0) {
-    const current = loadModuleProgress(moduleId, storage)
+    const current = loadModuleProgress(assessmentId, storage)
     const key = mode === 'review' ? 'practiceReviewDraft' : 'practiceDraft'
     const saved = matchingDraft(current[key])
     if (mode !== 'timed' && saved && !saved.finished) {
@@ -63,7 +66,7 @@ export function usePracticeSession(moduleId: string, bank: readonly PracticeQues
 
   function change(update: (active: PracticeDraft, current: ModuleProgress) => { draft: PracticeDraft; progress: ModuleProgress }) {
     if (!draft) return
-    const current = loadModuleProgress(moduleId, storage)
+    const current = loadModuleProgress(assessmentId, storage)
     const activeLocal = latestLocal.current
     const active = activeLocal?.draft ?? (draftKey ? current[draftKey] : undefined)
     if (!active || active.id !== draft.id || active.finished) return
@@ -112,6 +115,6 @@ export function usePracticeSession(moduleId: string, bank: readonly PracticeQues
   return {
     ready, progress, draft, savedDraft, savedReview, deadline, start, answer, move, check, finish, overview,
     resume: () => setDraftKey('practiceDraft'),
-    unsaved: storage?.hasUnsaved(moduleProgressKey(moduleId)) ?? false,
+    unsaved: storage?.hasUnsaved(moduleProgressKey(assessmentId)) ?? false,
   }
 }
