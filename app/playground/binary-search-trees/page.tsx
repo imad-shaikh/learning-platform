@@ -4,6 +4,7 @@ import { BinarySearchTreePlayground } from '@/features/simulations/binary-search
 import { visualizerData } from '@/content/modules'
 import { publicCatalog } from '@/content/catalog'
 import { sitePath } from '@/shared/site/site'
+import { withLessonPractice } from '@/features/practice/tree-practice-enabled'
 
 const module = publicCatalog.module('binary-search-trees')
 
@@ -17,5 +18,6 @@ export function generateMetadata(): Metadata {
 
 export default function BinarySearchTreePlaygroundPage() {
   if (!module?.simulationHref) notFound()
-  return <BinarySearchTreePlayground {...visualizerData(module, publicCatalog.visualizers)} />
+  const data = visualizerData(module, publicCatalog.visualizers)
+  return <BinarySearchTreePlayground {...data} module={withLessonPractice(data.module)} />
 }

@@ -232,9 +232,9 @@ test.describe('Mobile anchor clearance', () => {
     await page.goto('.' + bstLesson)
     await page.getByRole('button', { name: 'Contents', exact: true }).click()
     const section = page.getByRole('navigation', { name: 'Table of contents' })
-      .getByRole('link', { name: 'Balanced and skewed shapes', exact: true })
+      .getByRole('link', { name: 'Time Complexity', exact: true })
     await section.click()
-    await expectAnchorClearance(page, '#balanced-and-skewed-shapes')
+    await expectAnchorClearance(page, '#time-complexity')
   })
 })
 
@@ -253,7 +253,7 @@ async function expectTreeHeader(page: Page, tree: 'bst' | 'avl', mode: 'Learn' |
   await expect(companion).toHaveAttribute('href', new RegExp((avl ? bstLesson : avlLesson) + '$'))
   await expect(modeLink(navigation, 'Learn')).toHaveAttribute('href', new RegExp((avl ? avlLesson : bstLesson) + '$'))
   await expect(modeLink(navigation, 'Experiment')).toHaveAttribute('href', new RegExp(treePath + (avl ? '\\?tree=avl' : '') + '$'))
-  await expect(modeLink(navigation, 'Practice')).toHaveAttribute('href', /\/practice\/binary-search-trees\/$/)
+  await expect(modeLink(navigation, 'Practice')).toHaveAttribute('href', avl ? /\/practice\/binary-search-trees\/\?lesson=avl-trees$/ : /\/practice\/binary-search-trees\/$/)
   await expectNavigationFits(navigation, `${tree} · ${mode}`)
   return navigation
 }

@@ -58,6 +58,38 @@ The [roadmap](../../WORKLOG.md) owns milestone ordering. For each scoped referen
 
 Teach an observable skill, not a news item or personal blog narrative. Start with the problem and prerequisites; define the rule/invariant or model; use a worked example with inputs, steps and expected output; explain why it works, limits, complexity/tradeoffs and likely misconceptions where relevant. End with a short retrieval/application check or existing practice link when available. Use original functional diagrams when they help. Not every lesson needs code, a simulator or the same headings. Math uses notation and worked reasoning; systems state assumptions and tradeoffs. Avoid filler, arbitrary word counts and dates in visible presentation. Keep source publication metadata, stable IDs, canonical URLs and existing assets/progress. Verify code or traces, citations and licenses. Do not invent or duplicate questions or examples simply to fill a template.
 
+## Presentation standards
+
+These apply to every lesson, animation and module. They are authoring rules, not optional polish. Enforce them through shared platform components wherever practical, rather than per-lesson styling.
+
+- **Concise instructional writing (standing preference).** Write with the clarity and density of good lecture notes: every paragraph teaches something necessary. Define a concept directly, then give its rule, example and complexity. Cut introductory filler, repeated explanations and transition sentences; keep each topic in its own section instead of previewing it earlier. Use a compact table or list when it carries the same information as prose, and move a long step-by-step procedure into an animation's captions rather than narrating it in the body. Examples:
+  - *Filler opening* → "The structure is simple enough to draw, but its performance depends on its shape. A balanced tree keeps even its longest search path short." **Direct** → "A binary search tree keeps, for every node, smaller keys in its left subtree and larger keys in its right."
+  - *Narrated procedure* → "First locate the key and confirm it exists. For a present node with a left subtree, its predecessor is the maximum of that subtree (follow right links)…" **Direct** → "Predecessor/successor has two cases: the relevant subtree's extreme, or the nearest ancestor on the search path." (show the two cases in a diagram.)
+  - *Misplaced complexity* → opening a lesson with the balanced-vs-skewed O(log n)/O(n) tradeoff that has its own Time Complexity section. **Direct** → state the invariant first; defer cost to that section.
+- **Natural technical prose and conventional headings.** Write plainly for a serious learner. Use conventional academic section names ("Insertion and Search", "Deletion", "Tree Traversals", "Time Complexity"), not blog hooks. Avoid filler, rhetorical contrasts ("not X, but Y"), generic AI phrasing and decorative em dashes. Rename a heading only together with every question `sectionId` that references it, so anchors still resolve.
+- **Functional, theme-consistent diagrams.** Prefer an existing domain renderer or inline SVG that uses theme tokens (`var(--foreground)`, `var(--surface)`, `var(--primary)`, `var(--assessment-incorrect)`), so the figure reads correctly in both reading themes. Do not ship ASCII tree/graph diagrams or fixed-palette raster/SVG images as instructional content. Omit a standalone decorative hero image by default; include one only when it directly teaches, and delete an unused hero asset. Keep instructional diagrams and animations that directly support learning.
+- **Minimal decorative interface text.** No redundant labels, counters or eyebrows that repeat what the page already states (for example a per-lesson "Lesson NN / NN" indicator). Keep captions and control labels short and informative.
+- **Selectable animations for related cases.** Present related algorithms, strategies or cases (traversal orders, deletion cases, tree shapes, eviction policies) as one selector with independent playback per variant that resets to its first frame on selection. Follow the Caching policy selector.
+- **Coherent structural motion.** For connected visuals, move nodes and their edges together with one shared duration and easing; introduce and remove connections smoothly; minimize movement of unaffected elements; avoid sudden canvas resize, rescale or reposition during playback; disable motion under reduced-motion. Reuse existing rendering infrastructure; add no animation library.
+- **Rendered inspection of intermediate and final states.** Passing correctness tests does not establish that an animation is smooth or complete. Inspect each variant's active, intermediate and final frames, plus backward stepping and reset, in narrow and wide layouts and both reading themes, confirming no node or edge is clipped.
+- **Responsive, accessible presentation and explicit publication approval.** Verify keyboard, accessible names and reduced motion. Keep new or changed lessons unpublished until the user approves the exact revision, and confirm the public export still exposes only approved lessons; a local review preview may expose named candidates without surfacing every draft.
+
+## Pre-delivery lesson check (mandatory)
+
+Run this on the rendered lesson before every handoff. Fix each failure first, or report it as open.
+
+| Area | Pass condition |
+| --- | --- |
+| Headings | Titles and section names are short academic terms. No hooks or subtitles. |
+| Prose | Direct and plain. No filler, meta commentary or narrated instructions. |
+| Density | Every paragraph teaches something. Comparisons use a table or list. |
+| Visuals | Each figure teaches, follows both themes and uses an existing renderer. Playback only for procedures. |
+| Examples | Values are introduced before use. Procedures are step-through traces with short observations. |
+| Navigation | No paragraphs promoting Playground or Practice. Anchors and question `sectionId`s resolve. |
+| Consistency | Titles, terms, units and section order match the sibling and approved lessons. |
+| Correctness | Claims, values and complexity are checked against the engine or a cited source. |
+| Responsiveness | At 320px and 390px: no page, code, table or figure overflow, and figure text stays readable. |
+
 ## Instructional design pilot
 
 Use backward design: define an observable outcome, design an independent transfer task that demonstrates it, then plan the explanation and guided practice. Use the [approved flexible sequence](instructional-primitives.md#approved-instructional-sequence): motivation → intuition → explanation → prediction → worked example → experiment where useful → independent exercise → retrieval. Check prerequisites where necessary. Gradually remove guidance; do not reveal an answer before a learner has a reasonable chance to reason. Keep a reference excerpt readable without running a client animation. Distinguish attempted/correct progress from demonstrated mastery. Spaced review and interleaving are future features, not prerequisites to publish a pilot.

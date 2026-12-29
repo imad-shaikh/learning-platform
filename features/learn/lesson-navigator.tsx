@@ -45,7 +45,6 @@ export function LessonPosition({ linkedHeader }: { linkedHeader: boolean }) {
       {topic && !linkedHeader && <nav className={styles.breadcrumb} aria-label="Lesson breadcrumb">
         <Link prefetch={false} href="/learn">Learn</Link><span aria-hidden="true">/</span><Link prefetch={false} href={learnBrowseHref(topic.slug)}>{topic.label}</Link>
       </nav>}
-      {topic && index >= 0 && <p className={styles.lessonPosition}>Lesson {number(index + 1)} / {number(topic.lessons.length)}</p>}
     </>
   )
 }

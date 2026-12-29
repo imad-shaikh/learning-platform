@@ -12,3 +12,8 @@ export const approvedCachingPractice: LessonApproval = {
   revision: '3dc085c5cfcc2806c9fbf5bcc2f334f081cf4adfa813e08d8ee9455afebdc78c',
   evidence: 'User-approved Caching Practice reference at 57b3c5f. See docs/learning/caching-practice.md.',
 }
+
+// Lesson-specific practice assessments. Empty revision/evidence means NOT approved: the gate is fail-closed,
+// so BST and AVL practice stay out of the production build until the user approves each exact bank+blueprint.
+export const approvedBstPractice: LessonApproval = { revision: '', evidence: '' }
+export const approvedAvlPractice: LessonApproval = { revision: '', evidence: '' }

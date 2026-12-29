@@ -90,7 +90,7 @@ test('AVL uses only its registered lesson questions and switching tree type pres
   expect(new Set(lessonIds).size).toBe(lessonIds.length)
   await quiz.getByRole('button', { name: /^B RR; 20 becomes the root/ }).click()
   await expect(quiz.getByRole('button', { name: /^B RR; 20 becomes the root/ })).toHaveAttribute('aria-pressed', 'true')
-  await expect(quiz.getByRole('link', { name: 'Continue in Practice' })).toHaveAttribute('href', /\/practice\/binary-search-trees\/$/)
+  await expect(quiz.getByRole('link', { name: 'Continue in Practice' })).toHaveAttribute('href', /\/practice\/binary-search-trees\/\?lesson=avl-trees$/)
 
   await page.goto('./playground/binary-search-trees/')
   const treeType = page.getByRole('combobox', { name: 'Tree type' })

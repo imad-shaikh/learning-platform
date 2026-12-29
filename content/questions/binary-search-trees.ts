@@ -3,7 +3,7 @@ import type { ReviewQuestion } from './types'
 export const binarySearchTreeQuestions: ReviewQuestion[] = [
   {
     id: 'bst-ordering-invariant',
-    reference: { sectionId: 'the-ordering-property' },
+    reference: { sectionId: 'the-ordering-invariant' },
     prompt: 'The root contains 40. Which placement preserves the BST ordering invariant?',
     options: [
       { id: 'A', label: '52 in the left subtree' },
@@ -29,7 +29,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'bst-leaf-delete',
-    reference: { sectionId: 'deletion-has-three-cases' },
+    reference: { sectionId: 'deletion' },
     prompt: 'What structural change is needed to delete a non-root leaf node from a BST?',
     options: [
       { id: 'A', label: 'Replace it with the root' },
@@ -42,7 +42,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'bst-one-child-delete',
-    reference: { sectionId: 'deletion-has-three-cases' },
+    reference: { sectionId: 'deletion' },
     prompt: 'A deleted node has one right child. What should replace the deleted node in its parent link?',
     options: [
       { id: 'A', label: 'The deleted node’s right child' },
@@ -55,7 +55,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'bst-two-child-delete',
-    reference: { sectionId: 'deletion-has-three-cases' },
+    reference: { sectionId: 'deletion' },
     prompt: 'When deleting a node with two children, which replacement is commonly used to preserve ordering?',
     options: [
       { id: 'A', label: 'Any leaf from the left side' },
@@ -68,7 +68,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'bst-inorder-sorted',
-    reference: { sectionId: 'traversals-reveal-different-views' },
+    reference: { sectionId: 'tree-traversals' },
     prompt: 'What does inorder traversal produce for a valid BST with unique values?',
     options: [
       { id: 'A', label: 'Values in nondecreasing order' },
@@ -81,7 +81,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'bst-preorder-use',
-    reference: { sectionId: 'traversals-reveal-different-views' },
+    reference: { sectionId: 'tree-traversals' },
     prompt: 'Which traversal visits a node before both of its subtrees?',
     options: [
       { id: 'A', label: 'Inorder' },
@@ -94,7 +94,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'bst-postorder-use',
-    reference: { sectionId: 'traversals-reveal-different-views' },
+    reference: { sectionId: 'tree-traversals' },
     prompt: 'Why is postorder a useful order for freeing every node in a tree?',
     options: [
       { id: 'A', label: 'It processes children before their parent' },
@@ -107,7 +107,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'bst-balanced-complexity',
-    reference: { sectionId: 'balanced-and-skewed-shapes' },
+    reference: { sectionId: 'time-complexity' },
     prompt: 'A balanced BST has n nodes. What is the tight worst-case search bound?',
     options: [
       { id: 'A', label: 'O(1)' },
@@ -120,7 +120,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'bst-skewed-complexity',
-    reference: { sectionId: 'balanced-and-skewed-shapes' },
+    reference: { sectionId: 'time-complexity' },
     prompt: 'After sorted insertion skews a plain BST, what is its tight worst-case search bound?',
     options: [
       { id: 'A', label: 'O(1)' },
@@ -133,7 +133,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'bst-duplicate-policy',
-    reference: { sectionId: 'the-ordering-property' },
+    reference: { sectionId: 'the-ordering-invariant' },
     prompt: 'Inserting 40 twice into a BST with room to grow should have what result under this module’s duplicate policy?',
     options: [
       { id: 'A', label: 'Add a second 40 on the right' },
@@ -146,7 +146,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'bst-root-delete',
-    reference: { sectionId: 'deletion-has-three-cases' },
+    reference: { sectionId: 'deletion' },
     prompt: 'If the root has one child and is deleted, what becomes the new root?',
     options: [
       { id: 'A', label: 'The root remains with an empty value' },
@@ -160,7 +160,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
 
   {
     id: 'bst-level-order-fifo',
-    reference: { sectionId: 'level-order-traversal-with-a-queue' },
+    reference: { sectionId: 'tree-traversals' },
     prompt: 'A BST has root 50 with children 30 and 70. Node 30 has children 20 and 40. Node 70 has children 60 and 80. Node 40 has a right child, 45. What is the level-order visit sequence when left children are queued first?',
     options: [
       { id: 'A', label: '50, 30, 70, 20, 40, 60, 80, 45' },
@@ -186,7 +186,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'bst-neighbor-subtree-ancestor',
-    reference: { sectionId: 'predecessor-and-successor-of-an-existing-key' },
+    reference: { sectionId: 'predecessor-and-successor' },
     prompt: 'A BST contains 50 at the root, with children 30 and 70. Node 30 has a right child, 45. Node 70 has a left child, 60, which is a leaf. What are the predecessor of 50 and the successor of 60?',
     options: [
       { id: 'A', label: '30 and 70' },
@@ -199,7 +199,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'bst-absent-vs-no-neighbor',
-    reference: { sectionId: 'predecessor-and-successor-of-an-existing-key' },
+    reference: { sectionId: 'predecessor-and-successor' },
     prompt: 'A BST contains 20, 30, 40, 45, and 50. In this visualizer, predecessor lookup requires an existing key. What happens when you look up the predecessor of 20 and then of 42?',
     options: [
       { id: 'A', label: 'The predecessor of 20 is 50, and 42 is absent.' },
@@ -212,7 +212,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'avl-rr-insertion',
-    reference: { sectionId: 'predict-the-rotation' },
+    reference: { sectionId: 'rotations' },
     lessonId: 'avl-trees',
     prompt: 'An AVL tree receives 10, then 20, then 30. Which case restores balance, and what is the new root?',
     options: [
@@ -226,7 +226,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'avl-ll-insertion',
-    reference: { sectionId: 'predict-the-rotation' },
+    reference: { sectionId: 'rotations' },
     lessonId: 'avl-trees',
     prompt: 'Insert 30, then 20, then 10 into an AVL tree. Which rotation is needed at 30?',
     options: [
@@ -240,7 +240,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'avl-double-rotation-cases',
-    reference: { sectionId: 'predict-the-rotation' },
+    reference: { sectionId: 'rotations' },
     lessonId: 'avl-trees',
     prompt: 'Which pairing correctly matches each insertion sequence to its double-rotation case?',
     options: [
@@ -254,7 +254,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'avl-balance-factor-sign',
-    reference: { sectionId: 'read-the-balance-factor' },
+    reference: { sectionId: 'balance-factor' },
     lessonId: 'avl-trees',
     prompt: 'Using balance factor = left height − right height, a node has left height 3 and right height 1. What is its factor and lean?',
     options: [
@@ -268,7 +268,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'avl-delete-heavy-child-zero',
-    reference: { sectionId: 'deletion-a-balanced-child-can-still-cause-a-rotation' },
+    reference: { sectionId: 'deletion' },
     lessonId: 'avl-trees',
     prompt: 'Build an AVL tree by inserting [4, 2, 5, 1, 3], then delete 5. At the first unbalanced node, the heavy left child has balance factor 0. Under the simulator’s balancing rules, what repair does it choose and what is the resulting root?',
     options: [
@@ -282,7 +282,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'avl-delete-multiple-ancestors',
-    reference: { sectionId: 'deletion-a-balanced-child-can-still-cause-a-rotation' },
+    reference: { sectionId: 'deletion' },
     lessonId: 'avl-trees',
     prompt: 'Insert [4, 6, 5, 8, 2, 10, 12, 7, 3, 1, 9, 11] into an AVL tree, then delete 4. Which rotations does the engine perform while retracing toward the root?',
     options: [
@@ -296,7 +296,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'avl-rotation-preserves-order',
-    reference: { sectionId: 'insertion-trace-a-double-rotation' },
+    reference: { sectionId: 'insertion' },
     lessonId: 'avl-trees',
     prompt: 'After inserting [30, 10, 20], an LR rotation produces root 20 with children 10 and 30. What is the inorder sequence before and after the rotation?',
     options: [
@@ -310,7 +310,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'avl-vs-bst-complexity',
-    reference: { sectionId: 'complexity-and-tradeoffs' },
+    reference: { sectionId: 'time-complexity' },
     lessonId: 'avl-trees',
     prompt: 'For n distinct keys, which comparison correctly describes search in an AVL tree versus a normal, unbalanced BST?',
     options: [
@@ -324,7 +324,7 @@ export const binarySearchTreeQuestions: ReviewQuestion[] = [
   },
   {
     id: 'avl-height-and-duplicates',
-    reference: { sectionId: 'read-the-balance-factor', note: "The AVL visualizer retains the ordinary BST module’s unique-key policy: inserting an equal key leaves the tree unchanged." },
+    reference: { sectionId: 'balance-factor', note: "The AVL visualizer retains the ordinary BST module’s unique-key policy: inserting an equal key leaves the tree unchanged." },
     lessonId: 'avl-trees',
     prompt: 'Under this engine’s conventions, what is the height of a leaf with no children, and what happens if its value is inserted again while there is space?',
     options: [

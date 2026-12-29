@@ -22,10 +22,17 @@ export function approvedFormulaLessons(approvedIds: ReadonlySet<string>, topicLe
 
 const exactlyApprovedIds = approvedArticleIds(articleSources, approvedLessons)
 
-// This build-only switch is used by the internal regression export. Pages builds with it off.
+// Candidate lessons under active review. STKWISE_REVIEW_CANDIDATES exposes ONLY the approved set plus these,
+// so a local review preview shows Caching alongside the BST/AVL candidates without surfacing every draft.
+// Production Pages builds leave both switches off, so only exactlyApprovedIds (Caching) ship.
+const reviewCandidateIds = ['binary-search-trees', 'avl-trees']
+
+// Build-only switches. Pages builds with both off. STKWISE_INCLUDE_DRAFTS is the all-drafts regression export.
 const approvedIds = process.env.STKWISE_INCLUDE_DRAFTS === '1'
   ? new Set(articleSources.map(({ id }) => id))
-  : exactlyApprovedIds
+  : process.env.STKWISE_REVIEW_CANDIDATES === '1'
+    ? new Set([...exactlyApprovedIds, ...reviewCandidateIds])
+    : exactlyApprovedIds
 
 const lessons = getArticles().filter(({ id }) => approvedIds.has(id))
 const lessonById = new Map(lessons.map((lesson) => [lesson.id, lesson]))

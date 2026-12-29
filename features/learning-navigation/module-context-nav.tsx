@@ -34,12 +34,13 @@ export function LearningHeader(props: Props) {
 function ModuleContextNav({ module, current, lessonId = module.articleId, topicLink, showReviewCount = true }: Props) {
   const companion = module.companionLesson
   const onCompanion = companion?.articleId === lessonId
+  const practice = module.lessonPractice?.[lessonId]
   const title = onCompanion ? companion.title : module.title
   const topic = getTopic(module.topicSlugs[0])
   const links = {
     Learn: `/learn/${lessonId}`,
     Experiment: onCompanion ? companion.simulationHref : module.simulationHref,
-    Practice: module.questionIds.length ? module.practiceHref : undefined,
+    Practice: module.questionIds.length ? onCompanion ? companion.practiceHref : module.practiceHref : undefined,
   }
 
   return (
@@ -62,7 +63,7 @@ function ModuleContextNav({ module, current, lessonId = module.articleId, topicL
             {onCompanion ? 'BST lesson' : companion.label}
           </Link>
         )}
-        {showReviewCount && <ModuleReviewCount moduleId={module.id} questionIds={module.questionIds} />}
+        {showReviewCount && <ModuleReviewCount key={lessonId} moduleId={practice?.assessmentId ?? module.id} questionIds={practice?.questionIds ?? module.questionIds} />}
       </div>
     </div>
   )

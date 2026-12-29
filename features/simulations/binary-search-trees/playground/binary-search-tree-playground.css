@@ -46,10 +46,22 @@
 .bst-node .bst-node-metadata { font-size: 10px; font-weight: 500; }
 .bst-node-unbalanced rect, .bst-node-rotating-pivot rect { stroke: var(--primary); stroke-width: 2; }
 .bst-node-rotating-pivot rect { stroke-dasharray: 3 2; }
+/* Coherent structural motion. Nodes and edges share one duration and easing curve, so a connecting edge stays
+   attached to its endpoints as a node moves instead of drifting on its own. New nodes and edges fade in; the
+   whole group reshapes with the same timing used by the embedded lesson traces. Disabled under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .bst-tree-canvas-rotating .bst-node { transition: transform .24s ease-in-out; }
-  .bst-tree-canvas-rotating .bst-tree-edges { animation: bst-reveal-edges .24s ease-out; }
-  @keyframes bst-reveal-edges { 0%, 45% { opacity: 0; } 100% { opacity: 1; } }
+  .bst-node { transition: transform .45s cubic-bezier(.33, 0, .2, 1); animation: bst-node-enter .45s cubic-bezier(.33, 0, .2, 1); }
+  .bst-tree-edges line {
+    transition:
+      x1 .45s cubic-bezier(.33, 0, .2, 1),
+      y1 .45s cubic-bezier(.33, 0, .2, 1),
+      x2 .45s cubic-bezier(.33, 0, .2, 1),
+      y2 .45s cubic-bezier(.33, 0, .2, 1),
+      opacity .3s ease;
+    animation: bst-edge-enter .45s ease;
+  }
+  @keyframes bst-node-enter { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes bst-edge-enter { from { opacity: 0; } to { opacity: .65; } }
 }
 .bst-empty { display: grid; min-height: 160px; margin: 0; padding: 16px; place-content: center; text-align: center; color: var(--muted-foreground); font-size: 13px; }
 .bst-tree-status { overflow-wrap: anywhere; }

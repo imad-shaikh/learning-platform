@@ -211,5 +211,35 @@ test('lesson citations stay out of Learn and the former experiment anchor works'
   await expect(page.getByRole('link', { name: /MIT 6.006/ })).toHaveCount(0)
   await page.goto(avl + '#try-it-in-stackwise')
   await expect(page.locator('#try-it-in-stackwise')).toHaveCount(1)
-  await expect(page.getByRole('link', { name: 'shared visualizer in AVL mode' })).toHaveAttribute('href', /binary-search-trees\/\?tree=avl$/)
 })
+
+test('AVL deletion cases step independently and the lesson fits narrow screens', async ({ page }) => {
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto(avl)
+    await expect(page.getByText('Learning goal')).toHaveCount(0)
+    expect(await page.locator('article pre').evaluateAll((blocks) => blocks.every((block) => block.scrollWidth <= block.clientWidth))).toBe(true)
+    await expect(page.locator('html')).toHaveJSProperty('scrollWidth', width)
+  }
+  const selector = page.getByTestId('avl-deletion-selector')
+  await selector.getByRole('button', { name: 'Next step' }).click()
+  await expect(selector.getByRole('status')).toContainText('heavy child 20 is 0')
+  await selector.getByRole('tab', { name: 'Multiple rotations' }).click()
+  await expect(selector.getByTestId('avl-trace-delete-multiple')).toHaveAttribute('data-step', '1')
+  for (let step = 0; step < 3; step += 1) await selector.getByRole('button', { name: 'Next step' }).click()
+  await expect(selector.getByRole('status')).toContainText('Every node is balanced.')
+})
+
+for (const lesson of ['binary-search-trees', 'avl-trees']) {
+  test(`${lesson} has no overflow or promotional links at narrow widths`, async ({ page }) => {
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 })
+      await page.goto(`./learn/${lesson}/`)
+      await expect(page.locator('html')).toHaveJSProperty('scrollWidth', width)
+      expect(await page.locator('article :is(pre, table, figure)').evaluateAll((blocks) =>
+        blocks.filter((block) => block.scrollWidth > block.clientWidth + 1).map((block) => block.textContent?.slice(0, 40)))).toEqual([])
+    }
+    await expect(page.locator('article img')).toHaveCount(0)
+    await expect(page.locator('article .prose-content a[href*="playground"], article .prose-content a[href*="practice"]')).toHaveCount(0)
+  })
+}
