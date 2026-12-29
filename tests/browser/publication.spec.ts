@@ -20,8 +20,9 @@ test.describe('approved publication @publication', () => {
 
     await page.goto('./learn/')
     for (const [title, slug] of [['Binary Search Trees', 'binary-search-trees'], ['AVL Trees', 'avl-trees']]) {
-      await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible()
-      await page.getByRole('link', { name: title, exact: true }).click()
+      const lesson = page.locator('article.lesson-row').getByRole('link', { name: title, exact: true })
+      await expect(lesson).toBeVisible()
+      await lesson.click()
       await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
       expect(new URL(page.url()).pathname).toContain('/learn/' + slug + '/')
       await page.goto('./learn/')
