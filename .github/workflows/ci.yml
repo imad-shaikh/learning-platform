@@ -71,13 +71,6 @@ jobs:
         env:
           BASE_URL: http://127.0.0.1:3000/learning-platform/
 
-      - name: Build review-candidate export
-        run: pnpm run build
-        env:
-          NEXT_PUBLIC_BASE_PATH: /learning-platform
-          STKWISE_INCLUDE_DRAFTS: "0"
-          STKWISE_REVIEW_CANDIDATES: "1"
-
       - name: Verify tree lesson Practice across browsers
         run: pnpm run test:smoke:release tests/browser/tree-practice.spec.ts
         env:

@@ -126,7 +126,7 @@ test('blocked storage retains checks in the document and reports the limitation'
 
 test('asks before leaving a timed session with browser Back', async ({ page }) => {
   await page.goto('practice/')
-  await page.getByRole('link', { name: 'Open practice' }).click()
+  await page.getByRole('link', { name: 'Open practice' }).and(page.locator('a[href$="/practice/caching/"]')).click()
   await page.getByRole('button', { name: 'Start timed' }).click()
   await expect(page.getByRole('timer')).toBeVisible()
   await page.evaluate(() => history.back())

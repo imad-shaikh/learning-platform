@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test'
 test.describe('approved publication @publication', () => {
   test('shows only reviewed material across discovery, search, and the sitemap', async ({ page, request }) => {
     await page.goto('./learn/')
-    await expect(page.getByRole('status')).toHaveText('1 shown')
-    await expect(page.getByRole('navigation', { name: 'Topic overviews' }).getByRole('link')).toHaveCount(1)
+    await expect(page.getByRole('status')).toHaveText('3 shown')
+    await expect(page.getByRole('navigation', { name: 'Topic overviews' }).getByRole('link')).toHaveCount(2)
     await page.getByRole('navigation', { name: 'Topic overviews' }).getByRole('link', { name: /Systems/ }).click()
     await expect(page).toHaveURL(/\/learn\/topic\/systems\/$/)
     await expect(page.getByRole('status')).toHaveText('1 shown')
@@ -18,15 +18,29 @@ test.describe('approved publication @publication', () => {
     await expect(page).toHaveURL(/\/learn\/019\/$/)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/learning-platform\/learn\/019\/$/)
 
+    await page.goto('./learn/')
+    for (const [title, slug] of [['Binary Search Trees', 'binary-search-trees'], ['AVL Trees', 'avl-trees']]) {
+      const lesson = page.locator('article.lesson-row').getByRole('link', { name: title, exact: true })
+      await expect(lesson).toBeVisible()
+      await lesson.click()
+      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+      expect(new URL(page.url()).pathname).toContain('/learn/' + slug + '/')
+      await page.goto('./learn/')
+    }
+
     const xml = await (await request.get('./sitemap.xml')).text()
-    expect(xml.match(/\/learn\/(?!topic\/)[^/]*\/<\/loc>/g)).toEqual(['/learn/019/</loc>'])
+    expect(xml.match(/\/learn\/(?!topic\/)[^/]*\/<\/loc>/g)).toEqual(expect.arrayContaining(['/learn/019/</loc>', '/learn/binary-search-trees/</loc>', '/learn/avl-trees/</loc>']))
+    expect(xml.match(/\/learn\/(?!topic\/)[^/]*\/<\/loc>/g)).toHaveLength(3)
     expect(xml).toContain('/learn/topic/systems/</loc>')
     expect(xml).toContain('/learn/topic/systems/formulas/</loc>')
-    expect(xml).not.toMatch(/\/learn\/topic\/(?!systems\/)|\/(?:practice|playground)\/(?:binary-search-trees|load-balancing)\//)
+    expect(xml).toContain('/learn/topic/data-structures-algorithms/</loc>')
+    expect(xml).toContain('/practice/binary-search-trees/</loc>')
+    expect(xml).toContain('/playground/binary-search-trees/</loc>')
+    expect(xml).not.toMatch(/\/learn\/topic\/(?!systems\/|data-structures-algorithms\/)|\/(?:practice|playground)\/load-balancing\//)
   })
 
   test('withdraws old routes and keeps the approved cache learning journey connected', async ({ page, request }) => {
-    for (const route of ['learn/020/', 'learn/avl-trees/', 'practice/binary-search-trees/', 'learn/020/index.txt']) {
+    for (const route of ['learn/020/', 'practice/load-balancing/', 'learn/020/index.txt']) {
       const response = await request.get('./' + route)
       expect(response.status(), route).toBe(404)
     }
@@ -43,7 +57,7 @@ test.describe('approved publication @publication', () => {
       challengeComplete: false,
     })))
     await page.goto('./playground/')
-    await expect(page.getByRole('link', { name: /Open visualizer:/ })).toHaveCount(1)
+    await expect(page.getByRole('link', { name: /Open visualizer:/ })).toHaveCount(2)
     await page.getByRole('link', { name: 'Open visualizer: Caching' }).click()
     await expect(page.getByRole('heading', { name: 'Caching Simulator' })).toBeVisible()
     await page.getByRole('navigation', { name: 'Caching module navigation' }).getByRole('link', { name: 'Practice' }).click()
@@ -64,7 +78,7 @@ test.describe('approved publication @publication', () => {
     await expect(page.getByText('Correct.', { exact: true })).toBeVisible()
 
     await page.goto('./practice/')
-    await expect(page.getByRole('status')).toHaveText('1 shown')
+    await expect(page.getByRole('status')).toHaveText('2 shown')
     await expect(page.getByRole('heading', { name: 'Resume caching' })).toBeVisible()
   })
 

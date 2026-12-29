@@ -80,10 +80,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Verify deployed public website
-        run: pnpm run test:smoke:release tests/browser/publication.spec.ts tests/browser/caching-practice-pilot.spec.ts tests/browser/homepage-stack.spec.ts tests/browser/frontend-foundation.spec.ts
+        run: pnpm run test:smoke:release tests/browser/publication.spec.ts tests/browser/caching-practice-pilot.spec.ts tests/browser/tree-practice.spec.ts tests/browser/homepage-stack.spec.ts tests/browser/frontend-foundation.spec.ts
         env:
           BASE_URL: https://imad-shaikh.github.io/learning-platform/
           STKWISE_TEST_CACHING_PRACTICE: "1"
+          STKWISE_TEST_TREE_PRACTICE: "1"
 
       - name: Upload public browser failure artifacts
         if: always()

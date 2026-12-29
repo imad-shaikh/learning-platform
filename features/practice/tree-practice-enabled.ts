@@ -17,10 +17,11 @@ function isPracticeApproved(approval: LessonApproval, questions: readonly Practi
 
 // A tree-practice assessment ships to production only when its own approval matches. The review preview uses
 // STKWISE_REVIEW_CANDIDATES to render the drafts for inspection while they are still unapproved.
+const scoredExport = process.env.STKWISE_INCLUDE_DRAFTS !== '1'
 const reviewCandidates = process.env.STKWISE_REVIEW_CANDIDATES === '1'
 
-export const bstPracticeEnabled = reviewCandidates || isPracticeApproved(approvedBstPractice, bstPracticeQuestions, bstBlueprint)
-export const avlPracticeEnabled = reviewCandidates || isPracticeApproved(approvedAvlPractice, avlPracticeQuestions, avlBlueprint)
+export const bstPracticeEnabled = scoredExport && (reviewCandidates || isPracticeApproved(approvedBstPractice, bstPracticeQuestions, bstBlueprint))
+export const avlPracticeEnabled = scoredExport && (reviewCandidates || isPracticeApproved(approvedAvlPractice, avlPracticeQuestions, avlBlueprint))
 
 export { bstPracticeQuestions, bstBlueprint, avlPracticeQuestions, avlBlueprint }
 
