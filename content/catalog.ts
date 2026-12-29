@@ -24,7 +24,7 @@ const exactlyApprovedIds = approvedArticleIds(articleSources, approvedLessons)
 
 // Candidate lessons under active review. STKWISE_REVIEW_CANDIDATES exposes ONLY the approved set plus these,
 // so a local review preview shows Caching alongside the BST/AVL candidates without surfacing every draft.
-// Production Pages builds leave both switches off, so only exactlyApprovedIds (Caching) ship.
+// Production Pages builds leave both switches off, so only exactlyApprovedIds ship.
 const reviewCandidateIds = ['binary-search-trees', 'avl-trees']
 
 // Build-only switches. Pages builds with both off. STKWISE_INCLUDE_DRAFTS is the all-drafts regression export.

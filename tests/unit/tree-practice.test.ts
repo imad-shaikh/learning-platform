@@ -114,10 +114,27 @@ describe('tree lesson assessments', () => {
 })
 
 describe('tree practice publication gate', () => {
-  afterEach(() => { vi.unstubAllEnvs(); vi.resetModules() })
+  afterEach(() => { vi.doUnmock('@/content/publication'); vi.unstubAllEnvs(); vi.resetModules() })
 
   it.each([['', false], ['1', true]])('with review candidates "%s" enables both: %s', async (flag, enabled) => {
     vi.stubEnv('STKWISE_REVIEW_CANDIDATES', flag)
+    vi.stubEnv('STKWISE_INCLUDE_DRAFTS', '0')
+    const actual = await vi.importActual<typeof import('@/content/publication')>('@/content/publication')
+    vi.resetModules()
+    vi.doMock('@/content/publication', () => ({ ...actual,
+      approvedBstPractice: { revision: '', evidence: '' },
+      approvedAvlPractice: { revision: '', evidence: '' },
+    }))
+    const gate = await import('@/features/practice/tree-practice-enabled')
+    expect([gate.bstPracticeEnabled, gate.avlPracticeEnabled]).toEqual([enabled, enabled])
+  })
+})
+
+describe('released tree assessments', () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.resetModules() })
+  it.each([['0', true], ['1', false]])('internal draft export %s enables scored assessments: %s', async (drafts, enabled) => {
+    vi.stubEnv('STKWISE_INCLUDE_DRAFTS', drafts)
+    vi.stubEnv('STKWISE_REVIEW_CANDIDATES', '0')
     vi.resetModules()
     const gate = await import('@/features/practice/tree-practice-enabled')
     expect([gate.bstPracticeEnabled, gate.avlPracticeEnabled]).toEqual([enabled, enabled])
