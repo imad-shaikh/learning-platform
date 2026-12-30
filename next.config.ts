@@ -14,7 +14,5 @@ export default function config(phase: string): NextConfig {
     devIndicators: preview ? false : undefined,
     basePath,
     assetPrefix: basePath ? `${basePath}/` : undefined,
-    // Preview source stays outside the production route graph and its client payload.
-    pageExtensions: preview ? ['preview.tsx', 'tsx', 'ts', 'jsx', 'js'] : undefined,
   }
 }

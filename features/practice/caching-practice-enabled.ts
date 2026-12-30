@@ -17,3 +17,17 @@ const lessonApproval = approvedLessons['019']
 export const cachingPracticeEnabled = process.env.STKWISE_INCLUDE_DRAFTS !== '1' &&
   Boolean(lessonApproval?.evidence.trim() && lessonApproval.revision === getArticleSource('019')?.revision) &&
   isCachingPracticeApproved(cachingPracticeQuestions, cachingBlueprint)
+
+export const cachingLruPreviewEnabled = process.env.NODE_ENV === 'development' &&
+  process.env.STKWISE_LRU_PREVIEW === '1' && cachingPracticeEnabled
+
+export async function getCachingPracticeBank() {
+  if (!cachingLruPreviewEnabled) return { bank: cachingPracticeQuestions }
+
+  const { cachingLruGetQuestion } = await import('@/content/questions/caching-lru-get-preview')
+  return {
+    // Prefer the new LRU variant in a fresh session while keeping the approved family and threshold.
+    bank: [cachingLruGetQuestion, ...cachingPracticeQuestions],
+    featuredQuestion: { id: cachingLruGetQuestion.id, label: 'Try the LRU question' },
+  }
+}

@@ -1,7 +1,14 @@
 import { describe, expect, test } from 'vitest'
-import { gradePracticeAnswer, hasPracticeAnswer } from '@/content/questions/types'
-import { checkLearn } from '@/features/lru-get-preview/learn-fixture'
-import { lruGetPractice } from '@/features/lru-get-preview/practice-fixture'
+import { gradePracticeAnswer } from '@/content/questions/types'
+import { cachingLruGetQuestion } from '@/content/questions/caching-lru-get-preview'
+import { cachingBlueprint } from '@/content/questions/caching-blueprint'
+import { cachingPracticeQuestions } from '@/content/questions/caching-pilot'
+import { publicCatalog } from '@/content/catalog'
+import { emptyProgress } from '@/features/assessment/progress'
+import { selectPracticeQuestions } from '@/features/assessment/practice-session'
+import { isCachingPracticeApproved } from '@/features/practice/caching-practice-enabled'
+import { resolveQuestionReference } from '@/features/practice/question-references'
+import { checkLearn } from '@/features/simulations/caching/lesson/lru-get-fixture'
 import { createCache, requestCache, writeCache } from '@/features/simulations/caching/engine/cache'
 
 describe('LRU get preview', () => {
@@ -41,24 +48,33 @@ describe('LRU get preview', () => {
     expect(checkLearn(['miss', 'mark', 'miss'])).toBeNull()
   })
 
-  test('Practice grades implementation order and its own three-entry trace', () => {
-    const question = lruGetPractice
-    const guard = 'if key absent: return MISS'
-    const promote = 'mark_mru(key)'
-    const read = 'return value(key)'
-    expect(gradePracticeAnswer(question, [guard, promote, read])).toBe(true)
-    expect(gradePracticeAnswer(question, [guard, read, promote])).toBe(false)
-    expect(gradePracticeAnswer(question, [promote, guard, read])).toBe(false)
-    expect(gradePracticeAnswer(question, [guard, 'leave order unchanged', read])).toBe(false)
-    expect(gradePracticeAnswer(question, ['if key absent: return 0', promote, read])).toBe(false)
-    expect(hasPracticeAnswer(question, [guard, promote])).toBe(false)
+  test('Practice grades the faulty hit and distinguishes it from a correct refresh', () => {
+    const question = cachingLruGetQuestion
+    const empty = createCache({ ...cache.config, capacity: 3, items: ['K', 'M', 'N', 'P'] })
+    const full = ['K', 'M', 'N'].reduce((state, key) => writeCache(state, key, key), empty)
 
-    const empty = createCache({ ...cache.config, capacity: 3, items: ['D', 'E', 'F', 'G', 'X'] })
-    const full = ['D', 'E', 'F'].reduce((state, key) => writeCache(state, key, key), empty)
-    // The miss exits before any engine transition. Only the hit and insertion mutate recency.
-    const put = writeCache(requestCache(full, 'D'), 'G', 'G')
-    expect(put.entries.map(({ key }) => key)).toEqual(['G', 'D', 'F'])
-    expect(put.lastAccess?.evictedKey).toBe('E')
-    expect(writeCache(full, 'G', 'G').lastAccess?.evictedKey).toBe('D')
+    // K stays least recent if get(K) returns its value without a state transition.
+    const buggy = writeCache(writeCache(full, 'M', 'updated'), 'P', 'P')
+    expect(buggy.lastAccess?.evictedKey).toBe('K')
+    expect(buggy.entries.map(({ key }) => key)).toEqual(['P', 'M', 'N'])
+    const correct = writeCache(writeCache(requestCache(full, 'K'), 'M', 'updated'), 'P', 'P')
+    expect(correct.lastAccess?.evictedKey).toBe('N')
+    expect(correct.entries.map(({ key }) => key)).toEqual(['P', 'M', 'K'])
+
+    for (const option of question.options) {
+      expect(gradePracticeAnswer(question, option.id)).toBe(option.label === buggy.lastAccess?.evictedKey)
+    }
+  })
+
+  test('the preview variant fills the existing LRU family and links to the approved explanation', () => {
+    const bank = [cachingLruGetQuestion, ...cachingPracticeQuestions]
+    const queue = selectPracticeQuestions(bank, emptyProgress(), cachingBlueprint, 'qualifying')
+    expect(queue).toHaveLength(cachingBlueprint.families.length)
+    expect(queue[cachingBlueprint.families.indexOf('lru-order')]).toBe(cachingLruGetQuestion.id)
+    expect(isCachingPracticeApproved(bank, cachingBlueprint)).toBe(false)
+
+    const module = publicCatalog.module('caching')!
+    const reference = resolveQuestionReference(module, cachingLruGetQuestion, publicCatalog.lesson)
+    expect(reference?.href).toBe('/learn/019/#least-recently-used-lru')
   })
 })
