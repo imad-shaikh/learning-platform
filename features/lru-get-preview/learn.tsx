@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   checkLearn, learnCapacity, learnHitKey, learnInitial, learnInsertKey, learnInsertValue, learnMissKey, learnSlots,
 } from './learn-fixture'
@@ -21,10 +21,43 @@ export function LruGetLearn() {
   const [active, setActive] = useState(0)
   const [result, setResult] = useState<ReturnType<typeof checkLearn>>(null)
   const slotButtons = useRef<(HTMLButtonElement | null)[]>([])
+  const firstChoice = useRef<HTMLButtonElement>(null)
+  const checkButton = useRef<HTMLButtonElement>(null)
+  const pendingFocus = useRef<'choices' | 'check' | null>(null)
 
-  function setLine(index: number, choice: string | null) {
-    setLines((current) => current.map((line, slot) => slot === index ? choice : line))
+  useLayoutEffect(() => {
+    if (pendingFocus.current === 'choices') firstChoice.current?.focus()
+    if (pendingFocus.current === 'check') checkButton.current?.focus()
+    pendingFocus.current = null
+  }, [active, lines])
+
+  function selectSlot(index: number) {
+    if (index === active) {
+      firstChoice.current?.focus()
+      return
+    }
+    pendingFocus.current = 'choices'
+    setActive(index)
+  }
+
+  function chooseLine(choice: string) {
+    const next = lines.map((line, index) => index === active ? choice : line)
+    const laterEmpty = next.findIndex((line, index) => index > active && line === null)
+    const nextEmpty = laterEmpty === -1 ? next.indexOf(null) : laterEmpty
+    setLines(next)
     setResult(null)
+    if (nextEmpty === -1) {
+      pendingFocus.current = 'check'
+      return
+    }
+    pendingFocus.current = 'choices'
+    setActive(nextEmpty)
+  }
+
+  function clearLine() {
+    setLines((current) => current.map((line, index) => index === active ? null : line))
+    setResult(null)
+    slotButtons.current[active]?.focus()
   }
 
   const checked = result !== null
@@ -35,7 +68,7 @@ export function LruGetLearn() {
     <div className={styles.learnGrid}>
       <div className={styles.construction}>
         <h2 id="learn-heading">Complete <code>get(key)</code></h2>
-        <p>Choose a blank, then select a line. MRU means most recently used.</p>
+        <p>Pick a line for the active slot. Select a filled slot to edit it. MRU means most recently used.</p>
         <div className={styles.codeEditor} role="group" aria-label="Pseudocode for get(key)">
           <div className={styles.staticLine}><span aria-hidden="true">1</span><code>get(key):</code></div>
           <div className={styles.staticLine}><span aria-hidden="true">2</span><code className={styles.indent}>if key is absent:</code></div>
@@ -44,24 +77,13 @@ export function LruGetLearn() {
             return (
               <div className={styles.editorLine} key={label}>
                 <span aria-hidden="true">{index + 3}</span>
-                <div className={index === 0 ? styles.branchIndent : styles.indent}>
-                  <button type="button" className={styles.slot} aria-pressed={active === index} data-empty={!choice}
-                    aria-label={choice ? `${label}: ${choice.code}` : `${label}: empty`}
-                    ref={(button) => { slotButtons.current[index] = button }}
-                    onClick={() => setActive(index)}>
-                    <code>{choice?.code ?? 'Choose a line'}</code>
-                  </button>
-                  {choice && <button type="button" className={styles.remove} aria-label={`Remove ${label.toLowerCase()}`}
-                    onClick={() => {
-                      setLine(index, null)
-                      setActive(index)
-                      slotButtons.current[index]?.focus()
-                    }}>
-                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                      <path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                    </svg>
-                  </button>}
-                </div>
+                <button type="button" className={`${styles.slot} ${index === 0 ? styles.branchIndent : styles.indent}`}
+                  aria-pressed={active === index} data-empty={!choice}
+                  aria-label={choice ? `${label}: ${choice.code}` : `${label}: empty`}
+                  ref={(button) => { slotButtons.current[index] = button }}
+                  onClick={() => selectSlot(index)}>
+                  <code>{choice?.code ?? 'Choose a line'}</code>
+                </button>
               </div>
             )
           })}
@@ -69,14 +91,16 @@ export function LruGetLearn() {
         <fieldset className={styles.bank}>
           <legend>{bank.label} options</legend>
           <div>
-            {bank.choices.map(({ id, code }) =>
+            {bank.choices.map(({ id, code }, index) =>
               <button key={id} type="button" className="button button-secondary" aria-pressed={lines[active] === id}
-                onClick={() => setLine(active, id)}><code>{code}</code></button>)}
+                ref={index === 0 ? firstChoice : undefined} onClick={() => chooseLine(id)}><code>{code}</code></button>)}
+            {lines[active] && <button type="button" className="button button-quiet"
+              aria-label={`Clear ${bank.label.toLowerCase()}`} onClick={clearLine}>Clear line</button>}
           </div>
         </fieldset>
         <div className={styles.actions}>
           <button type="button" className="button button-primary" disabled={lines.includes(null)}
-            onClick={() => setResult(checkLearn(lines))}>Run trace</button>
+            ref={checkButton} onClick={() => setResult(checkLearn(lines))}>Check</button>
           <button type="button" className="button button-quiet" disabled={lines.every((line) => line === null) && active === 0}
             onClick={() => {
               setLines(blankLines)
