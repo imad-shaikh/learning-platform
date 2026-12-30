@@ -93,6 +93,10 @@ The third request makes A most recent. When C arrives, B is evicted.
 
 </LessonWorkedExample>
 
+<LessonActivity>
+  <LruGetExercise />
+</LessonActivity>
+
 <CachingSimulatorPreview />
 
 ### Cache Capacity and Eviction

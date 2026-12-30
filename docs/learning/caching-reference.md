@@ -25,6 +25,8 @@ Exact LRU, initially empty, 5 ms hit and 80 ms total miss:
 - Transfer task X,Y,Z,Y,X at capacity 2: final [X,Y], 20%, 2 evictions, 65 ms.
 - A stale cache can return $20 after a database update to $25. TTL/invalidation are conceptual, not simulated.
 
+The guided `get(key)` activity follows the LRU worked example. At capacity two, `get(A)` followed by `put(C)` evicts B when the hit refreshes A, or A when the refresh is skipped. The Practice variant checks the same rule with an intervening write to a resident key. [LRU verification](../../tests/unit/lru-get.test.ts)
+
 Audit exact items using the [approved Practice bank and verification record](caching-practice.md). Sources: [Microsoft cache-aside](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside), [Redis eviction](https://redis.io/docs/latest/develop/reference/eviction/) (Redis approximates exact LRU). Keep source metadata internally and required credit near reused assets.
 
 ## Design references

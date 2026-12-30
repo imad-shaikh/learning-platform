@@ -1,10 +1,14 @@
 export type LessonApproval = { revision: string; evidence: string }
 
+export function matchesApproval(approval: LessonApproval | undefined, revision: string | undefined) {
+  return Boolean(approval?.evidence.trim() && approval.revision === revision)
+}
+
 /** Approve an exact source revision only after review of the lesson and its rendered interactions. */
 export const approvedLessons: Readonly<Record<string, LessonApproval>> = {
   '019': {
-    revision: 'bfadcf12b3f7b7cc2fcdde87f7c19cf79a3a10ea7fdfb8d3af08b021ad68ab8a',
-    evidence: 'User-approved Caching Learn V3 and rendered refinements, released in c2c72e2. See docs/learning/caching-reference.md.',
+    revision: '3bbd75d91a65e0fde13db14bf36812d99735018fbfbc5b96940013226e9da6f8',
+    evidence: 'User explicitly approved publication of the exact Caching Learn revision with the LRU get activity in 8eef164 on 2026-12-30.',
   },
   'binary-search-trees': {
     revision: '17547988f31b1b101f2ee86ab33c9025c6eadda106617b419e10492572037e34',
@@ -17,8 +21,8 @@ export const approvedLessons: Readonly<Record<string, LessonApproval>> = {
 }
 
 export const approvedCachingPractice: LessonApproval = {
-  revision: '3dc085c5cfcc2806c9fbf5bcc2f334f081cf4adfa813e08d8ee9455afebdc78c',
-  evidence: 'User-approved Caching Practice reference at 57b3c5f. See docs/learning/caching-practice.md.',
+  revision: '60bff9a940f98aeacc546c3339f9587156447f9c729af683525e9a5cb09f6443',
+  evidence: 'User explicitly approved publication of the exact Caching Practice bank and blueprint with the LRU recency question in 8eef164 on 2026-12-30.',
 }
 
 // Each lesson-specific practice assessment is approved independently.

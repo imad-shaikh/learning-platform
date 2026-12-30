@@ -78,7 +78,14 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
           }
         })()
       : isCaching
-        ? { CachingLessonExample: (await import('@/features/simulations/caching/lesson/caching-lesson-example')).CachingLessonExample, CachingSimulatorPreview, CachingEvictionSteps, CachingLessonIllustration, CachingFormulas }
+        ? {
+            CachingLessonExample: (await import('@/features/simulations/caching/lesson/caching-lesson-example')).CachingLessonExample,
+            CachingSimulatorPreview, CachingEvictionSteps, CachingLessonIllustration, CachingFormulas,
+            // Prune the activity's client assets from builds that exclude the Caching lesson.
+            ...(process.env.STKWISE_EXPORT_CACHING_LESSON === '1' && {
+              LruGetExercise: (await import('@/features/simulations/caching/lesson/lru-get-exercise')).LruGetExercise,
+            }),
+          }
         : undefined
 
   return (

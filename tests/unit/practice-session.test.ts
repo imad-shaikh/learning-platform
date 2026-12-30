@@ -15,8 +15,8 @@ const attempted = (questions: typeof bank) => questions.reduce((progress, item) 
 
 describe('Caching practice pilot', () => {
   it('preserves a fixed, ordered qualifying blueprint and prefers unseen variants on retries', () => {
-    expect(bank.length).toBe(51)
-    expect(new Set(bank.map(({ id }) => id)).size).toBe(51)
+    expect(bank).toHaveLength(52)
+    expect(new Set(bank.map(({ id }) => id)).size).toBe(bank.length)
     expect(ids.map((id) => bank.find((item) => item.id === id)?.family)).toEqual(blueprint.families)
     const prior = attempted(bank.filter(({ id }) => ids.includes(id)))
     const retry = selectPracticeQuestions(bank, prior, blueprint, 'qualifying')
