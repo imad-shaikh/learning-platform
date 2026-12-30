@@ -2,7 +2,7 @@
 
 [Live Caching Practice](https://imad-shaikh.github.io/learning-platform/practice/caching/) was released in [PR #33](https://github.com/imad-shaikh/learning-platform/pull/33) at `0c5ef33`. [Pages public verification](https://github.com/imad-shaikh/learning-platform/actions/runs/51840727776) passed.
 
-[Approved revision `57b3c5f`](https://github.com/imad-shaikh/learning-platform/commit/57b3c5fd12cda54a5a4d303c7d1a607fda8726c8). Run `pnpm dev` and open `/practice/caching/`. Production uses the approved Caching lesson and the exact Practice bank and blueprint recorded in [the publication registry](../../content/publication.ts). The internal draft export retains the original quiz for shared regression tests.
+Run `pnpm dev` and open `/practice/caching/`. Production uses the approved Caching lesson and the exact Practice bank and blueprint recorded in [the publication registry](../../content/publication.ts). The internal draft export retains the original quiz for shared regression tests.
 
 ## Sessions and storage
 
@@ -14,7 +14,7 @@ Each family contributes its latest checked result to the mastery estimate. The d
 
 ## Approved bank
 
-The [approved bank](../../content/questions/caching-pilot.ts) freezes 51 original and legacy questions across 20 families. The six released items come directly from [the canonical bank](../../content/questions/caching.ts), preserving prompts, options, keys, and IDs.
+The [approved bank](../../content/questions/caching-pilot.ts) has 52 questions across 20 families. The six original items come directly from [the canonical bank](../../content/questions/caching.ts), preserving prompts, options, keys, and IDs. The Exact LRU family includes a variant about a hit that fails to refresh recency followed by an update to an existing key and an insertion. [LRU verification](../../tests/unit/lru-get.test.ts)
 
 | Objective | Qualifying families in blueprint order | Additional families |
 | --- | --- | --- |
@@ -33,12 +33,12 @@ The V5 handoff and HTML provided original draft wording and workflows. The imple
 - [Cornell CS 3410 cache replacement notes](https://www.cs.cornell.edu/courses/cs3410/2026sp/notes/caches.html) support FIFO and LRU ordering rules. The lesson uses equal-slot application caches.
 - [Redis key eviction](https://redis.io/docs/latest/develop/reference/eviction/) provides practical policy context. [OSTEP homework simulators](https://pages.cs.wisc.edu/~remzi/OSTEP/Homework/homework.html) provide an authoring pattern for deterministic variants. No external exercise wording, code, or visual assets are included.
 
-Independent review solved the 30 choice keys and flagged unclear scan capacity, a TTL overstatement, two overly similar variants, and a mismatch between latency prompts and the fields graded. The approved bank incorporates those corrections. [Unit verification](../../tests/unit/practice-session.test.ts) checks reference anchors, migration, grading, selection, completion, and keys against the production cache engine and separately derived arithmetic. [Browser verification](../../tests/browser/caching-practice-pilot.spec.ts) covers the 7/10 and 8/10 flows, keyboard, resume, timed discard, browser Back and expiry, storage fallback, Learn completion, and phone layout.
+Independent review of the original 51-question release solved the 30 choice keys and flagged unclear scan capacity, a TTL overstatement, two overly similar variants, and a mismatch between latency prompts and the fields graded. The approved bank incorporates those corrections. [Unit verification](../../tests/unit/practice-session.test.ts) checks reference anchors, migration, grading, selection, completion, and keys against the production cache engine and separately derived arithmetic. [Browser verification](../../tests/browser/caching-practice-pilot.spec.ts) covers the 7/10 and 8/10 flows, keyboard, resume, timed discard, browser Back and expiry, storage fallback, Learn completion, and phone layout.
 
 ## Interface reference
 
 Practice uses the V5 back control, Previous and Check/Next positions, compact question facts, and a keyboard-accessible Review concept disclosure. Timed assessments hide that disclosure. The overview and library show the saved Practice milestone. The question navigator shows position and outcomes, and Answer history uses the same question, answer, and explanation layout as session results.
 
-Separate reviewers rechecked all 30 choice items and all 21 numerical and ordered items. The numerical review used exact arithmetic and an independent timestamp/counter trace, then rechecked the converted facts. The choice review confirmed each key and explanation after clarifying full-cache capacity, removing answer cues from draft titles and prompts, and making the scan options parallel. The canonical six questions, stable IDs, and grading keys carry forward.
+Separate reviewers rechecked the original 30 choice items and 21 numerical and ordered items. The numerical review used exact arithmetic and an independent timestamp/counter trace, then rechecked the converted facts. The choice review confirmed each key and explanation after clarifying full-cache capacity, removing answer cues from draft titles and prompts, and making the scan options parallel. The canonical six questions, stable IDs, and grading keys carry forward.
 
 The final checks include an 8/10 pass followed by another incorrect answer, persistence through refresh, family diversity through bank exhaustion, and timed submission, expiration, and cancellation.
