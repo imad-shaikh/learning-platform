@@ -1,5 +1,9 @@
 export type LessonApproval = { revision: string; evidence: string }
 
+export function matchesApproval(approval: LessonApproval | undefined, revision: string | undefined) {
+  return Boolean(approval?.evidence.trim() && approval.revision === revision)
+}
+
 /** Approve an exact source revision only after review of the lesson and its rendered interactions. */
 export const approvedLessons: Readonly<Record<string, LessonApproval>> = {
   '019': {

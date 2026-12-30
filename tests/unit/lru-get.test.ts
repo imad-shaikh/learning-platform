@@ -1,17 +1,16 @@
 import { describe, expect, test } from 'vitest'
 import { gradePracticeAnswer } from '@/content/questions/types'
-import { cachingLruGetQuestion } from '@/content/questions/caching-lru-get-preview'
 import { cachingBlueprint } from '@/content/questions/caching-blueprint'
 import { cachingPracticeQuestions } from '@/content/questions/caching-pilot'
-import { publicCatalog } from '@/content/catalog'
+import { learningModules } from '@/content/modules'
 import { emptyProgress } from '@/features/assessment/progress'
 import { selectPracticeQuestions } from '@/features/assessment/practice-session'
-import { isCachingPracticeApproved } from '@/features/practice/caching-practice-enabled'
 import { resolveQuestionReference } from '@/features/practice/question-references'
 import { checkLearn } from '@/features/simulations/caching/lesson/lru-get-fixture'
 import { createCache, requestCache, writeCache } from '@/features/simulations/caching/engine/cache'
 
-describe('LRU get preview', () => {
+describe('LRU get', () => {
+  const cachingLruGetQuestion = cachingPracticeQuestions.find(({ id }) => id === 'caching-lru-get-recency')!
   const cache = createCache({
     capacity: 2, policy: 'LRU', cacheLatencyMs: 2, databaseLatencyMs: 20, items: ['A', 'B', 'C', 'X'],
   })
@@ -50,6 +49,7 @@ describe('LRU get preview', () => {
 
   test('Practice grades the faulty hit and distinguishes it from a correct refresh', () => {
     const question = cachingLruGetQuestion
+    if (question?.kind !== 'choice') throw new Error('Expected a Caching LRU choice question.')
     const empty = createCache({ ...cache.config, capacity: 3, items: ['K', 'M', 'N', 'P'] })
     const full = ['K', 'M', 'N'].reduce((state, key) => writeCache(state, key, key), empty)
 
@@ -66,15 +66,13 @@ describe('LRU get preview', () => {
     }
   })
 
-  test('the preview variant fills the existing LRU family and links to the approved explanation', () => {
-    const bank = [cachingLruGetQuestion, ...cachingPracticeQuestions]
-    const queue = selectPracticeQuestions(bank, emptyProgress(), cachingBlueprint, 'qualifying')
+  test('the bank variant fills the existing LRU family and links to its explanation', () => {
+    const queue = selectPracticeQuestions(cachingPracticeQuestions, emptyProgress(), cachingBlueprint, 'qualifying')
     expect(queue).toHaveLength(cachingBlueprint.families.length)
     expect(queue[cachingBlueprint.families.indexOf('lru-order')]).toBe(cachingLruGetQuestion.id)
-    expect(isCachingPracticeApproved(bank, cachingBlueprint)).toBe(false)
 
-    const module = publicCatalog.module('caching')!
-    const reference = resolveQuestionReference(module, cachingLruGetQuestion, publicCatalog.lesson)
+    const module = learningModules.find(({ id }) => id === 'caching')!
+    const reference = resolveQuestionReference(module, cachingLruGetQuestion)
     expect(reference?.href).toBe('/learn/019/#least-recently-used-lru')
   })
 })

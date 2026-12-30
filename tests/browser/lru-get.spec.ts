@@ -1,21 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { cachingLruGetQuestion } from '../../content/questions/caching-lru-get-preview'
+import { cachingPracticeQuestions } from '../../content/questions/caching-pilot'
 
-const learnPreview = './learn/019/#lru-get-exercise'
-const practicePreview = './practice/caching/#caching-lru-get-recency'
+const lruQuestion = cachingPracticeQuestions.find(({ id }) => id === 'caching-lru-get-recency')!
+const learnRoute = './learn/019/#lru-get-exercise'
 
-test('keeps the LRU pilot out of the approved Caching export @publication', async ({ request }) => {
-  const learn = await request.get('./learn/019/')
-  const practice = await request.get('./practice/caching/')
-  expect(learn.ok()).toBe(true)
-  expect(practice.ok()).toBe(true)
-  expect(await learn.text()).not.toContain('lru-get-exercise')
-  expect(await practice.text()).not.toContain(cachingLruGetQuestion.id)
-  expect((await request.get('./preview/lru-get/')).status()).toBe(404)
-})
-
-test.describe('local LRU get preview', () => {
-  test.skip(process.env.STKWISE_LRU_PREVIEW !== '1', 'Requires the opt-in local preview server.')
+test.describe('Caching LRU get @publication', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
   test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -23,7 +12,7 @@ test.describe('local LRU get preview', () => {
 
   test('fills, replaces, clears and resets by keyboard at 390px', async ({ page, browserName }) => {
     const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
-    await page.goto(learnPreview)
+    await page.goto(learnRoute)
     const region = page.getByRole('region', { name: 'Complete get(key)' })
     const editor = region.getByRole('group', { name: 'Pseudocode for get(key)' })
     await expect(page.getByRole('article').getByRole('region', { name: 'Complete get(key)' })).toBeVisible()
@@ -103,7 +92,7 @@ test.describe('local LRU get preview', () => {
   })
 
   test('fills with wraparound, clears and replaces by touch at 390px', async ({ page }) => {
-    await page.goto(learnPreview)
+    await page.goto(learnRoute)
     const region = page.getByRole('region', { name: 'Complete get(key)' })
     const line3 = region.getByRole('button', { name: /^Line 3:/ })
     const line4 = region.getByRole('button', { name: /^Line 4:/ })
@@ -151,41 +140,34 @@ test.describe('local LRU get preview', () => {
     await expect(region.getByText(/Evicts [AB]/)).toHaveCount(0)
   })
 
-  test('uses the normal Caching session, grading, and missed-question review at 390px', async ({ page }) => {
-    await page.goto(practicePreview)
-    const question = page.getByRole('heading', { name: cachingLruGetQuestion.prompt })
+  test('grades and reviews the recency question in a regular Caching session at 390px', async ({ page }) => {
+    await page.goto('./practice/caching/')
+    const question = page.getByRole('heading', { name: lruQuestion.prompt })
     const overview = page.getByRole('link', { name: 'Caching practice', exact: true })
     const check = page.getByRole('button', { name: 'Check answer', exact: true })
-    const shortcut = page.getByRole('button', { name: 'Try the LRU question', exact: true })
+    const feedback = page.getByRole('status').filter({ hasText: lruQuestion.explanation })
 
-    await expect(shortcut).toBeInViewport()
+    await expect(page.getByRole('button', { name: 'Try the LRU question', exact: true })).toHaveCount(0)
     await page.getByRole('button', { name: 'Start practice', exact: true }).tap()
     await page.getByRole('navigation', { name: 'Questions' }).getByRole('button', { name: 'Question 3, unanswered' }).tap()
-    await expect(question).toBeVisible()
-    await page.getByRole('button', { name: 'A M', exact: true }).tap()
-    await overview.tap()
-
-    // The anchored shortcut uses normal grading and leaves the unfinished session available.
-    await shortcut.tap()
     await expect(question).toBeVisible()
     await page.getByText('Review concept', { exact: true }).tap()
     await expect(page.getByRole('link', { name: 'Read this section in Learn' })).toHaveAttribute('href', /#least-recently-used-lru$/)
     await page.getByRole('button', { name: 'B N', exact: true }).tap()
     await check.tap()
-    await expect(page.getByRole('status').filter({ hasText: cachingLruGetQuestion.explanation })).toContainText('Not quite.')
-    await page.getByRole('button', { name: 'View results', exact: true }).tap()
-    await expect(page.getByText('0 / 1 correct', { exact: true })).toBeVisible()
+    await expect(feedback).toContainText('Not quite.')
+    await overview.tap()
 
     await page.getByRole('button', { name: 'Review missed', exact: true }).tap()
     await expect(question).toBeVisible()
     await page.getByRole('button', { name: 'C K', exact: true }).tap()
     await check.tap()
-    await expect(page.getByRole('status').filter({ hasText: cachingLruGetQuestion.explanation })).toContainText('Correct.')
+    await expect(feedback).toContainText('Correct.')
     await overview.tap()
     await page.getByRole('button', { name: 'Resume practice', exact: true }).tap()
     await expect(question).toBeVisible()
-    await expect(page.getByRole('button', { name: 'A M', exact: true })).toHaveAttribute('aria-pressed', 'true')
-    await expect(check).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'B N Your answer was incorrect', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(feedback).toContainText('Not quite.')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   })
 })

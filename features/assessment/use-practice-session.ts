@@ -64,12 +64,6 @@ export function usePracticeSession(moduleId: string, bank: readonly PracticeQues
     }
   }
 
-  function startQuestion(questionId: string) {
-    if (!bank.some(({ id }) => id === questionId)) return
-    // Grade normally and keep the learner's saved session available to resume.
-    updateLocal({ draft: startPractice(crypto.randomUUID(), 'standard', [questionId]) })
-  }
-
   function change(update: (active: PracticeDraft, current: ModuleProgress) => { draft: PracticeDraft; progress: ModuleProgress }) {
     if (!draft) return
     const current = loadModuleProgress(assessmentId, storage)
@@ -119,7 +113,7 @@ export function usePracticeSession(moduleId: string, bank: readonly PracticeQues
   }
 
   return {
-    ready, progress, draft, savedDraft, savedReview, deadline, start, startQuestion, answer, move, check, finish, overview,
+    ready, progress, draft, savedDraft, savedReview, deadline, start, answer, move, check, finish, overview,
     resume: () => setDraftKey('practiceDraft'),
     unsaved: storage?.hasUnsaved(moduleProgressKey(assessmentId)) ?? false,
   }

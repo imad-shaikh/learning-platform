@@ -5,7 +5,7 @@ import { practiceReferences } from '@/features/practice/practice-references.serv
 import { CachingFormulas } from '@/features/simulations/caching/lesson/caching-formulas'
 import { publicCatalog } from '@/content/catalog'
 import { summarizeModule } from '@/content/modules'
-import { cachingLruPreviewEnabled, cachingPracticeEnabled, getCachingPracticeBank } from '@/features/practice/caching-practice-enabled'
+import { cachingPracticeEnabled } from '@/features/practice/caching-practice-enabled'
 import { sitePath } from '@/shared/site/site'
 import { withLessonPractice } from '@/features/practice/tree-practice-enabled'
 
@@ -22,7 +22,6 @@ export async function generateMetadata({ params }: { params: Promise<{ moduleId:
     title: `${module.title} review`,
     description: module.description,
     alternates: { canonical: sitePath(`/practice/${module.id}/`) },
-    ...(cachingLruPreviewEnabled && moduleId === 'caching' && { robots: { index: false, follow: false } }),
   }
 }
 
@@ -54,14 +53,14 @@ export default async function PracticeModuleRoute({ params }: { params: Promise<
     } : {}),
   }
   if (cachingPracticeEnabled && moduleId === 'caching') {
-    const [{ bank, featuredQuestion }, { cachingBlueprint }, { PracticePilot }] = await Promise.all([
-      getCachingPracticeBank(),
+    const [{ cachingPracticeQuestions }, { cachingBlueprint }, { PracticePilot }] = await Promise.all([
+      import('@/content/questions/caching-pilot'),
       import('@/content/questions/caching-blueprint'),
       import('@/features/practice/practice-pilot'),
     ])
     return <PracticePilot module={summarizeModule(module)} navigatorModules={publicCatalog.navigators}
-      bank={bank} blueprint={cachingBlueprint} featuredQuestion={featuredQuestion}
-      references={practiceReferences(module, examples, bank, true)} />
+      bank={cachingPracticeQuestions} blueprint={cachingBlueprint}
+      references={practiceReferences(module, examples, cachingPracticeQuestions, true)} />
   }
 
   // BST and AVL are approved one at a time: each published lesson shows its own assessment or its review questions.

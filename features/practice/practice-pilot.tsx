@@ -65,7 +65,7 @@ function AnswerReview({ question, answer, correct, checkedAt }: {
   </li>
 }
 
-export function PracticePilot({ module, navigatorModules, bank, blueprint, references, assessmentId, title = `${module.title} practice`, switcher, featuredQuestion }: {
+export function PracticePilot({ module, navigatorModules, bank, blueprint, references, assessmentId, title = `${module.title} practice`, switcher }: {
   module: LearningModuleSummary
   navigatorModules: LearningModuleSummary[]
   bank: PracticeQuestion[]
@@ -77,7 +77,6 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
   title?: string
   // Shown on the overview only, so switching assessments cannot discard an open session.
   switcher?: ReactNode
-  featuredQuestion?: { id: string; label: string }
 }) {
   const session = usePracticeSession(module.id, bank, blueprint, assessmentId ?? module.id)
   const { progress, draft, deadline } = session
@@ -237,8 +236,6 @@ export function PracticePilot({ module, navigatorModules, bank, blueprint, refer
                 </section>
 
                 <section className={styles.modes} aria-label="Other practice modes">
-                  {featuredQuestion && <button type="button" id={featuredQuestion.id} className={secondary}
-                    disabled={!session.ready} onClick={() => session.startQuestion(featuredQuestion.id)}>{featuredQuestion.label}</button>}
                   <button type="button" className={secondary} disabled={!session.ready || (!missed && !activeReview)} onClick={() => session.start('review')}>
                     {activeReview ? 'Resume review' : 'Review missed'}
                   </button>

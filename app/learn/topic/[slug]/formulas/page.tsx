@@ -12,7 +12,9 @@ import { getTopic, learnTopicFormulaHref, learnTopicHref } from '@/content/topic
 import { sitePath } from '@/shared/site/site'
 
 export function generateStaticParams() {
-  return publicCatalog.formulaTopicSlugs.map((slug) => ({ slug }))
+  const slugs = publicCatalog.formulaTopicSlugs
+  // Static export requires a parameter even when the catalog has no formulas. Keep the old URL as a 404.
+  return (slugs.length ? slugs : ['systems']).map((slug) => ({ slug }))
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

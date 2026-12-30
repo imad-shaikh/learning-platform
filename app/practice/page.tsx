@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { SiteHeader } from '@/shared/site/site-header'
 import { PracticeLibrary } from '@/features/practice/practice-library'
 import { publicCatalog } from '@/content/catalog'
-import { cachingPracticeEnabled, getCachingPracticeBank } from '@/features/practice/caching-practice-enabled'
+import { cachingPracticeEnabled } from '@/features/practice/caching-practice-enabled'
 import { sitePath } from '@/shared/site/site'
 import { withLessonPractice } from '@/features/practice/tree-practice-enabled'
 import { summarizeModule } from '@/content/modules'
@@ -21,14 +21,14 @@ const treeAssessments = Object.entries((trees && withLessonPractice(summarizeMod
     : { id, title: 'Binary search trees', href: trees!.practiceHref })
 
 export default async function PracticePage() {
-  const bank = cachingPracticeEnabled ? (await getCachingPracticeBank()).bank : undefined
-  const modules = bank ? publicCatalog.navigators.map((module) => module.id === 'caching'
-    ? { ...module, questionIds: bank.map(({ id }) => id) }
+  const pilot = cachingPracticeEnabled ? await import('@/content/questions/caching-pilot') : undefined
+  const modules = pilot ? publicCatalog.navigators.map((module) => module.id === 'caching'
+    ? { ...module, questionIds: pilot.cachingPracticeQuestions.map(({ id }) => id) }
     : module) : publicCatalog.navigators
   return (
     <div className="page-shell">
       <SiteHeader active="Practice" sectionHome />
-      <main className="learning-library"><PracticeLibrary modules={modules} pilotModuleId={bank ? 'caching' : undefined}
+      <main className="learning-library"><PracticeLibrary modules={modules} pilotModuleId={pilot ? 'caching' : undefined}
         lessonAssessments={treeAssessments.length ? { 'binary-search-trees': treeAssessments } : undefined} /></main>
     </div>
   )

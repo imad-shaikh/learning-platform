@@ -1,6 +1,6 @@
 import { lessonFormulas } from '@/content/formulas'
 import { articleSources } from '@/content/manifest'
-import { approvedLessons, type LessonApproval } from '@/content/publication'
+import { approvedLessons, matchesApproval, type LessonApproval } from '@/content/publication'
 import { getArticles, getCurriculum, getTopicArticles, type ArticleCard } from '@/content/lessons'
 import { learningModules, summarizeModule } from '@/content/modules'
 import type { TopicSlug } from '@/content/topics'
@@ -11,7 +11,7 @@ export function approvedArticleIds(
 ) {
   return new Set(sources.filter(({ id, revision }) => {
     const approval = Object.hasOwn(approvals, id) ? approvals[id] : undefined
-    return approval?.revision === revision && Boolean(approval.evidence.trim())
+    return matchesApproval(approval, revision)
   }).map(({ id }) => id))
 }
 
@@ -23,16 +23,17 @@ export function approvedFormulaLessons(approvedIds: ReadonlySet<string>, topicLe
 const exactlyApprovedIds = approvedArticleIds(articleSources, approvedLessons)
 
 // Candidate lessons under active review. STKWISE_REVIEW_CANDIDATES exposes ONLY the approved set plus these,
-// so a local review preview shows Caching alongside the BST/AVL candidates without surfacing every draft.
+// so a local review preview shows the Caching and BST/AVL candidates without surfacing every draft.
 // Production Pages builds leave both switches off, so only exactlyApprovedIds ship.
-const reviewCandidateIds = ['binary-search-trees', 'avl-trees']
+const reviewCandidateIds = ['019', 'binary-search-trees', 'avl-trees']
+const namedReviewIds = process.env.STKWISE_REVIEW_CANDIDATES === '1'
+  ? new Set([...exactlyApprovedIds, ...reviewCandidateIds])
+  : exactlyApprovedIds
 
 // Build-only switches. Pages builds with both off. STKWISE_INCLUDE_DRAFTS is the all-drafts regression export.
 const approvedIds = process.env.STKWISE_INCLUDE_DRAFTS === '1'
   ? new Set(articleSources.map(({ id }) => id))
-  : process.env.STKWISE_REVIEW_CANDIDATES === '1'
-    ? new Set([...exactlyApprovedIds, ...reviewCandidateIds])
-    : exactlyApprovedIds
+  : namedReviewIds
 
 const lessons = getArticles().filter(({ id }) => approvedIds.has(id))
 const lessonById = new Map(lessons.map((lesson) => [lesson.id, lesson]))
@@ -49,7 +50,7 @@ const moduleByLesson = new Map(publicModules.flatMap((module) => [
 ]))
 
 function topicFormulas(slug: TopicSlug) {
-  return approvedFormulaLessons(exactlyApprovedIds, getTopicArticles(slug, lessons))
+  return approvedFormulaLessons(namedReviewIds, getTopicArticles(slug, lessons))
 }
 
 export const publicCatalog = {

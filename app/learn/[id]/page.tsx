@@ -4,7 +4,6 @@ import type { ComponentProps } from 'react'
 import { notFound } from 'next/navigation'
 import { InlineQuiz } from '@/features/assessment/inline-quiz'
 import { MdxContent } from '@/features/learn/mdx-content'
-import { LessonActivity } from '@/features/learn/lesson-insets'
 import { CachingFormulas } from '@/features/simulations/caching/lesson/caching-formulas'
 import { CachingEvictionSteps, CachingLessonIllustration, CachingSimulatorPreview } from '@/features/simulations/caching/lesson/caching-insets'
 import { LessonNeighbors, LessonPosition, LessonRails, LessonTopicBreadcrumb, LessonTopicContext } from '@/features/learn/lesson-navigator'
@@ -17,7 +16,7 @@ import { publicCatalog } from '@/content/catalog'
 import { getTopic } from '@/content/topics'
 import { sitePath } from '@/shared/site/site'
 
-import { cachingLruPreviewEnabled, cachingPracticeEnabled } from '@/features/practice/caching-practice-enabled'
+import { cachingPracticeEnabled } from '@/features/practice/caching-practice-enabled'
 import { LearnCompletion } from '@/features/learn/learn-completion'
 import { withLessonPractice } from '@/features/practice/tree-practice-enabled'
 
@@ -36,7 +35,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     description: article.description,
     alternates: { canonical: sitePath(`/learn/${article.id}/`) },
     openGraph: { type: 'article', publishedTime: new Date(article.pubDate).toISOString() },
-    ...(cachingLruPreviewEnabled && id === '019' && { robots: { index: false, follow: false } }),
   }
 }
 
@@ -58,10 +56,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
     lessons: publicCatalog.topicLessons(slug).map(({ id, title }) => ({ id, title })),
   }))
   const isCaching = id === '019'
-  // Keep the client component out of the public asset graph at compile time.
-  const LruGetExercise = process.env.NODE_ENV === 'development' && isCaching && cachingLruPreviewEnabled
-    ? (await import('@/features/simulations/caching/lesson/lru-get-exercise')).LruGetExercise
-    : undefined
   const isAvl = id === 'avl-trees'
   const isBst = id === 'binary-search-trees'
   const examples: ComponentProps<typeof MdxContent>['examples'] = isAvl
@@ -86,11 +80,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
       : isCaching
         ? {
             CachingLessonExample: (await import('@/features/simulations/caching/lesson/caching-lesson-example')).CachingLessonExample,
-            CachingSimulatorPreview: LruGetExercise ? () => <>
-              <LessonActivity><LruGetExercise /></LessonActivity>
-              <CachingSimulatorPreview />
-            </> : CachingSimulatorPreview,
-            CachingEvictionSteps, CachingLessonIllustration, CachingFormulas,
+            CachingSimulatorPreview, CachingEvictionSteps, CachingLessonIllustration, CachingFormulas,
+            // Prune the activity's client assets from builds that exclude the Caching lesson.
+            ...(process.env.STKWISE_EXPORT_CACHING_LESSON === '1' && {
+              LruGetExercise: (await import('@/features/simulations/caching/lesson/lru-get-exercise')).LruGetExercise,
+            }),
           }
         : undefined
 
