@@ -16,3 +16,17 @@ Remaining evidence and model limits
 - The three tree figures match their worked examples and carry original-art metadata. Git traces the older caching and load-balancing SVG assets to the baseline. Their original creator and license still need confirmation. Some distractors are easy to eliminate. The 21 other lessons, reference lesson format and independent learner session remain pending.
 - An export comparison against V3.1 showed at most 0.8 KiB more compressed route JavaScript across seven sampled routes. Shared CSS fell 1.2 KiB on most internal pages. The tree workspace rose 0.3 KiB. These are gzip estimates. The largest sampled Practice route carries an 11.3 KiB compressed RSC payload versus 4.1 KiB for caching. Measure payload and first-use behavior again with a substantively larger bank before changing reference delivery.
 - The task router provided the relevant skills, manifest, engines and tests without loading unrelated curriculum. The systems and trees audits ran independently with concise evidence. Deterministic traces handled checking, and review handled interpretation and ambiguity. Actual usage and authoring cost were not measured. The proposed lower-cost pilot still requires an approved, independently reviewed revision.
+
+## Trees component suitability review (user-approved revision)
+
+| Objective | Decision | Reason / evidence |
+| --- | --- | --- |
+| Trace BST search, insert, delete, traversal and height; trace AVL rotations | Retain shared playback and domain adapters | Existing selectable traces already demonstrate the state transitions. No duplicate simulator or new engine. |
+| Predict decisions and explain outcomes | Use shared inline question through the declarative MDX adapter | Search branch and LR rotation before their worked visual demonstrations; immediate feedback, no change to saved assessment progress. |
+| Connect definitions to worked reasoning | Use shared worked-example and solution insets | BST successor and AVL height/balance factor; independently derived values confirmed by [fixture tests](../../tests/unit/tree-lesson-activities.test.ts). |
+| Apply tree operations to unfamiliar inputs | Use activity inset and two short checks in each lesson | BST insertion parent/successor after sketching an unseen tree; AVL RL repair and final root. A full interactive tree construction answer type is a future capability, not implied by these checks. |
+| Formula review | Omit | BST has no meaningful formula collection; AVL height and balance rules use simple notation, and current registry only renders fraction-oriented formulas. |
+| Embedded Playground preview | Omit | Existing lesson traces and linked full tree Playground serve the exploratory goal; a second preview would repeat visuals. |
+| Retrieval / implementation | Retain existing separate banks; defer pseudocode construction | Shared Practice already handles retrieval and progress. The released LRU exercise is specific to Caching; no generic pseudocode contract or change to tree bank IDs. |
+
+The user approved both revised articles and their responsive layout on 2026-12-31; the exact digests are recorded in publication.ts. Browser review at tablet and mobile widths confirmed the sticky Contents dropdown and section jumps, and all three four-option layouts were checked.

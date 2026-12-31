@@ -4,7 +4,7 @@ Start with [NOW](../NOW.md) and the relevant [agent task router](../AGENTS.md). 
 
 | Folder | Owns |
 | --- | --- |
-| learning/ | [Quality & authoring](learning/quality.md), [curriculum](learning/curriculum.md), [Caching reference](learning/caching-reference.md), [audit evidence](learning/content-audit.md), [instructional primitives and profiling](learning/instructional-primitives.md) |
+| learning/ | [Quality & authoring](learning/quality.md), [component catalog](learning/component-catalog.md), [curriculum](learning/curriculum.md), [Caching reference](learning/caching-reference.md), [audit evidence](learning/content-audit.md), [instructional primitives and profiling](learning/instructional-primitives.md) |
 | engineering/ | [Architecture and model decisions](engineering/decisions.md) |
 | roadmap/ | [Deferred games and multiplayer](roadmap/games.md) |
 

@@ -42,6 +42,14 @@ function search(
 
 Duplicate keys are ignored.
 
+<InlineQuestion
+  kind="Consider"
+  prompt="A search for 45 reaches node 50. Which subtree can you discard?"
+  options='["Left subtree", "Right subtree"]'
+  answer="Right subtree"
+  explanation="Every key in the right subtree is greater than 50, so 45 can only be in the left subtree."
+/>
+
 <BstSearchInsertTrace />
 
 ## Deletion
@@ -87,6 +95,17 @@ A key's inorder predecessor is the next-smaller key and its successor the next-l
 
 Both cases are O(h). The minimum has no predecessor and the maximum no successor.
 
+<LessonWorkedExample number="1" title="Finding an inorder successor">
+
+Insert 40, 20, 60, 50, 70, 45 into an empty BST. Find the successor of 40.
+
+<LessonSolution>
+
+40 has a right subtree. Start at 60, then follow left children to 50 and 45. Since 45 has no left child, it is the smallest key in the right subtree and therefore the successor of 40.
+
+</LessonSolution>
+</LessonWorkedExample>
+
 ## Time Complexity
 
 Search, insertion, and deletion each cost O(h) for a tree of height h. Height depends on insertion order: a balanced tree of n keys has height ~log₂ n, giving O(log n); sorted input produces a one-sided chain of height n, degrading these operations to O(n). Traversal is always O(n). The same seven keys build either shape:
@@ -94,6 +113,26 @@ Search, insertion, and deletion each cost O(h) for a tree of height h. Height de
 <BstShapeTrace />
 
 AVL and red-black trees add rotations to bound the height at O(log n).
+
+## Activity: Construct a BST
+
+<LessonActivity>
+Insert 40, 20, 60, 10, 30, 50, 25 into an empty BST. Sketch the tree before answering either question.
+
+<InlineQuestion
+  prompt="If you insert 27 into this tree, which node becomes its parent?"
+  options='["20", "25", "30", "40"]'
+  answer="25"
+  explanation="The search follows 40 → 20 → 30 → 25. The right child of 25 is empty, so 27 is inserted there."
+/>
+
+<InlineQuestion
+  prompt="In the original tree, which key replaces 20 when you delete it using the inorder successor?"
+  options='["10", "25", "30", "40"]'
+  answer="25"
+  explanation="20 has two children. Its right subtree starts at 30, whose left child is 25. That is the smallest key in the subtree."
+/>
+</LessonActivity>
 
 ## Sources
 

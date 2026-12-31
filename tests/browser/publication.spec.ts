@@ -256,7 +256,7 @@ test.describe('approved publication @publication', () => {
       await expect(list).toBeVisible()
       await list.dispatchEvent('click')
       await expect(list).toBeVisible()
-      await page.locator('h1').click({ position: { x: 8, y: 8 } })
+      await page.getByRole('button', { name: 'Toggle color theme' }).click()
       await expect(trigger).toHaveAttribute('aria-expanded', 'false')
       await expect(list).toBeHidden()
     }
