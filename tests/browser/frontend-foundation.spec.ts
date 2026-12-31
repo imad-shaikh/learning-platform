@@ -46,6 +46,7 @@ test('reading preference survives navigation, browser history and reload', async
   await page.goto(formulas)
   await expect(root).toHaveCSS('color-scheme', 'light')
   await page.getByRole('link', { name: /Open lesson/ }).first().click()
+  await expect(page).toHaveURL(/\/learn\/019\/#formula-hit-rate$/)
   await expect(page.locator('[data-reading-surface]')).toBeVisible()
   await expect(root).toHaveCSS('color-scheme', 'light')
   await toggle.click()
