@@ -2,6 +2,7 @@ import { assetPath } from '@/shared/site/asset-path'
 import { getArticleHeadings, slugifyHeading } from '@/content/lessons'
 import { sitePath } from '@/shared/site/site'
 import { LessonActivity, LessonSolution, LessonWorkedExample } from './lesson-insets'
+import { LessonInlineQuestion } from './lesson-inline-question'
 import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import remarkGfm from 'remark-gfm'
@@ -31,6 +32,7 @@ export function MdxContent({ source, anchorPrefix = '', referenceArticleId, exam
     return `${pathname}${search}${hash}`
   }
   const components = {
+    InlineQuestion: LessonInlineQuestion,
     LessonActivity,
     LessonWorkedExample,
     LessonSolution,

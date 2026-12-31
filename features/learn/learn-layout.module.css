@@ -251,7 +251,22 @@
 }
 
 @media (max-width: 1100px) {
-  .railControls { display: flex; gap: 10px; }
+  /* Share the article grid area so the controls can stick for the whole lesson,
+     while the dropdowns overlay the reading content without shifting it. */
+  .reading { --rail-control-height: 44px; }
+  .railControls {
+    display: flex;
+    gap: 10px;
+    grid-area: lesson;
+    position: sticky;
+    top: var(--learning-chrome-height, 0px);
+    z-index: 5;
+    align-self: start;
+    min-height: var(--rail-control-height);
+    background: var(--background);
+  }
+  .reading:has(.railControls button) .editorial { padding-block-start: calc(var(--rail-control-height) + 16px); }
+  .editorial [id] { scroll-margin-top: calc(var(--rail-control-height) + 16px); }
   .railControls:empty, .contents[data-expanded='false'] { display: none; }
   .railControls button {
     display: flex;
@@ -275,29 +290,22 @@
   .railControls .contentsToggle:is(:hover, :focus-visible, [aria-expanded='true']) { color: var(--foreground); }
 }
 
-@media (700px < width <= 1100px) {
-  .reading {
-    grid-template-areas: "topic contents" "topic lesson";
-    grid-template-columns: 190px minmax(0, 1fr);
-    gap: 16px 24px;
-  }
-  .reading:not(:has(.contents)) { grid-template-areas: "topic lesson"; }
-  .railControls { grid-area: contents; }
-  .railControls .topicToggle,
-  .railControls:not(:has(button[aria-controls]:not(.topicToggle))) { display: none; }
+@media (max-width: 1100px) {
   .contents {
-    grid-area: contents;
-    align-self: end;
-    position: relative;
-    top: auto;
-    z-index: 2;
+    grid-area: lesson;
+    align-self: start;
+    position: sticky;
+    top: var(--learning-chrome-height, 0px);
+    z-index: 4;
     height: 0;
+    min-height: 0;
+    max-height: none;
     overflow: visible;
     border: 0;
   }
   .contents nav {
     position: absolute;
-    inset-block-start: 4px;
+    inset-block-start: calc(var(--rail-control-height) + 4px);
     inset-inline-end: 0;
     width: min(100%, 23rem);
     max-height: min(52dvh, 22rem);
@@ -309,10 +317,44 @@
   }
 }
 
+@media (700px < width <= 1100px) {
+  .reading {
+    grid-template-areas: "topic lesson";
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 16px 24px;
+  }
+  .railControls .topicToggle,
+  .railControls:not(:has(.contentsToggle)) { display: none; }
+}
+
 @media (max-width: 700px) {
-  .reading { display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding-top: 16px; }
+  .reading { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lesson"; gap: 0; padding-top: 16px; }
   .railControls button { flex: 1; min-height: 40px; }
-  .topicRail, .contents { position: static; max-height: none; min-height: 0; border: 0; border-bottom: 1px solid var(--border); padding: 0 0 12px; }
+  .topicRail {
+    grid-area: lesson;
+    align-self: start;
+    position: sticky;
+    top: var(--learning-chrome-height, 0px);
+    z-index: 4;
+    max-height: none;
+    min-height: 0;
+    height: 0;
+    overflow: visible;
+    border: 0;
+    padding: 0;
+  }
+  .topicRail nav {
+    position: absolute;
+    inset-block-start: calc(var(--rail-control-height) + 4px);
+    inset-inline-start: 0;
+    width: min(100%, 23rem);
+    max-height: min(52dvh, 22rem);
+    overflow-y: auto;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--control-radius);
+    background: var(--surface-strong);
+  }
   :is(.topicRail, .contents)[data-expanded='false'] { display: none; }
   .topicRail .railBack { margin-bottom: 11px; }
   .lessonHeader { margin: 3px 0 23px; }

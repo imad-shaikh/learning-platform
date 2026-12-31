@@ -11,12 +11,12 @@ export const approvedLessons: Readonly<Record<string, LessonApproval>> = {
     evidence: 'User explicitly approved publication of the exact Caching Learn revision with the LRU get activity in 8eef164 on 2026-12-30.',
   },
   'binary-search-trees': {
-    revision: '17547988f31b1b101f2ee86ab33c9025c6eadda106617b419e10492572037e34',
-    evidence: 'User explicitly approved publication of the reviewed BST lesson on 2026-12-30.',
+    revision: '4c04c82536698e8dcaca885bf713230825df419ea227e8d77259a1bcc8ca6034',
+    evidence: 'User approved the revised BST lesson, including guided checks, worked example, activity, and responsive layout in the local review on 2026-12-31.',
   },
   'avl-trees': {
-    revision: 'b80852b250b9faf89ef6b751b39e61fe1f59e0a9408eb479c5dcd2fdf3d65b45',
-    evidence: 'User explicitly approved publication of the reviewed AVL lesson on 2026-12-30.',
+    revision: '117eb1f44f15f6d521919ba280fac9300e4627368662734517c8cb9c5106a17d',
+    evidence: 'User approved the revised AVL lesson, including guided checks, worked example, activity, and responsive layout in the local review on 2026-12-31.',
   },
 }
 

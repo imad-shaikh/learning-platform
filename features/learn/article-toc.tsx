@@ -20,11 +20,14 @@ export function ArticleToc({ headings, panelId, open, close, onKeyDown }: {
     })
     if (!sections.length) return
     const chrome = document.querySelector('[data-learning-header]')
+    const controls = document.querySelector('[data-lesson-rail-controls]')
     let frame = 0
 
     function update() {
       frame = 0
-      const line = (chrome?.getBoundingClientRect().bottom ?? 0) + 38
+      const chromeBottom = chrome?.getBoundingClientRect().bottom ?? 0
+      const controlsBottom = controls?.getClientRects().length ? controls.getBoundingClientRect().bottom : 0
+      const line = Math.max(chromeBottom + 38, controlsBottom + 18)
       let current = sections[0].id
       for (const section of sections) {
         if (section.getBoundingClientRect().top > line) break

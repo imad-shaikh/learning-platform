@@ -84,7 +84,7 @@ export function LessonRails({ headings, formulaTopics = [] }: { headings: Articl
   }
   return (
     <>
-      <div className={styles.railControls}>
+      <div className={styles.railControls} data-lesson-rail-controls>
         {topic && <button type="button" className={styles.topicToggle} aria-controls={topicPanel} aria-expanded={open === 'topic'} onClick={() => toggle('topic')}><span aria-hidden="true">≡</span> Topic lessons</button>}
         {headings.length > 0 && <button type="button" className={styles.contentsToggle} ref={contentsButton} onKeyDown={dismissContents} aria-controls={contentsPanel} aria-expanded={open === 'contents'} onClick={toggleContents}><ListIcon /> Contents <ChevronDown /></button>}
       </div>
